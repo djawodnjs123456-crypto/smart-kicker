@@ -230,7 +230,7 @@
     color:var(--c-soft); opacity:.75; font-weight:800
   }
 
-  /* ---------- 팀 이어달리기: 주자 표시 · 진행 바 · 교대 안내 ---------- */
+  /* ---------- 팀 이어발차기: 주자 표시 · 진행 바 · 교대 안내 ---------- */
   .relay-panel{display:none; flex-direction:column; gap:clamp(3px,.6vh,7px); width:min(88%,560px); margin:clamp(2px,.8vh,10px) 0 clamp(4px,1vh,12px)}
   body.mode-relay .relay-panel{display:flex}
   .rp-row{display:flex; align-items:baseline; justify-content:center; gap:8px; font-weight:900; font-size:clamp(13px,2.4vh,26px); color:#fff}
@@ -549,7 +549,7 @@
     <div class="mode-card relay" data-mode="relay">
       <div class="mc-head">
         <span class="mc-icon">🏃</span>
-        <div><h2>팀 이어달리기</h2><p>한 줄로 서서 차례로 발차기!</p></div>
+        <div><h2>팀 이어발차기</h2><p>한 줄로 서서 차례로 발차기!</p></div>
       </div>
       <div class="mc-body">
         <ul>
@@ -701,7 +701,7 @@
       <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요.</p>
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
-      <p style="color:#c8d2ef"><b>6. 팀 이어달리기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
+      <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -1038,7 +1038,7 @@
       Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
     } else if (mode === 'relay') {
       Sfx.whistleStart();
-      Sfx.speak(run.relayTeamSize + '명 이어달리기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
+      Sfx.speak(run.relayTeamSize + '명 이어발차기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
     } else if (mode === 'speed') {
       Sfx.whistleStart();
       Sfx.speak('준비!', { rate: 1.05 });
@@ -1203,7 +1203,7 @@
         var nr = Math.ceil(remain / 1000);
         setText($('#cMain'), Math.max(0, nr));
         setText($('#cUnit'), '초 뒤 시작');
-        setText($('#cStatus'), '🏃 이어달리기 준비!');
+        setText($('#cStatus'), '🏃 이어발차기 준비!');
         if (nr > 0 && nr <= 3 && !run.flags['beep' + nr]) {
           Sfx.countdown(nr);
           Sfx.speak(String(nr), { interrupt: true, rate: 1.15 });
@@ -1303,7 +1303,7 @@
       }
     });
   }
-  /* ---------------- 팀 이어달리기 ---------------- */
+  /* ---------------- 팀 이어발차기 ---------------- */
   function relayOpts(run) {
     return { teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits, cooldownMs: run.relayCooldown };
   }

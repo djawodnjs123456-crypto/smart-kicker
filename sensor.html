@@ -544,7 +544,7 @@
     if (!App.started) return '설정에서 센서 시작을 눌러 주세요';
     if (!m) return '전광판에서 모드를 시작하면 자동으로 켜집니다';
     if (m === 'speed') return '점수는 전광판에 표시됩니다';
-    if (m === 'relay') return '이어달리기 · 차례에 맞춰 차고 전광판을 보세요';
+    if (m === 'relay') return '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
     if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
     return '신호가 켜지면 즉시 차세요';
   }
@@ -579,7 +579,7 @@
       var relay = ph === 'relay';
       var ends = num(st.endsAt, num(st.startAt) + num(st.duration, 30) * 1000);
       var left = Math.max(0, ends - t);
-      setText('phase', relay ? '🏃 이어달리기!' : '🔥 발차기!');
+      setText('phase', relay ? '🏃 이어발차기!' : '🔥 발차기!');
       setText('big', App.hits);
       setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
         : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회'));

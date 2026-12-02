@@ -146,10 +146,10 @@
   eq('상태값 보존(signal)', C.sanitizePhase('signal'), 'signal');
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
-  /* ---------------- 팀 이어달리기 ---------------- */
+  /* ---------------- 팀 이어발차기 ---------------- */
   eq('모드 목록 4종', C.MODE_LIST.join(','), 'speed,reaction,target,relay');
   eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
-  ok('relay 모드 이름', /이어달리기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
+  ok('relay 모드 이름', /이어발차기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
   eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
   eq('relay 기본 목표', C.DEFAULTS.relayHits, 10);
   eq('인원 선택지', C.RELAY_TEAM_SIZES.join(','), '3,5,7,10');
@@ -222,16 +222,16 @@
   eq('완주 진행: 100%', progF.teamPercent, 100);
 
   var rw1 = C.relayWinner({ finishedAt: 5000 }, { finishedAt: 0 });
-  eq('이어달리기 승자: 먼저 골인한 홍', rw1.winner, 'red');
-  eq('이어달리기 종료', rw1.done, true);
-  eq('이어달리기 승자: 청', C.relayWinner({ finishedAt: 9000 }, { finishedAt: 7000 }).winner, 'blue');
-  eq('이어달리기 둘 다 미완주', C.relayWinner({}, {}).done, false);
-  eq('이어달리기 결과 문구', C.describeRelay({ winner: 'red', teamSize: 5, elapsed: 12.34 }), '🔴 홍코너 승리! 5명 완주 · 12.34초');
-  eq('이어달리기 buildState 기본 인원', C.buildState({}).relayTeamSize, 5);
-  eq('이어달리기 buildState 기본 목표', C.buildState({}).relayHits, 10);
-  eq('이어달리기 buildState 보정', C.buildState({ relayTeamSize: 7, relayHits: 15 }).relayHits, 15);
-  eq('이어달리기 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
-  eq('이어달리기 phaseFromClock 진행', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 1500), 'running');
+  eq('이어발차기 승자: 먼저 골인한 홍', rw1.winner, 'red');
+  eq('이어발차기 종료', rw1.done, true);
+  eq('이어발차기 승자: 청', C.relayWinner({ finishedAt: 9000 }, { finishedAt: 7000 }).winner, 'blue');
+  eq('이어발차기 둘 다 미완주', C.relayWinner({}, {}).done, false);
+  eq('이어발차기 결과 문구', C.describeRelay({ winner: 'red', teamSize: 5, elapsed: 12.34 }), '🔴 홍코너 승리! 5명 완주 · 12.34초');
+  eq('이어발차기 buildState 기본 인원', C.buildState({}).relayTeamSize, 5);
+  eq('이어발차기 buildState 기본 목표', C.buildState({}).relayHits, 10);
+  eq('이어발차기 buildState 보정', C.buildState({ relayTeamSize: 7, relayHits: 15 }).relayHits, 15);
+  eq('이어발차기 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
+  eq('이어발차기 phaseFromClock 진행', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 1500), 'running');
 
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];

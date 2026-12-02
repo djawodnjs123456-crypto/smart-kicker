@@ -23,7 +23,7 @@
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   var TARGET_TIMES = [3, 5, 7, 10];
   var BEST_OF = [1, 3, 5];
-  /* 팀 이어달리기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간 */
+  /* 팀 이어발차기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간 */
   var RELAY_TEAM_SIZES = [3, 5, 7, 10];
   var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
   var RELAY_COOLDOWN_MS = 1500;
@@ -32,7 +32,7 @@
     speed: '⚡ 스피드 발차기 대결',
     reaction: '🎯 반응속도 대결',
     target: '⏱️ 타임어택',
-    relay: '🏃 팀 이어달리기'
+    relay: '🏃 팀 이어발차기'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
 
@@ -213,7 +213,7 @@
     return who + ' 라운드 승리! ' + fixed2(t) + '초';
   }
 
-  /* ---------- 팀 이어달리기 ----------
+  /* ---------- 팀 이어발차기 ----------
    * 한 팀의 상태: runner(1..teamSize) · currentHits(0..hitsPerRunner)
    *   switchUntil: 주자가 끝나고 다음 주자가 들어올 때까지의 대기(미트 흔들림 오인 방지)
    *   finishedAt : 마지막 주자가 완주한 시각(경기 종료)
