@@ -154,6 +154,16 @@
   .opt:hover{border-color:rgba(255,255,255,.35); color:var(--txt)}
   .opt.on{background:var(--accent,var(--gold)); color:#0a0d18; border-color:transparent; box-shadow:0 0 18px var(--tint)}
   .opt.wide{min-width:86px; text-align:center}
+  .relay-steppers{flex-direction:column; gap:8px}
+  .stepper-row{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%}
+  .st-label{font-size:clamp(11px,1.35vh,13px); font-weight:800; color:#c9d2ee; white-space:nowrap}
+  .st-ctrl{display:flex; align-items:center; gap:6px}
+  .st-btn{width:34px; height:34px; padding:0; display:grid; place-items:center; font-size:17px; line-height:1}
+  .st-box{display:flex; align-items:center; justify-content:center; gap:2px; min-width:74px; height:34px; padding:0 10px; border-radius:11px; border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.28); font-size:clamp(12px,1.45vh,15px); font-weight:900; color:var(--accent,var(--gold))}
+  .st-box input{width:36px; background:transparent; border:0; outline:0; color:#fff; font:inherit; text-align:right; -moz-appearance:textfield; appearance:textfield}
+  .st-box input::-webkit-outer-spin-button,.st-box input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .st-box span{font-size:12px; color:var(--dim); font-weight:800}
+  .st-qval{display:inline-flex; align-items:center; justify-content:center; min-width:46px; padding:6px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); font-size:clamp(11px,1.3vh,13px); font-weight:900; color:var(--gold)}
   .mc-go{
     margin-top:auto; position:relative;
     padding:clamp(11px,1.6vh,17px) 16px; border-radius:16px; font-weight:900;
@@ -553,19 +563,23 @@
         <div class="mv-line" id="mvRelay">5명 × 10개</div>
         <div class="mv-hint">차례대로 이어서 차기</div>
       </div>
-      <div class="mc-set" data-set="relayTeamSize">
-        <button class="opt" data-step="-1" aria-label="인원 줄이기">−</button>
-        <button class="opt" data-v="3">3명</button>
-        <button class="opt" data-v="5">5명</button>
-        <button class="opt" data-v="7">7명</button>
-        <button class="opt" data-v="10">10명</button>
-        <button class="opt" data-step="1" aria-label="인원 늘리기">+</button>
-      </div>
-      <div class="mc-set" data-set="relayHits">
-        <button class="opt" data-v="5">5개</button>
-        <button class="opt" data-v="10">10개</button>
-        <button class="opt" data-v="15">15개</button>
-        <button class="opt" data-v="20">20개</button>
+      <div class="mc-set relay-steppers">
+        <div class="stepper-row">
+          <span class="st-label">인원수</span>
+          <div class="st-ctrl">
+            <button type="button" class="opt st-btn" data-step-key="relayTeamSize" data-step="-1" aria-label="인원 줄이기">−</button>
+            <label class="st-box"><input type="number" id="inRelayTeam" min="2" max="30" value="5" inputmode="numeric"><span>명</span></label>
+            <button type="button" class="opt st-btn" data-step-key="relayTeamSize" data-step="1" aria-label="인원 늘리기">+</button>
+          </div>
+        </div>
+        <div class="stepper-row">
+          <span class="st-label">목표 개수</span>
+          <div class="st-ctrl">
+            <button type="button" class="opt st-btn" data-step-key="relayHits" data-step="-1" aria-label="목표 개수 줄이기">−</button>
+            <label class="st-box"><input type="number" id="inRelayHits" min="1" max="100" value="10" inputmode="numeric"><span>개</span></label>
+            <button type="button" class="opt st-btn" data-step-key="relayHits" data-step="1" aria-label="목표 개수 늘리기">+</button>
+          </div>
+        </div>
       </div>
       <button class="mc-go" data-start="relay">시작 ▶</button>
       <div class="mc-note">1인당 목표 발차기를 채우면 다음 주자에게 넘어갑니다</div>
@@ -838,12 +852,10 @@
     $$('[data-set="bestOf"] .opt').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.bestOf));
     });
-    $$('[data-set="relayTeamSize"] .opt').forEach(function (b) {
-      b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.relayTeamSize));
-    });
-    $$('[data-set="relayHits"] .opt').forEach(function (b) {
-      b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.relayHits));
-    });
+    var inTeam = $('#inRelayTeam');
+    if (inTeam && document.activeElement !== inTeam) inTeam.value = C.num(s.relayTeamSize);
+    var inHits = $('#inRelayHits');
+    if (inHits && document.activeElement !== inHits) inHits.value = C.num(s.relayHits);
     var blind = $('#blindOpt');
     if (blind) blind.classList.toggle('on', !!s.blind);
     setText($('#mvSpeed'), C.num(s.speedDuration) + '초');
@@ -877,17 +889,12 @@
     } else if (mode === 'relay') {
       html += '<span class="ctl-label">인원</span>';
       html += '<button class="opt" data-quick="relayTeamStep" data-v="-1" aria-label="인원 줄이기">−</button>';
-      C.RELAY_TEAM_SIZES.forEach(function (n) {
-        html += '<button class="opt' + (C.num(App.settings.relayTeamSize) === n ? ' on' : '') + '" data-quick="relayTeamSize" data-v="' + n + '">' + n + '명</button>';
-      });
-      if (C.RELAY_TEAM_SIZES.indexOf(C.num(App.settings.relayTeamSize)) < 0) {
-        html += '<button class="opt on" data-quick="relayTeamSize" data-v="' + C.num(App.settings.relayTeamSize) + '">' + C.num(App.settings.relayTeamSize) + '명</button>';
-      }
+      html += '<span class="st-qval">' + C.num(App.settings.relayTeamSize) + '명</span>';
       html += '<button class="opt" data-quick="relayTeamStep" data-v="1" aria-label="인원 늘리기">+</button>';
-      html += '<span class="ctl-label" style="margin-left:10px">1인당</span>';
-      C.RELAY_HITS_PER_RUNNER.forEach(function (n) {
-        html += '<button class="opt' + (C.num(App.settings.relayHits) === n ? ' on' : '') + '" data-quick="relayHits" data-v="' + n + '">' + n + '개</button>';
-      });
+      html += '<span class="ctl-label" style="margin-left:10px">목표</span>';
+      html += '<button class="opt" data-quick="relayHitsStep" data-v="-1" aria-label="목표 개수 줄이기">−</button>';
+      html += '<span class="st-qval">' + C.num(App.settings.relayHits) + '개</span>';
+      html += '<button class="opt" data-quick="relayHitsStep" data-v="1" aria-label="목표 개수 늘리기">+</button>';
     } else {
       html += '<span class="ctl-label">경기</span>';
       [[1, '단판'], [3, '3판'], [5, '5판']].forEach(function (p) {
@@ -1975,14 +1982,31 @@
         if (key === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
         if (key === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
         if (key === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
-        if (key === 'relayTeamSize') {
-          if (b.dataset.step) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(b.dataset.step, 0));
-          else App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
-        }
-        if (key === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
         syncSettingsUI(); saveSettings();
       });
     });
+    $$('[data-step-key]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var k = b.dataset.stepKey;
+        var d = C.num(b.dataset.step, 0);
+        if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + d);
+        if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(C.num(App.settings.relayHits, 10) + d);
+        syncSettingsUI(); saveSettings();
+      });
+    });
+    if ($('#inRelayTeam')) {
+      $('#inRelayTeam').addEventListener('change', function () {
+        App.settings.relayTeamSize = C.sanitizeRelayTeamSize(this.value);
+        syncSettingsUI(); saveSettings();
+      });
+    }
+    if ($('#inRelayHits')) {
+      $('#inRelayHits').addEventListener('change', function () {
+        App.settings.relayHits = C.sanitizeRelayHits(this.value);
+        syncSettingsUI(); saveSettings();
+      });
+    }
     $('#blindOpt').addEventListener('click', function () {
       App.settings.blind = !App.settings.blind;
       syncSettingsUI(); saveSettings();
@@ -2007,6 +2031,7 @@
       if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
       if (k === 'relayTeamStep') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(b.dataset.v, 0));
       if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
+      if (k === 'relayHitsStep') App.settings.relayHits = C.sanitizeRelayHits(C.num(App.settings.relayHits, 10) + C.num(b.dataset.v, 0));
       if (k === 'blind') App.settings.blind = !App.settings.blind;
       syncSettingsUI(); saveSettings();
     });

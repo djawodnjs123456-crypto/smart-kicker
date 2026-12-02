@@ -161,8 +161,8 @@
   eq('인원 하한 보정: 1 → 2', C.sanitizeRelayTeamSize(1), 2);
   eq('인원 상한 보정: 50 → 30', C.sanitizeRelayTeamSize(50), 30);
   eq('인원 보정: 빈 값 → 5', C.sanitizeRelayTeamSize(undefined), 5);
-  eq('목표 보정: 12 → 10', C.sanitizeRelayHits(12), 10);
-  eq('목표 보정: 30 → 20', C.sanitizeRelayHits(30), 20);
+  eq('목표 자유 설정: 12 → 12', C.sanitizeRelayHits(12), 12);
+  eq('목표 상한 보정: 150 → 100', C.sanitizeRelayHits(150), 100);
 
   var rteam = C.createRelayTeam(3, 5);
   eq('주자 초기값', rteam.runner, 1);

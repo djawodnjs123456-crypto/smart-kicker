@@ -236,7 +236,11 @@
     var n = Math.floor(num(v, DEFAULTS.relayTeamSize));
     return clamp(n, 2, 30);
   }
-  function sanitizeRelayHits(v) { return pickAllowed(RELAY_HITS_PER_RUNNER, v, DEFAULTS.relayHits); }
+  function sanitizeRelayHits(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.relayHits;
+    var n = Math.floor(num(v, DEFAULTS.relayHits));
+    return clamp(n, 1, 100);
+  }
 
   function normalizeRelayTeam(t) {
     var s = (t && typeof t === 'object') ? t : {};
