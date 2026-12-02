@@ -1,7 +1,7 @@
 /* SMART KICKER 서비스 워커 - 오프라인/설치용 캐시
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
  */
-const CACHE = 'smartkick-v3';
+const CACHE = 'smartkick-v4';
 const ASSETS = [
   './',
   './index.html',

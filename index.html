@@ -432,6 +432,7 @@
         <button class="opt" data-v="30">30초</button>
         <button class="opt" data-v="45">45초</button>
         <button class="opt" data-v="60">60초</button>
+        <button class="opt" data-v="90">1분30초</button>
       </div>
       <button class="mc-go" data-start="speed">시작 ▶</button>
       <div class="mc-note">Enter 키로도 시작</div>
@@ -761,7 +762,8 @@
     if (mode === 'speed') {
       html += '<span class="ctl-label">시간</span>';
       C.SPEED_DURATIONS.forEach(function (d) {
-        html += '<button class="opt' + (C.num(App.settings.speedDuration) === d ? ' on' : '') + '" data-quick="duration" data-v="' + d + '">' + d + '초</button>';
+        var lbl = d === 90 ? '1분30초' : d + '초';
+        html += '<button class="opt' + (C.num(App.settings.speedDuration) === d ? ' on' : '') + '" data-quick="duration" data-v="' + d + '">' + lbl + '</button>';
       });
     } else if (mode === 'target') {
       html += '<span class="ctl-label">목표</span>';
