@@ -1766,12 +1766,23 @@
   /* ---------------- 시작 ---------------- */
   function boot() {
     loadSettings();
-    App.settings.roomCode = C.normalizeRoomCode(App.settings.roomCode);
+    var hasSavedRoom = false;
+    try { hasSavedRoom = !!localStorage.getItem(ROOM_KEY); } catch (e) {}
+    var hasQueryRoom = false;
     try {
       var q = new URLSearchParams(location.search);
-      if (q.get('room')) App.settings.roomCode = C.normalizeRoomCode(q.get('room'));
+      if (q.get('room')) {
+        hasQueryRoom = true;
+        App.settings.roomCode = C.normalizeRoomCode(q.get('room'));
+        try { localStorage.setItem(ROOM_KEY, App.settings.roomCode); } catch (e) {}
+      }
       if (q.get('mode') && C.MODE_LIST.indexOf(q.get('mode')) >= 0) App.selectedMode = q.get('mode');
     } catch (e) {}
+    if (!hasQueryRoom && !hasSavedRoom) {
+      App.settings.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+      try { localStorage.setItem(ROOM_KEY, App.settings.roomCode); } catch (e) {}
+    }
+    App.settings.roomCode = C.normalizeRoomCode(App.settings.roomCode);
     App.room = App.settings.roomCode;
     bind();
     Effects.init();
