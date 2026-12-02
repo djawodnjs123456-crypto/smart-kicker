@@ -20,7 +20,7 @@
   };
   var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET];
 
-  var SPEED_DURATIONS = [10, 15, 20, 30];
+  var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60];
   var TARGET_TIMES = [3, 5, 7, 10];
   var BEST_OF = [1, 3, 5];
 
