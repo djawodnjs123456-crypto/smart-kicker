@@ -554,10 +554,12 @@
         <div class="mv-hint">차례대로 이어서 차기</div>
       </div>
       <div class="mc-set" data-set="relayTeamSize">
+        <button class="opt" data-step="-1" aria-label="인원 줄이기">−</button>
         <button class="opt" data-v="3">3명</button>
         <button class="opt" data-v="5">5명</button>
         <button class="opt" data-v="7">7명</button>
         <button class="opt" data-v="10">10명</button>
+        <button class="opt" data-step="1" aria-label="인원 늘리기">+</button>
       </div>
       <div class="mc-set" data-set="relayHits">
         <button class="opt" data-v="5">5개</button>
@@ -874,9 +876,14 @@
       html += '<button class="opt' + (App.settings.blind ? ' on' : '') + '" data-quick="blind" data-v="1">🙈 블라인드</button>';
     } else if (mode === 'relay') {
       html += '<span class="ctl-label">인원</span>';
+      html += '<button class="opt" data-quick="relayTeamStep" data-v="-1" aria-label="인원 줄이기">−</button>';
       C.RELAY_TEAM_SIZES.forEach(function (n) {
         html += '<button class="opt' + (C.num(App.settings.relayTeamSize) === n ? ' on' : '') + '" data-quick="relayTeamSize" data-v="' + n + '">' + n + '명</button>';
       });
+      if (C.RELAY_TEAM_SIZES.indexOf(C.num(App.settings.relayTeamSize)) < 0) {
+        html += '<button class="opt on" data-quick="relayTeamSize" data-v="' + C.num(App.settings.relayTeamSize) + '">' + C.num(App.settings.relayTeamSize) + '명</button>';
+      }
+      html += '<button class="opt" data-quick="relayTeamStep" data-v="1" aria-label="인원 늘리기">+</button>';
       html += '<span class="ctl-label" style="margin-left:10px">1인당</span>';
       C.RELAY_HITS_PER_RUNNER.forEach(function (n) {
         html += '<button class="opt' + (C.num(App.settings.relayHits) === n ? ' on' : '') + '" data-quick="relayHits" data-v="' + n + '">' + n + '개</button>';
@@ -1968,7 +1975,10 @@
         if (key === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
         if (key === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
         if (key === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
-        if (key === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
+        if (key === 'relayTeamSize') {
+          if (b.dataset.step) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(b.dataset.step, 0));
+          else App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
+        }
         if (key === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
         syncSettingsUI(); saveSettings();
       });
@@ -1995,6 +2005,7 @@
       if (k === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
       if (k === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
       if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
+      if (k === 'relayTeamStep') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(b.dataset.v, 0));
       if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
       if (k === 'blind') App.settings.blind = !App.settings.blind;
       syncSettingsUI(); saveSettings();

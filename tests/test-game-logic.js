@@ -156,8 +156,10 @@
   eq('목표 선택지', C.RELAY_HITS_PER_RUNNER.join(','), '5,10,15,20');
   eq('교대 대기 1.5초', C.RELAY_COOLDOWN_MS, 1500);
   eq('인원 보정: 5 그대로', C.sanitizeRelayTeamSize(5), 5);
-  eq('인원 보정: 4 → 3', C.sanitizeRelayTeamSize(4), 3);
-  eq('인원 보정: 9 → 10', C.sanitizeRelayTeamSize(9), 10);
+  eq('인원 자유 설정: 4 → 4', C.sanitizeRelayTeamSize(4), 4);
+  eq('인원 자유 설정: 9 → 9', C.sanitizeRelayTeamSize(9), 9);
+  eq('인원 하한 보정: 1 → 2', C.sanitizeRelayTeamSize(1), 2);
+  eq('인원 상한 보정: 50 → 30', C.sanitizeRelayTeamSize(50), 30);
   eq('인원 보정: 빈 값 → 5', C.sanitizeRelayTeamSize(undefined), 5);
   eq('목표 보정: 12 → 10', C.sanitizeRelayHits(12), 10);
   eq('목표 보정: 30 → 20', C.sanitizeRelayHits(30), 20);
