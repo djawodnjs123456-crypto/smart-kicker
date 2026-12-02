@@ -130,13 +130,17 @@
     isVoice: function () { return voiceOn; },
     get state() { return ctx ? ctx.state : 'none'; },
 
-    /* 미트 타격음 */
+    /* 미트 타격음 (미트 '퍽! 짝!' 타격감) */
     hit: function (power) {
       if (!enabled) return;
-      var p = clamp(num(power, 1), 0.4, 1.6);
-      tone({ type: 'sine', freq: 210 * p, to: 55, dur: 0.18, gain: 1.25, attack: 0.003 });
-      noise({ freq: 2100 + 800 * p, to: 650, dur: 0.095, gain: 1.15 * p, q: 0.7 });
-      tone({ type: 'triangle', freq: 1400, to: 600, dur: 0.06, gain: 0.55, attack: 0.002 });
+      var p = clamp(num(power, 1), 0.5, 1.5);
+      // 1) '퍽!' 하는 중음대 펀치 어택 (저음 울림 대신 빠르고 단단한 타격감)
+      tone({ type: 'triangle', freq: 520 * p, to: 120, dur: 0.075, gain: 1.1, attack: 0.002, glide: 0.055 });
+      tone({ type: 'sine', freq: 290 * p, to: 105, dur: 0.09, gain: 0.95, attack: 0.002, glide: 0.065 });
+      // 2) '짝!' 하는 미트 가죽 파열음
+      noise({ freq: 2600 + 600 * p, to: 1100, dur: 0.065, gain: 1.25 * p, q: 0.65 });
+      // 3) 선명한 타격 어택 클릭
+      tone({ type: 'square', freq: 1150, to: 420, dur: 0.032, gain: 0.45, attack: 0.001, filter: 'bandpass', filterFreq: 1300, q: 1.2 });
     },
     softHit: function () {
       if (!enabled) return;
