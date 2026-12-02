@@ -146,6 +146,91 @@
   eq('상태값 보존(signal)', C.sanitizePhase('signal'), 'signal');
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
+  /* ---------------- 팀 이어달리기 ---------------- */
+  eq('모드 목록 4종', C.MODE_LIST.join(','), 'speed,reaction,target,relay');
+  eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
+  ok('relay 모드 이름', /이어달리기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
+  eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
+  eq('relay 기본 목표', C.DEFAULTS.relayHits, 10);
+  eq('인원 선택지', C.RELAY_TEAM_SIZES.join(','), '3,5,7,10');
+  eq('목표 선택지', C.RELAY_HITS_PER_RUNNER.join(','), '5,10,15,20');
+  eq('교대 대기 1.5초', C.RELAY_COOLDOWN_MS, 1500);
+  eq('인원 보정: 5 그대로', C.sanitizeRelayTeamSize(5), 5);
+  eq('인원 보정: 4 → 3', C.sanitizeRelayTeamSize(4), 3);
+  eq('인원 보정: 9 → 10', C.sanitizeRelayTeamSize(9), 10);
+  eq('인원 보정: 빈 값 → 5', C.sanitizeRelayTeamSize(undefined), 5);
+  eq('목표 보정: 12 → 10', C.sanitizeRelayHits(12), 10);
+  eq('목표 보정: 30 → 20', C.sanitizeRelayHits(30), 20);
+
+  var rteam = C.createRelayTeam(3, 5);
+  eq('주자 초기값', rteam.runner, 1);
+  eq('타격 초기값', rteam.currentHits, 0);
+  eq('완주 전 finishedAt', rteam.finishedAt, 0);
+
+  var ROPT = { teamSize: 3, hitsPerRunner: 5 };
+  var h1 = C.relayHit(rteam, 1000, ROPT);
+  eq('첫 타격 카운트', h1.counted, true);
+  eq('첫 타격 1개', h1.team.currentHits, 1);
+  eq('첫 타격 주자 유지', h1.team.runner, 1);
+  eq('첫 타격 완료 아님', h1.runnerDone, false);
+  eq('원본 상태 불변', rteam.currentHits, 0);
+
+  function relayRun(state, times, opts) {
+    var last = null;
+    for (var i = 0; i < times.length; i++) {
+      last = C.relayHit(state, times[i], opts);
+      state = last.team;
+    }
+    return last;
+  }
+  var h5 = relayRun(rteam, [1000, 1100, 1200, 1300, 1400], ROPT);
+  eq('5개째 주자 완료', h5.runnerDone, true);
+  eq('5개째 완료 주자 번호', h5.runnerFinished, 1);
+  eq('다음 주자 2번', h5.team.runner, 2);
+  eq('카운터 0으로 복귀', h5.team.currentHits, 0);
+  eq('교대 종료 시각 1.5초 뒤', h5.team.switchUntil, 1400 + 1500);
+  eq('완주는 아직', h5.finished, false);
+
+  var hcd = C.relayHit(h5.team, 1400 + 1000, ROPT);
+  eq('교대 대기 중 타격 무시', hcd.counted, false);
+  eq('교대 대기 사유', hcd.reason, 'cooldown');
+  eq('교대 중 카운터 그대로', hcd.team.currentHits, 0);
+  eq('교대 중 주자 그대로', hcd.team.runner, 2);
+  var hcd2 = C.relayHit(h5.team, 1400 + 1500, ROPT);
+  eq('교대 끝나면 다시 카운트', hcd2.counted, true);
+  eq('교대 후 주자 2번 첫 타', hcd2.team.currentHits, 1);
+
+  // 2번 주자 5개(3000~3400) → 교대 → 3번 주자 5개(5000~5400) → 완주
+  var h10 = relayRun(h5.team, [3000, 3100, 3200, 3300, 3400, 5000, 5100, 5200, 5300, 5400], ROPT);
+  eq('마지막 주자 완주', h10.finished, true);
+  eq('완주 시각', h10.team.finishedAt, 5400);
+  eq('완주 시 주자 3번', h10.team.runner, 3);
+  eq('완주 시 카운터 목표만큼', h10.team.currentHits, 5);
+  eq('완주 뒤 타격 무시', C.relayHit(h10.team, 6000, ROPT).counted, false);
+  eq('완주 뒤 사유', C.relayHit(h10.team, 6000, ROPT).reason, 'finished');
+
+  var prog = C.relayProgress({ runner: 2, currentHits: 3, switchUntil: 0, finishedAt: 0 }, { teamSize: 5, hitsPerRunner: 10 });
+  eq('진행: 팀 누적', prog.totalHits, 13);
+  eq('진행: 팀 전체 목표', prog.maxHits, 50);
+  eq('진행: 완료 주자', prog.doneRunners, 1);
+  eq('진행: 전체 %', prog.teamPercent, 26);
+  eq('진행: 현재 주자 %', prog.runnerPercent, 30);
+  var progF = C.relayProgress({ runner: 3, currentHits: 5, switchUntil: 0, finishedAt: 1234 }, { teamSize: 3, hitsPerRunner: 5 });
+  eq('완주 진행: 완료 주자 전원', progF.doneRunners, 3);
+  eq('완주 진행: 100%', progF.teamPercent, 100);
+
+  var rw1 = C.relayWinner({ finishedAt: 5000 }, { finishedAt: 0 });
+  eq('이어달리기 승자: 먼저 골인한 홍', rw1.winner, 'red');
+  eq('이어달리기 종료', rw1.done, true);
+  eq('이어달리기 승자: 청', C.relayWinner({ finishedAt: 9000 }, { finishedAt: 7000 }).winner, 'blue');
+  eq('이어달리기 둘 다 미완주', C.relayWinner({}, {}).done, false);
+  eq('이어달리기 결과 문구', C.describeRelay({ winner: 'red', teamSize: 5, elapsed: 12.34 }), '🔴 홍코너 승리! 5명 완주 · 12.34초');
+  eq('이어달리기 buildState 기본 인원', C.buildState({}).relayTeamSize, 5);
+  eq('이어달리기 buildState 기본 목표', C.buildState({}).relayHits, 10);
+  eq('이어달리기 buildState 보정', C.buildState({ relayTeamSize: 7, relayHits: 15 }).relayHits, 15);
+  eq('이어달리기 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
+  eq('이어달리기 phaseFromClock 진행', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 1500), 'running');
+
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
   results.forEach(function (r) {

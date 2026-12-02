@@ -114,8 +114,8 @@
   }
   .hero .roundcode b{font-size:clamp(17px,2.4vh,26px); letter-spacing:.18em; color:var(--gold)}
   .modes{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(10px,1.2vw,20px);
-    flex:0 0 auto; height:clamp(320px,56vh,600px); margin:clamp(6px,1.8vh,20px) 0 auto; min-height:0;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(10px,1.2vw,20px);
+    flex:0 0 auto; height:clamp(320px,55vh,600px); margin:clamp(6px,1.8vh,20px) 0 auto; min-height:0;
   }
   .mode-card{
     position:relative; display:flex; flex-direction:column; gap:clamp(8px,1.2vh,14px);
@@ -128,6 +128,7 @@
   .mode-card.speed{--tint:rgba(255,216,61,.18); --accent:var(--gold)}
   .mode-card.reaction{--tint:rgba(47,139,255,.20); --accent:var(--blue-2)}
   .mode-card.target{--tint:rgba(255,46,85,.20); --accent:var(--red-2)}
+  .mode-card.relay{--tint:rgba(53,224,138,.22); --accent:#5ef2a8}
   .mode-card:hover{transform:translateY(-3px); border-color:rgba(255,255,255,.3); box-shadow:0 18px 50px rgba(0,0,0,.45)}
   .mc-head{display:flex; align-items:center; gap:12px; position:relative}
   .mc-icon{font-size:clamp(26px,4vh,46px); filter:drop-shadow(0 0 16px var(--tint))}
@@ -217,6 +218,33 @@
   .side .tag{
     position:absolute; top:12px; font-size:clamp(9px,1.2vh,12px); letter-spacing:.2em;
     color:var(--c-soft); opacity:.75; font-weight:800
+  }
+
+  /* ---------- 팀 이어달리기: 주자 표시 · 진행 바 · 교대 안내 ---------- */
+  .relay-panel{display:none; flex-direction:column; gap:clamp(3px,.6vh,7px); width:min(88%,560px); margin:clamp(2px,.8vh,10px) 0 clamp(4px,1vh,12px)}
+  body.mode-relay .relay-panel{display:flex}
+  .rp-row{display:flex; align-items:baseline; justify-content:center; gap:8px; font-weight:900; font-size:clamp(13px,2.4vh,26px); color:#fff}
+  .rp-row .of{color:var(--c-soft); font-size:.78em; font-weight:800}
+  .rp-bar{height:clamp(7px,1.2vh,13px); border-radius:999px; background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 1px rgba(255,255,255,.09); overflow:hidden}
+  .rp-bar i{display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--c-soft),#fff); box-shadow:0 0 12px var(--c-glow); transition:width .16s ease-out}
+  .rp-bar.mini{height:clamp(4px,.8vh,8px); opacity:.95}
+  .rp-bar.mini i{background:var(--c-soft); box-shadow:none}
+  .rp-team{text-align:center; font-size:clamp(9px,1.4vh,14px); color:#c8d2ef; font-weight:700; margin-top:1px}
+  body.mode-relay .side .score{font-size:clamp(44px,16vh,164px); text-shadow:0 0 26px var(--c-glow)}
+  body.mode-relay .side .meta{margin-top:clamp(2px,.6vh,6px)}
+  .relay-callout{
+    position:absolute; left:50%; bottom:6%; z-index:3;
+    transform:translate(-50%,10px) scale(.9);
+    padding:clamp(10px,2vh,20px) clamp(12px,1.6vw,26px); border-radius:20px; text-align:center;
+    background:rgba(6,10,20,.9); border:2px solid var(--c-soft); color:#fff;
+    font-weight:900; font-size:clamp(15px,3.1vh,36px); line-height:1.22; white-space:pre-line;
+    opacity:0; pointer-events:none; box-shadow:0 0 60px var(--c-glow);
+  }
+  .relay-callout.show{opacity:1; transform:translate(-50%,0) scale(1); animation:calloutPop .34s ease-out}
+  @keyframes calloutPop{
+    0%{transform:translate(-50%,14px) scale(.62); opacity:0}
+    62%{transform:translate(-50%,-4px) scale(1.06); opacity:1}
+    100%{transform:translate(-50%,0) scale(1); opacity:1}
   }
 
   .center{
@@ -333,10 +361,18 @@
   .hidden{display:none !important}
 
   /* 반응형 */
+  @media (max-width:1560px){
+    .modes{height:clamp(300px,52vh,520px); gap:clamp(8px,1vw,14px)}
+    .mode-card{gap:clamp(6px,1vh,11px); padding:clamp(12px,1.5vh,20px); border-radius:22px}
+    .mv-big{font-size:clamp(32px,7.6vh,88px)}
+    .mc-head h2{font-size:clamp(15px,2.1vh,22px)}
+    .mc-body{font-size:clamp(10px,1.25vh,13px)}
+    .mc-body li{margin:2px 0}
+  }
   @media (max-width:1180px){
+    .modes{grid-template-columns:repeat(2,1fr); height:auto; gap:clamp(8px,1.2vw,16px)}
     .mode-card{padding:clamp(10px,1.4vh,16px); gap:8px; border-radius:20px}
     .mode-card .mc-visual{display:none}
-    .modes{height:clamp(300px,58vh,560px)}
     .mc-body{font-size:clamp(10px,1.2vh,12.5px)}
     .mc-body ul{padding-left:14px}
     .mc-go{padding:10px 12px; font-size:clamp(12px,1.6vh,15px)}
@@ -351,6 +387,12 @@
     .mode-card .mc-set{flex:1 1 100%}
     .mc-go{margin:0; flex:0 0 auto; padding:12px 20px}
     .mc-note{display:none}
+  }
+  @media (max-width:520px){
+    .modes{gap:10px}
+    .mode-card{padding:12px}
+    .mc-head h2{font-size:16px}
+    .mc-go{flex:1 1 100%}
   }
   @media (max-width:920px){
     .score-row{grid-template-columns:1fr 1fr; grid-template-areas:"red blue" "center center"; grid-template-rows:1fr auto}
@@ -402,7 +444,7 @@
   <div class="hero">
     <div>
       <h1>발차기 한 방에 <span>승부가 갈린다</span></h1>
-      <p><b>아래 3개 모드 중 하나를 눌러 바로 시작하세요.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
+      <p><b>아래 4개 모드 중 하나를 눌러 바로 시작하세요.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
     </div>
     <div class="roundcode">도장 코드 <b id="roomBig">0000</b> <span style="color:var(--dim)">· 미트 폰과 같은 코드</span></div>
   </div>
@@ -493,6 +535,39 @@
       <button class="mc-go" data-start="target">시작 ▶</button>
       <div class="mc-note">스피드 대결이 동점이면 이 모드로 이어서! (블라인드: 1.5초 뒤 시간 가림)</div>
     </div>
+
+    <div class="mode-card relay" data-mode="relay">
+      <div class="mc-head">
+        <span class="mc-icon">🏃</span>
+        <div><h2>팀 이어달리기</h2><p>한 줄로 서서 차례로 발차기!</p></div>
+      </div>
+      <div class="mc-body">
+        <ul>
+          <li>정한 개수를 채우면 다음 주자로 자동 교대</li>
+          <li>교대할 땐 1.5초 쉬어요 (미트 흔들림 방지)</li>
+          <li class="star">상대 팀보다 먼저 전원 완주하면 승리!</li>
+        </ul>
+      </div>
+      <div class="mc-visual">
+        <div class="mv-big">🏃</div>
+        <div class="mv-line" id="mvRelay">5명 × 10개</div>
+        <div class="mv-hint">차례대로 이어서 차기</div>
+      </div>
+      <div class="mc-set" data-set="relayTeamSize">
+        <button class="opt" data-v="3">3명</button>
+        <button class="opt" data-v="5">5명</button>
+        <button class="opt" data-v="7">7명</button>
+        <button class="opt" data-v="10">10명</button>
+      </div>
+      <div class="mc-set" data-set="relayHits">
+        <button class="opt" data-v="5">5개</button>
+        <button class="opt" data-v="10">10개</button>
+        <button class="opt" data-v="15">15개</button>
+        <button class="opt" data-v="20">20개</button>
+      </div>
+      <button class="mc-go" data-start="relay">시작 ▶</button>
+      <div class="mc-note">1인당 목표 발차기를 채우면 다음 주자에게 넘어갑니다</div>
+    </div>
   </div>
 
   <div class="home-foot">
@@ -507,8 +582,15 @@
     <section class="side red" id="sideRed">
       <span class="tag">RED CORNER</span>
       <div class="corner"><span class="led" id="ledRed"></span>홍코너</div>
+      <div class="relay-panel" id="relayPanelRed">
+        <div class="rp-row"><span id="relayRunnerRed">1번 주자</span><span class="of" id="relayOfRed">/ 5명</span></div>
+        <div class="rp-bar"><i id="relayBarRed"></i></div>
+        <div class="rp-team" id="relayTeamRed">팀 전체 0 / 50개 · 완료 0/5명</div>
+        <div class="rp-bar mini"><i id="relayTeamBarRed"></i></div>
+      </div>
       <div class="score" id="scoreRed">0</div>
       <div class="meta"><span id="metaRed" class="sub">대기 중</span></div>
+      <div class="relay-callout" id="calloutRed"></div>
       <div class="combo" id="comboRed"></div>
     </section>
 
@@ -524,8 +606,15 @@
     <section class="side blue" id="sideBlue">
       <span class="tag">BLUE CORNER</span>
       <div class="corner"><span class="led" id="ledBlue"></span>청코너</div>
+      <div class="relay-panel" id="relayPanelBlue">
+        <div class="rp-row"><span id="relayRunnerBlue">1번 주자</span><span class="of" id="relayOfBlue">/ 5명</span></div>
+        <div class="rp-bar"><i id="relayBarBlue"></i></div>
+        <div class="rp-team" id="relayTeamBlue">팀 전체 0 / 50개 · 완료 0/5명</div>
+        <div class="rp-bar mini"><i id="relayTeamBarBlue"></i></div>
+      </div>
       <div class="score" id="scoreBlue">0</div>
       <div class="meta"><span id="metaBlue" class="sub">대기 중</span></div>
+      <div class="relay-callout" id="calloutBlue"></div>
       <div class="combo" id="comboBlue"></div>
     </section>
   </div>
@@ -596,6 +685,7 @@
       <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요.</p>
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
+      <p style="color:#c8d2ef"><b>6. 팀 이어달리기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -661,6 +751,8 @@
         targetTime: App.settings.targetTime,
         blind: App.settings.blind,
         bestOf: App.settings.bestOf,
+        relayTeamSize: App.settings.relayTeamSize,
+        relayHits: App.settings.relayHits,
         sound: App.settings.sound,
         voice: App.settings.voice
       };
@@ -712,6 +804,8 @@
         if (s.targetTime) App.settings.targetTime = C.num(s.targetTime, 5);
         if (typeof s.blind === 'boolean') App.settings.blind = s.blind;
         if (s.bestOf) App.settings.bestOf = C.num(s.bestOf, 1);
+        if (s.relayTeamSize) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
+        if (s.relayHits) App.settings.relayHits = C.sanitizeRelayHits(s.relayHits);
         App.settingsLoaded = true;
         syncSettingsUI();
       }
@@ -742,10 +836,17 @@
     $$('[data-set="bestOf"] .opt').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.bestOf));
     });
+    $$('[data-set="relayTeamSize"] .opt').forEach(function (b) {
+      b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.relayTeamSize));
+    });
+    $$('[data-set="relayHits"] .opt').forEach(function (b) {
+      b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.relayHits));
+    });
     var blind = $('#blindOpt');
     if (blind) blind.classList.toggle('on', !!s.blind);
     setText($('#mvSpeed'), C.num(s.speedDuration) + '초');
     setText($('#mvTarget'), C.fixed2(s.targetTime) + '초');
+    setText($('#mvRelay'), C.num(s.relayTeamSize) + '명 × ' + C.num(s.relayHits) + '개');
     setText($('#roomText'), s.roomCode);
     setText($('#roomBig'), s.roomCode);
     var sb = $('#soundBtn');
@@ -771,6 +872,15 @@
         html += '<button class="opt' + (C.num(App.settings.targetTime) === d ? ' on' : '') + '" data-quick="targetTime" data-v="' + d + '">' + d.toFixed(2) + '초</button>';
       });
       html += '<button class="opt' + (App.settings.blind ? ' on' : '') + '" data-quick="blind" data-v="1">🙈 블라인드</button>';
+    } else if (mode === 'relay') {
+      html += '<span class="ctl-label">인원</span>';
+      C.RELAY_TEAM_SIZES.forEach(function (n) {
+        html += '<button class="opt' + (C.num(App.settings.relayTeamSize) === n ? ' on' : '') + '" data-quick="relayTeamSize" data-v="' + n + '">' + n + '명</button>';
+      });
+      html += '<span class="ctl-label" style="margin-left:10px">1인당</span>';
+      C.RELAY_HITS_PER_RUNNER.forEach(function (n) {
+        html += '<button class="opt' + (C.num(App.settings.relayHits) === n ? ' on' : '') + '" data-quick="relayHits" data-v="' + n + '">' + n + '개</button>';
+      });
     } else {
       html += '<span class="ctl-label">경기</span>';
       [[1, '단판'], [3, '3판'], [5, '5판']].forEach(function (p) {
@@ -784,6 +894,7 @@
   function showHome() {
     document.body.classList.add('view-home');
     document.body.classList.remove('view-arena');
+    document.body.classList.remove('mode-relay');
     App.run = null;
     $('#resultBar').classList.remove('show');
     renderConn();
@@ -862,7 +973,10 @@
       phase: C.PHASE.IDLE,
       flags: {},
       tiebreaker: !!opts.tiebreaker,
-      lastRedHits: 0, lastBlueHits: 0
+      lastRedHits: 0, lastBlueHits: 0,
+      relay: null, relayTeamSize: C.sanitizeRelayTeamSize(s.relayTeamSize),
+      relayHits: C.sanitizeRelayHits(s.relayHits), relayCooldown: C.RELAY_COOLDOWN_MS,
+      lastHitT: { red: 0, blue: 0 }, winner: null, finishedAt: 0
     };
     App.run = run;
     App.local.hits = { red: {}, blue: {} };
@@ -878,6 +992,17 @@
       run.startAt = t0 + 900;
       run.signalAt = run.startAt + C.pickSignalDelay();
       run.phase = C.PHASE.WAITING;
+    } else if (mode === 'relay') {
+      run.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
+      run.relayHits = C.sanitizeRelayHits(s.relayHits);
+      run.relay = {
+        red: C.createRelayTeam(run.relayTeamSize, run.relayHits),
+        blue: C.createRelayTeam(run.relayTeamSize, run.relayHits)
+      };
+      run.startAt = t0 + 3000;
+      run.endsAt = 0;
+      run.phase = C.PHASE.COUNTDOWN;
+      run.lastHitT = { red: run.startAt, blue: run.startAt };
     } else {
       run.startAt = t0 + 3000;
       run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
@@ -885,6 +1010,7 @@
     }
 
     showArena();
+    document.body.classList.toggle('mode-relay', mode === 'relay');
     setText($('#cMode'), C.modeLabel(mode));
     pushState();
     renderQuickSet();
@@ -896,6 +1022,9 @@
     if (mode === 'target') {
       Sfx.whistleStart();
       Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
+    } else if (mode === 'relay') {
+      Sfx.whistleStart();
+      Sfx.speak(run.relayTeamSize + '명 이어달리기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
     } else if (mode === 'speed') {
       Sfx.whistleStart();
       Sfx.speak('준비!', { rate: 1.05 });
@@ -922,8 +1051,15 @@
       signalAt: run.signalAt,
       matchId: run.matchId,
       tiebreaker: !!run.tiebreaker,
+      relayTeamSize: C.sanitizeRelayTeamSize(run.relayTeamSize),
+      relayHits: C.sanitizeRelayHits(run.relayHits),
       updatedAt: now()
     };
+    if (run.mode === 'relay' && run.relay) {
+      var ro = { teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits };
+      state.relayRed = C.relayProgress(run.relay.red, ro);
+      state.relayBlue = C.relayProgress(run.relay.blue, ro);
+    }
     var u = { state: state, trigger: { cmd: 'start', at: now(), seq: ++App.seq } };
     if (App.run.round === 1 && !App.run._cleared) {
       u['red/hits'] = null; u['blue/hits'] = null;
@@ -938,7 +1074,7 @@
   function resetPanels() {
     $('#resultBar').classList.remove('show');
     var run = App.run;
-    if (run && run.mode !== 'speed') {
+    if (run && (run.mode === 'reaction' || run.mode === 'target')) {
       setText($('#scoreRed'), '—'); setText($('#scoreBlue'), '—');
       $('#scoreRed').classList.add('small'); $('#scoreBlue').classList.add('small');
       setText($('#metaRed'), '기록 대기'); setText($('#metaBlue'), '기록 대기');
@@ -948,6 +1084,15 @@
       $('#scoreRed').classList.remove('small'); $('#scoreBlue').classList.remove('small');
       setText($('#metaRed'), '대기 중'); setText($('#metaBlue'), '대기 중');
     }
+    ['red', 'blue'].forEach(function (team) {
+      var sfx = team === 'red' ? 'Red' : 'Blue';
+      var bar = $('#relayBar' + sfx);
+      if (bar) bar.style.width = '0%';
+      var tbar = $('#relayTeamBar' + sfx);
+      if (tbar) tbar.style.width = '0%';
+      setRelayCallout($('#callout' + sfx), '', false);
+    });
+    if (run && run.mode === 'relay') renderRelay(now());
     setText($('#cDiff'), '');
     $('#cMain').classList.remove('warn');
     if (App.run) { App.run.lastRedHits = 0; App.run.lastBlueHits = 0; }
@@ -1038,6 +1183,35 @@
       }
       setText($('#metaRed'), roundMeta('red'));
       setText($('#metaBlue'), roundMeta('blue'));
+    } else if (run.mode === 'relay') {
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        remain = run.startAt - t;
+        var nr = Math.ceil(remain / 1000);
+        setText($('#cMain'), Math.max(0, nr));
+        setText($('#cUnit'), '초 뒤 시작');
+        setText($('#cStatus'), '🏃 이어달리기 준비!');
+        if (nr > 0 && nr <= 3 && !run.flags['beep' + nr]) {
+          Sfx.countdown(nr);
+          Sfx.speak(String(nr), { interrupt: true, rate: 1.15 });
+          run.flags['beep' + nr] = 1;
+        }
+        if (remain <= 0) {
+          run.phase = C.PHASE.RUNNING;
+          pushState();
+          Sfx.go();
+          Sfx.speak('시작!', { interrupt: true, rate: 1.15 });
+          Effects.flash();
+        }
+        renderRelay(t);
+      } else if (run.phase === C.PHASE.RUNNING) {
+        consumeRelayHits(t);
+        if (App.run === run && run.phase === C.PHASE.RUNNING) {
+          setText($('#cMain'), C.formatSeconds((t - run.startAt) / 1000));
+          setText($('#cUnit'), '초 경과');
+          setText($('#cStatus'), '🏃 먼저 전원 완주하는 팀 승리!');
+          renderRelay(t);
+        }
+      }
     } else {
       // target
       if (run.phase === C.PHASE.COUNTDOWN) {
@@ -1096,7 +1270,7 @@
   /* 목표 시간 / 반응속도 모드: 점수판 자리에 기록과 오차를 보여 줍니다. */
   function updateTeamPanels() {
     var run = App.run;
-    if (!run || run.mode === 'speed') return;
+    if (!run || run.mode === 'speed' || run.mode === 'relay') return;
     ['red', 'blue'].forEach(function (team) {
       var scoreEl = team === 'red' ? $('#scoreRed') : $('#scoreBlue');
       var metaEl = team === 'red' ? $('#metaRed') : $('#metaBlue');
@@ -1115,6 +1289,134 @@
       }
     });
   }
+  /* ---------------- 팀 이어달리기 ---------------- */
+  function relayOpts(run) {
+    return { teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits, cooldownMs: run.relayCooldown };
+  }
+  function sideSuffix(team) { return team === 'red' ? 'Red' : 'Blue'; }
+  function setRelayCallout(el, html, show) {
+    if (!el) return;
+    if (el._html !== html) {
+      el._html = html;
+      el.innerHTML = html;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      if (show) el.classList.add('show');
+    } else {
+      el.classList.toggle('show', !!show);
+    }
+  }
+  function renderRelay(t) {
+    var run = App.run;
+    if (!run || run.mode !== 'relay' || !run.relay) return;
+    var opts = relayOpts(run);
+    var parts = [];
+    ['red', 'blue'].forEach(function (team) {
+      var sfx = sideSuffix(team);
+      var pr = C.relayProgress(run.relay[team], opts);
+      var switching = t < pr.switchUntil;
+      setText($('#relayRunner' + sfx), pr.runner + '번 주자');
+      setText($('#relayOf' + sfx), '/ ' + pr.teamSize + '명');
+      setText($('#score' + sfx), pr.currentHits);
+      var bar = $('#relayBar' + sfx);
+      if (bar) bar.style.width = pr.runnerPercent + '%';
+      var tbar = $('#relayTeamBar' + sfx);
+      if (tbar) tbar.style.width = pr.teamPercent + '%';
+      setText($('#relayTeam' + sfx), '팀 전체 ' + pr.totalHits + ' / ' + pr.maxHits + '개 · 완료 ' + pr.doneRunners + '/' + pr.teamSize + '명');
+      if (pr.finished) setText($('#meta' + sfx), '🎉 완주!');
+      else if (switching) setText($('#meta' + sfx), '교대 중 · 다음 ' + pr.runner + '번 주자');
+      else setText($('#meta' + sfx), pr.currentHits + ' / ' + pr.hitsPerRunner + '개');
+      var html = '';
+      if (pr.finished) html = '🎉 골인!\n' + pr.teamSize + '명 완주!';
+      else if (switching) html = '🎉 ' + (pr.runner - 1) + '번 완료!\n다음 주자!';
+      setRelayCallout($('#callout' + sfx), html, !!html);
+      parts.push((team === 'red' ? '🔴' : '🔵') + ' 완료 ' + pr.doneRunners + '/' + pr.teamSize + '명');
+    });
+    var extra = $('#cExtra');
+    if (extra) setText(extra, parts.join(' · '));
+  }
+  /* 센서/키보드 타격을 시간 순서대로 하나씩 소화합니다. */
+  function consumeRelayHits(t) {
+    var run = App.run;
+    if (!run || run.mode !== 'relay' || !run.relay) return;
+    ['red', 'blue'].forEach(function (team) {
+      if (App.run !== run || run.phase !== C.PHASE.RUNNING) return;
+      var raw = teamHits(team);
+      var ts = [];
+      Object.keys(raw).forEach(function (k) {
+        var v = raw[k];
+        var ht = C.num(v && v.t, NaN);
+        if (isFinite(ht)) ts.push(ht);
+      });
+      ts.sort(function (a, b) { return a - b; });
+      var last = C.num(run.lastHitT[team], run.startAt);
+      for (var i = 0; i < ts.length; i++) {
+        var hitAt = ts[i];
+        if (hitAt <= last) continue;
+        if (hitAt > t + 1000) continue;
+        run.lastHitT[team] = hitAt;
+        if (hitAt < run.startAt) continue;
+        applyRelayHit(team, hitAt);
+        if (App.run !== run || run.phase !== C.PHASE.RUNNING) return;
+      }
+    });
+  }
+  function applyRelayHit(team, hitAt) {
+    var run = App.run;
+    var res = C.relayHit(run.relay[team], hitAt, relayOpts(run));
+    run.relay[team] = res.team;
+    if (!res.counted) {
+      if (res.reason === 'cooldown') Sfx.softHit();
+      return;
+    }
+    var sfx = sideSuffix(team);
+    var scoreEl = $('#score' + sfx);
+    if (scoreEl) {
+      scoreEl.classList.remove('pop');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('pop');
+    }
+    var side = $('#side' + sfx);
+    if (side) {
+      side.classList.add('hit');
+      setTimeout(function () { side.classList.remove('hit'); }, 170);
+    }
+    Effects.burst(team, 1);
+    Sfx.hit(1);
+    if (res.runnerDone) {
+      Sfx.runnerDone();
+      Sfx.speak(res.runnerFinished + '번 완료! 다음 주자!', { rate: 1.1 });
+      pushState();
+    }
+    if (res.finished) finishRelay(team, hitAt);
+  }
+  function finishRelay(team, hitAt) {
+    var run = App.run;
+    if (!run || run.flags.done) return;
+    run.flags.done = true;
+    run.phase = C.PHASE.ENDED;
+    run.finishedAt = hitAt;
+    run.winner = team;
+    var opts = relayOpts(run);
+    var pr = C.relayProgress(run.relay.red, opts);
+    var pb = C.relayProgress(run.relay.blue, opts);
+    var elapsed = Math.max(0, (hitAt - run.startAt) / 1000);
+    var result = {
+      mode: 'relay', winner: team, tie: false,
+      elapsed: C.round2(elapsed),
+      teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits,
+      redDone: pr.doneRunners, blueDone: pb.doneRunners,
+      redTotal: pr.totalHits, blueTotal: pb.totalHits,
+      redFinished: pr.finished, blueFinished: pb.finished,
+      at: now(), matchId: run.matchId
+    };
+    Sfx.whistleEnd();
+    renderRelay(hitAt);
+    writeResult(result);
+    showResult(result);
+    pushState();
+  }
+
   function updateScore(team, value, startAt, endAt) {
     if (!App.run) return;
     var el = team === 'red' ? $('#scoreRed') : $('#scoreBlue');
@@ -1333,6 +1635,9 @@
     } else if (result.mode === 'reaction') {
       u['red/reactionTime'] = (result.redTime === null || result.redTime === undefined) ? null : result.redTime;
       u['blue/reactionTime'] = (result.blueTime === null || result.blueTime === undefined) ? null : result.blueTime;
+    } else if (result.mode === 'relay') {
+      u['red/relayDone'] = C.num(result.redDone);
+      u['blue/relayDone'] = C.num(result.blueDone);
     }
     try { App.roomRef.update(u); } catch (e) {}
   }
@@ -1369,6 +1674,12 @@
       setText($('#cMain'), tie || winDiff === null ? '=' : C.fixed2(winDiff));
       setText($('#cUnit'), tie ? '또 동점' : (winDiff === null ? '' : '초 오차'));
       setText($('#cStatus'), line);
+    } else if (result.mode === 'relay') {
+      setText($('#rbTitle'), C.winnerText(result.winner));
+      setText($('#rbSub'), result.teamSize + '명 × ' + result.hitsPerRunner + '개 · 완주 기록 ' + C.fixed2(result.elapsed) + '초 · 🔴 완료 ' + C.num(result.redDone) + '/' + result.teamSize + '명 · 🔵 완료 ' + C.num(result.blueDone) + '/' + result.teamSize + '명');
+      setText($('#cMain'), C.fixed2(result.elapsed));
+      setText($('#cUnit'), '초 완주 기록');
+      setText($('#cStatus'), '경기 종료');
     } else {
       setText($('#rbTitle'), result.tie ? '⚡ 다시!' : C.winnerText(result.winner));
       setText($('#rbSub'), '라운드 ' + C.num(result.round) + ' · 🔴 ' + C.num(result.seriesRed) + ' : ' + C.num(result.seriesBlue) + ' 🔵');
@@ -1439,6 +1750,17 @@
       App.run.lastBlueHits = 0;
       if (App.run.mode === 'speed') { App.run.startAt = now(); App.run.endsAt = now() + App.run.duration * 1000; }
       else if (App.run.mode === 'target') { App.run.startAt = now(); App.run.endsAt = now() + (App.run.targetTime + 3) * 1000; }
+      else if (App.run.mode === 'relay') {
+        App.run.startAt = now();
+        App.run.endsAt = 0;
+        App.run.finishedAt = 0;
+        App.run.winner = null;
+        App.run.relay = {
+          red: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits),
+          blue: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits)
+        };
+        App.run.lastHitT = { red: App.run.startAt, blue: App.run.startAt };
+      }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
       pushState();
@@ -1475,6 +1797,11 @@
       if (App.db) App.roomRef.child(team + '/reaction').set(rec);
       else App.local.reaction[team] = rec;
       Sfx.hit(1);
+    } else if (run.mode === 'relay') {
+      if (run.phase !== C.PHASE.RUNNING) return;
+      // 소리와 이펙트는 진행 처리(consumeRelayHits)에서 한 번만 냅니다.
+      if (App.db) App.roomRef.child(team + '/hits').push({ t: t });
+      else App.local.hits[team]['l' + (++App.seq)] = { t: t };
     } else if (run.mode === 'target') {
       if (run.phase !== C.PHASE.RUNNING) return;
       if (teamTarget(team)) return;
@@ -1641,6 +1968,8 @@
         if (key === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
         if (key === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
         if (key === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
+        if (key === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
+        if (key === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
         syncSettingsUI(); saveSettings();
       });
     });
@@ -1665,6 +1994,8 @@
       if (k === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
       if (k === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
       if (k === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
+      if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
+      if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
       if (k === 'blind') App.settings.blind = !App.settings.blind;
       syncSettingsUI(); saveSettings();
     });

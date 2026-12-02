@@ -30,6 +30,7 @@ WS = os.path.dirname(ROOT)
 PORT = 8811
 BASE = f"http://127.0.0.1:{PORT}"
 ROOM = "9999"
+ROOM2 = "9998"
 DB = "https://chaoreum-default-rtdb.asia-southeast1.firebasedatabase.app"
 SHOTS = os.path.join(WS, "downloads")
 os.makedirs(SHOTS, exist_ok=True)
@@ -70,8 +71,21 @@ def db_get(path):
         return json.loads(r.read().decode() or "null")
 
 
+def db_get2(path):
+    with urllib.request.urlopen(f"{DB}/dojangs/kick_battle_{ROOM2}/{path}.json", timeout=15) as r:
+        return json.loads(r.read().decode() or "null")
+
+
 def db_delete():
     req = urllib.request.Request(f"{DB}/dojangs/kick_battle_{ROOM}.json", method="DELETE")
+    try:
+        urllib.request.urlopen(req, timeout=15).read()
+    except Exception as e:
+        print("  (정리 실패)", e)
+
+
+def db_delete2():
+    req = urllib.request.Request(f"{DB}/dojangs/kick_battle_{ROOM2}.json", method="DELETE")
     try:
         urllib.request.urlopen(req, timeout=15).read()
     except Exception as e:
@@ -99,7 +113,7 @@ OVERFLOW_JS = """
 
 def collect_errors(page, bucket):
     page.on("pageerror", lambda e: bucket.append("pageerror: " + str(e) + " | " + (getattr(e, "stack", "") or "")[:400]))
-    page.on("console", lambda m: bucket.append("console: " + m.text) if (m.type == "error" and "ERR_FAILED" not in m.text) else None)
+    page.on("console", lambda m: bucket.append("console: " + m.text) if (m.type == "error" and "ERR_FAILED" not in m.text and "Permissions policy violation" not in m.text) else None)
 
 
 def wait_phase(page, expr, timeout=15):
@@ -160,6 +174,15 @@ def main():
             page = ctx.new_page()
             errs = []
             collect_errors(page, errs)
+            # 메인(모드 선택) 화면도 같은 폰에서 가로 넘침이 없어야 합니다.
+            page.goto(f"{BASE}/smart-kicker/index.html?room={ROOM}", wait_until="load")
+            page.wait_for_timeout(1000)
+            homes = page.evaluate(OVERFLOW_JS)
+            check(f"전광판 홈 {w}x{h} 가로 넘침 없음", len(homes["bad"]) == 0 and homes["scrollW"] <= w + 1,
+                  json.dumps(homes, ensure_ascii=False))
+            check(f"홈 {w}x{h} 모드 카드 4개", page.evaluate("() => document.querySelectorAll('.mode-card').length") == 4)
+            if (w, h) == (390, 844):
+                page.screenshot(path=os.path.join(SHOTS, "smart-kicker-home-390.png"), full_page=True)
             page.goto(f"{BASE}/smart-kicker/sensor.html?team=red&room={ROOM}", wait_until="load")
             page.wait_for_timeout(900)
             # 설정 시트
@@ -208,7 +231,7 @@ def main():
 
         # --- 연타 배틀 (10초) : 5:5 동점 만들기
         titles = tv.evaluate("() => [...document.querySelectorAll('.mode-card h2')].map(e => e.textContent)")
-        check("메인 화면에 3개 모드 카드", titles == ["스피드 발차기 대결", "반응속도 대결", "타임어택 시간 맞추기"], str(titles))
+        check("메인 화면에 4개 모드 카드", titles == ["스피드 발차기 대결", "반응속도 대결", "타임어택 시간 맞추기", "팀 이어달리기"], str(titles))
         tv.click('[data-set="duration"] .opt[data-v="10"]')
         tv.click('[data-start="speed"]')
         check("연타 경기 시작 → 카운트다운", wait_phase(tv, "SK.App.run && SK.App.run.phase==='countdown'", 6))
@@ -385,9 +408,144 @@ def main():
         page3.screenshot(path=os.path.join(SHOTS, "smart-kicker-tv-home.png"))
         ctx3.close()
 
+        # ---------------------------------------------------------------- 팀 이어달리기
+        section("5. 🏃 팀 이어달리기 (도장코드 9998)")
+        db_delete2()
+        rctx = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1)
+        rtv = rctx.new_page()
+        rerrs = []
+        collect_errors(rtv, rerrs)
+        rtv.goto(f"{BASE}/smart-kicker/index.html?room={ROOM2}", wait_until="load")
+        rtv.wait_for_timeout(2400)
+
+        rcards = rtv.evaluate("() => [...document.querySelectorAll('.mode-card h2')].map(e => e.textContent)")
+        check("메인에 4번째 카드 '팀 이어달리기'", rcards == ["스피드 발차기 대결", "반응속도 대결", "타임어택 시간 맞추기", "팀 이어달리기"], str(rcards))
+        rhome = rtv.evaluate(OVERFLOW_JS)
+        check("1280x720 메인 4카드 가로 넘침 없음", len(rhome["bad"]) == 0 and rhome["scrollW"] <= 1280 + 1, json.dumps(rhome, ensure_ascii=False))
+        check("1280x720 메인 카드 잘림 없음",
+              rtv.evaluate("() => [...document.querySelectorAll('.mode-card')].every(c => c.scrollHeight <= c.clientHeight + 1)"))
+        check("이어달리기 카드 옵션(인원/목표) 있음",
+              rtv.evaluate("() => !!document.querySelector('[data-set=relayTeamSize]') && !!document.querySelector('[data-set=relayHits]')"))
+        rtv.screenshot(path=os.path.join(SHOTS, "smart-kicker-relay-home.png"))
+
+        rsctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                    is_mobile=True, has_touch=True,
+                                    user_agent="Mozilla/5.0 (Linux; Android 13; SM-A135N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36")
+        rred = rsctx.new_page()
+        rblue = rsctx.new_page()
+        rserrs = []
+        collect_errors(rred, rserrs)
+        collect_errors(rblue, rserrs)
+        rred.goto(f"{BASE}/smart-kicker/sensor.html?team=red&room={ROOM2}", wait_until="load")
+        rblue.goto(f"{BASE}/smart-kicker/sensor.html?team=blue&room={ROOM2}", wait_until="load")
+        rred.wait_for_timeout(800)
+        rblue.wait_for_timeout(800)
+        rred.click("#goBtn")
+        rblue.click("#goBtn")
+        rblue.wait_for_timeout(2200)
+        check("이어달리기 센서 홍 연결", bool(db_get2("red/connected")), str(db_get2("red")))
+        check("이어달리기 센서 청 연결", bool(db_get2("blue/connected")), str(db_get2("blue")))
+
+        rtv.click('[data-set="relayTeamSize"] .opt[data-v="3"]')
+        rtv.click('[data-set="relayHits"] .opt[data-v="5"]')
+        rtv.click('[data-start="relay"]')
+        check("이어달리기 시작 → 카운트다운", wait_phase(rtv, "SK.App.run && SK.App.run.mode==='relay' && SK.App.run.phase==='countdown'", 6))
+        check("설정값 반영(3명 × 5개)", rtv.evaluate("() => [SK.App.run.relayTeamSize, SK.App.run.relayHits]") == [3, 5],
+              str(rtv.evaluate("() => [SK.App.run.relayTeamSize, SK.App.run.relayHits]")))
+        check("이어달리기 진행", wait_phase(rtv, "SK.App.run && SK.App.run.phase==='running'", 9))
+        check("센서도 이어달리기 상태", wait_phase(rred, "SKSensor.phase()==='relay'", 6), rred.evaluate("() => SKSensor.phase()"))
+        check("진행 바·주자 표시", rtv.inner_text("#relayRunnerRed").strip() == "1번 주자" and rtv.inner_text("#relayOfRed").strip() == "/ 3명",
+              rtv.inner_text("#relayRunnerRed") + " " + rtv.inner_text("#relayOfRed"))
+
+        # 양 팀이 함께 차는 중간 장면 (청 2개 · 홍 4개)
+        for i in range(2):
+            rblue.evaluate("() => SKSensor.hit()")
+            rtv.wait_for_timeout(200)
+        for i in range(4):
+            rred.evaluate("() => SKSensor.hit()")
+            rtv.wait_for_timeout(200)
+        rtv.wait_for_timeout(500)
+        check("홍 4개 표시", rtv.inner_text("#scoreRed").strip() == "4", rtv.inner_text("#scoreRed"))
+        check("청 2개 표시(동시 대결)", rtv.inner_text("#scoreBlue").strip() == "2", rtv.inner_text("#scoreBlue"))
+        check("팀 전체 진행 표시", "4 / 15개" in rtv.inner_text("#relayTeamRed"), rtv.inner_text("#relayTeamRed"))
+        rtv.screenshot(path=os.path.join(SHOTS, "smart-kicker-relay-play.png"))
+
+        # 5개째 → 주자 교대
+        rred.evaluate("() => SKSensor.hit()")
+        rtv.wait_for_timeout(700)
+        rstate = rtv.evaluate("() => SK.App.run.relay.red")
+        check("5개 채우면 다음 주자로(카운터 0)", rstate["runner"] == 2 and rstate["currentHits"] == 0, str(rstate))
+        check("주자 표시 2번으로", rtv.inner_text("#relayRunnerRed").strip() == "2번 주자", rtv.inner_text("#relayRunnerRed"))
+        check("교대 안내 문구 표시", "1번 완료" in rtv.inner_text("#calloutRed") and "다음 주자" in rtv.inner_text("#calloutRed"),
+              repr(rtv.inner_text("#calloutRed")))
+        left = rtv.evaluate("() => Math.round((SK.App.run.relay.red.switchUntil - SK.now()))")
+        check("교대 대기 1.5초 이내", 300 <= left <= 1800, str(left))
+        rtv.screenshot(path=os.path.join(SHOTS, "smart-kicker-relay-handoff.png"))
+
+        # 교대 중 타격은 점수에 들어가지 않아야 함
+        before_cd = rtv.evaluate("() => SK.App.run.relay.red.currentHits")
+        rred.evaluate("() => SKSensor.hit()")
+        rtv.wait_for_timeout(450)
+        check("교대 1.5초 동안 타격 무시", rtv.evaluate("() => SK.App.run.relay.red.currentHits") == before_cd and before_cd == 0,
+              str(rtv.evaluate("() => SK.App.run.relay.red.currentHits")))
+
+        # 2번 주자 5개 → 3번 주자 5개 → 홍코너 완주
+        rtv.wait_for_timeout(1300)
+        for i in range(5):
+            rred.evaluate("() => SKSensor.hit()")
+            rtv.wait_for_timeout(200)
+        rtv.wait_for_timeout(600)
+        check("2번 주자 완료 → 3번 주자", rtv.evaluate("() => SK.App.run.relay.red.runner") == 3,
+              str(rtv.evaluate("() => SK.App.run.relay.red")))
+        rtv.wait_for_timeout(1700)
+        for i in range(5):
+            rred.evaluate("() => SKSensor.hit()")
+            rtv.wait_for_timeout(200)
+        check("마지막 주자 완주 → 경기 종료", wait_phase(rtv, "SK.App.run && SK.App.run.phase==='ended'", 10))
+        rtv.wait_for_timeout(900)
+        rres = db_get2("result") or {}
+        check("이어달리기 결과 저장", rres.get("mode") == "relay" and rres.get("winner") == "red", json.dumps(rres, ensure_ascii=False))
+        check("완주 기록(초) 기록됨", float(rres.get("elapsed") or 0) > 3, str(rres.get("elapsed")))
+        check("완료 주자 3/3 저장", rres.get("redDone") == 3, str(rres.get("redDone")))
+        check("승리 배너", "홍코너 승리" in rtv.inner_text("#rbTitle"), rtv.inner_text("#rbTitle"))
+        check("결과 요약에 인원·목표·기록", ("3명 × 5개" in rtv.inner_text("#rbSub")) and ("완주 기록" in rtv.inner_text("#rbSub")),
+              rtv.inner_text("#rbSub"))
+        check("다시 하기 · 메인 버튼", rtv.is_visible("#rbAgain") and rtv.is_visible("#rbHome") and "메인" in rtv.inner_text("#rbHome"))
+        check("완주 표시(골인)", "골인" in rtv.inner_text("#calloutRed") or "완주" in rtv.inner_text("#metaRed"),
+              repr(rtv.inner_text("#calloutRed")))
+        rtv.screenshot(path=os.path.join(SHOTS, "smart-kicker-relay-result.png"))
+        check("1280x720 결과 화면 가로 넘침 없음", len(rtv.evaluate(OVERFLOW_JS)["bad"]) == 0)
+
+        # 다시 하기 → 주자·점수 초기화
+        rtv.click("#rbAgain")
+        rtv.wait_for_timeout(700)
+        rreset = rtv.evaluate("() => { const r = SK.App.run; return r && r.mode === 'relay' ? [r.relay.red.runner, r.relay.red.currentHits, r.relay.blue.currentHits] : null; }")
+        check("다시 하기 → 1번 주자 · 0개로 초기화", rreset == [1, 0, 0], str(rreset))
+
+        # 퀵바에서 인원/목표 바꾸기
+        rtv.click('[data-quick="relayTeamSize"][data-v="7"]')
+        rtv.click('[data-quick="relayHits"][data-v="15"]')
+        rtv.wait_for_timeout(300)
+        check("퀵바 설정 변경", rtv.evaluate("() => [SK.App.settings.relayTeamSize, SK.App.settings.relayHits]") == [7, 15],
+              str(rtv.evaluate("() => [SK.App.settings.relayTeamSize, SK.App.settings.relayHits]")))
+        check("퀵바 설정이 화면에 표시", "7명" in rtv.inner_text("#relayOfRed") or rtv.is_visible('[data-quick="relayTeamSize"].on'),
+              rtv.inner_text("#relayOfRed"))
+
+        # 메인으로 복귀하면 이어달리기 화면 요소가 사라져야 함
+        rtv.click("#topHome")
+        rtv.wait_for_timeout(600)
+        check("메인 복귀 시 이어달리기 화면 숨김",
+              rtv.evaluate("() => document.body.classList.contains('view-home') && !document.body.classList.contains('mode-relay')"))
+        check("이어달리기 JS 오류 없음", len(rerrs) == 0, "; ".join(rerrs[:4]))
+        check("이어달리기 센서 JS 오류 없음", len(rserrs) == 0, "; ".join(rserrs[:3]))
+        db_delete2()
+        rsctx.close()
+        rctx.close()
+
         browser.close()
 
     db_delete()
+    db_delete2()
 
     section("결과 요약")
     total = len(results)

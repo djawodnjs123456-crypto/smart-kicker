@@ -292,6 +292,17 @@
       tone({ type: 'triangle', freq: 880, dur: 0.2, gain: 0.24, delay: 0.3 });
       tone({ type: 'triangle', freq: 1174, dur: 0.3, gain: 0.26, delay: 0.45 });
     },
+    /* 주자 완주 → 다음 주자 교대 (밝게 올라가는 종소리) */
+    runnerDone: function () {
+      if (!enabled) return;
+      var notes = [880, 1108.73, 1318.51, 1760];
+      for (var i = 0; i < notes.length; i++) {
+        tone({ type: 'triangle', freq: notes[i], dur: 0.16, gain: 0.24, delay: i * 0.075 });
+        tone({ type: 'sine', freq: notes[i] * 2, dur: 0.1, gain: 0.07, delay: i * 0.075 });
+      }
+      tone({ type: 'triangle', freq: 1760, dur: 0.32, gain: 0.22, delay: 0.3 });
+      noise({ freq: 6000, dur: 0.24, gain: 0.045, filter: 'highpass', delay: 0.3 });
+    },
     tick: function () {
       if (!enabled) return;
       tone({ type: 'square', freq: 1600, dur: 0.03, gain: 0.09 });

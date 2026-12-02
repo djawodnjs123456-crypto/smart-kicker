@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target' };
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay' };
   var PHASE = {
     IDLE: 'idle',
     COUNTDOWN: 'countdown',
@@ -18,16 +18,21 @@
     RUNNING: 'running',
     ENDED: 'ended'
   };
-  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET];
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY];
 
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   var TARGET_TIMES = [3, 5, 7, 10];
   var BEST_OF = [1, 3, 5];
+  /* 팀 이어달리기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간 */
+  var RELAY_TEAM_SIZES = [3, 5, 7, 10];
+  var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
+  var RELAY_COOLDOWN_MS = 1500;
 
   var MODE_LABEL = {
     speed: '⚡ 스피드 발차기 대결',
     reaction: '🎯 반응속도 대결',
-    target: '⏱️ 타임어택'
+    target: '⏱️ 타임어택',
+    relay: '🏃 팀 이어달리기'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
 
@@ -37,6 +42,8 @@
     targetTime: 5,
     blind: true,
     bestOf: 1,
+    relayTeamSize: 5,
+    relayHits: 10,
     sound: true,
     voice: true,
     testMode: true
@@ -206,6 +213,130 @@
     return who + ' 라운드 승리! ' + fixed2(t) + '초';
   }
 
+  /* ---------- 팀 이어달리기 ----------
+   * 한 팀의 상태: runner(1..teamSize) · currentHits(0..hitsPerRunner)
+   *   switchUntil: 주자가 끝나고 다음 주자가 들어올 때까지의 대기(미트 흔들림 오인 방지)
+   *   finishedAt : 마지막 주자가 완주한 시각(경기 종료)
+   * 규칙 계산만 하고, 시간·소리·화면은 부르는 쪽(index.html)이 맡습니다.
+   */
+  function pickAllowed(list, v, dflt) {
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    if (!isFinite(n)) return dflt;
+    n = Math.floor(n);
+    if (list.indexOf(n) >= 0) return n;
+    var best = dflt, bestD = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var d = Math.abs(list[i] - n);
+      if (d < bestD) { bestD = d; best = list[i]; }
+    }
+    return best;
+  }
+  function sanitizeRelayTeamSize(v) { return pickAllowed(RELAY_TEAM_SIZES, v, DEFAULTS.relayTeamSize); }
+  function sanitizeRelayHits(v) { return pickAllowed(RELAY_HITS_PER_RUNNER, v, DEFAULTS.relayHits); }
+
+  function normalizeRelayTeam(t) {
+    var s = (t && typeof t === 'object') ? t : {};
+    var out = {
+      runner: Math.max(1, Math.floor(num(s.runner, 1))),
+      currentHits: Math.max(0, Math.floor(num(s.currentHits, 0))),
+      switchUntil: Math.max(0, num(s.switchUntil, 0)),
+      finishedAt: Math.max(0, num(s.finishedAt, 0))
+    };
+    if (s.teamSize !== undefined) out.teamSize = sanitizeRelayTeamSize(s.teamSize);
+    if (s.hitsPerRunner !== undefined) out.hitsPerRunner = sanitizeRelayHits(s.hitsPerRunner);
+    return out;
+  }
+  function createRelayTeam(teamSize, hitsPerRunner) {
+    var st = normalizeRelayTeam(null);
+    st.teamSize = sanitizeRelayTeamSize(teamSize);
+    st.hitsPerRunner = sanitizeRelayHits(hitsPerRunner);
+    return st;
+  }
+  /* 발차기 1개를 반영합니다. 결과는 새 상태 + 이번 타격이 무엇을 끝냈는지.
+   * counted=false 인 이유: 'cooldown'(교대 대기 중) · 'finished'(이미 완주)
+   */
+  function relayHit(team, now, opts) {
+    var o = opts || {};
+    var size = sanitizeRelayTeamSize(o.teamSize);
+    var hits = sanitizeRelayHits(o.hitsPerRunner);
+    var cd = Math.max(0, num(o.cooldownMs, RELAY_COOLDOWN_MS));
+    var st = normalizeRelayTeam(team);
+    var t = num(now, 0);
+    var out = {
+      team: st, counted: false, reason: '',
+      runnerDone: false, finished: false, runnerFinished: 0,
+      teamSize: size, hitsPerRunner: hits
+    };
+    if (st.finishedAt > 0) { out.reason = 'finished'; return out; }
+    if (t < st.switchUntil) { out.reason = 'cooldown'; return out; }
+
+    var next = {
+      runner: Math.min(size, st.runner),
+      currentHits: Math.min(hits, st.currentHits) + 1,
+      switchUntil: st.switchUntil,
+      finishedAt: 0,
+      teamSize: size,
+      hitsPerRunner: hits
+    };
+    out.counted = true;
+    if (next.currentHits >= hits) {
+      out.runnerFinished = next.runner;
+      if (next.runner >= size) {
+        next.currentHits = hits;
+        next.finishedAt = t;
+        out.finished = true;
+      } else {
+        next.runner = next.runner + 1;
+        next.currentHits = 0;
+        next.switchUntil = t + cd;
+        out.runnerDone = true;
+      }
+    }
+    out.team = next;
+    return out;
+  }
+  /* 화면 표시용 진행률 */
+  function relayProgress(team, opts) {
+    var o = opts || {};
+    var size = sanitizeRelayTeamSize(o.teamSize !== undefined ? o.teamSize : (team && team.teamSize));
+    var hits = sanitizeRelayHits(o.hitsPerRunner !== undefined ? o.hitsPerRunner : (team && team.hitsPerRunner));
+    var st = normalizeRelayTeam(team);
+    var runner = Math.min(size, st.runner);
+    var cur = Math.min(hits, st.currentHits);
+    var finished = st.finishedAt > 0;
+    var totalHits = (runner - 1) * hits + cur;
+    var maxHits = size * hits;
+    return {
+      runner: runner, teamSize: size, currentHits: cur, hitsPerRunner: hits,
+      totalHits: totalHits, maxHits: maxHits,
+      doneRunners: finished ? size : Math.min(size - 1, runner - 1),
+      finished: finished, finishedAt: st.finishedAt, switchUntil: st.switchUntil,
+      runnerPercent: Math.round(clamp((cur / hits) * 100, 0, 100)),
+      teamPercent: Math.round(clamp((totalHits / maxHits) * 100, 0, 100))
+    };
+  }
+  function relayWinner(redTeam, blueTeam) {
+    var r = Math.max(0, num(redTeam && redTeam.finishedAt, 0));
+    var b = Math.max(0, num(blueTeam && blueTeam.finishedAt, 0));
+    var done = !!(r || b);
+    var winner = null, tie = false;
+    if (done) {
+      if (r && b) {
+        if (r === b) { tie = true; winner = 'tie'; }
+        else winner = r < b ? 'red' : 'blue';
+      } else winner = r ? 'red' : 'blue';
+    }
+    return { winner: winner, tie: tie, done: done, redFinishedAt: r, blueFinishedAt: b };
+  }
+  /* 결과 문구: "🔴 홍코너 승리! 5명 완주 12.34초" */
+  function describeRelay(result) {
+    var r = result || {};
+    if (r.winner !== 'red' && r.winner !== 'blue') return '아직 완주한 팀이 없습니다.';
+    var who = r.winner === 'red' ? '🔴 홍코너' : '🔵 청코너';
+    var el = finiteOrNull(r.elapsed);
+    return who + ' 승리! ' + num(r.teamSize, DEFAULTS.relayTeamSize) + '명 완주 · ' + formatSeconds(el === null ? 0 : el) + '초';
+  }
+
   /* ---------- 다전제 ---------- */
   function neededWins(bestOf) {
     var n = Math.floor(num(bestOf, 1));
@@ -238,6 +369,8 @@
     var bestOf = Math.floor(num(s.bestOf, DEFAULTS.bestOf));
     if (BEST_OF.indexOf(bestOf) < 0) bestOf = DEFAULTS.bestOf;
     var phase = sanitizePhase(s.phase);
+    var relayTeamSize = sanitizeRelayTeamSize(s.relayTeamSize);
+    var relayHits = sanitizeRelayHits(s.relayHits);
     var startAt = num(s.startAt, 0);
     var endsAt = num(s.endsAt, 0);
     if (!endsAt && startAt > 0 && mode === MODE.SPEED) endsAt = startAt + duration * 1000;
@@ -249,6 +382,8 @@
       duration: duration,
       targetTime: round2(targetTime),
       blind: s.blind === undefined ? DEFAULTS.blind : !!s.blind,
+      relayTeamSize: relayTeamSize,
+      relayHits: relayHits,
       startAt: startAt,
       signalAt: num(s.signalAt, 0),
       endsAt: endsAt,
@@ -263,7 +398,7 @@
     var t = num(now);
     if (s.phase === PHASE.ENDED) return PHASE.ENDED;
     if (s.phase === PHASE.IDLE) return PHASE.IDLE;
-    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED) {
+    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY) {
       if (!s.startAt) return s.phase;
       if (t < s.startAt) return PHASE.COUNTDOWN;
       return PHASE.RUNNING;
@@ -291,6 +426,8 @@
   return {
     MODE: MODE, PHASE: PHASE, MODE_LIST: MODE_LIST,
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
+    RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
+    RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
     normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
@@ -299,6 +436,10 @@
     comboLabel: comboLabel, countHits: countHits, speedWinner: speedWinner,
     targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
     reactionWinner: reactionWinner, describeReaction: describeReaction,
+    sanitizeRelayTeamSize: sanitizeRelayTeamSize, sanitizeRelayHits: sanitizeRelayHits,
+    createRelayTeam: createRelayTeam, normalizeRelayTeam: normalizeRelayTeam,
+    relayHit: relayHit, relayProgress: relayProgress, relayWinner: relayWinner,
+    describeRelay: describeRelay,
     neededWins: neededWins, matchWinner: matchWinner,
     sanitizeMode: sanitizeMode, sanitizePhase: sanitizePhase,
     buildState: buildState, phaseFromClock: phaseFromClock,
