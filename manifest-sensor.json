@@ -1,0 +1,20 @@
+{
+  "name": "SMART KICKER 미트 센서",
+  "short_name": "미트센서",
+  "description": "미트에 넣는 스마트폰 센서 화면 — 발차기 충격을 감지해 전광판으로 보냅니다",
+  "lang": "ko",
+  "start_url": "./sensor.html",
+  "scope": "./",
+  "id": "./sensor.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

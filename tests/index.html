@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SMART KICKER · 자체 점검</title>
+<style>
+  :root{--bg:#070a14;--panel:#0d1322;--line:rgba(255,255,255,.14);--txt:#e9eeff;--dim:#94a0c0;--ok:#35e08a;--bad:#ff4d6a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;padding:22px}
+  h1{font-size:20px;margin:0 0 4px}
+  p.sub{color:var(--dim);font-size:13px;margin:0 0 18px}
+  .cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .card{padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);min-width:180px}
+  .card b{display:block;font-size:26px;font-weight:900}
+  .card span{color:var(--dim);font-size:12px}
+  .pass{color:var(--ok)} .fail{color:var(--bad)}
+  .suite{margin:16px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .suite h2{margin:0;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.05)}
+  ul{margin:0;padding:8px 14px 14px;list-style:none}
+  li{font-size:12.5px;padding:3px 0;color:#c6d0ea}
+  li .x{color:var(--bad);font-weight:800}
+  li .o{color:var(--ok)}
+  .big{padding:16px;border-radius:14px;font-size:16px;font-weight:900;margin-bottom:14px}
+  .big.ok{background:rgba(53,224,138,.14);border:1px solid rgba(53,224,138,.5);color:var(--ok)}
+  .big.no{background:rgba(255,77,106,.14);border:1px solid rgba(255,77,106,.5);color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>🥋 SMART KICKER 자체 점검</h1>
+<p class="sub">게임 규칙과 센서 감지 로직을 브라우저에서 바로 확인합니다. (같은 파일을 <code>node tests/test-game-logic.js</code> 로도 돌릴 수 있습니다)</p>
+<div id="verdict" class="big">실행 중…</div>
+<div class="cards">
+  <div class="card"><b id="total">0</b><span>전체 항목</span></div>
+  <div class="card"><b id="passed" class="pass">0</b><span>통과</span></div>
+  <div class="card"><b id="failed" class="fail">0</b><span>실패</span></div>
+</div>
+<div id="suites"></div>
+
+<script src="../js/core.js"></script>
+<script src="../js/sensor-core.js"></script>
+<script src="test-game-logic.js"></script>
+<script src="test-sensor-core.js"></script>
+<script>
+(function () {
+  var done = {};
+  function render() {
+    var list = window.__TEST_RESULTS || [];
+    if (list.length < 2) return;
+    var pass = 0, fail = 0, total = 0, html = '';
+    list.forEach(function (s) {
+      pass += s.pass; fail += s.fail; total += s.total;
+      html += '<div class="suite"><h2>' + s.suite + ' — ' + s.pass + '/' + s.total +
+        (s.fail ? ' <span class="fail">실패 ' + s.fail + '</span>' : ' <span class="pass">전부 통과</span>') + '</h2><ul>';
+      (s.results || []).forEach(function (r) {
+        html += '<li><span class="' + (r.pass ? 'o' : 'x') + '">' + (r.pass ? '✓' : '✗') + '</span> ' + r.name +
+          (r.pass ? '' : ' <b class="x">' + (r.detail || '') + '</b>') + '</li>';
+      });
+      html += '</ul></div>';
+    });
+    document.getElementById('suites').innerHTML = html;
+    document.getElementById('total').textContent = total;
+    document.getElementById('passed').textContent = pass;
+    document.getElementById('failed').textContent = fail;
+    var v = document.getElementById('verdict');
+    v.className = 'big ' + (fail ? 'no' : 'ok');
+    v.textContent = fail ? ('실패 ' + fail + '건 — 아래 빨간 항목을 확인하세요') : ('전체 ' + total + '개 항목 모두 통과 ✓');
+    window.__TEST_SUMMARY = { pass: pass, fail: fail, total: total };
+    window.__TEST_DONE = true;
+  }
+  window.addEventListener('test-suite-done', function () { setTimeout(render, 0); });
+  setTimeout(render, 300);
+})();
+</script>
+</body>
+</html>

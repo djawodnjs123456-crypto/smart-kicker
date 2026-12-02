@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>🥋 미트 센서 | SMART KICKER</title>
+<meta name="theme-color" content="#05070f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest-sensor.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  :root{
+    --bg:#05070f; --txt:#f2f5ff; --dim:#9aa4c4; --line:rgba(255,255,255,.16);
+    --team:#ff2e55; --team2:#ff7a92; --glow:rgba(255,46,85,.45);
+    --ok:#35e08a; --gold:#ffd83d;
+  }
+  body.blue{--team:#2f8bff; --team2:#7cc0ff; --glow:rgba(47,139,255,.45)}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%; margin:0; overflow:hidden}
+  body{
+    background:#05070f; color:var(--txt); user-select:none; -webkit-user-select:none;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    background-image:
+      radial-gradient(120% 70% at 50% 0%, var(--glow), transparent 62%),
+      radial-gradient(90% 60% at 50% 110%, var(--glow), transparent 70%);
+    transition:background-color .2s;
+  }
+  button{font-family:inherit; color:inherit; border:0; background:none; cursor:pointer; font-weight:800}
+  #app{display:flex; flex-direction:column; height:100vh; height:100dvh}
+
+  /* ---------- 상단 ---------- */
+  .s-top{
+    display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .s-team{
+    display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:11px;
+    background:var(--team); color:#fff; font-size:14px; font-weight:900; letter-spacing:.02em;
+    box-shadow:0 0 22px var(--glow);
+  }
+  .s-conn{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--dim); font-weight:700; min-width:0}
+  .s-conn .dot{width:8px; height:8px; border-radius:50%; background:#5a6480; flex:0 0 auto}
+  .s-conn.on .dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+  .s-conn.warn .dot{background:#ffa23d}
+  .s-conn span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .s-gear{
+    margin-left:auto; width:38px; height:38px; border-radius:11px; border:1px solid var(--line);
+    background:rgba(255,255,255,.06); font-size:17px; display:flex; align-items:center; justify-content:center;
+  }
+  .s-warn{
+    display:none; align-items:center; gap:8px; margin:0 12px 6px; padding:9px 12px; border-radius:11px;
+    background:rgba(255,162,61,.16); border:1px solid rgba(255,162,61,.5); color:#ffd9a8;
+    font-size:11.5px; font-weight:800; line-height:1.4;
+  }
+  .s-warn.show{display:flex}
+  .s-warn button{margin-left:auto; padding:5px 10px; border-radius:8px; background:rgba(255,255,255,.14); font-size:11px; white-space:nowrap}
+
+  /* ---------- 본문 ---------- */
+  .s-main{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px; padding:8px 14px; text-align:center; min-height:0; position:relative;
+  }
+  .s-phase{font-size:clamp(15px,4.6vw,26px); font-weight:900; letter-spacing:.02em; color:#dfe6ff; min-height:1.3em}
+  .s-big{
+    font-size:clamp(64px,26vw,190px); line-height:.9; font-weight:900; letter-spacing:-.04em; white-space:nowrap;
+    font-variant-numeric:tabular-nums; color:#fff; text-shadow:0 0 30px var(--glow), 0 0 70px var(--glow);
+    transition:transform .08s;
+  }
+  .s-big.small{font-size:clamp(40px,13vw,90px)}
+  .s-big.masked{font-size:clamp(46px,17vw,116px); letter-spacing:.02em}
+  .s-sub{font-size:clamp(12px,3.4vw,17px); font-weight:700; color:#cfd8f5; min-height:1.4em; line-height:1.4}
+  .s-sub b{color:var(--gold)}
+  .s-flash{
+    position:absolute; inset:0; background:var(--team); opacity:0; pointer-events:none;
+  }
+  .s-flash.on{animation:flashHit .28s ease-out}
+  @keyframes flashHit{0%{opacity:.55}100%{opacity:0}}
+  .s-flash.signal{animation:flashSignal .7s ease-out}
+  @keyframes flashSignal{0%{opacity:.85}40%{opacity:.25}100%{opacity:0}}
+
+  /* ---------- 게이지 ---------- */
+  .s-gauge{padding:0 14px 8px}
+  .s-gbar{
+    position:relative; height:26px; border-radius:9px; overflow:hidden;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+  }
+  .s-gfill{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg, rgba(255,255,255,.35), var(--team2));
+    transition:width .06s linear;
+  }
+  .s-gbar.fire .s-gfill{background:linear-gradient(90deg,#7cffb2,#2ee88a)}
+  .s-gthr{position:absolute; top:-3px; bottom:-3px; width:3px; background:#fff; box-shadow:0 0 8px #fff; left:100%}
+  .s-ginfo{display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-top:5px; font-weight:700}
+  .s-ginfo b{color:var(--txt); font-variant-numeric:tabular-nums}
+
+  /* ---------- 하단 ---------- */
+  .s-foot{
+    padding:6px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:7px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .presets{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+  .preset{
+    padding:11px 4px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.05); font-size:12px; color:var(--dim); line-height:1.2;
+  }
+  .preset b{display:block; font-size:13px; color:var(--txt)}
+  .preset.on{background:var(--team); color:#fff; border-color:transparent; box-shadow:0 0 18px var(--glow)}
+  .preset.on b{color:#fff}
+  .testbtn{
+    padding:13px; border-radius:13px; border:1px dashed rgba(255,255,255,.28);
+    background:rgba(255,255,255,.05); font-size:13px; color:#dbe3ff;
+  }
+  .testbtn:active{background:rgba(255,255,255,.18)}
+
+  /* ---------- 설정 시트 ---------- */
+  .sheet{
+    position:fixed; inset:0; z-index:50; display:none; flex-direction:column;
+    background:linear-gradient(180deg, rgba(6,9,18,.97), rgba(6,9,18,.99));
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    overflow:auto;
+  }
+  .sheet.show{display:flex}
+  .sheet h1{margin:0; font-size:22px; letter-spacing:-.01em}
+  .sheet p{color:var(--dim); font-size:12.5px; line-height:1.55; margin:6px 0 0}
+  .sheet .lbl{font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:800; margin:18px 0 7px}
+  .teams{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .teambtn{
+    padding:20px 8px; border-radius:18px; border:2px solid var(--line);
+    background:rgba(255,255,255,.05); font-size:18px; font-weight:900; color:#dbe3ff;
+  }
+  .teambtn.red.on{border-color:#ff2e55; background:rgba(255,46,85,.22); color:#fff; box-shadow:0 0 26px rgba(255,46,85,.4)}
+  .teambtn.blue.on{border-color:#2f8bff; background:rgba(47,139,255,.22); color:#fff; box-shadow:0 0 26px rgba(47,139,255,.4)}
+  .roomrow{display:flex; gap:8px; align-items:center}
+  .roomrow input{
+    flex:1; font-family:inherit; font-size:26px; font-weight:900; letter-spacing:.34em; text-align:center;
+    padding:10px; border-radius:13px; border:1px solid var(--line); background:rgba(255,255,255,.06);
+    color:#fff; outline:none; min-width:0;
+  }
+  .roomrow input:focus{border-color:var(--gold)}
+  .ranges{display:flex; align-items:center; gap:10px}
+  .ranges input[type=range]{flex:1; accent-color:var(--team); height:30px}
+  .ranges b{font-size:14px; min-width:56px; text-align:right; font-variant-numeric:tabular-nums}
+  .go{
+    margin-top:20px; padding:18px; border-radius:16px; font-size:19px; font-weight:900;
+    background:linear-gradient(180deg,#8af5b8,#22d47a); color:#05150d;
+    box-shadow:0 10px 30px rgba(53,224,138,.35);
+  }
+  .go.stop{background:linear-gradient(180deg,#ff8fa3,#ff3b5c); color:#fff; box-shadow:0 10px 30px rgba(255,46,85,.3)}
+  .sheet .note{font-size:11.5px; color:var(--dim); line-height:1.6; margin-top:12px}
+  .sheet .note b{color:var(--gold)}
+  .badge-ios{display:inline-block; margin-top:10px; padding:7px 12px; border-radius:10px; background:rgba(255,216,61,.14); border:1px solid rgba(255,216,61,.4); color:var(--gold); font-size:11.5px; font-weight:800}
+
+  .toast{
+    position:fixed; left:50%; bottom:172px; transform:translate(-50%,12px); z-index:90;
+    padding:9px 16px; border-radius:11px; background:rgba(20,26,46,.97); border:1px solid var(--line);
+    font-size:12px; font-weight:700; opacity:0; pointer-events:none; transition:.22s; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .hidden{display:none !important}
+  @media (max-height:620px){
+    .s-big{font-size:clamp(54px,20vw,120px)}
+    .s-phase{font-size:clamp(13px,4vw,20px)}
+    .testbtn{padding:10px}
+    .preset{padding:8px 4px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body class="red">
+<div id="app">
+  <header class="s-top">
+    <div class="s-team" id="teamBadge">🔴 홍코너</div>
+    <div class="s-conn" id="conn"><span class="dot"></span><span id="connText">연결 중…</span></div>
+    <button class="s-gear" id="gearBtn" aria-label="설정">⚙</button>
+  </header>
+  <div class="s-warn" id="warnBar"><span id="warnText">동작 센서를 허용해 주세요</span><button id="warnBtn">다시 요청</button></div>
+
+  <main class="s-main" id="main">
+    <div class="s-flash" id="flash"></div>
+    <div class="s-phase" id="phase">준비</div>
+    <div class="s-big" id="big">0</div>
+    <div class="s-sub" id="sub">아래 <b>센서 시작</b>을 눌러 주세요</div>
+  </main>
+
+  <section class="s-gauge">
+    <div class="s-gbar" id="gbar"><div class="s-gfill" id="gfill"></div><div class="s-gthr" id="gthr"></div></div>
+    <div class="s-ginfo"><span>충격 <b id="gnow">0.0</b> / 기준 <b id="gthrTxt">11.0</b></span><span id="ghits">타격 0</span></div>
+  </section>
+
+  <footer class="s-foot">
+    <div class="presets" id="presets">
+      <button class="preset" data-preset="kids"><b>유치부</b>가벼운 충격</button>
+      <button class="preset on" data-preset="elem"><b>초등부</b>보통 충격</button>
+      <button class="preset" data-preset="teen"><b>중·고등</b>강한 충격</button>
+    </div>
+    <button class="testbtn" id="testBtn">👋 테스트 타격 (손으로 쳐보기)</button>
+  </footer>
+</div>
+
+<!-- 설정 시트 -->
+<div class="sheet show" id="sheet">
+  <h1>🥋 미트 폰 설정</h1>
+  <p>폰을 미트 뒤 주머니에 넣고 아래에서 팀과 감도를 고르세요. 화면이 보이지 않아도 센서는 동작합니다.</p>
+
+  <div class="lbl">내 코너</div>
+  <div class="teams">
+    <button class="teambtn red on" data-team="red">🔴 홍코너</button>
+    <button class="teambtn blue" data-team="blue">🔵 청코너</button>
+  </div>
+
+  <div class="lbl">도장 코드 (전광판과 같은 숫자)</div>
+  <div class="roomrow">
+    <input id="roomInput" inputmode="numeric" maxlength="4" value="0000" />
+  </div>
+
+  <div class="lbl">감도</div>
+  <div class="ranges">
+    <input type="range" id="thrRange" min="3" max="40" step="0.5" value="11" />
+    <b id="thrVal">11.0</b>
+  </div>
+  <p style="font-size:11.5px" id="thrHint">초등부: 보통 충격</p>
+
+  <button class="go" id="goBtn">센서 시작</button>
+  <div class="note">
+    · 아이폰(Safari)은 <b>동작 및 방향 접근 허용</b>을 눌러야 합니다.<br>
+    · 안드로이드는 시작하면 자동으로 센서가 켜집니다.<br>
+    · 미트를 톡톡 쳐서 게이지가 초록으로 넘어오는지 확인하세요.<br>
+    · 화면이 꺼지지 않도록 자동 잠금을 유지합니다.
+  </div>
+  <div class="badge-ios hidden" id="iosNote">아이폰: 시작 버튼에서 권한을 꼭 허용해 주세요</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sensor-core.js"></script>
+<script src="js/sfx.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.GameCore, S = window.SensorCore;
+  var DB_URL = 'https://chaoreum-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var LS_TEAM = 'sk_sensor_team', LS_ROOM = 'sk_sensor_room', LS_THR = 'sk_sensor_thr', LS_PRESET = 'sk_sensor_preset';
+
+  var App = {
+    team: 'red',
+    room: '0000',
+    threshold: S.PRESETS.elem.threshold,
+    preset: 'elem',
+    started: false,
+    db: null, roomRef: null, online: false, offset: 0,
+    state: {}, result: {},
+    detector: null,
+    hits: 0,
+    lastStartAt: 0,
+    lastSignalAt: 0,
+    lastRound: 0,
+    signalFired: false,
+    countdownDone: -1,
+    wakeLock: null,
+    motionSeen: false,
+    motionDenied: false,
+    myReaction: null,
+    myTarget: null,
+    lastPhaseKey: ''
+  };
+
+  function $(s) { return document.querySelector(s); }
+  function setText(id, v) { var e = typeof id === 'string' ? document.getElementById(id) : id; if (e && e.textContent !== String(v)) e.textContent = String(v); }
+  function setHtml(id, v) { var e = typeof id === 'string' ? document.getElementById(id) : id; if (e && e.innerHTML !== String(v)) e.innerHTML = String(v); }
+  function now() { return Date.now() + (App.offset || 0); }
+  function toast(msg, ms) {
+    var t = $('#toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.classList.remove('show'); }, ms || 2000);
+  }
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d === undefined ? 0 : d); }
+
+  /* ---------------- 초기 설정 ---------------- */
+  function loadPrefs() {
+    var q = {};
+    try { q = Object.fromEntries(new URLSearchParams(location.search)); } catch (e) {}
+    var team = (q.team || localStorage.getItem(LS_TEAM) || 'red').toLowerCase();
+    App.team = team === 'blue' ? 'blue' : 'red';
+    App.room = C.normalizeRoomCode(q.room || localStorage.getItem(LS_ROOM) || '0000');
+    App.preset = localStorage.getItem(LS_PRESET) || 'elem';
+    App.threshold = num(localStorage.getItem(LS_THR), (S.PRESETS[App.preset] || S.PRESETS.elem).threshold);
+    if (S.PRESETS[App.preset] && num(localStorage.getItem(LS_THR)) === num(S.PRESETS[App.preset].threshold)) App.threshold = S.PRESETS[App.preset].threshold;
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(LS_TEAM, App.team);
+      localStorage.setItem(LS_ROOM, App.room);
+      localStorage.setItem(LS_PRESET, App.preset);
+      localStorage.setItem(LS_THR, String(App.threshold));
+    } catch (e) {}
+  }
+  function applyTeam() {
+    document.body.classList.toggle('blue', App.team === 'blue');
+    document.body.classList.toggle('red', App.team !== 'blue');
+    setText('teamBadge', App.team === 'red' ? '🔴 홍코너' : '🔵 청코너');
+    var t = document.querySelector('.teambtn[data-team="' + App.team + '"]');
+    document.querySelectorAll('.teambtn').forEach(function (b) { b.classList.toggle('on', b.dataset.team === App.team); });
+    document.title = (App.team === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' · 미트 센서';
+  }
+  function applyThreshold() {
+    App.detector = App.detector || S.createDetector({ threshold: App.threshold });
+    App.detector.setThreshold(App.threshold);
+    setText('gthrTxt', App.threshold.toFixed(1));
+    setText('thrVal', App.threshold.toFixed(1));
+    var r = $('#thrRange');
+    if (r) r.value = String(App.threshold);
+    var p = S.presetForThreshold(App.threshold);
+    document.querySelectorAll('.preset').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.preset === p.key);
+    });
+    setText('thrHint', p.label + ': ' + p.hint);
+  }
+
+  /* ---------------- Firebase ---------------- */
+  function initFirebase() {
+    if (!window.firebase || !firebase.database) { setConn(false, '오프라인'); return; }
+    try {
+      var app = firebase.initializeApp({ databaseURL: DB_URL, projectId: 'chaoreum' }, 'sk_sensor');
+      App.db = app.database();
+      App.db.ref('.info/serverTimeOffset').on('value', function (s) { App.offset = num(s.val(), 0); });
+      App.db.ref('.info/connected').on('value', function (s) {
+        App.online = !!s.val();
+        setConn(App.online, App.online ? '연결됨' : '재연결 중');
+        if (App.online && App.started) presence();
+      });
+      bindRoom();
+    } catch (e) {
+      App.db = null;
+      setConn(false, '오프라인');
+    }
+  }
+  function bindRoom() {
+    if (!App.db) return;
+    if (App.roomRef) { try { App.roomRef.off(); } catch (e) {} }
+    App.roomRef = App.db.ref(C.roomPath(App.room));
+    App.roomRef.child('state').on('value', function (snap) {
+      App.state = snap.val() || {};
+      onStateChange();
+    });
+    App.roomRef.child('result').on('value', function (snap) {
+      App.result = snap.val() || {};
+    });
+  }
+  function presence() {
+    if (!App.db) return;
+    var p = App.db.ref(C.roomPath(App.room) + '/' + App.team);
+    p.onDisconnect().update({ connected: false });
+    p.update({ connected: true, lastPing: now(), role: 'sensor', threshold: App.threshold });
+    clearInterval(App._hb);
+    App._hb = setInterval(function () {
+      p.update({ connected: true, lastPing: now(), threshold: App.threshold });
+    }, 3000);
+  }
+  function setConn(on, text) {
+    var el = $('#conn');
+    if (!el) return;
+    el.classList.toggle('on', !!on);
+    el.classList.toggle('warn', !on && !!App.db);
+    setText('connText', text + ' · ' + App.room);
+  }
+
+  /* ---------------- 센서 ---------------- */
+  function startSensor() {
+    App.started = true;
+    Sfx.unlock();
+    App.detector = App.detector || S.createDetector({ threshold: App.threshold });
+    var DME = window.DeviceMotionEvent;
+    var needPerm = DME && typeof DME.requestPermission === 'function';
+
+    var attach = function () {
+      if (!App._motionBound) {
+        window.addEventListener('devicemotion', onMotion, { passive: true });
+        App._motionBound = true;
+      }
+      $('#sheet').classList.remove('show');
+      if (App.db) { bindRoom(); presence(); }
+      requestWakeLock();
+      toast('센서 시작! 미트를 톡톡 쳐보세요');
+      setTimeout(checkMotion, 1600);
+    };
+
+    if (needPerm) {
+      DME.requestPermission().then(function (res) {
+        attach();
+        if (res !== 'granted') {
+          App.permDenied = true;
+          setWarn('브라우저에서 동작 센서 권한이 거부되었습니다. 허용 후 [다시 요청]을 눌러 주세요');
+        }
+      }).catch(function () {
+        attach();
+        setWarn('동작 센서 권한을 확인할 수 없습니다. 허용 후 [다시 요청]을 눌러 주세요');
+      });
+    } else {
+      attach();
+    }
+  }
+
+  function checkMotion() {
+    if (App.motionSeen) { setWarn(''); return; }
+    setWarn('센서 값이 들어오지 않습니다. 아이폰은 동작·방향 접근을 허용하고 화면을 다시 열어 주세요');
+  }
+
+  function setWarn(msg) {
+    var bar = $('#warnBar');
+    if (!bar) return;
+    if (!msg) { bar.classList.remove('show'); return; }
+    setText('warnText', msg);
+    bar.classList.add('show');
+  }
+
+  function onMotion(ev) {
+    var a = ev.accelerationIncludingGravity || ev.acceleration;
+    if (!a || (a.x === null && a.y === null && a.z === null)) return;
+    if (!App.motionSeen) { App.motionSeen = true; setWarn(''); }
+    var res = App.detector.feed({ x: num(a.x), y: num(a.y), z: num(a.z) }, performance.now());
+    App.lastScore = res.score;
+    App.peak = res.peak;
+    if (res.fired && App.started) onHit(res.score);
+  }
+
+  function onHit(score) {
+    Sfx.hit(1);
+    flashHit();
+    vibrate(55);
+    App.hits++;
+    setText('ghits', '타격 ' + App.hits);
+    hitPulse();
+
+    var ph = currentPhase();
+    var t = now();
+    if (ph === 'speed') {
+      if (App.db) App.roomRef.child(App.team + '/hits').push({ t: t });
+    } else if (ph === 'reaction-wait' || ph === 'reaction-go') {
+      var r = { round: num(App.state.round, 1), t: t };
+      if (App.db) App.roomRef.child(App.team + '/reaction').set(r);
+      App.myReaction = t;
+    } else if (ph === 'target') {
+      if (App.myTarget) return;
+      var rec = { startAt: num(App.state.startAt), t: t };
+      if (App.db) App.roomRef.child(App.team + '/target').set(rec);
+      App.myTarget = t;
+    }
+  }
+
+  function vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+  function flashHit() {
+    var f = $('#flash');
+    f.classList.remove('on', 'signal');
+    void f.offsetWidth;
+    f.classList.add('on');
+  }
+  function flashSignal() {
+    var f = $('#flash');
+    f.classList.remove('on', 'signal');
+    void f.offsetWidth;
+    f.classList.add('signal');
+  }
+  function hitPulse() {
+    var b = $('#big');
+    if (!b) return;
+    b.style.transform = 'scale(1.06)';
+    setTimeout(function () { b.style.transform = ''; }, 90);
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        App.wakeLock = await navigator.wakeLock.request('screen');
+        App.wakeLock.addEventListener('release', function () { App.wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && App.started && !App.wakeLock) requestWakeLock();
+  });
+
+  /* ---------------- 상태 판정 ---------------- */
+  function mode() {
+    var m = App.state && App.state.mode;
+    return (m === 'reaction' || m === 'target') ? m : (m === 'speed' ? 'speed' : '');
+  }
+  function currentPhase() {
+    var st = App.state || {};
+    var m = mode();
+    var t = now();
+    if (!m || st.phase === 'idle' || !st.phase) return 'idle';
+    if (st.phase === 'ended') return 'ended';
+    var startAt = num(st.startAt, 0);
+    if (m === 'reaction') {
+      var sig = num(st.signalAt, 0);
+      if (sig && t >= sig) return 'reaction-go';
+      if (startAt && t >= startAt) return 'reaction-wait';
+      if (startAt) return 'countdown';
+      return 'reaction-wait';
+    }
+    if (!startAt) return 'idle';
+    if (t < startAt) return 'countdown';
+    if (m === 'speed') {
+      var ends = num(st.endsAt, startAt + num(st.duration, 30) * 1000);
+      return t <= ends ? 'speed' : 'ended';
+    }
+    // target
+    var dl = num(st.endsAt, startAt + (num(st.targetTime, 5) + 3) * 1000);
+    return t <= dl ? 'target' : 'ended';
+  }
+
+  /* ---------------- 화면 갱신 ---------------- */
+  function onStateChange() {
+    var st = App.state || {};
+    var startAt = num(st.startAt, 0);
+    if (startAt && startAt !== App.lastStartAt) {
+      App.lastStartAt = startAt;
+      App.hits = 0;
+      App.myReaction = null;
+      App.myTarget = null;
+      App.signalFired = false;
+      App.countdownDone = -1;
+      setText('ghits', '타격 0');
+    }
+    var sig = num(st.signalAt, 0);
+    if (sig && sig !== App.lastSignalAt) { App.lastSignalAt = sig; App.signalFired = false; }
+    setText('sub', subtitleFor());
+    renderFrame();
+  }
+
+  function subtitleFor() {
+    var m = mode();
+    if (!App.started) return '설정에서 센서 시작을 눌러 주세요';
+    if (!m) return '전광판에서 모드를 시작하면 자동으로 켜집니다';
+    if (m === 'speed') return '점수는 전광판에 표시됩니다';
+    if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
+    return '신호가 켜지면 즉시 차세요';
+  }
+
+  function renderFrame() {
+    var ph = currentPhase();
+    var st = App.state || {};
+    var t = now();
+    var big = $('#big'), phEl = $('#phase');
+    if (big && big.classList.contains('small')) big.classList.remove('small');
+    if (big && big.classList.contains('masked')) big.classList.remove('masked');
+    // 카운트다운 비프 (3,2,1)
+    if (ph === 'countdown') {
+      var remain = num(st.startAt, 0) - t;
+      var n = Math.ceil(remain / 1000);
+      if (n > 0 && n <= 3 && n !== App.countdownDone) {
+        App.countdownDone = n;
+        Sfx.countdown(n);
+        vibrate(25);
+      }
+    }
+
+    if (ph === 'idle') {
+      setText('phase', '대기 중');
+      setText('big', '—');
+      big.classList.add('small');
+    } else if (ph === 'countdown') {
+      var nn = Math.max(1, Math.ceil((num(st.startAt, 0) - t) / 1000));
+      setText('phase', '곧 시작합니다');
+      setText('big', nn);
+    } else if (ph === 'speed') {
+      var ends = num(st.endsAt, num(st.startAt) + num(st.duration, 30) * 1000);
+      var left = Math.max(0, ends - t);
+      setText('phase', '🔥 발차기!');
+      setText('big', App.hits);
+      setText('sub', Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회');
+    } else if (ph === 'reaction-wait') {
+      if (App.myReaction) {
+        setText('phase', '❌ 부정 출발');
+        setText('big', '😣');
+        setText('sub', '신호 전에 쳤습니다. 다음 라운드를 기다리세요');
+      } else {
+        setText('phase', '준비…');
+        setText('big', '🤫');
+        setText('sub', '아직! 신호가 켜지면 그때 차세요');
+      }
+    } else if (ph === 'reaction-go') {
+      if (!App.signalFired) {
+        App.signalFired = true;
+        Sfx.beep(1400, 0.18, 0.45);
+        flashSignal();
+        vibrate(160);
+      }
+      var rt = num(App.state.signalAt, 0);
+      var el = (t - rt) / 1000;
+      setText('phase', '⚡ 차!');
+      setText('big', el < 3 ? C.fixed2(el) : '⚡');
+      if (App.myReaction) {
+        var mine = (App.myReaction - rt) / 1000;
+        setText('sub', mine < 0 ? '❌ 부정 출발!' : '내 기록 ' + C.fixed2(mine) + '초');
+      } else {
+        setText('sub', '지금 차세요!');
+      }
+    } else if (ph === 'target') {
+      var el2 = (t - num(st.startAt, 0)) / 1000;
+      var blind = st.blind !== false;
+      var show = !blind || C.blindVisible(el2, 1.5);
+      setText('phase', '⏱️ ' + C.fixed2(num(st.targetTime, 5)) + '초에 맞춰!');
+      setText('big', show ? C.fixed2(el2) : '?.??');
+      if (big) big.classList.toggle('masked', !show);
+      if (App.myTarget) {
+        var myTime = (App.myTarget - num(st.startAt, 0)) / 1000;
+        setHtml('sub', '내 기록 <b>' + C.fixed2(myTime) + '초</b> · 오차 <b>' + C.fixed2(Math.abs(myTime - num(st.targetTime, 5))) + '초</b>');
+      } else {
+        setText('sub', show ? ('목표 ' + C.fixed2(num(st.targetTime, 5)) + '초') : '마음속으로 세어 보세요!');
+      }
+    } else if (ph === 'ended') {
+      var r = App.result || {};
+      setText('phase', '종료');
+      if (r.mode === 'target' && r.redDiff !== undefined && r.redDiff !== null) {
+        var myDiff = App.team === 'red' ? r.redDiff : r.blueDiff;
+        setText('big', myDiff === null || myDiff === undefined ? '—' : C.fixed2(myDiff));
+        big.classList.add('small');
+        setText('sub', myDiff === null || myDiff === undefined ? '기록이 없습니다' : '내 오차 (초)');
+      } else {
+        var myHits = App.team === 'red' ? num(r.redHits) : num(r.blueHits);
+        setText('big', myHits || App.hits);
+        setText('sub', r.winner === 'tie' ? '무승부! 전광판을 보세요' : '결과는 전광판에서!');
+      }
+    }
+    renderGauge();
+  }
+
+  function renderGauge() {
+    var score = Math.max(0, num(App.lastScore, 0));
+    var ratio = App.threshold > 0 ? score / App.threshold : 0;
+    var pct = Math.min(100, ratio * 100);
+    var fill = $('#gfill');
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    setText('gnow', score.toFixed(1));
+    var bar = $('#gbar');
+    if (bar) bar.classList.toggle('fire', ratio >= 1);
+  }
+
+  /* ---------------- 루프 ---------------- */
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!App.started) return;
+    renderGauge();
+    // 상태가 안 바뀌어도 시간 표시(카운트다운/타깃/반응)는 계속 갱신
+    renderFrame();
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  function bind() {
+    document.querySelectorAll('.teambtn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        App.team = b.dataset.team;
+        applyTeam();
+        savePrefs();
+        if (App.started && App.db) { try { presence(); } catch (e) {} }
+      });
+    });
+    document.querySelectorAll('.preset').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = S.PRESETS[b.dataset.preset];
+        if (!p) return;
+        App.preset = p.key;
+        App.threshold = p.threshold;
+        applyThreshold();
+        savePrefs();
+        Sfx.softHit();
+        if (App.detector) App.detector.resetPeak();
+      });
+    });
+    $('#thrRange').addEventListener('input', function () {
+      App.threshold = num(this.value, 11);
+      App.preset = S.presetForThreshold(App.threshold).key;
+      applyThreshold();
+      savePrefs();
+    });
+    $('#roomInput').addEventListener('input', function () {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+    });
+    $('#goBtn').addEventListener('click', function () {
+      if (App.started) {
+        // 중지
+        App.started = false;
+        this.classList.remove('stop');
+        this.textContent = '센서 시작';
+        toast('센서를 멈췄습니다');
+        return;
+      }
+      App.room = C.normalizeRoomCode($('#roomInput').value);
+      savePrefs();
+      setConn(!!App.online, App.online ? '연결됨' : (App.db ? '재연결 중' : '오프라인'));
+      if (App.db) { bindRoom(); presence(); }
+      this.classList.add('stop');
+      this.textContent = '센서 끄기';
+      startSensor();
+    });
+    $('#gearBtn').addEventListener('click', function () {
+      $('#roomInput').value = App.room;
+      $('#sheet').classList.add('show');
+    });
+    $('#warnBtn').addEventListener('click', function () {
+      setWarn('');
+      App.permDenied = false;
+      startSensor();
+    });
+    $('#testBtn').addEventListener('click', function () {
+      if (!App.started) { toast('먼저 센서를 시작하세요'); return; }
+      onHit(Math.max(App.threshold, 12));
+    });
+    window.addEventListener('resize', function () { renderFrame(); });
+  }
+
+  function boot() {
+    loadPrefs();
+    bind();
+    applyTeam();
+    applyThreshold();
+    if ($('#thrRange')) $('#thrRange').value = String(App.threshold);
+    $('#roomInput').value = App.room;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) $('#iosNote').classList.remove('hidden');
+    setConn(false, '연결 중');
+    initFirebase();
+    App.detector = S.createDetector({ threshold: App.threshold });
+    requestAnimationFrame(loop);
+  }
+
+  window.SKSensor = {
+    App: App,
+    hit: function () { onHit(App.threshold + 2); },
+    start: startSensor,
+    setThreshold: function (v) { App.threshold = num(v); applyThreshold(); },
+    phase: currentPhase
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

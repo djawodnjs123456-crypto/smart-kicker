@@ -1,0 +1,308 @@
+/*!
+ * SMART KICKER - 게임 규칙 엔진 (순수 로직)
+ * 브라우저(window.GameCore)와 Node(module.exports)에서 함께 씁니다.
+ * 여기에는 DOM도, Firebase도, 시간 측정도 없습니다. 숫자만 받아 규칙만 계산합니다.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.GameCore = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target' };
+  var PHASE = {
+    IDLE: 'idle',
+    COUNTDOWN: 'countdown',
+    WAITING: 'waiting',   // 반응속도: 신호 대기
+    SIGNAL: 'signal',     // 반응속도: 신호 켜짐
+    RUNNING: 'running',
+    ENDED: 'ended'
+  };
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET];
+
+  var SPEED_DURATIONS = [10, 15, 20, 30];
+  var TARGET_TIMES = [3, 5, 7, 10];
+  var BEST_OF = [1, 3, 5];
+
+  var MODE_LABEL = {
+    speed: '⚡ 스피드 발차기 대결',
+    reaction: '🎯 반응속도 대결',
+    target: '⏱️ 타임어택'
+  };
+  var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
+
+  var DEFAULTS = {
+    roomCode: '0000',
+    speedDuration: 30,
+    targetTime: 5,
+    blind: true,
+    bestOf: 1,
+    sound: true,
+    voice: true,
+    testMode: true
+  };
+
+  /* ---------- 숫자 도우미 ---------- */
+  function num(v, d) {
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : (d === undefined ? 0 : d);
+  }
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+  function round2(v) { return Math.round(num(v) * 100) / 100; }
+  function fixed2(v) { return round2(v).toFixed(2); }
+  function finiteOrNull(v) {
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+
+  /* ---------- 방(도장) 코드 ---------- */
+  function normalizeRoomCode(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[^0-9]/g, '').slice(0, 4);
+    if (!s) return '0000';
+    while (s.length < 4) s = '0' + s;
+    return s;
+  }
+  function roomPath(code) { return 'dojangs/kick_battle_' + normalizeRoomCode(code); }
+
+  /* ---------- 시간 ---------- */
+  function secondsBetween(a, b) { return round2(Math.abs(num(a) - num(b))); }
+  function formatClock(ms) {
+    var s = Math.max(0, Math.ceil(num(ms) / 1000));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' + r : r);
+  }
+  function formatSeconds(v) {
+    var n = Math.max(0, num(v));
+    return fixed2(n);
+  }
+  /* 블라인드 모드: 시작 후 lead초까지만 숫자를 보여줍니다. */
+  function blindVisible(elapsed, lead) {
+    var l = lead === undefined ? 1.5 : num(lead, 1.5);
+    return num(elapsed) <= l;
+  }
+  /* 반응속도 신호 지연: 2.0~5.0초 사이 무작위 */
+  function pickSignalDelay(rand, minMs, maxMs) {
+    var r = typeof rand === 'function' ? rand() : Math.random();
+    r = clamp(num(r, 0), 0, 0.999999);
+    var lo = num(minMs, 2000), hi = num(maxMs, 5000);
+    if (hi <= lo) return lo;
+    return Math.round(lo + (hi - lo) * r);
+  }
+
+  /* ---------- 연타 콤보 문구 ---------- */
+  function comboLabel(n) {
+    n = Math.floor(num(n));
+    if (n < 2) return '';
+    if (n >= 20) return n + '연타! 전설의 발차기!';
+    if (n >= 15) return n + '연타! 미트가 불탄다!';
+    if (n >= 10) return n + '연타 폭풍 발차기!';
+    if (n === 5) return '5연타! 불붙었다!';
+    return n + '연타!';
+  }
+
+  /* ---------- 연타 모드 ---------- */
+  function countHits(hits, startAt, endAt, graceMs) {
+    if (!hits || typeof hits !== 'object') return 0;
+    var s = num(startAt), e = num(endAt);
+    var g = num(graceMs, 200);
+    var count = 0;
+    Object.keys(hits).forEach(function (k) {
+      var item = hits[k];
+      var t = num(item && item.t, NaN);
+      if (!isFinite(t)) return;
+      if (t >= s - g && t <= e + g) count++;
+    });
+    return count;
+  }
+  function speedWinner(redHits, blueHits) {
+    var r = Math.max(0, Math.floor(num(redHits)));
+    var b = Math.max(0, Math.floor(num(blueHits)));
+    var tie = r === b;
+    return {
+      winner: tie ? 'tie' : (r > b ? 'red' : 'blue'),
+      tie: tie,
+      redHits: r,
+      blueHits: b,
+      margin: Math.abs(r - b)
+    };
+  }
+
+  /* ---------- 목표 시간 맞히기 ---------- */
+  function targetDiff(hitTime, targetTime) {
+    var h = finiteOrNull(hitTime);
+    if (h === null || h <= 0) return null;
+    return round2(Math.abs(h - num(targetTime)));
+  }
+  function targetWinner(targetTime, redHit, blueHit) {
+    var t = num(targetTime, 5);
+    var r = finiteOrNull(redHit), b = finiteOrNull(blueHit);
+    if (r !== null && r <= 0) r = null;
+    if (b !== null && b <= 0) b = null;
+    var rd = r === null ? null : round2(Math.abs(r - t));
+    var bd = b === null ? null : round2(Math.abs(b - t));
+    var winner = 'none', reason = '', tie = false;
+
+    if (rd === null && bd === null) { winner = 'none'; reason = 'nohit'; }
+    else if (rd === null) { winner = 'blue'; reason = 'nohit-red'; }
+    else if (bd === null) { winner = 'red'; reason = 'nohit-blue'; }
+    else if (rd === bd) { winner = 'tie'; tie = true; reason = 'same-diff'; }
+    else if (rd < bd) { winner = 'red'; reason = 'closer'; }
+    else { winner = 'blue'; reason = 'closer'; }
+
+    return {
+      winner: winner, tie: tie, reason: reason,
+      redHit: r, blueHit: b,
+      redDiff: rd, blueDiff: bd,
+      targetTime: t,
+      margin: (rd === null || bd === null) ? null : round2(Math.abs(rd - bd))
+    };
+  }
+  /* 결과 문구: "🔴 홍코너 승리! 오차 0.08초" */
+  function describeTarget(result) {
+    var r = result || {};
+    if (r.reason === 'nohit') return '양쪽 모두 목표 시간 안에 타격하지 못했습니다.';
+    if (r.reason === 'nohit-red') return '🔵 청코너 승리! 홍코너 기록 없음';
+    if (r.reason === 'nohit-blue') return '🔴 홍코너 승리! 청코너 기록 없음';
+    if (r.reason === 'same-diff') return '또 동률! 오차가 똑같습니다. 한 번 더!';
+    var who = r.winner === 'red' ? '🔴 홍코너' : '🔵 청코너';
+    var diff = r.winner === 'red' ? r.redDiff : r.blueDiff;
+    return who + ' 승리! 오차 ' + fixed2(diff) + '초';
+  }
+
+  /* ---------- 반응속도 ---------- */
+  function reactionWinner(redTime, blueTime, opts) {
+    opts = opts || {};
+    var r = finiteOrNull(redTime), b = finiteOrNull(blueTime);
+    if (r !== null && r < 0) r = null;
+    if (b !== null && b < 0) b = null;
+    var rfs = !!opts.redFalseStart, bfs = !!opts.blueFalseStart;
+
+    if (rfs && bfs) return { winner: 'none', tie: true, reason: 'both-false-start', redTime: r, blueTime: b };
+    if (rfs) return { winner: 'blue', reason: 'false-start-red', redTime: r, blueTime: b };
+    if (bfs) return { winner: 'red', reason: 'false-start-blue', redTime: r, blueTime: b };
+    if (r === null && b === null) return { winner: 'none', reason: 'nohit', redTime: null, blueTime: null };
+    if (r === null) return { winner: 'blue', reason: 'nohit-red', redTime: null, blueTime: b };
+    if (b === null) return { winner: 'red', reason: 'nohit-blue', redTime: r, blueTime: null };
+    if (Math.abs(r - b) < 0.0005) return { winner: 'tie', tie: true, reason: 'same-time', redTime: round2(r), blueTime: round2(b) };
+    return {
+      winner: r < b ? 'red' : 'blue',
+      reason: 'faster',
+      redTime: round2(r), blueTime: round2(b),
+      margin: round2(Math.abs(r - b))
+    };
+  }
+  function describeReaction(result) {
+    var r = result || {};
+    if (r.reason === 'both-false-start') return '양쪽 모두 부정 출발! 다시 합니다.';
+    if (r.reason === 'false-start-red') return '🔴 홍코너 부정 출발! 🔵 청코너 라운드 승리';
+    if (r.reason === 'false-start-blue') return '🔵 청코너 부정 출발! 🔴 홍코너 라운드 승리';
+    if (r.reason === 'nohit') return '양쪽 모두 타격이 없습니다.';
+    if (r.reason === 'nohit-red') return '🔵 청코너 라운드 승리 (홍코너 기록 없음)';
+    if (r.reason === 'nohit-blue') return '🔴 홍코너 라운드 승리 (청코너 기록 없음)';
+    if (r.reason === 'same-time') return '빛처럼 동시! 다시 합니다.';
+    var who = r.winner === 'red' ? '🔴 홍코너' : '🔵 청코너';
+    var t = r.winner === 'red' ? r.redTime : r.blueTime;
+    return who + ' 라운드 승리! ' + fixed2(t) + '초';
+  }
+
+  /* ---------- 다전제 ---------- */
+  function neededWins(bestOf) {
+    var n = Math.floor(num(bestOf, 1));
+    if (n < 1) n = 1;
+    return Math.ceil(n / 2);
+  }
+  function matchWinner(redWins, blueWins, bestOf) {
+    var need = neededWins(bestOf);
+    var r = Math.max(0, Math.floor(num(redWins)));
+    var b = Math.max(0, Math.floor(num(blueWins)));
+    var winner = null;
+    if (r >= need && r > b) winner = 'red';
+    else if (b >= need && b > r) winner = 'blue';
+    return { winner: winner, done: !!winner, need: need, red: r, blue: b };
+  }
+
+  /* ---------- 상태 정리 ---------- */
+  function sanitizeMode(m) { return MODE_LIST.indexOf(m) >= 0 ? m : MODE.SPEED; }
+  function sanitizePhase(p) {
+    var list = [PHASE.IDLE, PHASE.COUNTDOWN, PHASE.WAITING, PHASE.SIGNAL, PHASE.RUNNING, PHASE.ENDED];
+    return list.indexOf(p) >= 0 ? p : PHASE.IDLE;
+  }
+  function buildState(input) {
+    var s = input || {};
+    var mode = sanitizeMode(s.mode);
+    var duration = Math.floor(num(s.duration, DEFAULTS.speedDuration));
+    if (SPEED_DURATIONS.indexOf(duration) < 0 && (duration < 3 || duration > 120)) duration = DEFAULTS.speedDuration;
+    var targetTime = num(s.targetTime, DEFAULTS.targetTime);
+    if (targetTime <= 0) targetTime = DEFAULTS.targetTime;
+    var bestOf = Math.floor(num(s.bestOf, DEFAULTS.bestOf));
+    if (BEST_OF.indexOf(bestOf) < 0) bestOf = DEFAULTS.bestOf;
+    var phase = sanitizePhase(s.phase);
+    var startAt = num(s.startAt, 0);
+    var endsAt = num(s.endsAt, 0);
+    if (!endsAt && startAt > 0 && mode === MODE.SPEED) endsAt = startAt + duration * 1000;
+    return {
+      mode: mode,
+      phase: phase,
+      round: Math.max(1, Math.floor(num(s.round, 1))),
+      bestOf: bestOf,
+      duration: duration,
+      targetTime: round2(targetTime),
+      blind: s.blind === undefined ? DEFAULTS.blind : !!s.blind,
+      startAt: startAt,
+      signalAt: num(s.signalAt, 0),
+      endsAt: endsAt,
+      seriesRed: Math.max(0, Math.floor(num(s.seriesRed, 0))),
+      seriesBlue: Math.max(0, Math.floor(num(s.seriesBlue, 0))),
+      matchId: String(s.matchId || ''),
+      updatedAt: num(s.updatedAt, 0)
+    };
+  }
+  function phaseFromClock(state, now) {
+    var s = state || {};
+    var t = num(now);
+    if (s.phase === PHASE.ENDED) return PHASE.ENDED;
+    if (s.phase === PHASE.IDLE) return PHASE.IDLE;
+    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED) {
+      if (!s.startAt) return s.phase;
+      if (t < s.startAt) return PHASE.COUNTDOWN;
+      return PHASE.RUNNING;
+    }
+    return s.phase;
+  }
+
+  /* ---------- 문자열/표시 도우미 ---------- */
+  function modeLabel(m) { return MODE_LABEL[m] || MODE_LABEL.speed; }
+  function teamLabel(t) { return TEAM_LABEL[t] || ''; }
+  function opposite(t) { return t === 'red' ? 'blue' : 'red'; }
+  function winnerText(w) {
+    if (w === 'red') return '🔴 홍코너 승리!';
+    if (w === 'blue') return '🔵 청코너 승리!';
+    if (w === 'tie') return '⚡ 무승부! 동점입니다!';
+    return '결과 없음';
+  }
+  function resultSpeech(w, mode) {
+    if (w === 'tie') return '동점입니다! 타이브레이커 시작!';
+    if (w === 'red') return '홍코너 승리!';
+    if (w === 'blue') return '청코너 승리!';
+    return '종료!';
+  }
+
+  return {
+    MODE: MODE, PHASE: PHASE, MODE_LIST: MODE_LIST,
+    SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
+    DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
+    num: num, clamp: clamp, round2: round2, fixed2: fixed2,
+    normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
+    secondsBetween: secondsBetween, formatClock: formatClock, formatSeconds: formatSeconds,
+    blindVisible: blindVisible, pickSignalDelay: pickSignalDelay,
+    comboLabel: comboLabel, countHits: countHits, speedWinner: speedWinner,
+    targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
+    reactionWinner: reactionWinner, describeReaction: describeReaction,
+    neededWins: neededWins, matchWinner: matchWinner,
+    sanitizeMode: sanitizeMode, sanitizePhase: sanitizePhase,
+    buildState: buildState, phaseFromClock: phaseFromClock,
+    modeLabel: modeLabel, teamLabel: teamLabel, opposite: opposite,
+    winnerText: winnerText, resultSpeech: resultSpeech
+  };
+});

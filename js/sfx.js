@@ -1,0 +1,275 @@
+/*!
+ * SMART KICKER - 사운드 & 음성
+ * 외부 mp3 없이 Web Audio API로 모든 소리를 합성합니다.
+ * 음성은 Web Speech API(한국어)로 읽어 줍니다.
+ */
+(function (root) {
+  'use strict';
+
+  var ctx = null;
+  var master = null;
+  var noiseBuf = null;
+  var enabled = true;
+  var voiceOn = true;
+  var koVoice = null;
+
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  function makeNoise(c) {
+    var len = Math.floor(c.sampleRate * 0.5);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function ensure() {
+    if (ctx) {
+      if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+    var AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = enabled ? 0.85 : 0;
+      master.connect(ctx.destination);
+      noiseBuf = makeNoise(ctx);
+      return ctx;
+    } catch (e) {
+      ctx = null;
+      return null;
+    }
+  }
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  function tone(o) {
+    var c = ensure();
+    if (!c) return;
+    var t = now() + num(o.delay, 0);
+    var osc = c.createOscillator();
+    var g = c.createGain();
+    osc.type = o.type || 'sine';
+    var f = num(o.freq, 440);
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to && o.to !== f) {
+      var glide = num(o.glide, o.dur || 0.2);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + glide);
+    }
+    var peak = clamp(num(o.gain, 0.3), 0.0001, 1.5);
+    var dur = clamp(num(o.dur, 0.2), 0.02, 4);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + clamp(num(o.attack, 0.008), 0.001, dur * 0.5));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var tail = o.filter ? c.createBiquadFilter() : null;
+    if (tail) {
+      tail.type = o.filter;
+      tail.frequency.value = num(o.filterFreq, 1200);
+      tail.Q.value = num(o.q, 1);
+      osc.connect(tail); tail.connect(g);
+    } else {
+      osc.connect(g);
+    }
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  function noise(o) {
+    var c = ensure();
+    if (!c || !noiseBuf) return;
+    var t = now() + num(o.delay, 0);
+    var src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    var f = c.createBiquadFilter();
+    f.type = o.filter || 'bandpass';
+    f.frequency.setValueAtTime(num(o.freq, 1800), t);
+    if (o.to) f.frequency.exponentialRampToValueAtTime(Math.max(60, o.to), t + num(o.dur, 0.1));
+    f.Q.value = num(o.q, 0.9);
+    var g = c.createGain();
+    var peak = clamp(num(o.gain, 0.4), 0.0001, 1.5);
+    var dur = clamp(num(o.dur, 0.1), 0.02, 3);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+  }
+
+  var Sfx = {
+    init: function () { return !!ensure(); },
+
+    unlock: function () {
+      var c = ensure();
+      if (!c) return;
+      if (c.state === 'suspended' && c.resume) { try { c.resume(); } catch (e) {} }
+    },
+
+    setEnabled: function (v) {
+      enabled = !!v;
+      if (master) master.gain.value = enabled ? 0.85 : 0;
+      if (!enabled) Sfx.cancelSpeech();
+    },
+    isEnabled: function () { return enabled; },
+    setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
+    isVoice: function () { return voiceOn; },
+    get state() { return ctx ? ctx.state : 'none'; },
+
+    /* 미트 타격음 */
+    hit: function (power) {
+      if (!enabled) return;
+      var p = clamp(num(power, 1), 0.4, 1.6);
+      tone({ type: 'sine', freq: 190 * p, to: 52, dur: 0.17, gain: 0.95, attack: 0.004 });
+      noise({ freq: 1500 + 700 * p, to: 400, dur: 0.085, gain: 0.5 * p, q: 0.8 });
+      tone({ type: 'triangle', freq: 1100, to: 700, dur: 0.05, gain: 0.18 });
+    },
+    softHit: function () {
+      if (!enabled) return;
+      tone({ type: 'sine', freq: 320, to: 180, dur: 0.09, gain: 0.28 });
+      noise({ freq: 2400, dur: 0.04, gain: 0.14 });
+    },
+
+    /* 카운트다운 비프 */
+    beep: function (freq, dur, gain) {
+      if (!enabled) return;
+      tone({ type: 'square', freq: num(freq, 880), dur: num(dur, 0.12), gain: num(gain, 0.22), attack: 0.005 });
+    },
+    countdown: function (step) {
+      if (!enabled) return;
+      var n = num(step, 3);
+      tone({ type: 'triangle', freq: n <= 1 ? 1046 : 700, dur: 0.16, gain: 0.32 });
+      tone({ type: 'sine', freq: n <= 1 ? 1568 : 1400, dur: 0.1, gain: 0.1 });
+    },
+    go: function () {
+      if (!enabled) return;
+      noise({ freq: 900, to: 4000, dur: 0.18, gain: 0.28, filter: 'highpass' });
+      tone({ type: 'triangle', freq: 523, dur: 0.16, gain: 0.3, delay: 0.02 });
+      tone({ type: 'triangle', freq: 784, dur: 0.2, gain: 0.3, delay: 0.08 });
+      tone({ type: 'triangle', freq: 1046, dur: 0.3, gain: 0.34, delay: 0.16 });
+    },
+
+    /* 휘슬 (시작/종료) */
+    whistleStart: function () {
+      if (!enabled) return;
+      tone({ type: 'sine', freq: 1500, to: 2300, dur: 0.28, gain: 0.24, glide: 0.2 });
+      tone({ type: 'sine', freq: 1560, to: 2380, dur: 0.26, gain: 0.12, delay: 0.01 });
+      noise({ freq: 3000, dur: 0.22, gain: 0.08, filter: 'highpass' });
+    },
+    whistleEnd: function () {
+      if (!enabled) return;
+      tone({ type: 'sine', freq: 2200, to: 1400, dur: 0.22, gain: 0.26, glide: 0.2 });
+      whistleBlast(0.26);
+    },
+
+    /* 종료 버저 */
+    buzzer: function () {
+      if (!enabled) return;
+      tone({ type: 'square', freq: 120, dur: 0.55, gain: 0.35, filter: 'lowpass', filterFreq: 900 });
+      tone({ type: 'square', freq: 124, dur: 0.55, gain: 0.25, filter: 'lowpass', filterFreq: 900, delay: 0.02 });
+      noise({ freq: 300, dur: 0.4, gain: 0.16, filter: 'lowpass' });
+    },
+
+    /* 승리 팡파르 */
+    fanfare: function (winner) {
+      if (!enabled) return;
+      var notes = winner === 'blue' ? [523, 659, 784, 1046] : [659, 784, 988, 1318];
+      for (var i = 0; i < notes.length; i++) {
+        tone({ type: 'triangle', freq: notes[i], dur: 0.3, gain: 0.28, delay: i * 0.11 });
+        tone({ type: 'sine', freq: notes[i] * 2, dur: 0.18, gain: 0.08, delay: i * 0.11 });
+      }
+      tone({ type: 'triangle', freq: notes[3], dur: 0.7, gain: 0.3, delay: 0.46 });
+      noise({ freq: 5000, dur: 0.6, gain: 0.05, filter: 'highpass', delay: 0.46 });
+    },
+    tieSignal: function () {
+      if (!enabled) return;
+      tone({ type: 'square', freq: 880, dur: 0.14, gain: 0.26 });
+      tone({ type: 'square', freq: 660, dur: 0.14, gain: 0.26, delay: 0.16 });
+      tone({ type: 'square', freq: 880, dur: 0.14, gain: 0.26, delay: 0.32 });
+      tone({ type: 'square', freq: 660, dur: 0.3, gain: 0.24, delay: 0.48 });
+    },
+    tiebreakStart: function () {
+      if (!enabled) return;
+      tone({ type: 'sawtooth', freq: 300, to: 1200, dur: 0.5, gain: 0.2, glide: 0.4 });
+      tone({ type: 'triangle', freq: 880, dur: 0.2, gain: 0.24, delay: 0.3 });
+      tone({ type: 'triangle', freq: 1174, dur: 0.3, gain: 0.26, delay: 0.45 });
+    },
+    tick: function () {
+      if (!enabled) return;
+      tone({ type: 'square', freq: 1600, dur: 0.03, gain: 0.09 });
+    },
+    miss: function () {
+      if (!enabled) return;
+      tone({ type: 'sawtooth', freq: 300, to: 120, dur: 0.22, gain: 0.18 });
+    },
+
+    /* ---------- 음성 ---------- */
+    _voices: function () {
+      if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return [];
+      try { return root.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+    },
+    pickVoice: function () {
+      if (koVoice) return koVoice;
+      var list = Sfx._voices();
+      for (var i = 0; i < list.length; i++) {
+        var v = list[i];
+        if (v && /^ko/i.test(v.lang || '')) {
+          if (/Yuna|유나|Korean|한국/i.test(v.name || '') || !koVoice) { koVoice = v; if (/Yuna/i.test(v.name || '')) break; }
+        }
+      }
+      return koVoice;
+    },
+    speak: function (text, opts) {
+      opts = opts || {};
+      if (!voiceOn || !text) return false;
+      var ss = root.speechSynthesis;
+      if (!ss || typeof root.SpeechSynthesisUtterance !== 'function') return false;
+      try {
+        if (opts.interrupt !== false) ss.cancel();
+        var u = new root.SpeechSynthesisUtterance(String(text));
+        u.lang = 'ko-KR';
+        var v = Sfx.pickVoice();
+        if (v) u.voice = v;
+        u.rate = num(opts.rate, 1.05);
+        u.pitch = num(opts.pitch, 1);
+        u.volume = num(opts.volume, 1);
+        ss.speak(u);
+        return true;
+      } catch (e) { return false; }
+    },
+    cancelSpeech: function () {
+      try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) {}
+    }
+  };
+
+  /* 휘슬 한 번(내부 도우미) */
+  function whistleBlast(gain) {
+    tone({ type: 'sine', freq: 2400, to: 1700, dur: 0.16, gain: num(gain, 0.2), glide: 0.14 });
+  }
+
+  /* 음성 목록은 늦게 도착할 수 있습니다. */
+  if (root.speechSynthesis) {
+    try {
+      root.speechSynthesis.addEventListener('voiceschanged', function () { koVoice = null; Sfx.pickVoice(); });
+    } catch (e) {}
+    setTimeout(function () { Sfx.pickVoice(); }, 300);
+  }
+
+  /* 첫 터치/키 입력에서 오디오 잠금 해제 (iOS) */
+  if (typeof document !== 'undefined') {
+    var unlockOnce = function () {
+      Sfx.unlock();
+      document.removeEventListener('touchstart', unlockOnce);
+      document.removeEventListener('mousedown', unlockOnce);
+      document.removeEventListener('keydown', unlockOnce);
+    };
+    document.addEventListener('touchstart', unlockOnce, { passive: true });
+    document.addEventListener('mousedown', unlockOnce);
+    document.addEventListener('keydown', unlockOnce);
+  }
+
+  root.Sfx = Sfx;
+})(typeof window !== 'undefined' ? window : this);
