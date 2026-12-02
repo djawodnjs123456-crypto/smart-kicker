@@ -558,8 +558,8 @@
     <h3>📱 미트용 폰 연결</h3>
     <p>미트 뒤에 폰을 넣고 아래 QR을 찍으세요. 각 폰에서 <b>센서 시작</b>을 누르면 전광판에 연결됩니다.</p>
     <div class="qr-grid">
-      <div class="qr-box red"><div class="qr-cap">🔴 홍코너 폰</div><div id="qrRed"></div><div class="qr-url" id="qrUrlRed"></div></div>
-      <div class="qr-box blue"><div class="qr-cap">🔵 청코너 폰</div><div id="qrBlue"></div><div class="qr-url" id="qrUrlBlue"></div></div>
+      <div class="qr-box red"><div class="qr-cap">🔴 홍코너 폰</div><div id="qrRed"></div><div class="qr-url" id="qrUrlRed"></div><a class="btn primary" id="openRed" href="./sensor.html?team=red" style="margin-top:10px;text-decoration:none;display:inline-block;padding:8px 16px;font-size:0.95em">🔴 이 폰을 홍코너로 열기</a></div>
+      <div class="qr-box blue"><div class="qr-cap">🔵 청코너 폰</div><div id="qrBlue"></div><div class="qr-url" id="qrUrlBlue"></div><a class="btn primary" id="openBlue" href="./sensor.html?team=blue" style="margin-top:10px;text-decoration:none;display:inline-block;padding:8px 16px;font-size:0.95em">🔵 이 폰을 청코너로 열기</a></div>
     </div>
     <div class="modal-row">
       <button class="btn" id="copyRed">홍코너 링크 복사</button>
@@ -1593,6 +1593,9 @@
     $('#qrBlue').innerHTML = qrSvg(blue);
     setText($('#qrUrlRed'), red);
     setText($('#qrUrlBlue'), blue);
+    var aRed = $('#openRed'), aBlue = $('#openBlue');
+    if (aRed) aRed.href = red;
+    if (aBlue) aBlue.href = blue;
     var isFile = location.protocol === 'file:';
     $('#qrWarn').classList.toggle('hidden', !isFile);
     openModal('#qrModal');
