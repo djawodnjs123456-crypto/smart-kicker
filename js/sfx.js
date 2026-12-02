@@ -9,6 +9,7 @@
   var ctx = null;
   var master = null;
   var noiseBuf = null;
+  var satCurve = null;
   var enabled = true;
   var voiceOn = true;
   var koVoice = null;
@@ -22,6 +23,16 @@
     var data = buf.getChannelData(0);
     for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     return buf;
+  }
+
+  function makeSatCurve() {
+    var n = 256;
+    var curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      curve[i] = ((3 + 12) * x * 20 * (Math.PI / 180)) / (Math.PI + 12 * Math.abs(x));
+    }
+    return curve;
   }
 
   function ensure() {
@@ -48,6 +59,7 @@
         master.connect(ctx.destination);
       }
       noiseBuf = makeNoise(ctx);
+      satCurve = makeSatCurve();
       return ctx;
     } catch (e) {
       ctx = null;
@@ -130,17 +142,85 @@
     isVoice: function () { return voiceOn; },
     get state() { return ctx ? ctx.state : 'none'; },
 
-    /* 미트 타격음 (미트 '퍽! 짝!' 타격감) */
+    /* 미트 타격음 (실제 가죽 미트 '퍽! 짝!' 다층 음향 모델링) */
     hit: function (power) {
       if (!enabled) return;
-      var p = clamp(num(power, 1), 0.5, 1.5);
-      // 1) '퍽!' 하는 중음대 펀치 어택 (저음 울림 대신 빠르고 단단한 타격감)
-      tone({ type: 'triangle', freq: 520 * p, to: 120, dur: 0.075, gain: 1.1, attack: 0.002, glide: 0.055 });
-      tone({ type: 'sine', freq: 290 * p, to: 105, dur: 0.09, gain: 0.95, attack: 0.002, glide: 0.065 });
-      // 2) '짝!' 하는 미트 가죽 파열음
-      noise({ freq: 2600 + 600 * p, to: 1100, dur: 0.065, gain: 1.25 * p, q: 0.65 });
-      // 3) 선명한 타격 어택 클릭
-      tone({ type: 'square', freq: 1150, to: 420, dur: 0.032, gain: 0.45, attack: 0.001, filter: 'bandpass', filterFreq: 1300, q: 1.2 });
+      var c = ensure();
+      if (!c) return;
+      var p = clamp(num(power, 1), 0.55, 1.45);
+      // 연타 시 기계음처럼 들리지 않도록 타격마다 미세한 자연 변주(±7%)
+      var v = 0.93 + Math.random() * 0.14;
+      var t = now();
+
+      // 타격 전용 소프트 새추레이션(두툼하고 실감나는 펀치감)
+      var bus = c.createGain();
+      bus.gain.value = 1.0;
+      if (c.createWaveShaper && satCurve) {
+        var ws = c.createWaveShaper();
+        ws.curve = satCurve;
+        ws.oversample = '2x';
+        bus.connect(ws);
+        ws.connect(master);
+      } else {
+        bus.connect(master);
+      }
+
+      // 1) 미트 내부 공기 압축 '퍽!' (초단기 바디 임팩트, 전자음 피치 슬라이드 제거)
+      var body = c.createOscillator();
+      var bodyG = c.createGain();
+      body.type = 'sine';
+      body.frequency.setValueAtTime(165 * v, t);
+      body.frequency.exponentialRampToValueAtTime(58, t + 0.045);
+      bodyG.gain.setValueAtTime(0.001, t);
+      bodyG.gain.linearRampToValueAtTime(1.15 * p, t + 0.002);
+      bodyG.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      body.connect(bodyG); bodyG.connect(bus);
+      body.start(t); body.stop(t + 0.08);
+
+      // 2) 미트 몸통 타격 노이즈 '퍽' (220~420Hz 중저역대 공기 울림)
+      if (noiseBuf) {
+        var nLow = c.createBufferSource();
+        nLow.buffer = noiseBuf;
+        var fLow = c.createBiquadFilter();
+        fLow.type = 'bandpass';
+        fLow.frequency.setValueAtTime(360 * v, t);
+        fLow.frequency.exponentialRampToValueAtTime(180, t + 0.06);
+        fLow.Q.value = 0.85;
+        var gLow = c.createGain();
+        gLow.gain.setValueAtTime(0.001, t);
+        gLow.gain.linearRampToValueAtTime(1.35 * p, t + 0.002);
+        gLow.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+        nLow.connect(fLow); fLow.connect(gLow); gLow.connect(bus);
+        nLow.start(t, Math.random() * 0.2); nLow.stop(t + 0.075);
+
+        // 3) 가죽 표면 마찰 '짝!' 스냅 (2200~3400Hz 고역대 어택)
+        var nSnap = c.createBufferSource();
+        nSnap.buffer = noiseBuf;
+        var fSnap = c.createBiquadFilter();
+        fSnap.type = 'bandpass';
+        fSnap.frequency.setValueAtTime(2700 * v * (0.9 + 0.1 * p), t);
+        fSnap.frequency.exponentialRampToValueAtTime(1350, t + 0.038);
+        fSnap.Q.value = 0.7;
+        var gSnap = c.createGain();
+        gSnap.gain.setValueAtTime(0.001, t);
+        gSnap.gain.linearRampToValueAtTime(1.25 * p, t + 0.001);
+        gSnap.gain.exponentialRampToValueAtTime(0.001, t + 0.042);
+        nSnap.connect(fSnap); fSnap.connect(gSnap); gSnap.connect(bus);
+        nSnap.start(t, Math.random() * 0.2); nSnap.stop(t + 0.05);
+
+        // 4) 도장 공간감(짧은 잔향 꼬리)
+        var nRoom = c.createBufferSource();
+        nRoom.buffer = noiseBuf;
+        var fRoom = c.createBiquadFilter();
+        fRoom.type = 'lowpass';
+        fRoom.frequency.value = 950;
+        var gRoom = c.createGain();
+        gRoom.gain.setValueAtTime(0.001, t + 0.01);
+        gRoom.gain.linearRampToValueAtTime(0.28 * p, t + 0.018);
+        gRoom.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        nRoom.connect(fRoom); fRoom.connect(gRoom); gRoom.connect(master);
+        nRoom.start(t, Math.random() * 0.2); nRoom.stop(t + 0.12);
+      }
     },
     softHit: function () {
       if (!enabled) return;
