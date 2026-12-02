@@ -34,8 +34,19 @@
     try {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = enabled ? 0.85 : 0;
-      master.connect(ctx.destination);
+      master.gain.value = enabled ? 1.15 : 0;
+      if (ctx.createDynamicsCompressor) {
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+        master.connect(comp);
+        comp.connect(ctx.destination);
+      } else {
+        master.connect(ctx.destination);
+      }
       noiseBuf = makeNoise(ctx);
       return ctx;
     } catch (e) {
@@ -111,7 +122,7 @@
 
     setEnabled: function (v) {
       enabled = !!v;
-      if (master) master.gain.value = enabled ? 0.85 : 0;
+      if (master) master.gain.value = enabled ? 1.15 : 0;
       if (!enabled) Sfx.cancelSpeech();
     },
     isEnabled: function () { return enabled; },
@@ -123,9 +134,9 @@
     hit: function (power) {
       if (!enabled) return;
       var p = clamp(num(power, 1), 0.4, 1.6);
-      tone({ type: 'sine', freq: 190 * p, to: 52, dur: 0.17, gain: 0.95, attack: 0.004 });
-      noise({ freq: 1500 + 700 * p, to: 400, dur: 0.085, gain: 0.5 * p, q: 0.8 });
-      tone({ type: 'triangle', freq: 1100, to: 700, dur: 0.05, gain: 0.18 });
+      tone({ type: 'sine', freq: 210 * p, to: 55, dur: 0.18, gain: 1.25, attack: 0.003 });
+      noise({ freq: 2100 + 800 * p, to: 650, dur: 0.095, gain: 1.15 * p, q: 0.7 });
+      tone({ type: 'triangle', freq: 1400, to: 600, dur: 0.06, gain: 0.55, attack: 0.002 });
     },
     softHit: function () {
       if (!enabled) return;
