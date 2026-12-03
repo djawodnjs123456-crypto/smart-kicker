@@ -1208,8 +1208,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=18"></script>
-<script src="js/sfx.js?v=18"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/sfx.js?v=19"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2260,10 +2260,13 @@
           red: { name: '', grade: C.normalizeGrade(s.lastGradeRed) || '1학년' },
           blue: { name: '', grade: C.normalizeGrade(s.lastGradeBlue) || '1학년' }
         };
-      } else {
+      } else if (opts.immediate) {
         run.startAt = t0 + 3000;
         run.endsAt = run.startAt + run.duration * 1000;
         run.phase = C.PHASE.COUNTDOWN;
+      } else {
+        /* 경기장에 들어온 직후엔 ▶ 시작을 누르기 전까지 대기합니다. */
+        run.phase = C.PHASE.IDLE;
       }
     } else if (mode === 'reaction') {
       run.startAt = t0 + 900;
@@ -2318,9 +2321,11 @@
     } else if (mode === 'relay') {
       Sfx.whistleStart();
       Sfx.speak(run.relayTeamSize + '명 이어발차기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
-    } else if (mode === 'speed') {
+    } else if (mode === 'speed' && run.phase === C.PHASE.COUNTDOWN) {
       Sfx.whistleStart();
       Sfx.speak('준비!', { rate: 1.05 });
+    } else if (mode === 'speed') {
+      /* 대기 중에는 시작 안내만 표시 */
     } else {
       Sfx.speak('반응속도 배틀! 준비!', { rate: 1.05 });
     }
@@ -2416,7 +2421,18 @@
     var remain;
 
     if (run.mode === 'speed') {
-      if (run.phase === C.PHASE.COUNTDOWN) {
+      if (run.phase === C.PHASE.IDLE) {
+        if (run.paused) {
+          setText($('#cMain'), Math.max(0, Math.ceil((run.pauseRemainMs || 0) / 1000)));
+          setText($('#cUnit'), '일시정지');
+          setText($('#cStatus'), '⏸ 멈춤 · ▶ 시작을 누르면 이어서 진행');
+        } else if (!run.setup) {
+          setText($('#cMain'), run.duration);
+          setText($('#cUnit'), '초 대기');
+          setText($('#cStatus'), '▶ 시작을 누르면 3·2·1 시작합니다');
+        }
+        renderLiveScores();
+      } else if (run.phase === C.PHASE.COUNTDOWN) {
         remain = run.startAt - t;
         var n = Math.ceil(remain / 1000);
         setText($('#cMain'), Math.max(0, n));
@@ -3031,6 +3047,24 @@
   }
 
   /* ---------------- 리셋/정지 ---------------- */
+  function pauseInPlace() {
+    var run = App.run;
+    if (!run) return;
+    if (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.COUNTDOWN || run.phase === C.PHASE.WAITING || run.phase === C.PHASE.SIGNAL) {
+      var t = now();
+      if (run.mode === 'speed' && run.phase === C.PHASE.RUNNING) {
+        run.pauseRemainMs = Math.max(200, run.endsAt - t);
+      } else if (run.mode === 'speed' && run.phase === C.PHASE.COUNTDOWN) {
+        run.pauseRemainMs = run.duration * 1000;
+      }
+      run.paused = true;
+      run.phase = C.PHASE.IDLE;
+      pushState();
+      toast('멈췄습니다 · ▶ 시작을 누르면 이어서 진행합니다');
+    } else {
+      toast('이미 대기 중입니다');
+    }
+  }
   function stopGame() {
     if (!App.run && !App.rankView) return;
     cancelAnimationFrame(App.raf);
@@ -3384,12 +3418,33 @@
     });
 
     $('#btnStart').addEventListener('click', function () {
-      if (App.run && App.run.setup) { beginRun(); return; }
-      var mode = App.run ? App.run.mode : (App.selectedMode || 'speed');
-      startGame(mode);
+      var run = App.run;
+      if (run && run.setup) { beginRun(); return; }
+      if (run && run.mode === 'speed' && run.phase === C.PHASE.IDLE) {
+        var t = now();
+        if (run.paused) {
+          var rem = Math.max(200, run.pauseRemainMs || (run.duration * 1000));
+          run.paused = false;
+          run.endsAt = t + rem;
+          run.phase = C.PHASE.RUNNING;
+          pushState();
+          Sfx.go();
+          Sfx.speak('이어서 시작!', { interrupt: true, rate: 1.1 });
+        } else {
+          run.startAt = t + 3000;
+          run.endsAt = run.startAt + run.duration * 1000;
+          run.phase = C.PHASE.COUNTDOWN;
+          pushState();
+          Sfx.whistleStart();
+          Sfx.speak('준비!', { rate: 1.05 });
+        }
+        return;
+      }
+      var mode = run ? run.mode : (App.selectedMode || 'speed');
+      startGame(mode, { immediate: true });
     });
     $('#topHome').addEventListener('click', stopGame);
-    $('#btnStop').addEventListener('click', stopGame);
+    $('#btnStop').addEventListener('click', pauseInPlace);
     $('#btnReset').addEventListener('click', resetGame);
     $('#btnHome').addEventListener('click', function () { stopGame(); });
     $('#btnHitRed').addEventListener('click', function () { testHit('red'); });
