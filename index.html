@@ -207,6 +207,13 @@
     border-radius:6px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
     font-family:inherit; font-size:.92em; color:#fff
   }
+  .patch-tag{
+    margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    padding:3px 10px; border-radius:999px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+    color:#cdd7f2; font-size:clamp(10px,1.15vh,12px); font-weight:800; letter-spacing:.03em; white-space:nowrap
+  }
+  .patch-dot{width:6px; height:6px; border-radius:50%; background:#38e29d; box-shadow:0 0 8px rgba(56,226,157,.75)}
 
   /* ---------- 경기장 ---------- */
   #arena{padding:clamp(8px,1.2vh,16px) clamp(10px,1.4vw,22px) clamp(8px,1.2vh,14px); gap:clamp(8px,1.2vh,14px)}
@@ -1200,9 +1207,9 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
+    <span class="patch-tag" title="현재 빌드 버전"><i class="patch-dot"></i>Patch 1.0.32</span>
   </div>
 </main>
-<span id="appVerBadge" style="position:fixed; right:10px; bottom:6px; z-index:45; font-size:11px; font-weight:700; color:rgba(205,215,242,.42); letter-spacing:.03em; pointer-events:none; user-select:none;">v31</span>
 
 <!-- ================= 경기장 ================= -->
 <main id="arena">
@@ -1450,8 +1457,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=31"></script>
-<script src="js/sfx.js?v=31"></script>
+<script src="js/core.js?v=32"></script>
+<script src="js/sfx.js?v=32"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
