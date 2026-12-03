@@ -829,11 +829,8 @@
         <button class="opt" data-v="60">60초</button>
         <button class="opt" data-v="90" data-rank-only="0">1분30초</button>
       </div>
-      <div class="mc-go-row" style="display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; margin-top:4px">
-        <button class="mc-go" data-start="speed">시작 ▶</button>
-        <button type="button" class="opt rank-toggle" id="rankToggleCard" data-set="rankRecord" data-v="1" aria-pressed="false" style="min-height:46px; padding:10px 16px; border-radius:14px; font-weight:800">🏆 랭킹 기록 OFF</button>
-      </div>
-      <div class="mc-note">켜면 끝나고 이름을 저장해 순위표에 올라갑니다</div>
+      <button class="mc-go" data-start="speed">시작 ▶</button>
+      <div class="mc-note">누구든 바로 시작 · 랭킹전은 아래 스피드 랭킹에서</div>
     </div>
 
     <div class="mode-card reaction" data-mode="reaction">
@@ -940,7 +937,7 @@
         <ul>
           <li>시간대(10초·30초·1분)마다 순위표가 따로</li>
           <li>같은 개수는 공동 순위! 금·은·동 메달</li>
-          <li class="star">기록은 ⚡ 스피드 발차기의 🏆 랭킹 기록으로!</li>
+          <li class="star">랭킹전 하러 가기로 학년·이름 기록 도전!</li>
         </ul>
       </div>
       <div class="mc-visual">
@@ -954,7 +951,8 @@
         <button class="opt" data-v="60">1분</button>
       </div>
       <button class="mc-go view" id="btnRankView">🏆 순위표 보기</button>
-      <div class="mc-note">순위표 확인·초기화 전용 · 랭킹전은 스피드 발차기에서</div>
+      <button class="mc-go ranklink" id="btnRankChallenge">⚡ 랭킹전 하러 가기</button>
+      <div class="mc-note">순위표 확인도, 랭킹전 도전도 여기서 바로!</div>
     </div>
   </div>
 
@@ -1208,8 +1206,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=20"></script>
-<script src="js/sfx.js?v=20"></script>
+<script src="js/core.js?v=21"></script>
+<script src="js/sfx.js?v=21"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1398,14 +1396,13 @@
     var mode = App.run ? App.run.mode : App.selectedMode || 'speed';
     var html = '';
     if (mode === 'speed' || mode === 'ranking') {
-      var on = App.run && App.run.mode === 'speed' ? !!App.run.rankOn : rankRecordOn();
+      var on = App.run && App.run.mode === 'speed' && !!App.run.rankOn;
       var list = on ? C.RANKING_DURATIONS : C.SPEED_DURATIONS;
       html += '<span class="ctl-label">시간</span>';
       list.forEach(function (d) {
         var lbl = on ? C.rankDurationLabel(d) : (d === 90 ? '1분30초' : d + '초');
         html += '<button class="opt' + (C.num(App.settings.speedDuration) === d ? ' on' : '') + '" data-quick="duration" data-v="' + d + '">' + lbl + '</button>';
       });
-      html += '<button class="opt rank-toggle' + (on ? ' on' : '') + '" data-quick="rankRecord" data-v="1" aria-pressed="' + (on ? 'true' : 'false') + '">🏆 랭킹 기록 ' + (on ? 'ON' : 'OFF') + '</button>';
     } else if (mode === 'target') {
       html += '<span class="ctl-label">목표</span>';
       C.TARGET_TIMES.forEach(function (d) {
@@ -2243,7 +2240,7 @@
     App.selectedMode = mode;
 
     if (mode === 'speed') {
-      run.rankOn = C.sanitizeRankRecord(opts.rankOn === undefined ? s.rankRecord : opts.rankOn);
+      run.rankOn = !!opts.rankOn;
       if (run.rankOn && C.RANKING_DURATIONS.indexOf(C.num(run.duration)) < 0) {
         /* 랭킹은 10초·30초·1분만: 다른 시간으로 시작했으면 30초로 맞춥니다. */
         run.duration = 30;
@@ -3449,9 +3446,11 @@
     $('#btnRankView').addEventListener('click', function (ev) { ev.stopPropagation(); openRankView(); });
     if ($('#btnRankChallenge')) $('#btnRankChallenge').addEventListener('click', function (ev) {
       ev.stopPropagation();
-      App.settings.speedDuration = rankingDuration();
-      setRankRecord(true);
+      var dur = C.sanitizeRankingDuration(App.settings.rankingDuration);
+      App.settings.speedDuration = dur;
       saveSettings();
+      startGame('speed', { rankOn: true, duration: dur });
+    });
       startGame('speed', { rankOn: true });
     });
     $('#btnRankHomeView').addEventListener('click', stopGame);
