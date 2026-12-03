@@ -124,6 +124,21 @@
     background:rgba(255,255,255,.05); font-size:13px; color:#dbe3ff;
   }
   .testbtn:active{background:rgba(255,255,255,.18)}
+  @media (max-height:540px){
+    #app{overflow-y:auto}
+    .s-top{padding:5px 12px}
+    .s-main{padding:4px 12px; gap:2px; min-height:0}
+    .s-phase{font-size:13px}
+    .s-big{font-size:clamp(30px,10.5vh,50px); line-height:1}
+    .s-sub{font-size:11px; margin-top:2px}
+    .s-gauge{padding:4px 12px 6px}
+    .s-gbar{height:12px}
+    .s-ginfo{margin-top:3px; font-size:10px}
+    .s-foot{padding:5px 12px calc(6px + env(safe-area-inset-bottom)); gap:5px; flex:0 0 auto}
+    .preset{padding:6px 4px; font-size:11px}
+    .preset b{font-size:12px}
+    .testbtn{padding:8px 10px; font-size:12px}
+  }
 
   /* ---------- 설정 시트 ---------- */
   .sheet{
@@ -249,9 +264,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=34"></script>
-<script src="js/sensor-core.js?v=34"></script>
-<script src="js/sfx.js?v=34"></script>
+<script src="js/core.js?v=35"></script>
+<script src="js/sensor-core.js?v=35"></script>
+<script src="js/sfx.js?v=35"></script>
 <script>
 (function () {
   'use strict';
