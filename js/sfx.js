@@ -70,6 +70,7 @@
   function now() { return ctx ? ctx.currentTime : 0; }
 
   function tone(o) {
+    if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
     var c = ensure();
     if (!c) return;
     var t = now() + num(o.delay, 0);
@@ -102,6 +103,7 @@
   }
 
   function noise(o) {
+    if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
     var c = ensure();
     if (!c || !noiseBuf) return;
     var t = now() + num(o.delay, 0);
@@ -134,7 +136,10 @@
 
     setEnabled: function (v) {
       enabled = !!v;
-      if (master) master.gain.value = enabled ? 1.15 : 0;
+      if (master) {
+        try { master.gain.cancelScheduledValues(0); } catch (e) {}
+        master.gain.value = enabled ? 1.15 : 0;
+      }
       if (!enabled) Sfx.cancelSpeech();
     },
     isEnabled: function () { return enabled; },
@@ -330,7 +335,7 @@
     },
     speak: function (text, opts) {
       opts = opts || {};
-      if (!voiceOn || !text) return false;
+      if (!enabled || !voiceOn || !text) return false;   /* 음소거면 음성도 내지 않습니다 */
       var ss = root.speechSynthesis;
       if (!ss || typeof root.SpeechSynthesisUtterance !== 'function') return false;
       try {

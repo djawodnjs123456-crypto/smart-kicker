@@ -470,6 +470,24 @@
   .rbd-phits{margin-left:auto; font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.15}
   .rbd-phits em{font-style:normal; font-size:.5em; color:var(--dim); margin-left:2px}
   .rbd-rkchips{display:flex; gap:clamp(4px,.6vw,8px); flex-wrap:wrap}
+  /* 결과창 머리: '전체 N등 / 학년 N등'을 멀리서도 0.5초에 읽히는 히어로 박스로 */
+  .rbd-heroes{display:flex; gap:clamp(6px,.8vw,12px); flex-wrap:wrap}
+  .rbd-hero{
+    display:inline-flex; align-items:center; gap:clamp(5px,.6vw,9px);
+    padding:clamp(4px,.65vh,8px) clamp(10px,1vw,16px); border-radius:13px;
+    border:2px solid rgba(255,255,255,.24); background:rgba(0,0,0,.46);
+    line-height:1; white-space:nowrap;
+  }
+  .rbd-hero em{font-style:normal; font-size:clamp(10px,1.5vh,15px); font-weight:900; color:#cdd7f2; letter-spacing:.02em}
+  .rbd-hero b{
+    font-size:clamp(24px,3.9vh,36px); font-weight:900; color:#fff;
+    letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-shadow:0 2px 3px rgba(0,0,0,.6);
+  }
+  .rbd-hero.top{
+    border-color:#ffd700; background:linear-gradient(180deg, rgba(255,216,61,.20), rgba(0,0,0,.5));
+    box-shadow:0 0 18px rgba(255,204,0,.26);
+  }
+  .rbd-hero.top b{color:#ffe873; text-shadow:0 2px 3px rgba(0,0,0,.7), 0 0 12px rgba(255,204,0,.35)}
   .rbd-rkchip{
     display:inline-flex; align-items:baseline; gap:4px; padding:2px clamp(7px,.7vw,12px); border-radius:10px;
     background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.16);
@@ -489,8 +507,95 @@
     background:linear-gradient(90deg, rgba(255,216,61,.42), rgba(255,216,61,.16));
     border-color:rgba(255,216,61,.9); color:#fff8d6; box-shadow:0 0 14px rgba(255,216,61,.28);
   }
+  /* ---------- 결과창 스포트라이트 (학년 등수 | 전체 등수, 위·나·아래 3줄) ---------- */
+  .rbd-spotcols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,16px); min-height:0; align-items:start}
+  .rbd-spotcols.single{grid-template-columns:1fr}
+  .rbd-spotcol{display:flex; flex-direction:column; gap:clamp(4px,.6vh,7px); min-width:0}
+  .rbd-spotlist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(4px,.7vh,9px)}
+  .rbd-spot{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+    gap:clamp(6px,.7vw,12px); padding:clamp(7px,1.15vh,12px) clamp(8px,.8vw,13px);
+    border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05);
+    opacity:.85; min-width:0;
+  }
+  .rbd-spot .sp-rank{font-size:clamp(13px,2.15vh,19px); font-weight:900; color:#dbe3ff; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rbd-spot .sp-name{font-size:clamp(15px,2.5vh,20px); font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em}
+  .rbd-spot .sp-hits{font-size:clamp(14px,2.35vh,20px); font-weight:900; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rbd-spot .sp-hits em{font-style:normal; font-size:.56em; color:var(--dim); margin-left:1px}
+  .rbd-spot.empty{
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    border-style:dashed; border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.02);
+    opacity:.6; color:var(--dim); font-size:clamp(11px,1.5vh,15px); font-weight:800;
+    min-height:clamp(30px,4.4vh,46px);
+  }
+  /* 내 줄: 크고 또렷한 강조 카드 (블러 없음) */
+  .rbd-spot.me{
+    display:flex; flex-direction:column; gap:clamp(3px,.5vh,7px);
+    opacity:1; padding:clamp(7px,1.25vh,14px) clamp(10px,1vw,16px);
+    border:3px solid var(--me-accent,#ff6b7f); border-radius:16px;
+    background:linear-gradient(105deg, rgba(6,9,18,.97), rgba(18,24,42,.92));
+    box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45);
+    position:relative; z-index:2;
+  }
+  .rbd-spot.me .sp-line{display:flex; align-items:baseline; gap:clamp(6px,.7vw,12px); min-width:0}
+  .rbd-spot.me .sp-line2{display:flex; align-items:center; gap:8px; min-width:0}
+  .rbd-spot.me .sp-rank{font-size:clamp(21px,3.7vh,32px); color:var(--me-accent,#ff6b7f)}
+  .rbd-spot.me .sp-hits{margin-left:auto; font-size:clamp(21px,3.7vh,32px); color:#fff}
+  .rbd-spot.me .sp-name{font-size:clamp(23px,4.2vh,34px); color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.75); min-width:0}
+  .rbd-spot.me .sp-grade{
+    flex:0 0 auto; padding:0 7px; border-radius:7px; background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22); font-size:clamp(11px,1.55vh,16px); font-weight:900; color:#eef2ff;
+  }
+  .rbd-spot.me .sp-me{
+    position:absolute; top:-11px; right:-8px; padding:2px 9px; border-radius:999px;
+    background:var(--me-accent,#ff6b7f); color:#0b0e16; border:1px solid rgba(0,0,0,.4);
+    font-size:clamp(10px,1.4vh,14px); font-weight:900; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  .rbd-spot.me.gold{--me-accent:#ffd700; box-shadow:0 0 0 1px rgba(255,247,190,.35) inset, 0 10px 28px rgba(255,190,0,.20)}
+  .rbd-spot.me.gold .sp-rank{color:#ffe873}
+  .rbd-spot.me.silver{--me-accent:#e2ecfb}
+  .rbd-spot.me.silver .sp-rank{color:#eaf2ff}
+  .rbd-spot.me.bronze{--me-accent:#ff9a5e}
+  .rbd-spot.me.bronze .sp-rank{color:#ffc79b}
+  /* 폭이 좁은 노트북·프로젝터(960~1199px): 글씨를 한 단계 줄여 잘림 없이 */
+  @media (min-width:960px) and (max-width:1199px){
+    .rbd-spot .sp-rank{font-size:clamp(12px,1.95vh,17px)}
+    .rbd-spot .sp-name{font-size:clamp(14px,2.25vh,18px)}
+    .rbd-spot .sp-hits{font-size:clamp(13px,2.15vh,18px)}
+    .rbd-spot .rbd-bgrade{font-size:.46em; padding:0 4px; margin-right:3px}
+  }
+  @media (max-width:959px){
+    .rbd-spotcols{grid-template-columns:1fr}
+  }
   .rbd-bandtitle{font-size:clamp(10px,1.4vh,15px); font-weight:900; color:var(--dim)}
   .rbd-bandtitle b{color:#fff}
+  .rbd-bandtitle .rbd-scope{color:#dbe4ff}
+  .rbd-bands{display:block; min-height:0}
+  .rbd-bandcol{display:flex; flex-direction:column; gap:2px; min-height:0; min-width:0}
+  /* 좁은 화면: 고른 탭의 목록만 */
+  @media (max-width:959px){
+    .rbd-player.tab-all .rbd-bandcol[data-band="grade"],
+    .rbd-player.tab-grade .rbd-bandcol[data-band="all"]{display:none}
+  }
+  /* 아주 넓은 화면(≥1100px): 탭 없이 '전체 순위 | 학년 순위' 두 목록을 나란히 */
+  @media (min-width:1100px){
+    .rbd-tabs{display:none}
+    .rbd-bands{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,18px); align-items:start}
+    .rbd-bands.single{grid-template-columns:1fr}
+    .rbd-bandtitle{font-size:clamp(11px,1.65vh,16px)}
+    .rbd-bandcol .rbd-brow{gap:clamp(5px,.45vw,9px); padding:clamp(5px,1vh,11px) clamp(7px,.65vw,11px)}
+    .rbd-bandcol .rbd-brank{font-size:clamp(12px,1.95vh,21px)}
+    .rbd-bandcol .rbd-bname{font-size:clamp(15px,2.5vh,26px)}
+    .rbd-bandcol .rbd-bhits{font-size:clamp(14px,2.3vh,24px)}
+    .rbd-bandcol .rbd-bgrade{font-size:.5em; padding:0 4px; margin-right:4px}
+    .rbd-bandcol .rbd-bme{font-size:clamp(9px,1.3vh,12px); padding:1px 5px; justify-self:start}
+    .rbd-bandcol .rbd-bme .rbd-bme-ic{display:none}   /* 이름 자리 확보를 위해 '👈' 생략 */
+  }
+  /* 중간 화면(960~1099px): 탭 없이 두 목록을 위/아래 2행으로 접기 */
+  @media (min-width:960px) and (max-width:1099px){
+    .rbd-tabs{display:none}
+    .rbd-bandcol + .rbd-bandcol{margin-top:clamp(6px,1vh,10px)}
+  }
   .rbd-band{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(3px,.5vh,6px); min-height:0}
   .rbd-brow{
     display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center;
@@ -511,21 +616,35 @@
     display:none; justify-self:end; white-space:nowrap; padding:2px 8px; border-radius:999px;
     background:#ffe066; color:#241a00; font-weight:900; font-size:clamp(10px,1.4vh,15px);
   }
+  .rbd-bme .rbd-bme-ic{font-style:normal}
+  /* 내 줄은 1등 금빛과 겹치지 않게: 어두운 바탕 + 코너 색(홍=코랄 / 청=하늘) 선명한 테두리 */
+  .rbd-player.red{--me-accent:#ff6b7f; --me-glow:rgba(255,80,110,.30)}
+  .rbd-player.blue{--me-accent:#5cb8ff; --me-glow:rgba(60,150,255,.30)}
   .rbd-brow.me{
-    border:2px solid #ffe066;
-    background:linear-gradient(100deg, rgba(255,222,96,.24), rgba(255,216,61,.09) 55%, rgba(255,255,255,.04));
-    box-shadow:0 0 24px rgba(255,216,61,.25), 0 0 0 1px rgba(255,247,190,.32) inset;
-    transform:scale(1.015); position:relative; z-index:2;
+    border:2px solid var(--me-accent,#ffe066);
+    background:linear-gradient(100deg, rgba(6,9,18,.94), rgba(14,20,36,.86));
+    box-shadow:0 0 0 1px rgba(0,0,0,.5) inset, 0 0 18px var(--me-glow,rgba(0,0,0,.3));
+    transform:scale(1.012); position:relative; z-index:2;
   }
-  .rbd-brow.me .rbd-bme{display:inline-block}
-  .rbd-brow.me .rbd-brank{color:#ffe066}
+  .rbd-brow.me .rbd-bname{color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  .rbd-brow.me .rbd-brank{color:var(--me-accent,#ffe066); text-shadow:none}
+  .rbd-brow.me .rbd-bgrade{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#eaf0ff}
+  .rbd-brow.me .rbd-bme{
+    display:inline-block; background:var(--me-accent,#ffe066); color:#0b0e16;
+    border:1px solid rgba(0,0,0,.35); box-shadow:0 1px 3px rgba(0,0,0,.55);
+  }
   .rbd-brow.gold{border-color:rgba(255,215,0,.95); background:linear-gradient(100deg, rgba(255,226,90,.18), rgba(255,196,0,.06)); box-shadow:0 0 20px rgba(255,200,0,.22)}
   .rbd-brow.gold .rbd-brank{color:#ffe066}
   .rbd-brow.silver{border-color:rgba(214,228,245,.8); background:linear-gradient(100deg, rgba(214,228,245,.22), rgba(255,255,255,.04))}
   .rbd-brow.silver .rbd-brank{color:#e8f1ff}
   .rbd-brow.bronze{border-color:rgba(255,150,80,.85); background:linear-gradient(100deg, rgba(255,150,80,.22), rgba(255,255,255,.04))}
   .rbd-brow.bronze .rbd-brank{color:#ffc79b}
-  .rbd-brow.me.gold{border-color:#fff1a8; box-shadow:0 0 28px rgba(255,205,0,.34), 0 0 0 1px rgba(255,247,190,.4) inset}
+  .rbd-brow.me.gold{
+    border-color:var(--me-accent,#fff1a8);
+    background:linear-gradient(100deg, rgba(6,9,18,.94), rgba(14,20,36,.86));
+    box-shadow:0 0 0 1px rgba(0,0,0,.5) inset, 0 0 20px var(--me-glow,rgba(0,0,0,.3));
+  }
+  .rbd-brow.me.gold .rbd-brank{color:var(--me-accent,#ffe066)}
   .rbd-empty{list-style:none; padding:clamp(6px,1.2vh,14px); border-radius:12px; border:1px dashed rgba(255,255,255,.18); color:var(--dim); font-weight:900; font-size:clamp(11px,1.4vh,15px); text-align:center}
   .rbd-actions{flex:0 0 auto; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:2px}
   .rbd-actions .btn{font-size:clamp(12px,1.7vh,18px); padding:clamp(8px,1.2vh,13px) clamp(12px,1.2vw,20px)}
@@ -1266,8 +1385,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=24"></script>
-<script src="js/sfx.js?v=24"></script>
+<script src="js/core.js?v=25"></script>
+<script src="js/sfx.js?v=25"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2073,51 +2192,87 @@
   }
   /* ---------------- 🏆 끝나고 바로 보는 10단위 묶음 결과 ---------------- */
   var RBD_BAND_SIZE = 10;
-  function rbdBandRow(row, me) {
+  function rbdBandRow(row, me, showGrade) {
     var medal = row.medal || '';
     var crown = medal === 'gold' ? '👑' : medal === 'silver' ? '🥈' : medal === 'bronze' ? '🥉' : '';
     var cls = 'rbd-brow' + (medal ? ' ' + medal : '') + (me ? ' me' : '');
+    var gchip = (row.grade && showGrade !== false) ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '';
     return '<li class="' + cls + '">' +
       '<span class="rbd-brank">' + (crown ? crown + ' ' : '') + escHtml(C.rankLabel(row.rank, row.shared)) + '</span>' +
-      '<span class="rbd-bname">' + (row.grade ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '') + escHtml(row.name) + '</span>' +
+      '<span class="rbd-bname">' + gchip + escHtml(row.name) + '</span>' +
       '<span class="rbd-bhits">' + Math.max(0, Math.floor(C.num(row.hits))) + '<em>개</em></span>' +
-      '<span class="rbd-bme">👈 나</span>' +
+      '<span class="rbd-bme"><span class="rbd-bme-ic">👈</span> 나</span>' +
     '</li>';
   }
-  /* 한 코너(선수)의 결과: 전체/학년 중 고른 쪽의 내 10단위 묶음을 처음부터 끝까지 보여 줍니다. */
+  /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) */
+  function rbdHero(label, value, isTop) {
+    return '<span class="rbd-hero' + (isTop ? ' top' : '') + '">' +
+      '<em>' + escHtml(label) + '</em>' +
+      '<b>' + escHtml(value || '—') + '</b>' +
+    '</span>';
+  }
+  /* 한 코너(선수)의 결과: '학년 등수 | 전체 등수' 두 칸에 [바로 위 · 나 · 바로 아래] 3줄씩.
+     위·아래 줄도 흐리게(blur) 하지 않고 선명하게, 내 줄만 큼직한 강조 카드로 보여 줍니다. */
+  function rbdSpotRow(row, me, showGrade) {
+    var medal = row.medal || '';
+    var crown = medal === 'gold' ? '👑 ' : medal === 'silver' ? '🥈 ' : medal === 'bronze' ? '🥉 ' : '';
+    var rk = crown + escHtml(C.rankLabel(row.rank, row.shared));
+    var gchip = (showGrade !== false && row.grade) ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '';
+    var hits = Math.max(0, Math.floor(C.num(row.hits)));
+    if (!me) {
+      return '<li class="rbd-spot">' +
+        '<span class="sp-rank">' + rk + '</span>' +
+        '<span class="sp-name">' + gchip + escHtml(row.name) + '</span>' +
+        '<span class="sp-hits">' + hits + '<em>개</em></span>' +
+      '</li>';
+    }
+    return '<li class="rbd-spot me' + (medal ? ' ' + medal : '') + '">' +
+      '<span class="sp-me">👈 나</span>' +
+      '<div class="sp-line">' +
+        '<span class="sp-rank">' + rk + '</span>' +
+        '<span class="sp-hits">' + hits + '<em>개</em></span>' +
+      '</div>' +
+      '<div class="sp-line2">' +
+        '<span class="sp-name">' + escHtml(row.name) + '</span>' +
+        (row.grade ? '<span class="sp-grade">' + escHtml(row.grade) + '</span>' : '') +
+      '</div>' +
+    '</li>';
+  }
+  function rbdSpotCol(rows, id, scope, key) {
+    rows = rows || [];
+    var idx = -1;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { idx = i; break; } }
+    var me = idx >= 0 ? rows[idx] : null;
+    var prev = idx > 0 ? rows[idx - 1] : null;
+    var next = (idx >= 0 && idx < rows.length - 1) ? rows[idx + 1] : null;
+    var showGrade = key === 'all';
+    var items = (prev ? rbdSpotRow(prev, false, showGrade) : '<li class="rbd-spot empty">바로 위 기록 없음</li>') +
+      (me ? rbdSpotRow(me, true, showGrade) : '<li class="rbd-spot empty">내 기록 없음</li>') +
+      (next ? rbdSpotRow(next, false, showGrade) : '<li class="rbd-spot empty">바로 아래 기록 없음</li>');
+    var count = rows.length ? (me ? escHtml(C.rankLabel(me.rank, me.shared)) + ' / ' + rows.length + '명' : rows.length + '명') : '';
+    return '<div class="rbd-spotcol" data-band="' + key + '">' +
+      '<div class="rbd-bandtitle"><span class="rbd-scope">' + scope + '</span>' + (count ? ' <b>' + escHtml(count) + '</b>' : '') + '</div>' +
+      '<ol class="rbd-spotlist">' + items + '</ol>' +
+    '</div>';
+  }
   function rbdPlayerHtml(p, overallList) {
     var id = p.saved.id;
-    var tabMap = (App.instant && App.instant.tab) || {};
     var hasGrade = !!(p.gradeList && p.gradeList.length);
-    var tab = (tabMap[id] === 'grade' && hasGrade) ? 'grade' : 'all';
-    var rows = tab === 'grade' ? p.gradeList : overallList;
-    var band = C.rankBand(rows, id, RBD_BAND_SIZE);
-    var scope = tab === 'grade' ? (escHtml(p.saved.grade) + ' 순위') : '전체 순위';
     var allLabel = p.all ? C.rankLabel(p.all.rank, p.all.shared) : '—';
     var gradeLabel = p.gradeRow ? C.rankLabel(p.gradeRow.rank, p.gradeRow.shared) : '—';
-    var tabs = '<div class="rbd-tabs">' +
-      '<button type="button" class="rbd-tab' + (tab === 'all' ? ' on' : '') + '" data-rbdtab="all" data-rbdid="' + escHtml(String(id)) + '">전체 순위</button>' +
-      (hasGrade ? '<button type="button" class="rbd-tab' + (tab === 'grade' ? ' on' : '') + '" data-rbdtab="grade" data-rbdid="' + escHtml(String(id)) + '">' + escHtml(p.saved.grade) + ' 순위</button>' : '') +
-    '</div>';
-    var title = (band.rows.length && band.current)
-      ? (scope + ' <b>' + escHtml(band.label) + '</b> · 내가 <b>' + escHtml(C.rankLabel(band.current.rank, band.current.shared)) + '</b>')
-      : (scope + ' · 기록이 없어요');
-    var list = band.rows.length
-      ? band.rows.map(function (r) { return rbdBandRow(r, String(r.id) === String(id)); }).join('')
-      : '<li class="rbd-empty">이 순위에 기록이 없어요</li>';
+    var cols = (hasGrade ? rbdSpotCol(p.gradeList, id, escHtml(p.saved.grade) + ' 등수', 'grade') : '') +
+      rbdSpotCol(overallList, id, '전체 등수', 'all');
     return '<div class="rbd-player ' + p.saved.team + '">' +
       '<div class="rbd-p-head">' +
         '<span class="rbd-corner">' + (p.saved.team === 'red' ? '🔴 홍코너' : '🔵 청코너') + '</span>' +
         '<span class="rbd-pname">' + escHtml(p.saved.name) + '</span>' +
         '<span class="rbd-phits">' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '<em>개</em></span>' +
       '</div>' +
-      '<div class="rbd-rkchips">' +
-        '<span class="rbd-rkchip all">전체 <b>' + escHtml(allLabel) + '</b></span>' +
-        '<span class="rbd-rkchip">' + escHtml(p.saved.grade) + ' <b>' + escHtml(gradeLabel) + '</b></span>' +
+      '<div class="rbd-heroes">' +
+        rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1)) +
+        rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1)) +
       '</div>' +
-      tabs +
-      '<div class="rbd-bandtitle">' + title + '</div>' +
-      '<ol class="rbd-band">' + list + '</ol>' +
+      '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
     '</div>';
   }
   function openInstantRankBoard(run, saved) {

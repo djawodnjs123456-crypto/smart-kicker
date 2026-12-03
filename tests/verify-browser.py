@@ -755,17 +755,15 @@ def main():
         check("학년까지 저장됨", sorted(v.get("grade") for v in board10.values()) == ["2학년", "3학년"],
               json.dumps(board10, ensure_ascii=False))
         check("결과창: 두 선수 칸", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player').length") == 2)
-        check("결과창: 선수마다 10단위 묶음 목록 1개",
-              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-band').length === 1)"))
-        check("결과창: 1~10등 최대 10줄",
-              1 <= ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow').length") <= 10)
+        check("결과창: 선수마다 학년·전체 등수 2칸",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-spotcol').length === 2)"))
+        check("결과창: 칸마다 위·나·아래 3줄",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-spotcol')].every(c => c.querySelectorAll('.rbd-spot').length === 3)"))
         check("결과창: 블러 없음(선명한 줄)",
-              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-brow')].every(r => getComputedStyle(r).filter === 'none')"))
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-spot')].every(r => getComputedStyle(r).filter === 'none')"))
         check("결과창: 내 등수 줄 강조(👈 나)",
-              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => !!p.querySelector('.rbd-brow.me') && p.querySelector('.rbd-brow.me').textContent.indexOf('나') >= 0)"))
-        check("결과창: 선수마다 전체/학년 탭 2개",
-              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-tab').length === 2)"))
-        namesize = ktv.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#rbdPlayers .rbd-bname')).fontSize)")
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => !!p.querySelector('.rbd-spot.me') && p.querySelector('.rbd-spot.me').textContent.indexOf('나') >= 0)"))
+        namesize = ktv.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#rbdPlayers .rbd-spot.me .sp-name')).fontSize)")
         check("결과창: 이름 글씨 큼지막(≥15px @1280x720)", namesize >= 15, str(namesize))
         check("결과창: 상단에 전체·학년 등수 함께 표시",
               "전체" in ktv.inner_text("#rbdPlayers") and "3학년" in ktv.inner_text("#rbdPlayers"),
@@ -780,16 +778,13 @@ def main():
               str(ktv.evaluate("() => document.querySelector('.rank-board-card').getBoundingClientRect().width")))
         ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-spotlight.png"))
 
-        # --- 학년/전체 탭 전환
-        ktv.click('#rbdPlayers .rbd-player:first-child .rbd-tab[data-rbdtab="grade"]')
-        ktv.wait_for_timeout(400)
-        check("결과창: [3학년 순위] 탭 전환",
-              "3학년 순위" in ktv.inner_text("#rbdPlayers .rbd-player:first-child .rbd-bandtitle"),
-              ktv.inner_text("#rbdPlayers .rbd-player:first-child .rbd-bandtitle"))
-        check("결과창: 탭 바꿔도 내 줄은 강조",
-              ktv.evaluate("() => !!document.querySelector('#rbdPlayers .rbd-player:first-child .rbd-brow.me')"))
-        ktv.click('#rbdPlayers .rbd-player:first-child .rbd-tab[data-rbdtab="all"]')
-        ktv.wait_for_timeout(300)
+        # --- 1280x720: 학년·전체 등수 두 칸이 동시에 보임 (탭 없음)
+        check("결과창: 1280에서 두 칸 모두 보임",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-spotcol')].every(c => getComputedStyle(c).display !== 'none')"))
+        check("결과창: 학년/전체 칸 제목",
+              "3학년 등수" in ktv.inner_text("#rbdPlayers .rbd-player:first-child") and
+              "전체 등수" in ktv.inner_text("#rbdPlayers .rbd-player:first-child"),
+              ktv.inner_text("#rbdPlayers .rbd-player:first-child")[:160])
 
         # --- 폰(390x844)에서도 결과창이 넘치지 않는지 + 캡처
         ktv.set_viewport_size({"width": 390, "height": 844})
@@ -962,11 +957,11 @@ def main():
         check("v23: 랭킹 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
         ktv.wait_for_timeout(1500)
         check("v23: 결과창이 떠 있음", ktv.is_visible("#rankBoardModal"))
-        band_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow').length")
-        check("v23: 결과창 10줄 나열", band_rows == 10, str(band_rows))
-        me_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow.me').length")
-        check("v23: 결과창 내 줄 1개 강조", me_rows == 1, str(me_rows))
-        me_txt = ktv.evaluate("() => (document.querySelector('#rbdPlayers .rbd-player:first-child .rbd-brow.me') || {}).textContent || ''")
+        band_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-spot').length")
+        check("v25: 결과창 학년·전체 칸 3줄씩", band_rows == 6, str(band_rows))
+        me_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-spot.me').length")
+        check("v25: 결과창 내 줄 2개(학년·전체) 강조", me_rows == 2, str(me_rows))
+        me_txt = ktv.evaluate("() => (document.querySelector('#rbdPlayers .rbd-player:first-child .rbd-spot.me') || {}).textContent || ''")
         check("v23: 내 줄에 이름·👈 나 표시", "엄재원" in me_txt and "나" in me_txt, me_txt)
         modal_w = ktv.evaluate("() => document.querySelector('.rank-board-card').getBoundingClientRect().width")
         check("v23: 1280x720 결과창 폭 1100px 이상", modal_w >= 1100, str(modal_w))

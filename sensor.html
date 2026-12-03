@@ -53,9 +53,11 @@
   .s-conn.warn .dot{background:#ffa23d}
   .s-conn span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .s-gear{
-    margin-left:auto; width:38px; height:38px; border-radius:11px; border:1px solid var(--line);
+    width:38px; height:38px; border-radius:11px; border:1px solid var(--line);
     background:rgba(255,255,255,.06); font-size:17px; display:flex; align-items:center; justify-content:center;
   }
+  .s-snd{margin-left:auto}
+  .s-gear.off{color:var(--dim); border-color:rgba(255,255,255,.10); background:rgba(255,255,255,.03)}
   .s-warn{
     display:none; align-items:center; gap:8px; margin:0 12px 6px; padding:9px 12px; border-radius:11px;
     background:rgba(255,162,61,.16); border:1px solid rgba(255,162,61,.5); color:#ffd9a8;
@@ -182,6 +184,7 @@
   <header class="s-top">
     <div class="s-team" id="teamBadge">🔴 홍코너</div>
     <div class="s-conn" id="conn"><span class="dot"></span><span id="connText">연결 중…</span></div>
+    <button class="s-gear s-snd" id="sndBtn" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
     <button class="s-gear" id="gearBtn" aria-label="설정">⚙</button>
   </header>
   <div class="s-warn" id="warnBar"><span id="warnText">동작 센서를 허용해 주세요</span><button id="warnBtn">다시 요청</button></div>
@@ -245,15 +248,15 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=24"></script>
-<script src="js/sensor-core.js?v=24"></script>
-<script src="js/sfx.js?v=24"></script>
+<script src="js/core.js?v=25"></script>
+<script src="js/sensor-core.js?v=25"></script>
+<script src="js/sfx.js?v=25"></script>
 <script>
 (function () {
   'use strict';
   var C = window.GameCore, S = window.SensorCore;
   var DB_URL = 'https://chaoreum-default-rtdb.asia-southeast1.firebasedatabase.app';
-  var LS_TEAM = 'sk_sensor_team', LS_ROOM = 'sk_sensor_room', LS_THR = 'sk_sensor_thr', LS_PRESET = 'sk_sensor_preset';
+  var LS_TEAM = 'sk_sensor_team', LS_ROOM = 'sk_sensor_room', LS_THR = 'sk_sensor_thr', LS_PRESET = 'sk_sensor_preset', LS_SOUND = 'sk_sensor_sound';
 
   var App = {
     team: 'red',
@@ -275,7 +278,9 @@
     motionDenied: false,
     myReaction: null,
     myTarget: null,
-    lastPhaseKey: ''
+    lastPhaseKey: '',
+    sound: true,        /* 이 폰 자체의 소리 설정 */
+    roomSound: true     /* 전광판(도장 방)의 사운드 설정 — 전광판에서 음소거하면 이 폰도 조용해집니다 */
   };
 
   function $(s) { return document.querySelector(s); }
@@ -300,6 +305,7 @@
     App.preset = localStorage.getItem(LS_PRESET) || 'elem';
     App.threshold = num(localStorage.getItem(LS_THR), (S.PRESETS[App.preset] || S.PRESETS.elem).threshold);
     if (S.PRESETS[App.preset] && num(localStorage.getItem(LS_THR)) === num(S.PRESETS[App.preset].threshold)) App.threshold = S.PRESETS[App.preset].threshold;
+    App.sound = localStorage.getItem(LS_SOUND) !== '0';
   }
   function savePrefs() {
     try {
@@ -307,7 +313,21 @@
       localStorage.setItem(LS_ROOM, App.room);
       localStorage.setItem(LS_PRESET, App.preset);
       localStorage.setItem(LS_THR, String(App.threshold));
+      localStorage.setItem(LS_SOUND, App.sound ? '1' : '0');
     } catch (e) {}
+  }
+  /* 이 폰 + 도장 방 설정을 함게 보고 실제 음소거를 적용합니다. */
+  function soundOn() { return !!App.sound && App.roomSound !== false; }
+  function applySound() {
+    var on = soundOn();
+    Sfx.setEnabled(on);
+    Sfx.setVoice(on);
+    var b = $('#sndBtn');
+    if (b) {
+      b.textContent = on ? '🔊' : '🔇';
+      b.classList.toggle('off', !on);
+      b.title = on ? '소리 켜짐 (누르면 음소거)' : '음소거됨 (누르면 소리 켜기)';
+    }
   }
   function applyTeam() {
     document.body.classList.toggle('blue', App.team === 'blue');
@@ -359,6 +379,15 @@
     });
     App.roomRef.child('result').on('value', function (snap) {
       App.result = snap.val() || {};
+    });
+    /* 전광판에서 음소거를 누르면 미트 폰도 같이 조용해집니다. */
+    App.roomRef.child('settings/sound').on('value', function (snap) {
+      var v = snap.val();
+      var next = (v === null || v === undefined) ? true : !!v;
+      if (next === App.roomSound) return;
+      App.roomSound = next;
+      applySound();
+      toast(next ? '전광판에서 소리를 켰어요' : '전광판에서 음소거했어요');
     });
   }
   function presence() {
@@ -730,6 +759,14 @@
       this.textContent = '센서 끄기';
       startSensor();
     });
+    $('#sndBtn').addEventListener('click', function () {
+      if (App.roomSound === false) { toast('전광판에서 음소거 중입니다'); return; }
+      App.sound = !App.sound;
+      savePrefs();
+      applySound();
+      if (App.sound) Sfx.beep(880, 0.08, 0.2);
+      toast(App.sound ? '이 폰 소리 켜짐' : '이 폰 음소거');
+    });
     $('#gearBtn').addEventListener('click', function () {
       $('#roomInput').value = App.room;
       $('#sheet').classList.add('show');
@@ -749,6 +786,7 @@
   function boot() {
     loadPrefs();
     bind();
+    applySound();
     applyTeam();
     applyThreshold();
     if ($('#thrRange')) $('#thrRange').value = String(App.threshold);
