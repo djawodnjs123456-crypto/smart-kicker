@@ -1199,7 +1199,7 @@
 
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
-    <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
+    <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면 <span style="opacity:.65; margin-left:8px; font-weight:700; font-size:11px; border:1px solid rgba(255,255,255,.16); padding:1px 6px; border-radius:999px">v28</span></span>
   </div>
 </main>
 
@@ -1448,8 +1448,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=27"></script>
-<script src="js/sfx.js?v=27"></script>
+<script src="js/core.js?v=28"></script>
+<script src="js/sfx.js?v=28"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2901,7 +2901,6 @@
     } else {
       /* 네 모드 모두 진입 직후에는 ▶ 시작을 누를 때까지 대기 */
       renderIdleArena(run);
-      Sfx.speak(C.modeLabel(mode) + ' 준비. 시작을 누르면 시작합니다', { rate: 1.02 });
     }
   }
 
@@ -3463,7 +3462,23 @@
     setText($('#cStatus'), run.rankOn ? '🏆 랭킹 기록 집계 중…' : '집계 중…');
     Sfx.buzzer();
     Sfx.whistleEnd();
-    Sfx.speak(run.rankOn ? '종료! 기록을 집계합니다' : '종료!', { rate: 1.05 });
+    var speechDone = false;
+    var boardOpened = false;
+    var pendingBoard = null;
+    var tryOpenBoard = function () {
+      if (boardOpened || !pendingBoard || !speechDone) return;
+      boardOpened = true;
+      openInstantRankBoard(pendingBoard.run, pendingBoard.saved);
+    };
+    var spoke = Sfx.speak('종료!', {
+      rate: 1.05,
+      onEnd: function () { speechDone = true; tryOpenBoard(); }
+    });
+    if (!spoke) {
+      speechDone = true;
+    } else {
+      setTimeout(function () { speechDone = true; tryOpenBoard(); }, 1600);
+    }
     setTimeout(function () {
       var r = C.countHits(teamHits('red'), run.startAt, run.endsAt, 200, 0);
       var b = C.countHits(teamHits('blue'), run.startAt, run.endsAt, 200, 0);
@@ -3491,7 +3506,8 @@
         if (missing.length) {
           openRankNameModal(run);      /* 이름이 빈 코너만 물어봅니다 */
         } else if (saved.length || (run.rankSaved && run.rankSaved.length)) {
-          openInstantRankBoard(run, run.rankSaved || saved);
+          pendingBoard = { run: run, saved: run.rankSaved || saved };
+          tryOpenBoard();
         } else if (r === 0 && b === 0) {
           toast('기록이 없어 랭킹에 저장할 수 없습니다');
         }

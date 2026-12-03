@@ -433,6 +433,12 @@
         u.rate = num(opts.rate, 1.05);
         u.pitch = num(opts.pitch, 1);
         u.volume = num(opts.volume, 1);
+        if (typeof opts.onEnd === 'function') {
+          var fired = false;
+          var done = function () { if (fired) return; fired = true; opts.onEnd(); };
+          u.onend = done;
+          u.onerror = done;
+        }
         ss.speak(u);
         return true;
       } catch (e) { return false; }
