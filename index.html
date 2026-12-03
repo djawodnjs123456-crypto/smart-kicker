@@ -808,6 +808,13 @@
   .c-main.warn{color:var(--gold); text-shadow:0 0 40px rgba(255,216,61,.5)}
   .c-main.flash{animation:cflash .5s ease-out}
   @keyframes cflash{0%{transform:scale(1.4); color:var(--gold)}100%{transform:scale(1)}}
+  .center.go-green{
+    background:radial-gradient(120% 90% at 50% 45%, rgba(46,232,138,.42), rgba(12,68,42,.92) 74%);
+    border-color:#35e08a;
+    box-shadow:0 0 48px rgba(53,224,138,.5), inset 0 0 38px rgba(53,224,138,.26);
+  }
+  .center.go-green .c-main{color:#8effc3; text-shadow:0 0 32px rgba(53,224,138,.7)}
+  .center.go-green .c-unit, .center.go-green .c-status{color:#eafff3}
   .c-unit{font-size:clamp(9px,1.35vh,13px); letter-spacing:.2em; color:var(--dim); font-weight:800; margin-top:-2px}
   .c-status{font-size:clamp(11px,1.9vh,19px); font-weight:900; color:#dbe3ff; min-height:1.3em}
   .c-extra{font-size:clamp(9px,1.25vh,13px); color:var(--dim); line-height:1.5}
@@ -1089,7 +1096,7 @@
       </div>
       <div class="mc-body">
         <ul>
-          <li>"준비…" → 2~5초 뒤 ⚡ 차!</li>
+          <li>"준비" → 2~5초 뒤 초록불 ⚡ 차!</li>
           <li>먼저 때린 쪽 라운드 승리</li>
           <li>부정 출발은 자동 감지</li>
         </ul>
@@ -1208,7 +1215,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.36 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.37 🔄</span>
   </div>
 </main>
 
@@ -1458,8 +1465,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=36"></script>
-<script src="js/sfx.js?v=36"></script>
+<script src="js/core.js?v=37"></script>
+<script src="js/sfx.js?v=37"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2959,6 +2966,7 @@
   /* 시작을 누르기 전, 경기장 대기 화면 */
   function renderIdleArena(run) {
     if (!run) return;
+    var ctr = $('.center'); if (ctr) ctr.classList.remove('go-green');
     var hint = run.mode === 'reaction' ? '▶ 시작을 누르면 3·2·1 뒤 신호가 켜집니다'
       : run.mode === 'relay' ? '▶ 시작을 누르면 3·2·1 뒤 이어발차기 시작'
       : run.mode === 'target' ? '▶ 시작을 누르면 3·2·1 뒤 ' + C.fixed2(run.targetTime) + '초 목표 시작'
@@ -3124,13 +3132,15 @@
             run.flags['beep' + cr] = 1;
           }
         } else if (before > 0) {
-          setText($('#cMain'), '준비…');
+          var ctrWait = $('.center'); if (ctrWait) ctrWait.classList.remove('go-green');
+          setText($('#cMain'), '준비');
           setText($('#cUnit'), '신호를 기다리세요');
-          setText($('#cStatus'), '아직! 신호가 켜지면 그때 차세요');
+          setText($('#cStatus'), '아직! 초록불이 켜지면 그때 차세요');
           var pre = evaluateReaction(false);
           if (pre && pre.ready) finishReaction(pre);
         } else {
           run.phase = C.PHASE.SIGNAL;
+          var ctrGo = $('.center'); if (ctrGo) ctrGo.classList.add('go-green');
           pushState();
           Sfx.beep(1240, 0.2, 0.4);
           Sfx.speak('차!', { interrupt: true, rate: 1.25 });
@@ -3578,6 +3588,7 @@
     var run = App.run;
     if (!run || run.flags.roundDone) return;
     run.flags.roundDone = true;
+    var ctrDone = $('.center'); if (ctrDone) ctrDone.classList.remove('go-green');
     var res = C.reactionWinner(evald.redTime, evald.blueTime, {
       redFalseStart: evald.redFalseStart, blueFalseStart: evald.blueFalseStart
     });
