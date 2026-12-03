@@ -236,19 +236,28 @@
   /* ---------------- 스피드 랭킹 ---------------- */
   eq('랭킹 모드 허용', C.sanitizeMode('ranking'), 'ranking');
   ok('랭킹 모드 이름', /스피드 랭킹/.test(C.MODE_LABEL.ranking), C.MODE_LABEL.ranking);
-  eq('랭킹 시간대 5종', C.RANKING_DURATIONS.join(','), '10,30,45,60,90');
+  eq('랭킹 시간대 7종 (스피드 발차기와 동일)', C.RANKING_DURATIONS.join(','), '10,15,20,30,45,60,90');
+  eq('랭킹 시간대 = 스피드 발차기 시간대', C.RANKING_DURATIONS.join(','), C.SPEED_DURATIONS.join(','));
   eq('랭킹 기본 시간 30초', C.DEFAULTS.rankingDuration, 30);
   eq('랭킹 기본 코너 홍', C.DEFAULTS.rankingCorner, 'red');
   eq('랭킹 시간 보정: 45', C.sanitizeRankingDuration(45), 45);
   eq('랭킹 시간 보정: 문자열 60', C.sanitizeRankingDuration('60'), 60);
+  eq('랭킹 시간 보정: 15', C.sanitizeRankingDuration(15), 15);
+  eq('랭킹 시간 보정: 문자열 20', C.sanitizeRankingDuration('20'), 20);
   eq('랭킹 시간 보정: 33 → 30', C.sanitizeRankingDuration(33), 30);
   eq('랭킹 시간 보정: 빈 값 → 30', C.sanitizeRankingDuration(undefined), 30);
   eq('랭킹 시간 보정: 3 → 10', C.sanitizeRankingDuration(3), 10);
   eq('랭킹 코너 보정: blue', C.sanitizeRankingCorner('blue'), 'blue');
   eq('랭킹 코너 보정: 이상한 값 → red', C.sanitizeRankingCorner('green'), 'red');
   eq('랭킹 시간 이름 10초', C.rankDurationLabel(10), '10초');
-  eq('랭킹 시간 이름 60초', C.rankDurationLabel(60), '1분');
+  eq('랭킹 시간 이름 15초', C.rankDurationLabel(15), '15초');
+  eq('랭킹 시간 이름 20초', C.rankDurationLabel(20), '20초');
+  eq('랭킹 시간 이름 30초', C.rankDurationLabel(30), '30초');
+  eq('랭킹 시간 이름 60초 (1분 아님)', C.rankDurationLabel(60), '60초');
   eq('랭킹 시간 이름 90초', C.rankDurationLabel(90), '1분30초');
+  eq('랭킹 시간 이름 = 스피드 발차기 표기',
+    C.RANKING_DURATIONS.map(function (d) { return C.rankDurationLabel(d); }).join(','),
+    '10초,15초,20초,30초,45초,60초,1분30초');
 
   eq('메달: 1등 금', C.medalForRank(1), 'gold');
   eq('메달: 2등 은', C.medalForRank(2), 'silver');

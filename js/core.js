@@ -27,8 +27,9 @@
   var RELAY_TEAM_SIZES = [3, 5, 7, 10];
   var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
   var RELAY_COOLDOWN_MS = 1500;
-  /* 스피드 랭킹: 시간대마다 따로 매기는 순위표 */
-  var RANKING_DURATIONS = [10, 30, 45, 60, 90];
+  /* 스피드 랭킹: 시간대마다 따로 매기는 순위표
+   * ⚡ 스피드 발차기의 시간 선택(SPEED_DURATIONS)과 똑같이 맞춥니다. */
+  var RANKING_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   var RANKING_MAX_ENTRIES = 50;
 
   var MODE_LABEL = {
@@ -352,7 +353,7 @@
   }
 
   /* ---------- 스피드 랭킹 ----------
-   * 한 명씩 도전해서 시간대(10·30·45·60·90초)별로 기록을 겨룹니다.
+   * 한 명씩 도전해서 시간대(10·15·20·30·45·60·90초)별로 기록을 겨룹니다.
    * 같은 개수는 '공동 순위'로 묶고, 다음 사람은 그만큼 건너뜁니다. (1,1,3,4…) —
    *   동점 1등 두 명 → 둘 다 금메달, 그 다음 사람은 3등(동메달).
    */
@@ -361,12 +362,10 @@
     return pickAllowed(RANKING_DURATIONS, v, DEFAULTS.rankingDuration);
   }
   function sanitizeRankingCorner(v) { return v === 'blue' ? 'blue' : 'red'; }
+  /* 시간 이름은 ⚡ 스피드 발차기의 선택 버튼과 똑같이 씁니다. (60초 → '60초', 90초 → '1분30초') */
   function rankDurationLabel(sec) {
     var n = Math.max(0, Math.floor(num(sec, DEFAULTS.rankingDuration)));
-    if (n >= 60) {
-      var m = Math.floor(n / 60), r = n % 60;
-      return m + '분' + (r ? r + '초' : '');
-    }
+    if (n === 90) return '1분30초';
     return n + '초';
   }
   /* 기록 목록은 Firebase 객체(map)와 배열 둘 다 받습니다. */

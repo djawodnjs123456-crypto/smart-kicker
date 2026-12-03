@@ -173,6 +173,11 @@
     border:1px solid rgba(255,255,255,.25); transition:.15s;
   }
   .mc-go:hover{background:var(--accent); color:#080b14; border-color:transparent; box-shadow:0 10px 34px var(--tint)}
+  /* 🏆 랭킹: '도전 시작' 옆에 '랭킹 보기'를 나란히 */
+  .mc-go-row{margin-top:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .mc-go-row .mc-go{margin-top:0; flex:1 1 46%; min-width:0; padding-left:10px; padding-right:10px}
+  .mc-go.view{background:rgba(255,216,61,.12); border-color:rgba(255,216,61,.55); color:#ffe789; flex:0 1 auto}
+  .mc-go.view:hover{background:var(--gold); color:#1a1405; border-color:transparent; box-shadow:0 10px 30px rgba(255,216,61,.3)}
   .mc-note{position:relative; font-size:clamp(9px,1.15vh,12px); color:var(--dim)}
   .home-foot{
     margin-top:0;
@@ -309,6 +314,20 @@
   .rk-row.live .rk-hits{color:#8dffc0}
   .rk-empty{list-style:none; padding:clamp(8px,1.4vh,16px); border-radius:14px; border:1px dashed var(--line); color:var(--dim); font-size:clamp(10px,1.4vh,14px); font-weight:700; text-align:center}
   .rk-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
+  /* 랭킹 보기: 시간대 탭 (보기 화면에서만) */
+  .rk-tabs{display:none; gap:clamp(4px,.6vh,7px); flex-wrap:wrap}
+  body.rank-view .rk-tabs{display:flex}
+  .rk-tab{
+    font:inherit; cursor:pointer; padding:clamp(3px,.55vh,7px) clamp(7px,.7vw,12px); border-radius:999px;
+    border:1px solid var(--line); background:rgba(255,255,255,.05); color:#c8d2ef;
+    font-size:clamp(9px,1.25vh,13px); font-weight:900; letter-spacing:.01em; white-space:nowrap;
+  }
+  .rk-tab:hover{border-color:rgba(255,216,61,.55); color:#fff}
+  .rk-tab.on{background:linear-gradient(90deg, rgba(255,216,61,.38), rgba(255,216,61,.14)); border-color:rgba(255,216,61,.85); color:#fff8d6; box-shadow:0 0 16px rgba(255,216,61,.25)}
+  #btnRankGo{display:none}
+  body.rank-view #btnRankGo{display:inline-flex}
+  /* 랭킹 보기: 도전자 자리에는 지금 1등을 보여 줍니다 */
+  body.rank-view .side.red .score{font-size:clamp(38px,11vh,96px)}
   .rk-note{font-size:clamp(8px,1.05vh,11px); color:var(--dim); font-weight:700}
   .c-rank{font-size:clamp(16px,3.6vh,40px); font-weight:900; letter-spacing:-.01em; color:#dbe3ff; min-height:1.05em; line-height:1.15}
   .c-rank.gold{color:#ffe066; text-shadow:0 0 26px rgba(255,216,61,.55)}
@@ -667,7 +686,7 @@
       </div>
       <div class="mc-body">
         <ul>
-          <li>30초 랭킹과 60초 랭킹은 따로 매겨요</li>
+          <li>시간대(10·15·20·30·45·60·90초)마다 순위표가 따로</li>
           <li>차는 동안 내 순위가 실시간으로 올라가요</li>
           <li class="star">같은 개수는 공동 1등! 금·은·동 메달</li>
         </ul>
@@ -679,17 +698,22 @@
       </div>
       <div class="mc-set" data-set="rankingDuration">
         <button class="opt" data-v="10">10초</button>
+        <button class="opt" data-v="15">15초</button>
+        <button class="opt" data-v="20">20초</button>
         <button class="opt" data-v="30">30초</button>
         <button class="opt" data-v="45">45초</button>
-        <button class="opt" data-v="60">1분</button>
+        <button class="opt" data-v="60">60초</button>
         <button class="opt" data-v="90">1분30초</button>
       </div>
       <div class="mc-set" data-set="rankingCorner">
         <button class="opt" data-v="red">🔴 홍코너 미트</button>
         <button class="opt" data-v="blue">🔵 청코너 미트</button>
       </div>
-      <button class="mc-go" data-start="ranking">도전 시작 ▶</button>
-      <div class="mc-note">한 명씩 차고, 끝나면 이름을 입력해 저장합니다</div>
+      <div class="mc-go-row">
+        <button class="mc-go" data-start="ranking">도전 시작 ▶</button>
+        <button class="mc-go view" id="btnRankView">🏆 랭킹 보기</button>
+      </div>
+      <div class="mc-note">랭킹 보기: 순위표만 먼저 확인하고, 원하는 시간대를 골라 도전할 수 있어요</div>
     </div>
   </div>
 
@@ -747,8 +771,10 @@
         <span class="rk-title">🏆 <b id="rkDur">30초</b> 랭킹</span>
         <span class="rk-count" id="rkCount">0명</span>
       </div>
+      <div class="rk-tabs" id="rkTabs"></div>
       <ol class="rk-list" id="rkList"></ol>
       <div class="rk-foot">
+        <button class="ctl mini rk-go" id="btnRankGo">▶ 도전 시작</button>
         <button class="ctl mini" id="btnRankReset">🗑️ 랭킹 초기화</button>
         <span class="rk-note" id="rkNote">이 도장 코드의 기록입니다</span>
       </div>
@@ -851,7 +877,7 @@
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
-      <p style="color:#c8d2ef"><b>7. 스피드 랭킹</b><br>한 명씩 도전합니다. 고른 시간(10·30·45·60·90초) 동안 차고, 차는 동안 <b>실시간 내 순위</b>가 순위표에서 올라갑니다. 시간이 끝나면 이름을 입력해 저장하면 그 시간대 순위표에 들어갑니다. <b>시간대마다 순위표가 따로</b> 있고, 같은 개수는 <b>공동 순위</b>(둘 다 공동 1등 → 다음은 3등)로 매기며 1·2·3등에게 금·은·동 메달이 붙습니다. 🗑️ 랭킹 초기화 버튼으로 지울 수 있습니다.</p>
+      <p style="color:#c8d2ef"><b>7. 스피드 랭킹</b><br>한 명씩 도전합니다. 고른 시간(10·15·20·30·45·60·90초) 동안 차고, 차는 동안 <b>실시간 내 순위</b>가 순위표에서 올라갑니다. 시간이 끝나면 이름을 입력해 저장하면 그 시간대 순위표에 들어갑니다. <b>시간대마다 순위표가 따로</b> 있고, 같은 개수는 <b>공동 순위</b>(둘 다 공동 1등 → 다음은 3등)로 매기며 1·2·3등에게 금·은·동 메달이 붙습니다. <b>🏆 랭킹 보기</b> 버튼을 누르면 경기를 시작하지 않고 순위표만 크게 보며 시간대를 바꿔 확인할 수 있습니다(거기서 바로 도전 시작도 가능). 🗑️ 랭킹 초기화 버튼으로 지울 수 있습니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -861,8 +887,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=12"></script>
-<script src="js/sfx.js?v=12"></script>
+<script src="js/core.js?v=13"></script>
+<script src="js/sfx.js?v=13"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -882,6 +908,8 @@
     data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
     local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {} },
     run: null,
+    rankView: false,
+    rankSig: '',
     lastDataAt: 0,
     seq: 0,
     el: {}
@@ -1084,7 +1112,10 @@
     document.body.classList.remove('view-arena');
     document.body.classList.remove('mode-relay');
     document.body.classList.remove('mode-ranking');
+    document.body.classList.remove('rank-view');
     App.run = null;
+    App.rankView = false;
+    App.rankSig = '';
     $('#resultBar').classList.remove('show');
     var side = $('#sideRed');
     if (side) side.classList.remove('corner-blue');
@@ -1294,6 +1325,95 @@
     var top = board.rows[0];
     setText(el, top ? (top.name + ' ' + top.hits + '개') : '기록 없음');
   }
+
+  /* ---------------- 🏆 랭킹 보기 (경기 없이 순위표만) ---------------- */
+  /* 순위표가 바뀌었는지 가벼게 비교해 쓸데없는 다시 그리기를 막습니다. */
+  function rankSignature(dur) {
+    var e = rankingEntries(dur);
+    return Object.keys(e).sort().map(function (k) {
+      var r = e[k] || {};
+      return k + ':' + (r.name || '') + ':' + C.num(r.hits, 0);
+    }).join('|');
+  }
+  function renderRankTabs() {
+    var box = $('#rkTabs');
+    if (!box) return;
+    var cur = C.num(rankingDuration());
+    box.innerHTML = C.RANKING_DURATIONS.map(function (d) {
+      return '<button type="button" class="rk-tab' + (cur === d ? ' on' : '') + '" data-rkdur="' + d + '">' + C.rankDurationLabel(d) + '</button>';
+    }).join('');
+  }
+  /* 랭킹 보기 화면: 고른 시간대의 순위표 + 1등 미리보기. 경기(run)는 만들지 않습니다. */
+  function renderRankView() {
+    var d = rankingDuration();
+    var res = renderRankBoard(d, null);
+    var top = res.board.rows[0];
+    var el = $('#rankLive');
+    if (el) {
+      el.className = 'c-rank' + (top && top.medal ? ' ' + top.medal : '');
+      el.textContent = top ? (rankMedalEmoji(top.medal) + ' ' + top.name + ' ' + top.hits + '개') : '';
+    }
+    var side = $('#sideRed');
+    if (side) {
+      side.classList.remove('corner-blue');
+      var tag = side.querySelector('.tag');
+      if (tag) setText(tag, 'RANKING');
+    }
+    setText($('#cornerNameRed'), top ? '🥇 1등 도전자' : '🏆 랭킹 보드');
+    setText($('#scoreRed'), top ? top.hits : '—');
+    $('#scoreRed').classList.toggle('small', !top);
+    setText($('#metaRed'), top ? (C.rankDurationLabel(d) + ' 최고 기록') : '아직 기록 없음');
+    setText($('#metaBlue'), '한 명씩 도전');
+    setText($('#cMode'), C.modeLabel('ranking') + ' · 랭킹 보기');
+    setText($('#cMain'), '🏆');
+    setText($('#cUnit'), C.rankDurationLabel(d) + ' 랭킹');
+    setText($('#cStatus'), '시간대를 눌러 순위표를 확인하세요');
+    setText($('#cExtra'), res.board.total
+      ? '참가 ' + res.board.total + '명 · 최고 ' + res.board.topHits + '개'
+      : '아직 기록이 없어요 · 첫 도전자가 바로 1등!');
+    renderRankTabs();
+    App.rankSig = rankSignature(d);
+    return res;
+  }
+  /* 경기 없이 순위표 보기 화면을 엽니다. (랭킹 보기 버튼) */
+  function openRankView() {
+    App.run = null;
+    cancelAnimationFrame(App.raf);
+    App.rankView = true;
+    App.selectedMode = 'ranking';
+    showArena();
+    document.body.classList.remove('mode-relay');
+    document.body.classList.add('mode-ranking', 'rank-view');
+    $('#resultBar').classList.remove('show');
+    $('#rbTiebreak').classList.add('hidden');
+    $('#rbRankSave').classList.add('hidden');
+    resetPanelsForRankView();
+    renderRankView();
+    renderQuickSet();
+  }
+  function resetPanelsForRankView() {
+    ['red', 'blue'].forEach(function (team) {
+      var sfx = team === 'red' ? 'Red' : 'Blue';
+      var bar = $('#relayBar' + sfx);
+      if (bar) bar.style.width = '0%';
+      var tbar = $('#relayTeamBar' + sfx);
+      if (tbar) tbar.style.width = '0%';
+      setRelayCallout($('#callout' + sfx), '', false);
+      setText($('#combo' + sfx), '');
+      $('#combo' + sfx).classList.remove('show');
+    });
+    setText($('#scoreRed'), '—');
+    setText($('#scoreBlue'), '—');
+    $('#cMain').classList.remove('warn');
+    setText($('#cDiff'), '');
+    setText($('#rankLive'), '');
+  }
+  /* 방 데이터가 바뀔 때(다른 기기에서 기록 저장 등) 순위표가 바뀌었으면 다시 그립니다. */
+  function refreshRankView() {
+    if (!App.rankView || App.run) return;
+    if (rankSignature(rankingDuration()) === App.rankSig) return;
+    renderRankView();
+  }
   function renderRankingChrome(run) {
     var corner = C.sanitizeRankingCorner(run && run.rankingCorner);
     setText($('#cornerNameRed'), (corner === 'blue' ? '청코너' : '홍코너') + ' 도전자');
@@ -1489,6 +1609,7 @@
     closeModals();
     renderRankBoard(dur, null);
     renderRankHome();
+    if (App.rankView && !App.run) renderRankView();
     toast(scope === 'all' ? '모든 시간대 랭킹을 초기화했습니다' : C.rankDurationLabel(dur) + ' 랭킹을 초기화했습니다');
   }
 
@@ -1497,6 +1618,10 @@
     opts = opts || {};
     if (!Sfx.isEnabled()) { /* 무음 상태여도 진행 */ }
     Sfx.unlock();
+    /* 랭킹 보기 화면에서 '도전 시작'을 누르면 바로 경기로 넘어갑니다. */
+    App.rankView = false;
+    App.rankSig = '';
+    document.body.classList.remove('rank-view');
     var s = App.settings;
     if (mode === 'ranking') {
       var want = C.sanitizeRankingCorner(s.rankingCorner);
@@ -2322,11 +2447,14 @@
 
   /* ---------------- 리셋/정지 ---------------- */
   function stopGame() {
-    if (!App.run) return;
+    if (!App.run && !App.rankView) return;
     cancelAnimationFrame(App.raf);
-    App.run.phase = C.PHASE.IDLE;
+    var wasView = !!App.rankView && !App.run;
+    if (App.run) App.run.phase = C.PHASE.IDLE;
     App.run = null;
-    if (App.db && App.roomRef) {
+    App.rankView = false;
+    document.body.classList.remove('rank-view');
+    if (!wasView && App.db && App.roomRef) {
       try {
         App.roomRef.update({
           state: { mode: 'speed', phase: 'idle', updatedAt: now(), matchId: '' },
@@ -2335,7 +2463,7 @@
       } catch (e) {}
     }
     showHome();
-    toast('정지했습니다');
+    toast(wasView ? '랭킹 보기를 닫았습니다' : '정지했습니다');
   }
   function resetGame() {
     App.local.hits = { red: {}, blue: {} };
@@ -2379,6 +2507,7 @@
     setText($('#cDiff'), '');
     $('#cMain').classList.remove('warn');
     Effects.clear();
+    if (App.rankView && !App.run) renderRankView();
     toast('리셋 완료');
   }
 
@@ -2496,6 +2625,8 @@
   function onRoom() {
     // 센서 접속 상태
     renderSensors();
+    // 랭킹 보기 화면이면 순위표를 최신으로
+    if (App.rankView && !App.run) refreshRankView();
     // 반응속도: 센서 기록이 들어오면 즉시 판정 시도
     if (App.run && App.run.mode === 'reaction' && (App.run.phase === C.PHASE.SIGNAL || App.run.phase === C.PHASE.WAITING)) {
       var rr = evaluateReaction(false);
@@ -2642,6 +2773,7 @@
       }
       if (k === 'rankReset') { openRankReset(); return; }
       syncSettingsUI(); saveSettings();
+      if (App.rankView && !App.run) renderRankView();
     });
 
     $('#btnStart').addEventListener('click', function () {
@@ -2660,6 +2792,18 @@
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
     $('#rbRankSave').addEventListener('click', function () { openRankNameModal(); });
+    $('#btnRankView').addEventListener('click', function (ev) { ev.stopPropagation(); openRankView(); });
+    $('#btnRankGo').addEventListener('click', function () { startGame('ranking'); });
+    $('#rkTabs').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rkdur]');
+      if (!b) return;
+      App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.rkdur);
+      App.rankSig = '';
+      syncSettingsUI();
+      saveSettings();
+      if (App.rankView && !App.run) renderRankView();
+      else if (App.run && App.run.mode === 'ranking') renderRankBoard(activeRankingDuration(), null);
+    });
     $('#btnRankReset').addEventListener('click', function () { openRankReset(); });
     $('#rankResetOne').addEventListener('click', function () { clearRankings('one'); });
     $('#rankResetAll').addEventListener('click', function () { clearRankings('all'); });
@@ -2728,6 +2872,8 @@
           var mw = C.matchWinner(App.run.seriesRed, App.run.seriesBlue, App.run.bestOf);
           if (App.run.mode === 'reaction' && !mw.done && App.run.bestOf > 1) nextRound();
           else $('#rbAgain').click();
+        } else if (App.rankView) {
+          startGame('ranking');
         } else if (!App.run) {
           startGame('speed');
         }
@@ -2804,7 +2950,9 @@
     rank: {
       entries: rankingEntries, board: function (dur) { return C.computeLeaderboard(rankingEntries(dur)); },
       save: saveRankEntry, clear: clearRankings, render: renderRankBoard,
-      corner: rankingCorner, duration: rankingDuration
+      corner: rankingCorner, duration: rankingDuration,
+      openView: openRankView, viewing: function () { return !!App.rankView; },
+      viewRender: renderRankView
     }
   };
 
