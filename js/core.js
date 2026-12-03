@@ -28,9 +28,13 @@
   var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
   var RELAY_COOLDOWN_MS = 1500;
   /* 스피드 랭킹: 시간대마다 따로 매기는 순위표
-   * ⚡ 스피드 발차기의 시간 선택(SPEED_DURATIONS)과 똑같이 맞춥니다. */
-  var RANKING_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
+   * 랭킹은 10초·30초·1분 세 가지만 씁니다. (⚡ 스피드 발차기의 시간 선택은 그대로)
+   */
+  var RANKING_DURATIONS = [10, 30, 60];
   var RANKING_MAX_ENTRIES = 50;
+  /* 랭킹은 학년별로도 겨룰 수 있습니다. (전체 + 학년 필터)
+   * 6학년과 중·고등학생은 한 묶음('6·중고')으로 셉니다. */
+  var GRADES = ['유치', '1학년', '2학년', '3학년', '4학년', '5학년', '6·중고'];
 
   var MODE_LABEL = {
     speed: '⚡ 스피드 발차기 대결',
@@ -51,6 +55,8 @@
     relayHits: 10,
     rankingDuration: 30,
     rankingCorner: 'red',
+    rankRecord: false,
+    rankGrade: '1학년',
     sound: true,
     voice: true,
     testMode: true
@@ -362,11 +368,37 @@
     return pickAllowed(RANKING_DURATIONS, v, DEFAULTS.rankingDuration);
   }
   function sanitizeRankingCorner(v) { return v === 'blue' ? 'blue' : 'red'; }
+  /* ⚡ 스피드 발차기의 '🏆 랭킹 기록' 스위치. 켜면 이번 경기가 랭킹 도전이 됩니다. */
+  function sanitizeRankRecord(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.rankRecord;
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v !== 0;
+    var s = String(v).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'on' || s === 'yes' || s === 'y';
+  }
   /* 시간 이름은 ⚡ 스피드 발차기의 선택 버튼과 똑같이 씁니다. (60초 → '60초', 90초 → '1분30초') */
   function rankDurationLabel(sec) {
     var n = Math.max(0, Math.floor(num(sec, DEFAULTS.rankingDuration)));
+    if (n === 60) return '1분';
     if (n === 90) return '1분30초';
     return n + '초';
+  }
+  /* 학년 입력을 7개 묶음으로 바로 맞춥니다.
+   * 0·유·유치·유치부 → 유치 / 1~5·초1~초5 → N학년 / 6·초6·중·고·중고·중고등 → 6·중고
+   * 옛 기록처럼 학년이 없으면 ''입니다. */
+  function normalizeGrade(raw) {
+    var s = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!s) return '';
+    var c = s.replace(/\s+/g, '').replace(/학년/g, '');
+    if (/^(0|유|유치|유치부|유아|미취학)$/.test(c)) return '유치';
+    if (/^(초)?[1-5]$/.test(c)) return c.replace('초', '') + '학년';
+    if (/^(6|초6|6학년|중|중등|중학교|고|고등|고등부|중고|중고등|중고등부|중고생|6·중고|6중고|6·중고등)$/.test(c)) return '6·중고';
+    return '';
+  }
+  function sanitizeGrade(v) { return normalizeGrade(v); }
+  function gradeLabel(v) {
+    var g = sanitizeGrade(v);
+    return g || '학년없음';
   }
   /* 기록 목록은 Firebase 객체(map)와 배열 둘 다 받습니다. */
   function normalizeRankEntries(entries) {
@@ -380,6 +412,7 @@
       out.push({
         id: String(item.id || key || ('#' + out.length)),
         name: name.slice(0, 20) || '이름없음',
+        grade: sanitizeGrade(item.grade),
         hits: Math.floor(h),
         at: num(item.at, 0),
         corner: item.corner === 'blue' ? 'blue' : (item.corner === 'red' ? 'red' : '')
@@ -413,6 +446,8 @@
   function computeLeaderboard(entries, opts) {
     var o = opts || {};
     var rows = normalizeRankEntries(entries);
+    var grade = sanitizeGrade(o.grade);
+    if (grade) rows = rows.filter(function (r) { return r.grade === grade; });
     rows.sort(compareRankRows);
     var out = [];
     var i = 0;
@@ -424,7 +459,7 @@
       var tieCount = i - start;
       for (var j = start; j < i; j++) {
         out.push({
-          id: rows[j].id, name: rows[j].name, hits: rows[j].hits, at: rows[j].at, corner: rows[j].corner,
+          id: rows[j].id, name: rows[j].name, grade: rows[j].grade, hits: rows[j].hits, at: rows[j].at, corner: rows[j].corner,
           rank: rank, medal: medalForRank(rank), shared: tieCount > 1, tieCount: tieCount
         });
       }
@@ -434,6 +469,7 @@
       rows: limit > 0 ? out.slice(0, limit) : out,
       total: out.length,
       topHits: out.length ? out[0].hits : 0,
+      grade: grade,
       medals: {
         gold: out.filter(function (r) { return r.medal === 'gold'; }).map(function (r) { return r.name; }),
         silver: out.filter(function (r) { return r.medal === 'silver'; }).map(function (r) { return r.name; }),
@@ -442,8 +478,10 @@
     };
   }
   /* 경기 중 실시간 예상 순위 */
-  function projectRank(entries, hits) {
+  function projectRank(entries, hits, opts) {
     var rows = normalizeRankEntries(entries);
+    var grade = sanitizeGrade(opts && opts.grade);
+    if (grade) rows = rows.filter(function (r) { return r.grade === grade; });
     var h = Math.max(0, Math.floor(num(hits, 0)));
     var above = 0, same = 0, nextAbove = null;
     for (var i = 0; i < rows.length; i++) {
@@ -460,6 +498,76 @@
       ahead: above, needed: Math.max(0, needed),
       total: rows.length + 1, hits: h,
       first: rank === 1
+    };
+  }
+  /* 경기 중 코너에 붙는 실시간 순위 배지 문구.
+   * pj = projectRank(...) 결과. 예) {text:'🥇 현재 1등!', hint:'1등 사수!'}
+   */
+  function rankBadge(pj, opts) {
+    var p = pj || {};
+    var o = opts || {};
+    var rank = Math.max(1, Math.floor(num(p.rank, 1)));
+    var medal = p.medal || medalForRank(rank);
+    var emoji = medal === 'gold' ? '🥇' : medal === 'silver' ? '🥈' : medal === 'bronze' ? '🥉' : '🏅';
+    var mid = o.scope ? String(o.scope) + ' ' : '현재 ';
+    var text = emoji + ' ' + mid + rankLabel(rank, !!p.shared) + '!';
+    var hint = '';
+    if (p.first && !p.shared) hint = num(p.hits, 0) > 0 ? '1등 사수!' : '첫 기록 도전!';
+    else if (num(p.needed, 0) > 0) hint = (p.first ? '단독 1등까지 ' : '바로 위까지 ') + Math.floor(num(p.needed)) + '개';
+    return {
+      rank: rank, medal: medal, emoji: emoji, text: text, hint: hint,
+      first: !!p.first, shared: !!p.shared, hits: Math.max(0, Math.floor(num(p.hits, 0)))
+    };
+  }
+  /* 순위표 10명씩 페이지: 12등이면 11~20위 페이지(1)가 열립니다. */
+  function pageForRank(rank, perPage) {
+    var per = Math.max(1, Math.floor(num(perPage, 10)));
+    var r = Math.max(1, Math.floor(num(rank, 1)));
+    return Math.floor((r - 1) / per);
+  }
+  function rankPageWindow(page, total, perPage) {
+    var per = Math.max(1, Math.floor(num(perPage, 10)));
+    var t = Math.max(0, Math.floor(num(total, 0)));
+    var pages = Math.max(1, Math.ceil(t / per));
+    var p = Math.min(pages - 1, Math.max(0, Math.floor(num(page, 0))));
+    var from = p * per;
+    var to = Math.min(t, from + per);
+    return {
+      page: p, pages: pages, per: per, total: t,
+      from: from, to: to,
+      label: t ? ((from + 1) + '~' + to + '위') : '0명',
+      hasPrev: p > 0, hasNext: p < pages - 1
+    };
+  }
+  /* 한 선수를 중심으로 바로 위 · 나 · 바로 아래 3줄만 뽑습니다. (결과 화면 스포트라이트)
+   * rows는 computeLeaderboard(...).rows 처럼 정렬된 목록입니다.
+   */
+  function getRankSpotlight(rows, targetId) {
+    var list = Array.isArray(rows) ? rows : [];
+    var id = String(targetId === undefined || targetId === null ? '' : targetId);
+    var i = -1;
+    for (var k = 0; k < list.length; k++) {
+      if (String(list[k] && list[k].id) === id) { i = k; break; }
+    }
+    if (i < 0) return { index: -1, above: null, current: null, below: null };
+    return {
+      index: i,
+      above: i > 0 ? list[i - 1] : null,
+      current: list[i],
+      below: i < list.length - 1 ? list[i + 1] : null
+    };
+  }
+  /* 아직 한 번도 안 찼을 때: 지금 1등 기록까지 몇 개 필요한지 */
+  function rankGoal(entries, durationSec) {
+    var board = computeLeaderboard(entries);
+    var top = board.rows[0];
+    return {
+      duration: durationSec === undefined ? null : durationSec,
+      total: board.total,
+      topHits: board.topHits,
+      topName: top ? top.name : '',
+      need: top ? Math.max(1, board.topHits + 1) : 1,
+      text: board.total ? ('🥇 1등까지 ' + Math.max(1, board.topHits + 1) + '개') : '🏆 첫 기록 도전!'
     };
   }
   /* 랭킹이 너무 길어지지 않게 낮은 기록부터 정리 */
@@ -569,7 +677,7 @@
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
-    RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES,
+    RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
     normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
@@ -583,9 +691,12 @@
     relayHit: relayHit, relayProgress: relayProgress, relayWinner: relayWinner,
     describeRelay: describeRelay,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
+    sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,
     medalForRank: medalForRank, rankLabel: rankLabel, computeLeaderboard: computeLeaderboard,
-    projectRank: projectRank, pruneLeaderboard: pruneLeaderboard,
+    projectRank: projectRank, rankBadge: rankBadge, rankGoal: rankGoal,
+    pageForRank: pageForRank, rankPageWindow: rankPageWindow, getRankSpotlight: getRankSpotlight,
+    pruneLeaderboard: pruneLeaderboard,
     neededWins: neededWins, matchWinner: matchWinner,
     sanitizeMode: sanitizeMode, sanitizePhase: sanitizePhase,
     buildState: buildState, phaseFromClock: phaseFromClock,

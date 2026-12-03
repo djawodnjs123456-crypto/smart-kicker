@@ -236,28 +236,48 @@
   /* ---------------- 스피드 랭킹 ---------------- */
   eq('랭킹 모드 허용', C.sanitizeMode('ranking'), 'ranking');
   ok('랭킹 모드 이름', /스피드 랭킹/.test(C.MODE_LABEL.ranking), C.MODE_LABEL.ranking);
-  eq('랭킹 시간대 7종 (스피드 발차기와 동일)', C.RANKING_DURATIONS.join(','), '10,15,20,30,45,60,90');
-  eq('랭킹 시간대 = 스피드 발차기 시간대', C.RANKING_DURATIONS.join(','), C.SPEED_DURATIONS.join(','));
+  eq('랭킹 시간대 3종 (10·30·60초)', C.RANKING_DURATIONS.join(','), '10,30,60');
+  eq('랭킹 시간대는 스피드 발차기 시간대의 일부', C.RANKING_DURATIONS.every(function (d) { return C.SPEED_DURATIONS.indexOf(d) >= 0; }), true);
+  eq('스피드 발차기는 여전히 7종', C.SPEED_DURATIONS.join(','), '10,15,20,30,45,60,90');
   eq('랭킹 기본 시간 30초', C.DEFAULTS.rankingDuration, 30);
   eq('랭킹 기본 코너 홍', C.DEFAULTS.rankingCorner, 'red');
-  eq('랭킹 시간 보정: 45', C.sanitizeRankingDuration(45), 45);
+  eq('랭킹 시간 보정: 30', C.sanitizeRankingDuration(30), 30);
   eq('랭킹 시간 보정: 문자열 60', C.sanitizeRankingDuration('60'), 60);
-  eq('랭킹 시간 보정: 15', C.sanitizeRankingDuration(15), 15);
-  eq('랭킹 시간 보정: 문자열 20', C.sanitizeRankingDuration('20'), 20);
+  eq('랭킹 시간 보정: 15 → 10', C.sanitizeRankingDuration(15), 10);
+  eq('랭킹 시간 보정: 문자열 20 → 10', C.sanitizeRankingDuration('20'), 10);
+  eq('랭킹 시간 보정: 45 → 30', C.sanitizeRankingDuration(45), 30);
+  eq('랭킹 시간 보정: 90 → 60', C.sanitizeRankingDuration(90), 60);
   eq('랭킹 시간 보정: 33 → 30', C.sanitizeRankingDuration(33), 30);
   eq('랭킹 시간 보정: 빈 값 → 30', C.sanitizeRankingDuration(undefined), 30);
   eq('랭킹 시간 보정: 3 → 10', C.sanitizeRankingDuration(3), 10);
   eq('랭킹 코너 보정: blue', C.sanitizeRankingCorner('blue'), 'blue');
   eq('랭킹 코너 보정: 이상한 값 → red', C.sanitizeRankingCorner('green'), 'red');
   eq('랭킹 시간 이름 10초', C.rankDurationLabel(10), '10초');
-  eq('랭킹 시간 이름 15초', C.rankDurationLabel(15), '15초');
-  eq('랭킹 시간 이름 20초', C.rankDurationLabel(20), '20초');
   eq('랭킹 시간 이름 30초', C.rankDurationLabel(30), '30초');
-  eq('랭킹 시간 이름 60초 (1분 아님)', C.rankDurationLabel(60), '60초');
-  eq('랭킹 시간 이름 90초', C.rankDurationLabel(90), '1분30초');
-  eq('랭킹 시간 이름 = 스피드 발차기 표기',
+  eq('랭킹 시간 이름 60초 → 1분', C.rankDurationLabel(60), '1분');
+  eq('랭킹 시간 이름 = 10초,30초,1분',
     C.RANKING_DURATIONS.map(function (d) { return C.rankDurationLabel(d); }).join(','),
-    '10초,15초,20초,30초,45초,60초,1분30초');
+    '10초,30초,1분');
+
+  /* ---------------- 학년 (7묶음) ---------------- */
+  eq('학년 묶음 7개', C.GRADES.join(','), '유치,1학년,2학년,3학년,4학년,5학년,6·중고');
+  eq('학년: 0 → 유치', C.normalizeGrade('0'), '유치');
+  eq('학년: 유 → 유치', C.normalizeGrade('유'), '유치');
+  eq('학년: 유치부 → 유치', C.normalizeGrade('유치부'), '유치');
+  eq('학년: 3 → 3학년', C.normalizeGrade('3'), '3학년');
+  eq('학년: 초3 → 3학년', C.normalizeGrade('초3'), '3학년');
+  eq('학년: 3학년 → 3학년', C.normalizeGrade('3학년'), '3학년');
+  eq('학년: 6 → 6·중고', C.normalizeGrade('6'), '6·중고');
+  eq('학년: 초6 → 6·중고', C.normalizeGrade('초6'), '6·중고');
+  eq('학년: 중 → 6·중고', C.normalizeGrade('중'), '6·중고');
+  eq('학년: 중고 → 6·중고', C.normalizeGrade('중고'), '6·중고');
+  eq('학년: 고 → 6·중고', C.normalizeGrade('고'), '6·중고');
+  eq('학년: 중고등 → 6·중고', C.normalizeGrade('중고등'), '6·중고');
+  eq('학년: 6·중고 그대로', C.normalizeGrade('6·중고'), '6·중고');
+  eq('학년: 빈 값 → 없음', C.normalizeGrade(''), '');
+  eq('학년: 이상한 값 → 없음', C.normalizeGrade('대학생'), '');
+  eq('학년: 기본 학년 1학년', C.DEFAULTS.rankGrade, '1학년');
+  eq('학년 표기: 없으면 학년없음', C.gradeLabel(undefined), '학년없음');
 
   eq('메달: 1등 금', C.medalForRank(1), 'gold');
   eq('메달: 2등 은', C.medalForRank(2), 'silver');
@@ -330,7 +350,101 @@
   eq('랭킹 정리: 5개 이하면 삭제 없음', C.pruneLeaderboard(rankEntries, 10).drop.length, 0);
   eq('랭킹 정리: 유지 목록은 1위부터', pruned.keep[0].name, 'N7');
 
-  eq('랭킹 buildState 시간', C.buildState({ mode: 'ranking', rankingDuration: 45 }).rankingDuration, 45);
+  /* ⚡ 스피드 발차기의 🏆 랭킹 기록 스위치와 경기 중 순위 배지 */
+  eq('랭킹 기록 기본 OFF', C.DEFAULTS.rankRecord, false);
+  eq('랭킹 기록: 빈 값 → OFF', C.sanitizeRankRecord(undefined), false);
+  eq('랭킹 기록: true', C.sanitizeRankRecord(true), true);
+  eq('랭킹 기록: false', C.sanitizeRankRecord(false), false);
+  eq('랭킹 기록: "on"', C.sanitizeRankRecord('on'), true);
+  eq('랭킹 기록: "1"', C.sanitizeRankRecord('1'), true);
+  eq('랭킹 기록: 0 → OFF', C.sanitizeRankRecord(0), false);
+  eq('랭킹 기록: "off" → OFF', C.sanitizeRankRecord('off'), false);
+
+  /* 학년별 순위표 */
+  var gradeEntries = {
+    a: { name: '김지훈', grade: '3학년', hits: 42, at: 1000 },
+    b: { name: '이서준', grade: '2학년', hits: 38, at: 2000 },
+    c: { name: '박도윤', grade: '3학년', hits: 38, at: 3000 },
+    d: { name: '최하늘', grade: '초3', hits: 30, at: 4000 },
+    e: { name: '강민준', grade: '6', hits: 20, at: 5000 }
+  };
+  eq('학년 저장: 초3 → 3학년', C.computeLeaderboard(gradeEntries).rows.filter(function (r) { return r.name === '최하늘'; })[0].grade, '3학년');
+  eq('학년 저장: 6 → 6·중고', C.computeLeaderboard(gradeEntries).rows.filter(function (r) { return r.name === '강민준'; })[0].grade, '6·중고');
+  eq('학년 저장: 학년 없으면 빈 값', C.computeLeaderboard(rankEntries).rows[0].grade, '');
+  var b3 = C.computeLeaderboard(gradeEntries, { grade: '3학년' });
+  eq('3학년 필터 인원', b3.total, 3);
+  eq('3학년 1등', b3.rows[0].name, '김지훈');
+  eq('3학년 안에서 2·3등', b3.rows[1].rank + ',' + b3.rows[2].rank, '2,3');
+  eq('3학년 필터 밖 학생 제외', b3.rows.some(function (r) { return r.name === '이서준'; }), false);
+  eq('2학년 필터 1등', C.computeLeaderboard(gradeEntries, { grade: '2학년' }).rows[0].name, '이서준');
+  eq('6·중고 필터 1등', C.computeLeaderboard(gradeEntries, { grade: '6·중고' }).rows[0].name, '강민준');
+  eq('빈 학년 필터는 전체', C.computeLeaderboard(gradeEntries, { grade: '' }).total, 5);
+  eq('3학년 예상 순위: 40개 → 2등', C.projectRank(gradeEntries, 40, { grade: '3학년' }).rank, 2);
+  eq('3학년 예상 순위: 43개 → 1등', C.projectRank(gradeEntries, 43, { grade: '3학년' }).rank, 1);
+  eq('전체 예상 순위: 40개 → 2등', C.projectRank(gradeEntries, 40).rank, 2);
+  eq('학년 예상 순위: 없는 학년은 1등', C.projectRank(gradeEntries, 1, { grade: '5학년' }).rank, 1);
+  var badge3 = C.rankBadge(C.projectRank(gradeEntries, 43, { grade: '3학년' }), { scope: '3학년' });
+  eq('학년 배지 문구', badge3.text, '🥇 3학년 1등!');
+  eq('전체 배지 문구', C.rankBadge(C.projectRank(gradeEntries, 40), { scope: '전체' }).text, '🥈 전체 2등!');
+
+  /* 10명씩 순위표 페이지 */
+  eq('12등 → 2페이지(11~20위)', C.pageForRank(12, 10), 1);
+  eq('10등 → 1페이지(1~10위)', C.pageForRank(10, 10), 0);
+  eq('11등 → 2페이지', C.pageForRank(11, 10), 1);
+  eq('21등 → 3페이지', C.pageForRank(21, 10), 2);
+  eq('1등 → 1페이지', C.pageForRank(1, 10), 0);
+  eq('0등도 1페이지', C.pageForRank(0, 10), 0);
+  var pg1 = C.rankPageWindow(1, 12, 10);
+  eq('12명 2페이지 범위', pg1.label, '11~12위');
+  eq('12명 2페이지 이전 있음', pg1.hasPrev, true);
+  eq('12명 2페이지 다음 없음', pg1.hasNext, false);
+  eq('12명 2페이지 총 페이지', pg1.pages, 2);
+  var pg0 = C.rankPageWindow(0, 12, 10);
+  eq('12명 1페이지 범위', pg0.label, '1~10위');
+  eq('12명 1페이지 다음 있음', pg0.hasNext, true);
+  eq('페이지 범위 벗어나면 마지막', C.rankPageWindow(9, 12, 10).page, 1);
+  eq('빈 순위표 1페이지', C.rankPageWindow(0, 0, 10).label, '0명');
+  eq('빈 순위표 페이지 수 1', C.rankPageWindow(0, 0, 10).pages, 1);
+  eq('55명 3페이지 범위', C.rankPageWindow(2, 55, 10).label, '21~30위');
+  eq('50명 마지막 페이지', C.rankPageWindow(4, 50, 10).label, '41~50위');
+  eq('50명 마지막 페이지 다음 없음', C.rankPageWindow(4, 50, 10).hasNext, false);
+
+  /* 결과 화면 스포트라이트: 바로 위 · 나 · 바로 아래 */
+  var spotBoard = C.computeLeaderboard({
+    a: { name: 'A', grade: '1학년', hits: 50, at: 1 },
+    b: { name: 'B', grade: '1학년', hits: 40, at: 2 },
+    c: { name: 'C', grade: '1학년', hits: 30, at: 3 },
+    d: { name: 'D', grade: '1학년', hits: 20, at: 4 },
+    e: { name: 'E', grade: '1학년', hits: 10, at: 5 }
+  }).rows;
+  var spotC = C.getRankSpotlight(spotBoard, spotBoard[2].id);
+  eq('스포트라이트: 위', spotC.above.name, 'B');
+  eq('스포트라이트: 나', spotC.current.name, 'C');
+  eq('스포트라이트: 아래', spotC.below.name, 'D');
+  eq('스포트라이트: 내 순위', spotC.current.rank, 3);
+  eq('스포트라이트: 1등은 위가 없음', C.getRankSpotlight(spotBoard, spotBoard[0].id).above, null);
+  eq('스포트라이트: 마지막은 아래가 없음', C.getRankSpotlight(spotBoard, spotBoard[4].id).below, null);
+  eq('스포트라이트: 없는 id', C.getRankSpotlight(spotBoard, 'zzz').current, null);
+  eq('스포트라이트: 인덱스', C.getRankSpotlight(spotBoard, spotBoard[3].id).index, 3);
+  eq('스포트라이트: 빈 목록', C.getRankSpotlight(null, 'x').above, null);
+
+  var badge1 = C.rankBadge(C.projectRank(rankEntries, 43));
+  eq('순위 배지: 1등 문구', badge1.text, '🥇 현재 1등!');
+  eq('순위 배지: 1등 사수', badge1.hint, '1등 사수!');
+  eq('순위 배지: 1등 금메달', badge1.medal, 'gold');
+  var badge2 = C.rankBadge(C.projectRank(rankEntries, 40));
+  eq('순위 배지: 2등 문구', badge2.text, '🥈 현재 2등!');
+  eq('순위 배지: 1등까지 3개', badge2.hint, '바로 위까지 3개');
+  var badgeTie = C.rankBadge(C.projectRank(rankEntries, 38));
+  eq('순위 배지: 공동 표기', badgeTie.text, '🥈 현재 공동 2등!');
+  eq('순위 배지: 공동 2위는 은메달', badgeTie.medal, 'silver');
+  eq('순위 배지: 0개 1등은 첫 기록', C.rankBadge(C.projectRank(null, 0)).hint, '첫 기록 도전!');
+  eq('순위 배지: 메달 밖', C.rankBadge(C.projectRank(rankEntries, 3)).medal, '');
+  eq('순위 목표: 1등까지 43개', C.rankGoal(rankEntries, 30).text, '🥇 1등까지 43개');
+  eq('순위 목표: 기록 없으면 첫 도전', C.rankGoal(null, 30).text, '🏆 첫 기록 도전!');
+  eq('순위 목표: 참가 인원', C.rankGoal(rankEntries, 30).total, 4);
+
+  eq('랭킹 buildState 시간', C.buildState({ mode: 'ranking', rankingDuration: 10 }).rankingDuration, 10);
   eq('랭킹 buildState 코너', C.buildState({ mode: 'ranking', rankingCorner: 'blue' }).rankingCorner, 'blue');
   eq('랭킹 buildState 기본값', C.buildState({ mode: 'ranking' }).rankingDuration, 30);
   eq('랭킹 buildState endsAt', C.buildState({ mode: 'ranking', rankingDuration: 10, startAt: 5000 }).endsAt, 15000);

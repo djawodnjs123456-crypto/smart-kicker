@@ -573,8 +573,8 @@ def main():
         rsctx.close()
         rctx.close()
 
-        # ---------------------------------------------------------------- 스피드 랭킹
-        section("6. 🏆 스피드 랭킹 (도장코드 9997)")
+        # ---------------------------------------------------------------- 랭킹 (v17: 랭킹 기록 · 학년 · 스포트라이트)
+        section("6. 🏆 랭킹 기록 (학년·스포트라이트) · 순위표 보기 (도장코드 9997)")
         db_delete3()
         kctx = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1)
         ktv = kctx.new_page()
@@ -585,181 +585,227 @@ def main():
 
         kcards = ktv.evaluate("() => [...document.querySelectorAll('.mode-card h2')].map(e => e.textContent)")
         check("메인 5번째 카드가 '스피드 랭킹'", kcards[-1] == "스피드 랭킹", str(kcards))
-        check("랭킹 카드에 시간대·미트 선택 있음",
-              ktv.evaluate("() => !!document.querySelector('[data-set=rankingDuration]') && !!document.querySelector('[data-set=rankingCorner]')"))
         ktime = ktv.evaluate("() => [...document.querySelectorAll('[data-set=rankingDuration] .opt')].map(b => b.textContent.trim()).join(',')")
-        stime = ktv.evaluate("() => [...document.querySelectorAll('[data-set=duration] .opt')].map(b => b.textContent.trim()).join(',')")
-        check("랭킹 시간대 라벨 = 10·15·20·30·45·60·1분30초", ktime == "10초,15초,20초,30초,45초,60초,1분30초", str(ktime))
-        check("랭킹 시간대가 스피드 발차기와 똑같음", ktime == stime, f"랭킹 {ktime} / 스피드 {stime}")
-        check("랭킹 카드에 '🏆 랭킹 보기' 버튼",
-              ktv.is_visible("#btnRankView") and "랭킹 보기" in ktv.inner_text("#btnRankView"),
-              ktv.inner_text("#btnRankView") if ktv.is_visible("#btnRankView") else "버튼 없음")
+        check("랭킹 시간대는 10초·30초·1분만", ktime == "10초,30초,1분", str(ktime))
+        check("랭킹 카드는 경기를 시작하지 않음(도전 시작 없음)",
+              ktv.evaluate("() => !document.querySelector('[data-start=\"ranking\"]')"))
+        check("랭킹 카드에 '🏆 순위표 보기' 버튼", ktv.is_visible("#btnRankView") and "순위표 보기" in ktv.inner_text("#btnRankView"))
+        check("랭킹 카드에 '⚡ 랭킹전 하러 가기' 링크", ktv.is_visible("#btnRankChallenge") and "랭킹전" in ktv.inner_text("#btnRankChallenge"))
+        check("스피드 카드에 🏆 랭킹 기록 스위치(기본 OFF)", "랭킹 기록 OFF" in ktv.inner_text("#rankToggleCard"), ktv.inner_text("#rankToggleCard"))
         klay = ktv.evaluate(OVERFLOW_JS)
         check("1280x720 랭킹 홈 가로 넘침 없음", len(klay["bad"]) == 0 and klay["scrollW"] <= 1280 + 1, json.dumps(klay, ensure_ascii=False))
         ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-home.png"))
+
+        # 랭킹 기록 ON → 시간이 10·30·60이 아니면 30초로
+        ktv.click('[data-set="duration"] .opt[data-v="15"]')
+        ktv.click("#rankToggleCard")
+        ktv.wait_for_timeout(300)
+        check("스위치 ON + 15초 → 30초로 맞춤", ktv.evaluate("() => SK.App.settings.speedDuration") == 30,
+              str(ktv.evaluate("() => SK.App.settings.speedDuration")))
+        check("스위치 ON이면 스피드 시간대도 3개만 보임",
+              ktv.evaluate("() => [...document.querySelectorAll('[data-set=duration] .opt')].filter(b => !b.classList.contains('hidden')).map(b => b.textContent.trim()).join(',')") == "10초,30초,60초")
+        ktv.click('[data-set="duration"] .opt[data-v="10"]')
 
         ksctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                     is_mobile=True, has_touch=True,
                                     user_agent="Mozilla/5.0 (Linux; Android 13; SM-A135N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36")
         kred = ksctx.new_page()
+        kblue = ksctx.new_page()
         kserrs = []
         collect_errors(kred, kserrs)
+        collect_errors(kblue, kserrs)
         kred.goto(f"{BASE}/smart-kicker/sensor.html?team=red&room={ROOM3}", wait_until="load")
+        kblue.goto(f"{BASE}/smart-kicker/sensor.html?team=blue&room={ROOM3}", wait_until="load")
         kred.wait_for_timeout(800)
+        kblue.wait_for_timeout(800)
         kred.click("#goBtn")
-        kred.wait_for_timeout(2200)
+        kblue.click("#goBtn")
+        kblue.wait_for_timeout(2200)
         check("랭킹 센서 홍코너 연결", bool(db_get3("red/connected")), str(db_get3("red")))
+        check("랭킹 센서 청코너 연결", bool(db_get3("blue/connected")), str(db_get3("blue")))
 
-        def kick(n, gap=200):
+        def kick(n, gap=170):
             for _ in range(n):
                 kred.evaluate("() => SKSensor.hit()")
                 ktv.wait_for_timeout(gap)
 
-        def rank_rows(page):
-            return page.evaluate("() => [...document.querySelectorAll('#rkList .rk-row')].map(r => [r.className, r.innerText.replace(/\\n/g, '|')])")
+        def kick_blue(n, gap=170):
+            for _ in range(n):
+                kblue.evaluate("() => SKSensor.hit()")
+                ktv.wait_for_timeout(gap)
 
-        def save_name(page, name):
-            page.wait_for_timeout(600)
-            check("이름 입력창 열림", page.is_visible("#rankNameModal"), page.inner_text("#rnRankLine"))
-            page.fill("#rnName", name)
-            page.click("#rnSave")
-            page.wait_for_timeout(900)
-
-        # --- 10초 보드: 1등 → 공동 1등 → 3등
-        ktv.click('[data-set="rankingDuration"] .opt[data-v="10"]')
-        ktv.click('[data-start="ranking"]')
-        check("랭킹 시작 → 카운트다운", wait_phase(ktv, "SK.App.run && SK.App.run.mode==='ranking' && SK.App.run.phase==='countdown'", 6))
-        check("설정값 반영(10초·홍코너)", ktv.evaluate("() => [SK.App.run.rankingDuration, SK.App.run.rankingCorner]") == [10, "red"],
-              str(ktv.evaluate("() => [SK.App.run.rankingDuration, SK.App.run.rankingCorner]")))
+        # --- 경기 전 준비 화면 (학년·이름)
+        ktv.click('[data-start="speed"]')
+        ktv.wait_for_timeout(700)
+        check("랭킹전 시작 → 준비 화면(카운트다운 아님)",
+              ktv.evaluate("() => !!SK.App.run && SK.App.run.setup === true && SK.App.run.phase === 'idle'"))
+        check("준비 화면이 보이고 점수판은 숨김",
+              ktv.is_visible("#rankSetup") and ktv.evaluate("() => getComputedStyle(document.querySelector('.score-row')).display === 'none'"))
+        check("학년 선택지 7개", ktv.evaluate("() => [...document.querySelectorAll('#rsGradeRed option')].map(o => o.value).join(',')") == "유치,1학년,2학년,3학년,4학년,5학년,6·중고",
+              ktv.evaluate("() => [...document.querySelectorAll('#rsGradeRed option')].map(o => o.value).join(',')"))
+        ktv.select_option("#rsGradeRed", "3학년")
+        ktv.fill("#rsNameRed", "김철수")
+        ktv.select_option("#rsGradeBlue", "2학년")
+        ktv.fill("#rsNameBlue", "이영희")
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-setup.png"))
+        ktv.click("#rsStart")
+        check("준비 완료 → 카운트다운", wait_phase(ktv, "SK.App.run && !SK.App.run.setup && SK.App.run.phase==='countdown'", 6))
+        check("코너에 [학년] 이름 표시", "[3학년] 김철수" in ktv.inner_text("#cornerNameRed") and "[2학년] 이영희" in ktv.inner_text("#cornerNameBlue"),
+              ktv.inner_text("#cornerNameRed") + " | " + ktv.inner_text("#cornerNameBlue"))
+        check("카운트다운에 코너별 목표 배지", "1등" in ktv.inner_text("#metaRed") and "1등" in ktv.inner_text("#metaBlue"),
+              ktv.inner_text("#metaRed") + " | " + ktv.inner_text("#metaBlue"))
         check("랭킹 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 8))
-        check("센서도 랭킹 상태", wait_phase(kred, "SKSensor.phase()==='ranking'", 6), kred.evaluate("() => SKSensor.phase()"))
-        ktv.wait_for_timeout(300)
-        check("첫 발차기 전 빈 안내", "아직 기록이 없어요" in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
-        check("랭킹 시간대 제목", "10초" in ktv.inner_text("#rkDur"), ktv.inner_text("#rkDur"))
-
+        check("센서도 스피드 상태", wait_phase(kred, "SKSensor.phase()==='speed'", 6))
         kick(5)
+        kick_blue(3)
         ktv.wait_for_timeout(500)
-        check("실시간 점수 5", ktv.inner_text("#scoreRed").strip() == "5", ktv.inner_text("#scoreRed"))
-        check("실시간 1등 표시", "1등" in ktv.inner_text("#rankLive"), ktv.inner_text("#rankLive"))
-        check("순위표에 '도전 중' 줄", "도전 중" in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
-        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-live.png"))
-        check("랭킹 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 15))
-        save_name(ktv, "김지훈")
-        rows = rank_rows(ktv)
-        check("1등 금메달 줄", any("gold" in r[0] and "김지훈" in r[1] and "1등" in r[1] for r in rows), str(rows))
-        check("결과 제목 1등", "1등" in ktv.inner_text("#rbTitle"), ktv.inner_text("#rbTitle"))
-        check("10초 보드에 저장됨", bool(db_get3("rankings/10")), str(db_get3("rankings/10")))
-        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-gold.png"))
+        check("실시간 점수 홍 5 : 청 3", ktv.inner_text("#scoreRed").strip() == "5" and ktv.inner_text("#scoreBlue").strip() == "3")
+        check("실시간 순위에 '전체' 표시", "전체" in ktv.inner_text("#metaRed") and "전체" in ktv.inner_text("#metaBlue"),
+              ktv.inner_text("#metaRed") + " | " + ktv.inner_text("#metaBlue"))
+        check("랭킹 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
+        ktv.wait_for_timeout(1300)
 
-        ktv.click("#rbAgain")
-        check("다시 도전 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 9))
-        kick(5)
-        ktv.wait_for_timeout(400)
-        check("실시간 공동 1등 예상", "공동 1등" in ktv.inner_text("#rankLive"), ktv.inner_text("#rankLive"))
-        check("두 번째 도전 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 15))
-        save_name(ktv, "이서준")
-        rows = rank_rows(ktv)
-        check("공동 1등 두 명 모두 금메달",
-              sum(1 for r in rows if "gold" in r[0]) == 2 and all("공동 1등" in r[1] for r in rows if "gold" in r[0]), str(rows))
-        check("공동 1등이면 은메달 없음", not any("silver" in r[0] for r in rows), str(rows))
-        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-tie.png"))
+        # --- 이름이 있으면 바로 자동 저장 + 스포트라이트
+        check("이름이 있으면 저장 모달 없이 바로 결과", not ktv.is_visible("#rankNameModal"))
+        check("끝나고 스포트라이트 결과가 바로 뜸", ktv.is_visible("#rankBoardModal"))
+        board10 = db_get3("rankings/10") or {}
+        check("두 코너가 Firebase에 자동 저장됨", len(board10) == 2, json.dumps(board10, ensure_ascii=False))
+        check("학년까지 저장됨", sorted(v.get("grade") for v in board10.values()) == ["2학년", "3학년"],
+              json.dumps(board10, ensure_ascii=False))
+        check("스포트라이트: 두 선수 칸", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player').length") == 2)
+        check("스포트라이트: 선수마다 2개 미니칸(학년/전체)",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-col').length === 2)"))
+        check("스포트라이트: 위·나·아래 3줄", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-col:first-child .rbd-srow').length") == 3)
+        check("스포트라이트: 1등 왕관", "👑" in ktv.inner_text("#rbdPlayers"))
+        check("스포트라이트: 결과 요약에 전체·학년 순위", "전체" in ktv.inner_text("#rbdSummary") and "3학년" in ktv.inner_text("#rbdSummary"),
+              ktv.inner_text("#rbdSummary"))
+        klay = ktv.evaluate(OVERFLOW_JS)
+        check("1280x720 스포트라이트 가로 넘침 없음", len(klay["bad"]) == 0, json.dumps(klay, ensure_ascii=False))
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-spotlight.png"))
 
-        ktv.click("#rbAgain")
-        check("세 번째 도전 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 9))
-        kick(3, 220)
+        # --- 다음 도전자 → 이름 비우고 준비 화면
+        ktv.click("#rbdNextChallenger")
+        ktv.wait_for_timeout(700)
+        check("다음 도전자 → 이름 비운 준비 화면",
+              ktv.evaluate("() => SK.App.run.setup && document.querySelector('#rsNameRed').value === '' && document.querySelector('#rsNameBlue').value === ''"))
+        ktv.fill("#rsNameRed", "박도윤")
+        ktv.select_option("#rsGradeRed", "1학년")
+        ktv.click("#rsStart")
+        check("두 번째 도전 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 9))
+        kick(2)
+        kick_blue(4)
+        check("두 번째 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
+        ktv.wait_for_timeout(1200)
+        check("이름 없는 청코너만 저장 모달", ktv.is_visible("#rankNameModal"))
+        check("이미 저장된 홍코너는 '저장 완료'", "저장 완료" in ktv.inner_text("#rnRankRed"), ktv.inner_text("#rnRankRed"))
+        check("청코너 이름 입력 가능", not ktv.is_disabled("#rnNameBlue"))
+        ktv.fill("#rnNameBlue", "최하늘")
+        ktv.fill("#rnGradeBlue", "6")
         ktv.wait_for_timeout(300)
-        check("실시간 3등 예상", "3등" in ktv.inner_text("#rankLive"), ktv.inner_text("#rankLive"))
-        check("세 번째 도전 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 15))
-        save_name(ktv, "박도윤")
-        rows = rank_rows(ktv)
-        check("3등은 동메달", any("bronze" in r[0] and "3등" in r[1] for r in rows), str(rows))
-        check("동점 1등 뒤에도 은메달 없음", not any("silver" in r[0] for r in rows), str(rows))
-        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-bronze.png"))
+        check("학년에 6을 치면 6·중고", ktv.evaluate("() => document.querySelector('#rnGradesBlue .rn-grade-pill.on')?.textContent") == "6·중고",
+              ktv.evaluate("() => document.querySelector('#rnGradesBlue .rn-grade-pill.on')?.textContent"))
+        ktv.click("#rnSave")
+        ktv.wait_for_timeout(1200)
+        check("저장 후 스포트라이트", ktv.is_visible("#rankBoardModal"))
+        board10 = db_get3("rankings/10") or {}
+        check("10초 순위표 4명", len(board10) == 4, str(len(board10)))
 
-        # --- 시간대별로 순위표가 따로
-        check("10초 보드는 3명", len((db_get3("rankings/10") or {})) == 3, str(db_get3("rankings/10")))
-        check("30초 보드는 비어 있음", db_get3("rankings/30") is None, str(db_get3("rankings/30")))
-        db_put3("rankings/30", {"seed1": {"name": "서연", "hits": 9, "at": 1}})
-        ktv.click("#topHome")
-        ktv.wait_for_timeout(600)
-        ktv.click('[data-set="rankingDuration"] .opt[data-v="30"]')
-        ktv.wait_for_timeout(500)
-        check("홈 30초 보드는 서연", "서연" in ktv.inner_text("#mvRank"), ktv.inner_text("#mvRank"))
-        ktv.click('[data-set="rankingDuration"] .opt[data-v="10"]')
-        ktv.wait_for_timeout(500)
-        check("홈 10초 보드는 김지훈", "김지훈" in ktv.inner_text("#mvRank"), ktv.inner_text("#mvRank"))
-
-        # --- 랭킹 보기: 경기를 시작하지 않고 순위표만
-        ktv.click("#btnRankView")
-        ktv.wait_for_timeout(800)
-        check("랭킹 보기: 경기가 시작되지 않음",
-              ktv.evaluate("() => SK.App.run === null && SK.rank.viewing() === true"),
-              str(ktv.evaluate("() => [SK.App.run, SK.rank.viewing()]")))
-        check("랭킹 보기: 경기장에 순위표가 크게 뜸",
-              ktv.evaluate("() => document.body.classList.contains('rank-view') && document.body.classList.contains('mode-ranking') && document.body.classList.contains('view-arena')"))
-        check("랭킹 보기: 10초 순위표에 김지훈 1등",
-              "김지훈" in ktv.inner_text("#rkList") and "1등" in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
-        check("랭킹 보기: 시간대 탭 7개",
-              ktv.evaluate("() => [...document.querySelectorAll('#rkTabs .rk-tab')].map(b => b.textContent.trim()).join(',')") == "10초,15초,20초,30초,45초,60초,1분30초",
-              ktv.evaluate("() => [...document.querySelectorAll('#rkTabs .rk-tab')].map(b => b.textContent.trim()).join(',')"))
-        check("랭킹 보기: 지금 10초 탭이 선택됨",
-              ktv.evaluate("() => (document.querySelector('#rkTabs .rk-tab.on') || {}).textContent || ''").strip() == "10초",
-              ktv.evaluate("() => (document.querySelector('#rkTabs .rk-tab.on') || {}).textContent || ''"))
-        check("랭킹 보기: 1등 미리보기", ktv.inner_text("#scoreRed").strip() != "—", ktv.inner_text("#scoreRed"))
+        # --- 전체 순위표 보기
+        ktv.click("#rbdViewBoard")
+        ktv.wait_for_timeout(900)
+        check("전체 순위표 보기 → 랭킹 보기 화면", ktv.evaluate("() => SK.rank.viewing() && document.body.classList.contains('rank-view')"))
+        check("보기 화면은 전체 필터로 열림", ktv.evaluate("() => SK.App.rankGrade === 'all'"))
+        check("순위표 시간대 탭 3개", ktv.evaluate("() => [...document.querySelectorAll('#rkTabs .rk-tab')].map(b => b.textContent.trim()).join(',')") == "10초,30초,1분")
+        check("학년 필터 8개(전체+7)", ktv.evaluate("() => [...document.querySelectorAll('#rkGrades .rk-grade-chip')].map(b => b.textContent.trim()).join(',')") == "전체,유치,1학년,2학년,3학년,4학년,5학년,6·중고")
+        check("순위표에 왕관/메달 표시", "👑" in ktv.inner_text("#rkPodium") or "👑" in ktv.inner_text("#rkList"),
+              ktv.inner_text("#rkPodium")[:80])
+        check("순위표 줄에 전체+학년 순위 함께 표시",
+              "전체" in ktv.inner_text("#rkList") or "학년" in ktv.inner_text("#rkList") or "3학년" in ktv.inner_text("#rkList"),
+              ktv.inner_text("#rkList")[:200])
         ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-ranking-view.png"))
+        ktv.click('#rkGrades .rk-grade-chip[data-rkgrade="3학년"]')
+        ktv.wait_for_timeout(500)
+        check("3학년 필터: 3학년만 1등으로", "김철수" in ktv.inner_text("#rkPodium") and "박도윤" not in ktv.inner_text("#rkPodium"),
+              ktv.inner_text("#rkPodium"))
+        check("3학년 필터 인원", ktv.inner_text("#rkCount").strip() == "1명", ktv.inner_text("#rkCount"))
+        ktv.click('#rkGrades .rk-grade-chip[data-rkgrade="all"]')
+        ktv.wait_for_timeout(400)
+
+        # --- 10명씩 페이지 (23명 심기)
+        seed = {}
+        for i in range(23):
+            g = ["유치", "1학년", "2학년", "3학년", "4학년", "5학년", "6·중고"][i % 7]
+            seed["seed%02d" % i] = {"name": "학생%d" % (i + 1), "grade": g, "hits": 60 - i, "at": 100 + i}
+        db_put3("rankings/30", seed)
         ktv.click('#rkTabs .rk-tab[data-rkdur="30"]')
         ktv.wait_for_timeout(600)
-        check("랭킹 보기: 30초 탭으로 전환", "30초" in ktv.inner_text("#rkDur"), ktv.inner_text("#rkDur"))
-        check("랭킹 보기: 30초 순위표에는 서연만",
-              "서연" in ktv.inner_text("#rkList") and "김지훈" not in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
-        check("랭킹 보기: 탭을 바꿔도 경기는 시작되지 않음", ktv.evaluate("() => SK.App.run === null"))
-        ktv.click('#rkTabs .rk-tab[data-rkdur="20"]')
+        check("30초 1페이지 범위", ktv.inner_text("#rkPageLabel").strip() == "1~10위", ktv.inner_text("#rkPageLabel"))
+        check("1페이지는 10명 창(메달 3 + 그 외 7)", ktv.evaluate("() => document.querySelectorAll('#rkList .rk-row').length") == 7,
+              str(ktv.evaluate("() => document.querySelectorAll('#rkList .rk-row').length")))
+        ktv.click("#rkNext")
         ktv.wait_for_timeout(500)
-        check("랭킹 보기: 20초 탭 (빈 판)", "20초" in ktv.inner_text("#rkDur") and "아직 기록이 없어요" in ktv.inner_text("#rkList"),
-              ktv.inner_text("#rkDur") + " / " + ktv.inner_text("#rkList"))
-        ktv.click('#rkTabs .rk-tab[data-rkdur="30"]')
+        check("2페이지 11~20위", ktv.inner_text("#rkPageLabel").strip() == "11~20위", ktv.inner_text("#rkPageLabel"))
+        check("2페이지 10줄", ktv.evaluate("() => document.querySelectorAll('#rkList .rk-row').length") == 10)
+        ktv.click("#rkNext")
         ktv.wait_for_timeout(500)
-        ktv.click("#btnRankGo")
-        check("랭킹 보기에서 '도전 시작' → 30초 도전",
-              wait_phase(ktv, "SK.App.run && SK.App.run.mode==='ranking' && SK.App.run.rankingDuration===30", 8))
-        check("도전 시작하면 보기 화면이 풀림", ktv.evaluate("() => !document.body.classList.contains('rank-view')"))
-        ktv.click("#btnStop")
-        ktv.wait_for_timeout(700)
-        check("보기·경기 종료 후 메인으로",
-              ktv.evaluate("() => document.body.classList.contains('view-home') && SK.rank.viewing() === false && SK.App.run === null"))
+        check("3페이지 21~23위", ktv.inner_text("#rkPageLabel").strip() == "21~23위", ktv.inner_text("#rkPageLabel"))
+        check("마지막 페이지에서 다음 잠김", ktv.is_disabled("#rkNext"))
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-ranking-page3.png"))
+        ktv.click("#rkPrev")
+        ktv.wait_for_timeout(400)
+        check("이전 10명으로 2페이지", ktv.inner_text("#rkPageLabel").strip() == "11~20위", ktv.inner_text("#rkPageLabel"))
 
-        ktv.click('[data-set="rankingDuration"] .opt[data-v="30"]')
-        ktv.wait_for_timeout(500)
-        ktv.click('[data-start="ranking"]')
-        ktv.wait_for_timeout(700)
-        check("30초 랭킹 판 제목", "30초" in ktv.inner_text("#rkDur"), ktv.inner_text("#rkDur"))
-        check("30초 판에는 서연만", "서연" in ktv.inner_text("#rkList") and "김지훈" not in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
-
-        # --- 초기화(확인 단계)
+        # --- 초기화
         ktv.click("#btnRankReset")
         ktv.wait_for_timeout(400)
-        check("초기화 확인창 열림", ktv.is_visible("#rankResetModal"))
-        check("현재 시간대(30초)만 지우기 버튼", "30초" in ktv.inner_text("#rankResetOne"), ktv.inner_text("#rankResetOne"))
-        check("확인 전에는 지워지지 않음", db_get3("rankings/30") is not None, str(db_get3("rankings/30")))
-        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-reset.png"))
+        check("초기화 확인창", ktv.is_visible("#rankResetModal"))
+        check("현재 시간대(30초)만 지우기", "30초" in ktv.inner_text("#rankResetOne"), ktv.inner_text("#rankResetOne"))
         ktv.click("#rankResetModal [data-close]")
-        ktv.wait_for_timeout(400)
-        check("취소하면 그대로", db_get3("rankings/30") is not None and db_get3("rankings/10") is not None)
+        ktv.wait_for_timeout(300)
+        check("취소하면 그대로", db_get3("rankings/30") is not None)
         ktv.click("#btnRankReset")
         ktv.wait_for_timeout(300)
         ktv.click("#rankResetOne")
         ktv.wait_for_timeout(900)
-        check("30초 랭킹만 삭제", db_get3("rankings/30") is None, str(db_get3("rankings/30")))
-        check("10초 랭킹은 그대로", len((db_get3("rankings/10") or {})) == 3, str(db_get3("rankings/10")))
-        check("삭제 후 빈 순위표", "아직 기록이 없어요" in ktv.inner_text("#rkList"), ktv.inner_text("#rkList"))
+        check("30초 랭킹만 삭제", db_get3("rankings/30") is None)
+        check("10초 랭킹은 그대로", len((db_get3("rankings/10") or {})) == 4, str(db_get3("rankings/10")))
         ktv.click("#btnRankReset")
         ktv.wait_for_timeout(300)
         ktv.click("#rankResetAll")
         ktv.wait_for_timeout(900)
-        check("모든 시간대 랭킹 삭제", db_get3("rankings") is None, str(db_get3("rankings")))
-        ktv.click("#topHome")
+        check("모든 시간대 랭킹 삭제", db_get3("rankings") is None)
+        ktv.click("#btnRankHomeView")
         ktv.wait_for_timeout(500)
+        check("← 메인 모드 선택으로 홈 복귀", ktv.evaluate("() => document.body.classList.contains('view-home') && SK.rank.viewing() === false"))
         check("홈 미리보기도 초기화", "기록 없음" in ktv.inner_text("#mvRank"), ktv.inner_text("#mvRank"))
+
+        # --- 오프라인(스위치 OFF)이면 이름 모달 없이
+        ktv.click("#rankToggleCard")
+        ktv.wait_for_timeout(200)
+        check("스피드 카드 스위치 OFF", "랭킹 기록 OFF" in ktv.inner_text("#rankToggleCard"))
+        ktv.click('[data-start="speed"]')
+        check("OFF 경기 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 8))
+        ktv.keyboard.press("Space")
+        check("OFF 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
+        ktv.wait_for_timeout(900)
+        check("OFF면 이름 모달·스포트라이트 없음", not ktv.is_visible("#rankNameModal") and not ktv.is_visible("#rankBoardModal"))
+
+        # 390 화면에서도 순위표 한 화면
+        pctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                   is_mobile=True, has_touch=True)
+        pp = pctx.new_page()
+        perrs = []
+        collect_errors(pp, perrs)
+        pp.goto(f"{BASE}/smart-kicker/index.html?room={ROOM3}", wait_until="load")
+        pp.wait_for_timeout(1600)
+        pp.evaluate("() => SK.rank.openView()")
+        pp.wait_for_timeout(700)
+        data = pp.evaluate(OVERFLOW_JS)
+        check("순위표 390x844 가로 넘침 없음", len(data["bad"]) == 0 and data["scrollW"] <= 391, json.dumps(data, ensure_ascii=False))
+        check("순위표 390x844 한 화면", pp.evaluate("() => document.documentElement.scrollHeight <= innerHeight + 1"))
+        pp.screenshot(path=os.path.join(SHOTS, "smart-kicker-ranking-view-390.png"))
+        pctx.close()
+
         check("랭킹 JS 오류 없음", len(kerrs) == 0, "; ".join(kerrs[:4]))
         check("랭킹 센서 JS 오류 없음", len(kserrs) == 0, "; ".join(kserrs[:3]))
         ksctx.close()
