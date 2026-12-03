@@ -1208,7 +1208,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.35 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.36 🔄</span>
   </div>
 </main>
 
@@ -1458,8 +1458,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=35"></script>
-<script src="js/sfx.js?v=35"></script>
+<script src="js/core.js?v=36"></script>
+<script src="js/sfx.js?v=36"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2954,21 +2954,7 @@
   /* 경기 시작 안내음: 코너가 준비되면 한 번만 */
   function announceStart(run) {
     if (!run) return;
-    if (run.mode === 'speed') {
-      Sfx.whistleStart();
-      Sfx.speak(run.rankOn
-        ? C.rankDurationLabel(run.duration) + ' 랭킹 기록! 준비!'
-        : '준비!', { rate: 1.05 });
-    } else if (run.mode === 'reaction') {
-      Sfx.whistleStart();
-      Sfx.speak('반응속도 배틀! 준비!', { rate: 1.05 });
-    } else if (run.mode === 'relay') {
-      Sfx.whistleStart();
-      Sfx.speak(run.relayTeamSize + '명 이어발차기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
-    } else {
-      Sfx.whistleStart();
-      Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
-    }
+    Sfx.whistleStart();
   }
   /* 시작을 누르기 전, 경기장 대기 화면 */
   function renderIdleArena(run) {
@@ -3617,16 +3603,20 @@
     };
     writeResult(result);
 
+    var reactionSpeech = res.winner === 'red' ? '홍코너 승리!'
+      : res.winner === 'blue' ? '청코너 승리!'
+      : C.describeReaction(res).replace(/[🔴🔵⚡]/g, '').replace(/\s*\([^)]*\)/g, '');
+
     if (mw.done || run.bestOf === 1) {
-      Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), { rate: 1.05 });
+      Sfx.speak(reactionSpeech, { rate: 1.05 });
       var final = result;
       if (run.bestOf === 1) { final.winner = res.winner === 'none' ? 'tie' : res.winner; final.tie = res.winner === 'tie' || res.winner === 'none'; }
       showResult(final);
       pushState();
     } else if (res.winner === 'none') {
-      Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), { rate: 1.05 });
+      Sfx.speak(reactionSpeech, { rate: 1.05 });
       clearTimeout(App._roundTimer);
-      App._roundTimer = setTimeout(function () { nextRound(); }, 1800);
+      App._roundTimer = setTimeout(function () { nextRound(); }, 2200);
     } else {
       showRoundBanner(res, mw);
       clearTimeout(App._roundTimer);
@@ -3644,18 +3634,18 @@
         };
         var spokePrep = Sfx.speak('다음 라운드 준비!', {
           rate: 1.02,
-          onEnd: function () { App._roundTimer = setTimeout(launchNext, 250); }
+          onEnd: function () { App._roundTimer = setTimeout(launchNext, 350); }
         });
-        App._roundTimer = setTimeout(launchNext, spokePrep ? 2200 : 1200);
+        App._roundTimer = setTimeout(launchNext, spokePrep ? 3600 : 1200);
       };
-      var spokeRes = Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), {
+      var spokeRes = Sfx.speak(reactionSpeech, {
         rate: 1.05,
-        onEnd: function () { App._roundTimer = setTimeout(goNextPrep, 450); }
+        onEnd: function () { App._roundTimer = setTimeout(goNextPrep, 650); }
       });
       if (!spokeRes) {
         App._roundTimer = setTimeout(goNextPrep, 1500);
       } else {
-        App._roundTimer = setTimeout(goNextPrep, 3200);
+        App._roundTimer = setTimeout(goNextPrep, 5000);
       }
     }
   }

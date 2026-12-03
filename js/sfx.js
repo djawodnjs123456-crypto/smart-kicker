@@ -425,6 +425,7 @@
       var ss = root.speechSynthesis;
       if (!ss || typeof root.SpeechSynthesisUtterance !== 'function') return false;
       try {
+        var wasBusy = !!(ss.speaking || ss.pending);
         if (opts.interrupt !== false) ss.cancel();
         var u = new root.SpeechSynthesisUtterance(String(text));
         u.lang = 'ko-KR';
@@ -439,7 +440,12 @@
           u.onend = done;
           u.onerror = done;
         }
-        ss.speak(u);
+        /* Windows Chrome/Edge에서 cancel 직후 바로 speak하면 첫 글자가 씹히는 문제 방지 */
+        if (wasBusy && opts.interrupt !== false) {
+          setTimeout(function () { try { ss.speak(u); } catch (e) {} }, 45);
+        } else {
+          ss.speak(u);
+        }
         return true;
       } catch (e) { return false; }
     },
