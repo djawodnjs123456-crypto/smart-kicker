@@ -488,6 +488,51 @@
     box-shadow:0 0 18px rgba(255,204,0,.26);
   }
   .rbd-hero.top b{color:#ffe873; text-shadow:0 2px 3px rgba(0,0,0,.7), 0 0 12px rgba(255,204,0,.35)}
+  /* ---------- 🎰 등수 룰렛(파친코 릴): 등수 칸이 세로로 굴러 내려와 '딱' 멈춤 ---------- */
+  .rbd-hero-val{display:inline-flex; align-items:center}
+  .rbd-reel{
+    display:inline-flex; align-items:flex-start; justify-content:center; overflow:hidden;
+    height:1.16em; line-height:1.16em; vertical-align:top; max-width:100%;
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 10%,#000 90%,rgba(0,0,0,0) 100%);
+            mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 10%,#000 90%,rgba(0,0,0,0) 100%);
+  }
+  .rbd-reel-strip{display:block; transform:translate3d(0,0,0); will-change:transform}
+  .rbd-reel-it{
+    display:block; height:1.16em; line-height:1.16em; font-size:inherit; color:inherit;
+    font-weight:inherit; letter-spacing:inherit; white-space:nowrap; text-align:center;
+  }
+  /* 멈추는 순간 한 번 '팝' (살짝 커졌다 제자리) */
+  .rbd-reel.landed{animation:rbdReelLand .46s cubic-bezier(.2,1.45,.4,1) both}
+  @keyframes rbdReelLand{0%{transform:scale(1)}30%{transform:scale(1.16)}58%{transform:scale(.97)}78%{transform:scale(1.04)}100%{transform:scale(1)}}
+  /* 굴러가는 동안 위·아래 이웃 줄은 숨겼다가, 멈추면 또렷하게 살아납니다 */
+  .rbd-player .rbd-spot:not(.me){transition:opacity .28s ease, filter .28s ease}
+  .rbd-player.rbd-rolling .rbd-spot:not(.me){opacity:0; filter:blur(3px)}
+  .rbd-player.rbd-rolling .rbd-spot.me{animation:rbdMeRoll 1s ease-in-out infinite}
+  @keyframes rbdMeRoll{
+    0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45)}
+    50%{box-shadow:0 0 0 2px rgba(255,255,255,.22) inset, 0 10px 30px var(--me-glow,rgba(120,160,255,.3))}
+  }
+  /* 멈춘 순간 메달(1·2·3등) 반짝임 */
+  .rbd-spot.me.rbd-landing{animation:rbdMedalFlash .9s ease-out 1 both}
+  @keyframes rbdMedalFlash{
+    0%{box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45)}
+    30%{box-shadow:0 0 0 2px var(--me-flash,rgba(255,230,140,.9)) inset, 0 0 34px 9px var(--me-flash,rgba(255,230,140,.55)), 0 8px 24px rgba(0,0,0,.45)}
+    100%{box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45)}
+  }
+  .rbd-spot.me.gold{--me-flash:rgba(255,214,0,.9)}
+  .rbd-spot.me.silver{--me-flash:rgba(226,238,255,.85)}
+  .rbd-spot.me.bronze{--me-flash:rgba(255,158,92,.85)}
+  .rbd-spot.me.gold.rbd-landing::after,
+  .rbd-spot.me.silver.rbd-landing::after,
+  .rbd-spot.me.bronze.rbd-landing::after{
+    content:'✨'; position:absolute; right:-12px; top:-18px; pointer-events:none;
+    font-size:clamp(16px,2.6vh,26px); animation:rbdSparkle .95s ease-out 1 both;
+  }
+  @keyframes rbdSparkle{
+    0%{opacity:0; transform:scale(.4) rotate(-18deg)}
+    35%{opacity:1; transform:scale(1.15) rotate(6deg)}
+    100%{opacity:0; transform:scale(.9) translateY(-8px)}
+  }
   .rbd-rkchip{
     display:inline-flex; align-items:baseline; gap:4px; padding:2px clamp(7px,.7vw,12px); border-radius:10px;
     background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.16);
@@ -1375,7 +1420,7 @@
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
-      <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 <b>내가 속한 10등 구간 순위표</b>(1~10등, 11~20등 …)가 블러 없이 한 번에 뜨고, 내 줄은 <b>👈 나</b>로 강조됩니다(전체/학년 탭으로 전환). 1등은 👑 팡파르·금빛, 2등 🥈, 3등 🥉으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
+      <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -1385,8 +1430,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=25"></script>
-<script src="js/sfx.js?v=25"></script>
+<script src="js/core.js?v=26"></script>
+<script src="js/sfx.js?v=26"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2204,11 +2249,125 @@
       '<span class="rbd-bme"><span class="rbd-bme-ic">👈</span> 나</span>' +
     '</li>';
   }
-  /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) */
-  function rbdHero(label, value, isTop) {
+  /* ---------------- 🎰 등수 룰렛 (파친코 릴) ---------------- */
+  var RBD_REEL_MS = 1300;               /* 굴러 내려와 멈추기까지 (약 1.3초) */
+  /* 굴러 내려올 등수 줄: 12등 → 11등 → … → 내 등수.
+     마지막 2칸은 멈출 때 살짝 튕기는(오버슈트) 여유분이라 같은 등수가 반복됩니다. */
+  function rbdReelSequence(rank) {
+    var r = Math.max(1, Math.floor(C.num(rank, 1)));
+    var top = Math.min(99, r + 12);
+    if (top <= r) top = r + 6;
+    var out = [], v = top, guard = 0;
+    while (v > r + 1 && guard++ < 24) {
+      out.push(v);
+      v -= (out.length % 6 === 4) ? 2 : 1;      /* 가끔 두 칸씩 훅 넘어가는 맛 */
+    }
+    out.push(r); out.push(r); out.push(r);
+    return out;
+  }
+  function rbdReelHtml(finalText, rank) {
+    var r = Math.floor(C.num(rank, 0));
+    if (r < 1) return escHtml(finalText || '—');
+    var seq = rbdReelSequence(r);
+    var last = seq.length - 3;                  /* 여기서 멈춥니다 */
+    var html = seq.map(function (v, i) {
+      return '<b class="rbd-reel-it">' + escHtml(i >= last ? (finalText || '') : C.rankLabel(v, false)) + '</b>';
+    }).join('');
+    return '<span class="rbd-reel"><span class="rbd-reel-strip">' + html + '</span></span>';
+  }
+  /* 굴러가는 중이던 릴을 바로 세우고 타이머를 정리합니다 (닫기·다시 그리기) */
+  function rbdReelStop() {
+    var st = App.instant && App.instant.reel;
+    if (App.instant) App.instant.reel = null;
+    if (!st) return;
+    if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} }
+    (st.timers || []).forEach(function (t) { clearTimeout(t); });
+    (st.reels || []).forEach(function (r) {
+      if (r.strip) r.strip.style.transform = 'translate3d(0,' + (-(r.target * r.h)) + 'px,0)';
+    });
+    var box = $('#rbdPlayers');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rbd-player'), function (p) { p.classList.remove('rbd-rolling'); });
+    Array.prototype.forEach.call(box.querySelectorAll('.rbd-reel'), function (w) { w.classList.remove('landed'); });
+    Array.prototype.forEach.call(box.querySelectorAll('.rbd-landing'), function (w) { w.classList.remove('rbd-landing'); });
+  }
+  /* 파친코 릴 출발: 위에서 아래로 촤르륵 굴러 점점 느려지며 내 등수에 '딱' */
+  function rbdReelStart(onLand) {
+    rbdReelStop();
+    var box = $('#rbdPlayers');
+    if (!box) { if (onLand) onLand(); return; }
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    var reels = [];
+    Array.prototype.forEach.call(box.querySelectorAll('.rbd-reel'), function (win) {
+      var strip = win.querySelector('.rbd-reel-strip');
+      if (!strip || !strip.children.length) return;
+      var h = strip.children[0].getBoundingClientRect().height;
+      if (!h) h = win.getBoundingClientRect().height || 1;
+      var target = Math.max(0, strip.children.length - 3);   /* 실제 내 등수 칸 */
+      reels.push({ win: win, strip: strip, h: h, target: target, cell: -1 });
+      strip.style.transform = 'translate3d(0,0,0)';
+    });
+    if (!reels.length) { if (onLand) onLand(); return; }
+    var players = box.querySelectorAll('.rbd-player');
+    Array.prototype.forEach.call(players, function (p) { p.classList.add('rbd-rolling'); });
+    var st = { reels: reels, raf: 0, timers: [], done: false };
+    App.instant = App.instant || {};
+    App.instant.reel = st;
+
+    var finish = function () {
+      if (st.done) return;
+      st.done = true;
+      if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} st.raf = 0; }
+      reels.forEach(function (r) {
+        r.strip.style.transform = 'translate3d(0,' + (-(r.target * r.h)) + 'px,0)';
+        r.win.classList.remove('landed');
+        void r.win.offsetWidth;                  /* 같은 애니메이션을 다시 틀기 위한 리플로우 */
+        r.win.classList.add('landed');
+      });
+      Array.prototype.forEach.call(players, function (p) { p.classList.remove('rbd-rolling'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.rbd-spot.me'), function (row) {
+        row.classList.remove('rbd-landing');
+        void row.offsetWidth;
+        row.classList.add('rbd-landing');
+      });
+      try { Sfx.tick(2400, 0.13); } catch (e) {}   /* '딱!' 멈추는 소리 */
+      if (onLand) { try { onLand(); } catch (e) {} }
+      st.timers.push(setTimeout(function () {
+        Array.prototype.forEach.call(box.querySelectorAll('.landed'), function (w) { w.classList.remove('landed'); });
+        Array.prototype.forEach.call(box.querySelectorAll('.rbd-landing'), function (w) { w.classList.remove('rbd-landing'); });
+      }, 1000));
+    };
+
+    if (reduced) { finish(); return; }             /* 움직임 줄이기 설정이면 바로 결과로 */
+    var t0 = 0;
+    var step = function (ts) {
+      if (st.done || !App.instant || App.instant.reel !== st) return;
+      if (!t0) t0 = ts;
+      var t = Math.min(1, (ts - t0) / RBD_REEL_MS);
+      var eased = 1 - Math.pow(1 - t, 2.35);       /* 콱 감속 */
+      var bump = t > 0.86 ? Math.sin(Math.PI * (t - 0.86) / 0.14) : 0;   /* 마지막 살짝 튕김 */
+      var crossed = 0;
+      for (var i = 0; i < reels.length; i++) {
+        var r = reels[i];
+        var y = r.target * r.h * eased + bump * Math.min(r.h * 0.55, 18);
+        if (y < 0) y = 0;
+        r.strip.style.transform = 'translate3d(0,' + (-y).toFixed(2) + 'px,0)';
+        var cell = Math.round(y / r.h);
+        if (cell !== r.cell) { r.cell = cell; crossed = cell; }   /* 칸이 넘어간 순간 */
+      }
+      /* 네 개 릴이 같은 순간에 넘어가므로 틱은 한 번만 (점점 느려짐) */
+      if (crossed > 0) Sfx.tick(1500 - Math.min(340, crossed * 6), 0.085);
+      if (t < 1) st.raf = requestAnimationFrame(step);
+      else finish();
+    };
+    st.raf = requestAnimationFrame(step);
+  }
+  /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) — 등수는 룰렛으로 굴러 멈춥니다 */
+  function rbdHero(label, value, isTop, rank) {
     return '<span class="rbd-hero' + (isTop ? ' top' : '') + '">' +
       '<em>' + escHtml(label) + '</em>' +
-      '<b>' + escHtml(value || '—') + '</b>' +
+      '<b class="rbd-hero-val">' + rbdReelHtml(value || '—', rank) + '</b>' +
     '</span>';
   }
   /* 한 코너(선수)의 결과: '학년 등수 | 전체 등수' 두 칸에 [바로 위 · 나 · 바로 아래] 3줄씩.
@@ -2216,7 +2375,8 @@
   function rbdSpotRow(row, me, showGrade) {
     var medal = row.medal || '';
     var crown = medal === 'gold' ? '👑 ' : medal === 'silver' ? '🥈 ' : medal === 'bronze' ? '🥉 ' : '';
-    var rk = crown + escHtml(C.rankLabel(row.rank, row.shared));
+    var rkRaw = crown + C.rankLabel(row.rank, row.shared);
+    var rk = escHtml(rkRaw);
     var gchip = (showGrade !== false && row.grade) ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '';
     var hits = Math.max(0, Math.floor(C.num(row.hits)));
     if (!me) {
@@ -2229,7 +2389,7 @@
     return '<li class="rbd-spot me' + (medal ? ' ' + medal : '') + '">' +
       '<span class="sp-me">👈 나</span>' +
       '<div class="sp-line">' +
-        '<span class="sp-rank">' + rk + '</span>' +
+        '<span class="sp-rank">' + rbdReelHtml(rkRaw, row.rank) + '</span>' +
         '<span class="sp-hits">' + hits + '<em>개</em></span>' +
       '</div>' +
       '<div class="sp-line2">' +
@@ -2269,8 +2429,8 @@
         '<span class="rbd-phits">' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '<em>개</em></span>' +
       '</div>' +
       '<div class="rbd-heroes">' +
-        rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1)) +
-        rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1)) +
+        rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1), p.all && p.all.rank) +
+        rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1), p.gradeRow && p.gradeRow.rank) +
       '</div>' +
       '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
     '</div>';
@@ -2280,26 +2440,37 @@
     if (!run) return;
     saved = (saved || run.rankSaved || []).filter(Boolean);
     if (!saved.length) return;
-    App.instant = { saved: saved, tab: (App.instant && App.instant.tab) || {} };
+    rbdReelStop();
+    App.instant = { saved: saved, tab: (App.instant && App.instant.tab) || {}, champion: null, medal: null };
     setText($('#rbdDur'), C.rankDurationLabel(C.sanitizeRankingDuration(run.duration)));
     renderInstantBoard();
     openModal('#rankBoardModal');
-    /* 1등(전체 또는 학년)이면 결과 화면이 열릴 때 팡파르 한 번 */
+    /* 1등(전체 또는 학년)은 룰렛이 '딱' 멈추는 순간 팡파르, 2·3등은 메달 반짝임 */
     var entries = rankingEntries(run.duration);
     var board = C.computeLeaderboard(entries);
-    var champion = null;
+    var champion = null, medalTeam = null;
     saved.forEach(function (s) {
-      if (champion) return;
       var a = null, g = null;
       board.rows.forEach(function (r) { if (r.id === s.id) a = r; });
       C.computeLeaderboard(entries, { grade: s.grade }).rows.forEach(function (r) { if (r.id === s.id) g = r; });
-      if ((a && a.rank === 1) || (g && g.rank === 1)) champion = s;
+      var isFirst = (a && a.rank === 1) || (g && g.rank === 1);
+      var isMedal = (a && a.rank >= 2 && a.rank <= 3) || (g && g.rank >= 2 && g.rank <= 3);
+      if (isFirst && !champion) champion = s;
+      if (isMedal && !medalTeam) medalTeam = s;
     });
-    if (champion) Sfx.fanfare(champion.team);
+    App.instant.champion = champion;
+    App.instant.medal = medalTeam;
+    rbdReelStart(function () {
+      var ins = App.instant;
+      if (!ins) return;
+      if (ins.champion) Sfx.fanfare(ins.champion.team);
+      else if (ins.medal) Sfx.shine();
+    });
   }
   function renderInstantBoard() {
     var run = App.run;
     if (!run) return;
+    rbdReelStop();   /* 탭 전환 등으로 다시 그릴 때는 굴리던 릴을 정리 */
     var d = C.sanitizeRankingDuration(run.duration);
     var entries = rankingEntries(d);
     var overallList = C.computeLeaderboard(entries).rows;
@@ -3610,11 +3781,15 @@
 
   /* ---------------- 모달/전체화면 ---------------- */
   function openModal(sel) {
+    if (sel !== '#rankBoardModal') rbdReelStop();
     $$('.modal').forEach(function (m) { m.classList.remove('show'); });
     var m = $(sel);
     if (m) m.classList.add('show');
   }
-  function closeModals() { $$('.modal').forEach(function (m) { m.classList.remove('show'); }); }
+  function closeModals() {
+    rbdReelStop();   /* 닫으면 굴러가던 룰렛 타이머·소리를 바로 정리 */
+    $$('.modal').forEach(function (m) { m.classList.remove('show'); });
+  }
   function toggleFull() {
     var d = document;
     if (!d.fullscreenElement) {

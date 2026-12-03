@@ -308,9 +308,17 @@
       tone({ type: 'triangle', freq: 1760, dur: 0.32, gain: 0.22, delay: 0.3 });
       noise({ freq: 6000, dur: 0.24, gain: 0.045, filter: 'highpass', delay: 0.3 });
     },
-    tick: function () {
+    /* 룰렛이 한 칸 넘어갈 때의 가벼운 '틱' (주파수·크기를 살짝 바꿀 수 있습니다) */
+    tick: function (freq, gain) {
       if (!enabled) return;
-      tone({ type: 'square', freq: 1600, dur: 0.03, gain: 0.09 });
+      tone({ type: 'square', freq: num(freq, 1600), dur: 0.03, gain: num(gain, 0.09) });
+    },
+    /* 메달 반짝임 (2·3등이 룰렛에서 멈출 때) */
+    shine: function () {
+      if (!enabled) return;
+      tone({ type: 'triangle', freq: 1568, dur: 0.16, gain: 0.16 });
+      tone({ type: 'sine', freq: 2093, dur: 0.2, gain: 0.1, delay: 0.05 });
+      tone({ type: 'sine', freq: 2637, dur: 0.26, gain: 0.075, delay: 0.11 });
     },
     miss: function () {
       if (!enabled) return;
