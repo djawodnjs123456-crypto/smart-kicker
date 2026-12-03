@@ -122,16 +122,23 @@
   }
 
   /* ---------- 연타 모드 ---------- */
-  function countHits(hits, startAt, endAt, graceMs) {
+  /* 구간 안의 타격만 셉니다.
+   * graceMs  : 종료 직후 늦게 도착한 타격 허용(기본 200ms)
+   * startGraceMs : 시작 전 타격 허용. 0을 주면 시작(카운트다운) 전 타격은 절대 세지 않습니다.
+   *                생략하면 예전처럼 graceMs를 그대로 씁니다. */
+  function countHits(hits, startAt, endAt, graceMs, startGraceMs) {
     if (!hits || typeof hits !== 'object') return 0;
     var s = num(startAt), e = num(endAt);
     var g = num(graceMs, 200);
+    var gs = (startGraceMs === undefined || startGraceMs === null) ? g : Math.max(0, num(startGraceMs, 0));
     var count = 0;
     Object.keys(hits).forEach(function (k) {
       var item = hits[k];
       var t = num(item && item.t, NaN);
       if (!isFinite(t)) return;
-      if (t >= s - g && t <= e + g) count++;
+      if (t < s - gs) return;                 /* 시작 전(대기· 카운트다운) 타격은 제외 */
+      if (t > e + g) return;                  /* 종료 후 타격도 제외 */
+      count++;
     });
     return count;
   }

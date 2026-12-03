@@ -248,9 +248,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=26"></script>
-<script src="js/sensor-core.js?v=26"></script>
-<script src="js/sfx.js?v=26"></script>
+<script src="js/core.js?v=27"></script>
+<script src="js/sensor-core.js?v=27"></script>
+<script src="js/sfx.js?v=27"></script>
 <script>
 (function () {
   'use strict';
@@ -468,6 +468,15 @@
   }
 
   function onHit(score) {
+    var ph = currentPhase();
+    var t = now();
+    /* 시작 전(준비·3·2·1 카운트다운)과 끝난 뒤 타격은 점수에 넣지 않습니다.
+       (예전엔 시작 전에 차도 '타격 N'이 올라가 전광판 점수까지 눌렸습니다) */
+    if (ph === 'idle' || ph === 'countdown' || ph === 'ended') {
+      Sfx.softHit();
+      flashEarly();
+      return;
+    }
     Sfx.hit(1);
     flashHit();
     vibrate(55);
@@ -475,8 +484,6 @@
     setText('ghits', '타격 ' + App.hits);
     hitPulse();
 
-    var ph = currentPhase();
-    var t = now();
     if (ph === 'speed' || ph === 'relay' || ph === 'ranking') {
       if (App.db) App.roomRef.child(App.team + '/hits').push({ t: t });
     } else if (ph === 'reaction-wait' || ph === 'reaction-go') {
@@ -493,6 +500,13 @@
 
   function vibrate(ms) {
     try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+  /* 시작 전 타격: 숫자는 그대로 두고 "아직!" 안내만 잠깐 띄웁니다 */
+  var earlyHintTimer = 0;
+  function flashEarly() {
+    setWarn('✋ 아직! 시작 전이에요 · 시작된 뒤에 차세요');
+    if (earlyHintTimer) clearTimeout(earlyHintTimer);
+    earlyHintTimer = setTimeout(function () { earlyHintTimer = 0; setWarn(''); }, 900);
   }
   function flashHit() {
     var f = $('#flash');

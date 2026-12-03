@@ -470,11 +470,12 @@
   .rbd-phits{margin-left:auto; font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.15}
   .rbd-phits em{font-style:normal; font-size:.5em; color:var(--dim); margin-left:2px}
   .rbd-rkchips{display:flex; gap:clamp(4px,.6vw,8px); flex-wrap:wrap}
-  /* 결과창 머리: '전체 N등 / 학년 N등'을 멀리서도 0.5초에 읽히는 히어로 박스로 */
-  .rbd-heroes{display:flex; gap:clamp(6px,.8vw,12px); flex-wrap:wrap}
+  /* 결과창 머리: '학년 N등 | 전체 N등'을 아래 두 칸과 1:1로 꽉 채워 배치 */
+  .rbd-heroes{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,14px)}
+  .rbd-heroes.single{grid-template-columns:1fr}
   .rbd-hero{
-    display:inline-flex; align-items:center; gap:clamp(5px,.6vw,9px);
-    padding:clamp(4px,.65vh,8px) clamp(10px,1vw,16px); border-radius:13px;
+    display:flex; align-items:center; justify-content:center; gap:clamp(6px,.7vw,11px); width:100%;
+    padding:clamp(5px,.7vh,9px) clamp(10px,1vw,16px); border-radius:13px;
     border:2px solid rgba(255,255,255,.24); background:rgba(0,0,0,.46);
     line-height:1; white-space:nowrap;
   }
@@ -496,7 +497,17 @@
     -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 10%,#000 90%,rgba(0,0,0,0) 100%);
             mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 10%,#000 90%,rgba(0,0,0,0) 100%);
   }
-  .rbd-reel-strip{display:block; transform:translate3d(0,0,0); will-change:transform}
+  /* GPU 합성 레이어로 승격: 매 프레임 다시 그리지 않고 컴포지터가 부드럽게 굴립니다 */
+  .rbd-reel-strip{
+    display:block; transform:translate3d(0,0,0); will-change:transform;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  }
+  /* 1등 빵빠레 폭죽(컨페티) 캔버스 — 결과창 위에 잠깐 터집니다 */
+  .rbd-confetti{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; display:none}
+  .rbd-confetti.on{display:block}
+  /* 결과창 모달은 화면 전체 흐림(backdrop-filter)을 쓰지 않습니다.
+     릴이 굴러갈 때마다 전체 화면을 다시 흐리게 그리느라 프레임이 떨어지기 때문입니다. */
+  #rankBoardModal{background:rgba(3,6,14,.9); backdrop-filter:none; -webkit-backdrop-filter:none}
   .rbd-reel-it{
     display:block; height:1.16em; line-height:1.16em; font-size:inherit; color:inherit;
     font-weight:inherit; letter-spacing:inherit; white-space:nowrap; text-align:center;
@@ -507,11 +518,17 @@
   /* 굴러가는 동안 위·아래 이웃 줄은 숨겼다가, 멈추면 또렷하게 살아납니다 */
   .rbd-player .rbd-spot:not(.me){transition:opacity .28s ease, filter .28s ease}
   .rbd-player.rbd-rolling .rbd-spot:not(.me){opacity:0; filter:blur(3px)}
-  .rbd-player.rbd-rolling .rbd-spot.me{animation:rbdMeRoll 1s ease-in-out infinite}
-  @keyframes rbdMeRoll{
-    0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45)}
-    50%{box-shadow:0 0 0 2px rgba(255,255,255,.22) inset, 0 10px 30px var(--me-glow,rgba(120,160,255,.3))}
+  /* 굴러가는 동안 내 줄 강조: box-shadow를 매 프레임 다시 칠하지 않고(끊김 원인)
+     컴포지터가 처리하는 불투명도 펄스만 씁니다. */
+  .rbd-player.rbd-rolling .rbd-spot.me{
+    box-shadow:0 0 0 2px rgba(255,255,255,.26) inset, 0 10px 30px var(--me-glow,rgba(120,160,255,.3));
   }
+  .rbd-player.rbd-rolling .rbd-spot.me::before{
+    content:''; position:absolute; inset:-3px; border-radius:18px; pointer-events:none;
+    border:3px solid var(--me-accent,#ff6b7f); opacity:0;
+    animation:rbdMeGlow 1s ease-in-out infinite;
+  }
+  @keyframes rbdMeGlow{0%,100%{opacity:.04}50%{opacity:.7}}
   /* 멈춘 순간 메달(1·2·3등) 반짝임 */
   .rbd-spot.me.rbd-landing{animation:rbdMedalFlash .9s ease-out 1 both}
   @keyframes rbdMedalFlash{
@@ -1381,6 +1398,7 @@
 </div>
 
 <div class="modal" id="rankBoardModal">
+  <canvas class="rbd-confetti" id="rbdConfetti" aria-hidden="true"></canvas>
   <div class="modal-card rank-board-card">
     <button class="close-x" data-close>✕</button>
     <div class="rbd-head">
@@ -1430,8 +1448,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=26"></script>
-<script src="js/sfx.js?v=26"></script>
+<script src="js/core.js?v=27"></script>
+<script src="js/sfx.js?v=27"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2037,7 +2055,7 @@
     var live = { red: 0, blue: 0 }, active = { red: true, blue: true };
     ['red', 'blue'].forEach(function (team) {
       active[team] = sensorAlive(team) || !anySensor;
-      if (active[team]) live[team] = C.countHits(teamHits(team), run.startAt, end, 0);
+      if (active[team]) live[team] = C.countHits(teamHits(team), run.startAt, end, 0, 0);
     });
     ['red', 'blue'].forEach(function (team) {
       var meta = $('#meta' + (team === 'red' ? 'Red' : 'Blue'));
@@ -2250,15 +2268,17 @@
     '</li>';
   }
   /* ---------------- 🎰 등수 룰렛 (파친코 릴) ---------------- */
-  var RBD_REEL_MS = 1300;               /* 굴러 내려와 멈추기까지 (약 1.3초) */
-  /* 굴러 내려올 등수 줄: 12등 → 11등 → … → 내 등수.
+  /* rAF 안에서 매 프레임 transform을 다시 쓰던 방식을 Web Animations API로 바꿨습니다.
+     브라우저 컴포지터(GPU)가 직접 보간하므로 노트북·TV에서도 60fps로 물 흐르듯 굴러갑니다. */
+  var RBD_REEL_MS = 1700;               /* 굴러 내려와 멈추기까지 (약 1.7초) */
+  /* 굴러 내려올 등수 줄: 18~20칸 위 등수 → … → 내 등수.
      마지막 2칸은 멈출 때 살짝 튕기는(오버슈트) 여유분이라 같은 등수가 반복됩니다. */
   function rbdReelSequence(rank) {
     var r = Math.max(1, Math.floor(C.num(rank, 1)));
-    var top = Math.min(99, r + 12);
+    var top = Math.min(99, r + 18);
     if (top <= r) top = r + 6;
     var out = [], v = top, guard = 0;
-    while (v > r + 1 && guard++ < 24) {
+    while (v > r + 1 && guard++ < 30) {
       out.push(v);
       v -= (out.length % 6 === 4) ? 2 : 1;      /* 가끔 두 칸씩 훅 넘어가는 맛 */
     }
@@ -2280,8 +2300,11 @@
     var st = App.instant && App.instant.reel;
     if (App.instant) App.instant.reel = null;
     if (!st) return;
-    if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} }
+    st.done = true;
+    (st.anims || []).forEach(function (a) { try { a.cancel(); } catch (e) {} });
     (st.timers || []).forEach(function (t) { clearTimeout(t); });
+    st.timers = [];
+    st.anims = [];
     (st.reels || []).forEach(function (r) {
       if (r.strip) r.strip.style.transform = 'translate3d(0,' + (-(r.target * r.h)) + 'px,0)';
     });
@@ -2305,20 +2328,19 @@
       var h = strip.children[0].getBoundingClientRect().height;
       if (!h) h = win.getBoundingClientRect().height || 1;
       var target = Math.max(0, strip.children.length - 3);   /* 실제 내 등수 칸 */
-      reels.push({ win: win, strip: strip, h: h, target: target, cell: -1 });
+      reels.push({ win: win, strip: strip, h: h, target: target });
       strip.style.transform = 'translate3d(0,0,0)';
     });
     if (!reels.length) { if (onLand) onLand(); return; }
     var players = box.querySelectorAll('.rbd-player');
     Array.prototype.forEach.call(players, function (p) { p.classList.add('rbd-rolling'); });
-    var st = { reels: reels, raf: 0, timers: [], done: false };
+    var st = { reels: reels, anims: [], timers: [], done: false };
     App.instant = App.instant || {};
     App.instant.reel = st;
 
     var finish = function () {
       if (st.done) return;
       st.done = true;
-      if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} st.raf = 0; }
       reels.forEach(function (r) {
         r.strip.style.transform = 'translate3d(0,' + (-(r.target * r.h)) + 'px,0)';
         r.win.classList.remove('landed');
@@ -2339,30 +2361,159 @@
       }, 1000));
     };
 
-    if (reduced) { finish(); return; }             /* 움직임 줄이기 설정이면 바로 결과로 */
-    var t0 = 0;
-    var step = function (ts) {
-      if (st.done || !App.instant || App.instant.reel !== st) return;
-      if (!t0) t0 = ts;
-      var t = Math.min(1, (ts - t0) / RBD_REEL_MS);
-      var eased = 1 - Math.pow(1 - t, 2.35);       /* 콱 감속 */
-      var bump = t > 0.86 ? Math.sin(Math.PI * (t - 0.86) / 0.14) : 0;   /* 마지막 살짝 튕김 */
-      var crossed = 0;
-      for (var i = 0; i < reels.length; i++) {
-        var r = reels[i];
-        var y = r.target * r.h * eased + bump * Math.min(r.h * 0.55, 18);
-        if (y < 0) y = 0;
-        r.strip.style.transform = 'translate3d(0,' + (-y).toFixed(2) + 'px,0)';
-        var cell = Math.round(y / r.h);
-        if (cell !== r.cell) { r.cell = cell; crossed = cell; }   /* 칸이 넘어간 순간 */
+    if (reduced || !reels[0].strip.animate) { finish(); return; }   /* 움직임 줄이기·구형 브라우저는 바로 결과로 */
+
+    /* 컴포지터가 직접 보간하는 GPU 애니메이션 — JS는 시작할 때 한 번만 관여합니다 */
+    reels.forEach(function (r) {
+      var endY = r.target * r.h;
+      var bounce = r.target > 0 ? Math.min(r.h * 0.5, 16) : 0;   /* 마지막에 살짝 넘어갔다 돌아오는 여유분 */
+      var frames = [
+        { transform: 'translate3d(0,0,0)', offset: 0, easing: 'cubic-bezier(.12,.86,.22,1)' },
+        { transform: 'translate3d(0,' + (-(endY + bounce)).toFixed(2) + 'px,0)', offset: 0.84, easing: 'cubic-bezier(.25,.6,.35,1)' },
+        { transform: 'translate3d(0,' + (-endY).toFixed(2) + 'px,0)', offset: 1 }
+      ];
+      var anim = null;
+      if (r.strip.animate) {
+        try { anim = r.strip.animate(frames, { duration: RBD_REEL_MS, easing: 'linear', fill: 'both' }); } catch (e) { anim = null; }
       }
-      /* 네 개 릴이 같은 순간에 넘어가므로 틱은 한 번만 (점점 느려짐) */
-      if (crossed > 0) Sfx.tick(1500 - Math.min(340, crossed * 6), 0.085);
-      if (t < 1) st.raf = requestAnimationFrame(step);
-      else finish();
-    };
-    st.raf = requestAnimationFrame(step);
+      if (anim) {
+        try { anim.id = 'rbd-reel-gpu'; } catch (e) {}
+        st.anims.push(anim);
+      }
+    });
+    var lead = st.anims[0];
+    if (lead) { lead.onfinish = function () { finish(); }; }
+    /* 애니메이션이 어떤 이유로 끝 신호를 못 주더라도 시간이 지나면 멈춥니다 */
+    st.timers.push(setTimeout(finish, RBD_REEL_MS + 260));
+
+    /* '틱' 소리는 rAF 밖에서, 감속 곡선에 맞춘 가벼운 타이머로 울립니다 (점점 느려짐) */
+    var cells = 0;
+    reels.forEach(function (r) { if (r.target > cells) cells = r.target; });
+    for (var i = 1; i <= cells; i++) {
+      (function (idx) {
+        var e = idx / (cells + 1);
+        var at = (1 - Math.pow(1 - e, 1 / 2.4)) * RBD_REEL_MS * 0.84;
+        st.timers.push(setTimeout(function () {
+          if (st.done) return;
+          try { Sfx.tick(1500 - Math.min(340, idx * 6), 0.085); } catch (err) {}
+        }, Math.round(at)));
+      })(i);
+    }
   }
+  /* ---------------- 🎉 1등 빵빠레 폭죽(컨페티) ---------------- */
+  /* 1등 릴이 '딱' 멈추는 순간 결과창 위로 금색·컬러 꽃가루가 약 2.5초 터집니다.
+     경량 canvas 한 장이고, 모달을 닫으면 즉시 지웁니다. */
+  var RBD_CONFETTI_MS = 2500;
+  var rbdConfetti = null;
+
+  function rbdConfettiStop() {
+    var st = rbdConfetti;
+    rbdConfetti = null;
+    var cv = st ? st.canvas : $('#rbdConfetti');
+    if (st && st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} }
+    if (cv) {
+      try { var g = cv.getContext('2d'); if (g) g.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
+      cv.classList.remove('on');
+    }
+  }
+
+  function rbdConfettiBurst() {
+    var cv = $('#rbdConfetti');
+    var modal = $('#rankBoardModal');
+    if (!cv && modal) {                       /* 예전 화면이면 캔버스를 그 자리에서 만들어 씁니다 */
+      cv = document.createElement('canvas');
+      cv.id = 'rbdConfetti';
+      cv.className = 'rbd-confetti';
+      cv.setAttribute('aria-hidden', 'true');
+      modal.insertBefore(cv, modal.firstChild);
+    }
+    rbdConfettiStop();
+    if (!cv || !cv.getContext) return;
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (reduced) return;                      /* 움직임 줄이기 설정이면 폭죽은 생략 */
+    var g = cv.getContext('2d');
+    if (!g) return;
+    var W = Math.max(320, window.innerWidth || 1280);
+    var H = Math.max(240, window.innerHeight || 720);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    try { g.setTransform(dpr, 0, 0, dpr, 0, 0); } catch (e) {}
+    cv.classList.add('on');
+
+    var COLORS = ['#ffd700', '#ffb300', '#ffe873', '#ff3b5c', '#41d1ff', '#4dff9e', '#c86bff', '#ffffff'];
+    var parts = [];
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var add = function (x, y, vx, vy) {
+      parts.push({
+        x: x, y: y, vx: vx, vy: vy,
+        w: 7 + Math.random() * 8, h: 5 + Math.random() * 9,
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 16,
+        c: pick(COLORS), shape: Math.random() < 0.24 ? 'spark' : 'rect'
+      });
+    };
+    /* 좌·우 폭죽 포대: 아래에서 위로 사선 발사 */
+    var n = Math.min(240, Math.max(110, Math.round(W / 6)));
+    var per = Math.round(n / 2);
+    for (var i = 0; i < per; i++) {
+      var sp = 900 + Math.random() * 900;
+      add(2, H + 6, sp * (0.62 + Math.random() * 0.5), -(sp * (0.82 + Math.random() * 0.55)));
+    }
+    for (var j = 0; j < per; j++) {
+      var sp2 = 900 + Math.random() * 900;
+      add(W - 2, H + 6, -sp2 * (0.62 + Math.random() * 0.5), -(sp2 * (0.82 + Math.random() * 0.55)));
+    }
+    /* 위쪽 가운데 한 방 */
+    var top = Math.round(n * 0.35);
+    for (var k = 0; k < top; k++) {
+      var ang = Math.random() * Math.PI * 2, spd = 260 + Math.random() * 620;
+      add(W * (0.35 + Math.random() * 0.3), H * (0.16 + Math.random() * 0.12), Math.cos(ang) * spd, Math.sin(ang) * spd);
+    }
+
+    var st = { canvas: cv, ctx: g, raf: 0, w: W, h: H, parts: parts };
+    rbdConfetti = st;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var last = t0;
+    var GRAV = 1350;
+    var frame = function (ts) {
+      if (rbdConfetti !== st) return;
+      var elapsed = ts - t0;
+      var dt = Math.min(0.05, Math.max(0.001, (ts - last) / 1000));
+      last = ts;
+      g.clearRect(0, 0, W, H);
+      var fade = Math.min(1, Math.max(0, (RBD_CONFETTI_MS - elapsed) / 420));
+      for (var p = 0; p < parts.length; p++) {
+        var q = parts[p];
+        q.vy += GRAV * dt;
+        q.vx *= (1 - 1.5 * dt);
+        q.vy *= (1 - 0.55 * dt);
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        q.rot += q.vr * dt;
+        if (q.y > H + 60 || q.x < -80 || q.x > W + 80) continue;
+        g.save();
+        g.globalAlpha = fade;
+        g.translate(q.x, q.y);
+        g.rotate(q.rot);
+        g.fillStyle = q.c;
+        if (q.shape === 'spark') {
+          g.beginPath();
+          g.arc(0, 0, Math.max(1.2, q.w * 0.22), 0, Math.PI * 2);
+          g.fill();
+        } else {
+          g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * (0.5 + 0.5 * Math.abs(Math.cos(q.rot))));
+        }
+        g.restore();
+      }
+      if (elapsed >= RBD_CONFETTI_MS) { rbdConfettiStop(); return; }
+      st.raf = requestAnimationFrame(frame);
+    };
+    st.raf = requestAnimationFrame(frame);
+  }
+
   /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) — 등수는 룰렛으로 굴러 멈춥니다 */
   function rbdHero(label, value, isTop, rank) {
     return '<span class="rbd-hero' + (isTop ? ' top' : '') + '">' +
@@ -2428,9 +2579,9 @@
         '<span class="rbd-pname">' + escHtml(p.saved.name) + '</span>' +
         '<span class="rbd-phits">' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '<em>개</em></span>' +
       '</div>' +
-      '<div class="rbd-heroes">' +
+      '<div class="rbd-heroes' + (hasGrade ? '' : ' single') + '">' +
+        (hasGrade ? rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1), p.gradeRow && p.gradeRow.rank) : '') +
         rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1), p.all && p.all.rank) +
-        rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1), p.gradeRow && p.gradeRow.rank) +
       '</div>' +
       '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
     '</div>';
@@ -2463,7 +2614,11 @@
     rbdReelStart(function () {
       var ins = App.instant;
       if (!ins) return;
-      if (ins.champion) Sfx.fanfare(ins.champion.team);
+      /* 1등은 릴이 '딱' 멈추는 순간 빵빠레 폭죽 + 팡파르 */
+      if (ins.champion) {
+        try { rbdConfettiBurst(); } catch (e) {}
+        Sfx.fanfare(ins.champion.team);
+      }
       else if (ins.medal) Sfx.shine();
     });
   }
@@ -2637,6 +2792,7 @@
   function startGame(mode, opts) {
     opts = opts || {};
     if (!Sfx.isEnabled()) { /* 무음 상태여도 진행 */ }
+    Sfx.stopFanfare();       /* 이전 경기의 팡파르가 남아 있으면 먼저 멈춥니다 */
     Sfx.unlock();
     /* 순위표 보기에서 '⚡ 랭킹전 하러 가기'를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 넘어갑니다. */
     App.rankView = false;
@@ -3044,10 +3200,49 @@
   function renderLiveScores() {
     var run = App.run;
     if (!run) return;
-    var r = C.countHits(teamHits('red'), run.startAt, run.endsAt);
-    var b = C.countHits(teamHits('blue'), run.startAt, run.endsAt);
+    /* 카운트다운이 끝나 실제로 달리기 시작한 첫 프레임에 잔여 타격 키를 정리 */
+    if (run.phase === C.PHASE.RUNNING && run.startAt && run._purgedFor !== run.startAt) {
+      run._purgedFor = run.startAt;
+      dropHitsBeforeStart(run);
+    }
+    var t = now();
+    var r = runHitCount('red', t);
+    var b = runHitCount('blue', t);
     updateScore('red', r, run.startAt, run.endsAt);
     updateScore('blue', b, run.startAt, run.endsAt);
+  }
+  /* 시작 전(대기·3·2·1 카운트다운) 타격은 절대 세지 않습니다.
+     실제 경기가 달리고 있을 때(RUNNING)만, 시작 시각 이후 타격만 집계합니다. */
+  function runHitCount(team, endAt) {
+    var run = App.run;
+    if (!run || !run.startAt) return 0;
+    if (run.phase !== C.PHASE.RUNNING && run.phase !== C.PHASE.ENDED) return 0;
+    var end = C.num(endAt, run.endsAt || now());
+    if (end < run.startAt) return 0;
+    return C.countHits(teamHits(team), run.startAt, end, 200, 0);
+  }
+  /* 카운트다운 동안 쌓인 잔여 타격 키를 시작 순간에 정리합니다 (로컬 + 서버). */
+  function dropHitsBeforeStart(run) {
+    run = run || App.run;
+    if (!run || !run.startAt) return;
+    ['red', 'blue'].forEach(function (team) {
+      var local = App.local.hits[team] || {};
+      Object.keys(local).forEach(function (k) {
+        if (C.num(local[k] && local[k].t, 0) < run.startAt) delete local[k];
+      });
+      if (!App.db || !App.roomRef) return;
+      try {
+        App.roomRef.child(team + '/hits').once('value', function (snap) {
+          var v = snap && snap.val ? snap.val() : null;
+          if (!v) return;
+          var dels = {}, any = false;
+          Object.keys(v).forEach(function (k) {
+            if (C.num(v[k] && v[k].t, 0) < run.startAt) { dels[k] = null; any = true; }
+          });
+          if (any) App.roomRef.child(team + '/hits').update(dels);
+        });
+      } catch (e) {}
+    });
   }
 
   /* 목표 시간 / 반응속도 모드: 점수판 자리에 기록과 오차를 보여 줍니다. */
@@ -3270,8 +3465,8 @@
     Sfx.whistleEnd();
     Sfx.speak(run.rankOn ? '종료! 기록을 집계합니다' : '종료!', { rate: 1.05 });
     setTimeout(function () {
-      var r = C.countHits(teamHits('red'), run.startAt, run.endsAt);
-      var b = C.countHits(teamHits('blue'), run.startAt, run.endsAt);
+      var r = C.countHits(teamHits('red'), run.startAt, run.endsAt, 200, 0);
+      var b = C.countHits(teamHits('blue'), run.startAt, run.endsAt, 200, 0);
       updateScore('red', r, run.startAt, run.endsAt);
       updateScore('blue', b, run.startAt, run.endsAt);
       var res = C.speedWinner(r, b);
@@ -3502,7 +3697,8 @@
       btnTB.classList.add('hidden');
     } else {
       btnTB.classList.add('hidden');
-      Sfx.fanfare(result.winner);
+      /* 랭킹 결과창(룰렛)이 이어서 열리면 팡파르는 1등 릴이 '딱' 멈추는 순간 한 번만 냅니다 */
+      if (!(result.rankOn && result.mode === 'speed')) Sfx.fanfare(result.winner);
       Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
     }
     renderQuickSet();
@@ -3536,6 +3732,7 @@
   }
   function stopGame() {
     if (!App.run && !App.rankView) return;
+    Sfx.stopFanfare();
     cancelAnimationFrame(App.raf);
     var wasView = !!App.rankView && !App.run;
     if (App.run) App.run.phase = C.PHASE.IDLE;
@@ -3622,6 +3819,11 @@
   function testHit(team) {
     var run = App.run;
     if (!run) { toast('먼저 모드를 시작하세요'); return; }
+    /* 시작 전(대기·3·2·1) 타격은 무시 — 반응속도는 부정출발 판정을 위해 허용 */
+    if (run.mode !== 'reaction' && (run.phase === C.PHASE.IDLE || run.phase === C.PHASE.COUNTDOWN)) {
+      toast('아직 시작 전이에요! 시작된 뒤에 차세요');
+      return;
+    }
     var t = now();
     if (run.mode === 'speed') {
       if (run.phase !== C.PHASE.RUNNING) return;
@@ -3781,13 +3983,15 @@
 
   /* ---------------- 모달/전체화면 ---------------- */
   function openModal(sel) {
-    if (sel !== '#rankBoardModal') rbdReelStop();
+    if (sel !== '#rankBoardModal') { rbdReelStop(); rbdConfettiStop(); }
     $$('.modal').forEach(function (m) { m.classList.remove('show'); });
     var m = $(sel);
     if (m) m.classList.add('show');
   }
   function closeModals() {
     rbdReelStop();   /* 닫으면 굴러가던 룰렛 타이머·소리를 바로 정리 */
+    rbdConfettiStop();   /* 터지던 폭죽도 바로 지웁니다 */
+    try { Sfx.stopFanfare(); } catch (e) {}   /* 울리던 팡파르도 바로 멈춤 */
     $$('.modal').forEach(function (m) { m.classList.remove('show'); });
   }
   function toggleFull() {

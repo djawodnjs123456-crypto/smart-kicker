@@ -65,6 +65,11 @@
   eq('연타 집계: 구간 내 3개', C.countHits(hits, startAt, endAt), 3);
   eq('연타 집계: 빈 데이터', C.countHits(null, startAt, endAt), 0);
   eq('연타 집계: 오차 허용(100ms)', C.countHits({ x: { t: endAt + 120 } }, startAt, endAt), 1);
+  /* 시작 전(대기·카운트다운) 타격은 엄격하게 제외 — startGraceMs 0 */
+  eq('시작 전 타격 제외(엄격)', C.countHits({ a: { t: startAt - 120 } }, startAt, endAt, 200, 0), 0);
+  eq('시작 전 타격 제외(카운트다운 3초 전)', C.countHits({ a: { t: startAt - 3000 } }, startAt, endAt, 200, 0), 0);
+  eq('시작 정각 타격은 포함', C.countHits({ a: { t: startAt } }, startAt, endAt, 200, 0), 1);
+  eq('시작 직후 타격 포함', C.countHits({ a: { t: startAt + 30 } }, startAt, endAt, 200, 0), 1);
 
   var sw1 = C.speedWinner(31, 28);
   eq('연타 승자: 홍', sw1.winner, 'red');

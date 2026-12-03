@@ -13,6 +13,12 @@
   var enabled = true;
   var voiceOn = true;
   var koVoice = null;
+  /* 팡파르 음원 (사용자가 고른 fanfare.mp3) — 미리 받아 디코딩해 두고 0ms로 재생 */
+  var FANFARE_URL = 'audio/fanfare.mp3';
+  var fanfareBuf = null;
+  var fanfareLoading = null;
+  var fanfareEl = null;
+  var fanfareSrc = null;
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -68,6 +74,37 @@
   }
 
   function now() { return ctx ? ctx.currentTime : 0; }
+
+  /* 팡파르 mp3 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. */
+  function loadFanfare() {
+    if (fanfareBuf || fanfareLoading) return fanfareLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      fanfareLoading = root.fetch(FANFARE_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { fanfareBuf = buf; fanfareLoading = null; return buf; })
+        .catch(function () { fanfareLoading = null; return null; });
+    } catch (e) { fanfareLoading = null; }
+    return fanfareLoading;
+  }
+  /* 디코딩이 늦어도 소리는 나도록 <audio> 폴백을 준비합니다 */
+  function fanfareAudio() {
+    if (fanfareEl) return fanfareEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      fanfareEl = new A(FANFARE_URL);
+      fanfareEl.preload = 'auto';
+    } catch (e) { fanfareEl = null; }
+    return fanfareEl;
+  }
 
   function tone(o) {
     if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
@@ -126,12 +163,25 @@
   }
 
   var Sfx = {
-    init: function () { return !!ensure(); },
+    init: function () { var ok = !!ensure(); loadFanfare(); return ok; },
 
     unlock: function () {
       var c = ensure();
       if (!c) return;
+      var wasRunning = false;
+      try { wasRunning = c.state === 'running'; } catch (e) {}
       if (c.state === 'suspended' && c.resume) { try { c.resume(); } catch (e) {} }
+      /* 무음 1샘플 재생 — iOS·사파리에서 오디오 잠금을 확실히 푸는 방법 */
+      if (!wasRunning) {
+        try {
+          var b = c.createBuffer(1, 1, c.sampleRate || 22050);
+          var s = c.createBufferSource();
+          s.buffer = b;
+          s.connect(c.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+      loadFanfare();          /* 잠금이 풀리면 팡파르 음원도 미리 디코딩 */
     },
 
     setEnabled: function (v) {
@@ -140,7 +190,7 @@
         try { master.gain.cancelScheduledValues(0); } catch (e) {}
         master.gain.value = enabled ? 1.15 : 0;
       }
-      if (!enabled) Sfx.cancelSpeech();
+      if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); }
     },
     isEnabled: function () { return enabled; },
     setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
@@ -273,16 +323,44 @@
       noise({ freq: 300, dur: 0.4, gain: 0.16, filter: 'lowpass' });
     },
 
-    /* 승리 팡파르 */
+    /* 승리 팡파르 — 사용자가 고른 fanfare.mp3 를 0ms 딜레이로 즉시 재생 */
     fanfare: function (winner) {
-      if (!enabled) return;
-      var notes = winner === 'blue' ? [523, 659, 784, 1046] : [659, 784, 988, 1318];
-      for (var i = 0; i < notes.length; i++) {
-        tone({ type: 'triangle', freq: notes[i], dur: 0.3, gain: 0.28, delay: i * 0.11 });
-        tone({ type: 'sine', freq: notes[i] * 2, dur: 0.18, gain: 0.08, delay: i * 0.11 });
+      if (!enabled) return false;           /* 음소거면 무음 */
+      var c = ensure();
+      if (c) {
+        if (fanfareBuf) {
+          try {
+            var src = c.createBufferSource();
+            src.buffer = fanfareBuf;
+            var g = c.createGain();
+            g.gain.value = 1;
+            src.connect(g);
+            g.connect(master);
+            src.start(0);                   /* 즉시 */
+            fanfareSrc = src;
+            src.onended = function () { if (fanfareSrc === src) fanfareSrc = null; };
+            return true;
+          } catch (e) {}
+        } else {
+          loadFanfare();                    /* 아직 디코딩 전이면 지금이라도 받아 둡니다 */
+        }
       }
-      tone({ type: 'triangle', freq: notes[3], dur: 0.7, gain: 0.3, delay: 0.46 });
-      noise({ freq: 5000, dur: 0.6, gain: 0.05, filter: 'highpass', delay: 0.46 });
+      /* 디코딩 전/실패: <audio> 폴백으로라도 바로 */
+      var el = fanfareAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+    stopFanfare: function () {
+      if (fanfareSrc) { try { fanfareSrc.stop(0); } catch (e) {} fanfareSrc = null; }
+      if (fanfareEl) { try { fanfareEl.pause(); fanfareEl.currentTime = 0; } catch (e) {} }
     },
     tieSignal: function () {
       if (!enabled) return;
@@ -377,17 +455,19 @@
     setTimeout(function () { Sfx.pickVoice(); }, 300);
   }
 
-  /* 첫 터치/키 입력에서 오디오 잠금 해제 (iOS) */
+  /* 첫 터치/키 입력 뿐 아니라 어느 입력에서든 오디오 잠금이 풀리도록 계속 지켜봅니다 */
   if (typeof document !== 'undefined') {
-    var unlockOnce = function () {
-      Sfx.unlock();
-      document.removeEventListener('touchstart', unlockOnce);
-      document.removeEventListener('mousedown', unlockOnce);
-      document.removeEventListener('keydown', unlockOnce);
-    };
-    document.addEventListener('touchstart', unlockOnce, { passive: true });
-    document.addEventListener('mousedown', unlockOnce);
-    document.addEventListener('keydown', unlockOnce);
+    var unlockOnce = function () { Sfx.unlock(); };
+    try {
+      document.addEventListener('pointerdown', unlockOnce, { passive: true, capture: true });
+    } catch (e) {
+      document.addEventListener('pointerdown', unlockOnce, true);
+    }
+    document.addEventListener('touchstart', unlockOnce, { passive: true, capture: true });
+    document.addEventListener('mousedown', unlockOnce, true);
+    document.addEventListener('keydown', unlockOnce, true);
+    window.addEventListener('focus', unlockOnce);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) Sfx.unlock(); });
   }
 
   root.Sfx = Sfx;
