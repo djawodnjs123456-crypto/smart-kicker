@@ -1208,8 +1208,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=19"></script>
-<script src="js/sfx.js?v=19"></script>
+<script src="js/core.js?v=20"></script>
+<script src="js/sfx.js?v=20"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3390,26 +3390,17 @@
       if (k === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
       if (k === 'rankRecord') {
         var next = !rankRecordOn();
-        if (next && App.run && App.run.mode === 'speed' && C.RANKING_DURATIONS.indexOf(C.num(App.run.duration)) < 0) {
-          toast('랭킹 기록은 10초·30초·1분 경기에서만 켤 수 있어요');
-          return;
+        if (next && C.RANKING_DURATIONS.indexOf(C.num(App.settings.speedDuration)) < 0) {
+          App.settings.speedDuration = 30;
         }
+        setRankRecord(next);
+        clearRankBadges();
+        syncSettingsUI();
+        saveSettings();
         if (App.run && App.run.mode === 'speed') {
-          App.settings.rankRecord = next;
-          App.run.rankOn = next;
-          clearRankBadges();
-          if (next) {
-            App.run.rankingDuration = C.sanitizeRankingDuration(App.run.duration);
-            setText($('#cStatus'), '🏆 랭킹 기록 ON · ' + C.rankDurationLabel(App.run.duration) + ' 랭킹');
-          } else {
-            setText($('#cStatus'), '🏆 랭킹 기록 OFF');
-          }
-          syncSettingsUI();
-          saveSettings();
-        } else {
-          setRankRecord(next);
+          startGame('speed', { rankOn: next });
         }
-        toast(next ? '🏆 랭킹 기록 ON — 끝나고 학년·이름을 저장합니다' : '🏆 랭킹 기록 OFF — 가볍게 대결만 합니다');
+        toast(next ? '🏆 랭킹전 준비 화면으로 이동했어요' : '🏆 랭킹 기록 OFF — 가볍게 대결만 합니다');
         return;
       }
       if (k === 'rankReset') { openRankReset(); return; }
