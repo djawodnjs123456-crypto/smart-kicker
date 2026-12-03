@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay' };
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RANKING: 'ranking' };
   var PHASE = {
     IDLE: 'idle',
     COUNTDOWN: 'countdown',
@@ -18,7 +18,7 @@
     RUNNING: 'running',
     ENDED: 'ended'
   };
-  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY];
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RANKING];
 
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   var TARGET_TIMES = [3, 5, 7, 10];
@@ -27,12 +27,16 @@
   var RELAY_TEAM_SIZES = [3, 5, 7, 10];
   var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
   var RELAY_COOLDOWN_MS = 1500;
+  /* 스피드 랭킹: 시간대마다 따로 매기는 순위표 */
+  var RANKING_DURATIONS = [10, 30, 45, 60, 90];
+  var RANKING_MAX_ENTRIES = 50;
 
   var MODE_LABEL = {
     speed: '⚡ 스피드 발차기 대결',
     reaction: '🎯 반응속도 대결',
     target: '⏱️ 타임어택',
-    relay: '🏃 팀 이어발차기'
+    relay: '🏃 팀 이어발차기',
+    ranking: '🏆 스피드 랭킹'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
 
@@ -44,6 +48,8 @@
     bestOf: 1,
     relayTeamSize: 5,
     relayHits: 10,
+    rankingDuration: 30,
+    rankingCorner: 'red',
     sound: true,
     voice: true,
     testMode: true
@@ -345,6 +351,127 @@
     return who + ' 승리! ' + num(r.teamSize, DEFAULTS.relayTeamSize) + '명 완주 · ' + formatSeconds(el === null ? 0 : el) + '초';
   }
 
+  /* ---------- 스피드 랭킹 ----------
+   * 한 명씩 도전해서 시간대(10·30·45·60·90초)별로 기록을 겨룹니다.
+   * 같은 개수는 '공동 순위'로 묶고, 다음 사람은 그만큼 건너뜁니다. (1,1,3,4…) —
+   *   동점 1등 두 명 → 둘 다 금메달, 그 다음 사람은 3등(동메달).
+   */
+  function sanitizeRankingDuration(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.rankingDuration;
+    return pickAllowed(RANKING_DURATIONS, v, DEFAULTS.rankingDuration);
+  }
+  function sanitizeRankingCorner(v) { return v === 'blue' ? 'blue' : 'red'; }
+  function rankDurationLabel(sec) {
+    var n = Math.max(0, Math.floor(num(sec, DEFAULTS.rankingDuration)));
+    if (n >= 60) {
+      var m = Math.floor(n / 60), r = n % 60;
+      return m + '분' + (r ? r + '초' : '');
+    }
+    return n + '초';
+  }
+  /* 기록 목록은 Firebase 객체(map)와 배열 둘 다 받습니다. */
+  function normalizeRankEntries(entries) {
+    var out = [];
+    if (!entries || typeof entries !== 'object') return out;
+    function push(key, item) {
+      if (!item || typeof item !== 'object') return;
+      var h = finiteOrNull(item.hits);
+      if (h === null || h < 0) return;
+      var name = String(item.name === undefined || item.name === null ? '' : item.name).trim();
+      out.push({
+        id: String(item.id || key || ('#' + out.length)),
+        name: name.slice(0, 20) || '이름없음',
+        hits: Math.floor(h),
+        at: num(item.at, 0),
+        corner: item.corner === 'blue' ? 'blue' : (item.corner === 'red' ? 'red' : '')
+      });
+    }
+    if (Object.prototype.toString.call(entries) === '[object Array]') {
+      for (var i = 0; i < entries.length; i++) push('#' + i, entries[i]);
+    } else {
+      Object.keys(entries).forEach(function (k) { push(k, entries[k]); });
+    }
+    return out;
+  }
+  function medalForRank(rank) {
+    var r = Math.floor(num(rank, 0));
+    if (r === 1) return 'gold';
+    if (r === 2) return 'silver';
+    if (r === 3) return 'bronze';
+    return '';
+  }
+  function rankLabel(rank, shared) {
+    var r = Math.max(1, Math.floor(num(rank, 1)));
+    return (shared ? '공동 ' : '') + r + '등';
+  }
+  /* 개수 많은 순 → 같은 개수면 먼저 세운 기록 순 */
+  function compareRankRows(a, b) {
+    if (b.hits !== a.hits) return b.hits - a.hits;
+    if (a.at !== b.at) return a.at - b.at;
+    if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+    return 0;
+  }
+  function computeLeaderboard(entries, opts) {
+    var o = opts || {};
+    var rows = normalizeRankEntries(entries);
+    rows.sort(compareRankRows);
+    var out = [];
+    var i = 0;
+    while (i < rows.length) {
+      var start = i;
+      i++;
+      while (i < rows.length && rows[i].hits === rows[start].hits) i++;
+      var rank = start + 1;
+      var tieCount = i - start;
+      for (var j = start; j < i; j++) {
+        out.push({
+          id: rows[j].id, name: rows[j].name, hits: rows[j].hits, at: rows[j].at, corner: rows[j].corner,
+          rank: rank, medal: medalForRank(rank), shared: tieCount > 1, tieCount: tieCount
+        });
+      }
+    }
+    var limit = Math.max(0, Math.floor(num(o.limit, 0)));
+    return {
+      rows: limit > 0 ? out.slice(0, limit) : out,
+      total: out.length,
+      topHits: out.length ? out[0].hits : 0,
+      medals: {
+        gold: out.filter(function (r) { return r.medal === 'gold'; }).map(function (r) { return r.name; }),
+        silver: out.filter(function (r) { return r.medal === 'silver'; }).map(function (r) { return r.name; }),
+        bronze: out.filter(function (r) { return r.medal === 'bronze'; }).map(function (r) { return r.name; })
+      }
+    };
+  }
+  /* 경기 중 실시간 예상 순위 */
+  function projectRank(entries, hits) {
+    var rows = normalizeRankEntries(entries);
+    var h = Math.max(0, Math.floor(num(hits, 0)));
+    var above = 0, same = 0, nextAbove = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].hits > h) {
+        above++;
+        if (nextAbove === null || rows[i].hits < nextAbove) nextAbove = rows[i].hits;
+      } else if (rows[i].hits === h) same++;
+    }
+    var rank = above + 1;
+    var needed = nextAbove !== null ? (nextAbove - h + 1) : (same > 0 ? 1 : 0);
+    return {
+      rank: rank, medal: medalForRank(rank),
+      shared: same > 0, tiedWith: same,
+      ahead: above, needed: Math.max(0, needed),
+      total: rows.length + 1, hits: h,
+      first: rank === 1
+    };
+  }
+  /* 랭킹이 너무 길어지지 않게 낮은 기록부터 정리 */
+  function pruneLeaderboard(entries, max) {
+    var rows = normalizeRankEntries(entries).sort(compareRankRows);
+    var keep = Math.max(1, Math.floor(num(max, RANKING_MAX_ENTRIES)));
+    var drop = [];
+    for (var i = keep; i < rows.length; i++) drop.push(rows[i].id);
+    return { keep: rows.slice(0, keep), drop: drop, max: keep };
+  }
+
   /* ---------- 다전제 ---------- */
   function neededWins(bestOf) {
     var n = Math.floor(num(bestOf, 1));
@@ -379,9 +506,14 @@
     var phase = sanitizePhase(s.phase);
     var relayTeamSize = sanitizeRelayTeamSize(s.relayTeamSize);
     var relayHits = sanitizeRelayHits(s.relayHits);
+    var rankingDuration = sanitizeRankingDuration(s.rankingDuration);
+    var rankingCorner = sanitizeRankingCorner(s.rankingCorner);
     var startAt = num(s.startAt, 0);
     var endsAt = num(s.endsAt, 0);
-    if (!endsAt && startAt > 0 && mode === MODE.SPEED) endsAt = startAt + duration * 1000;
+    if (!endsAt && startAt > 0) {
+      if (mode === MODE.SPEED) endsAt = startAt + duration * 1000;
+      else if (mode === MODE.RANKING) endsAt = startAt + rankingDuration * 1000;
+    }
     return {
       mode: mode,
       phase: phase,
@@ -392,6 +524,8 @@
       blind: s.blind === undefined ? DEFAULTS.blind : !!s.blind,
       relayTeamSize: relayTeamSize,
       relayHits: relayHits,
+      rankingDuration: rankingDuration,
+      rankingCorner: rankingCorner,
       startAt: startAt,
       signalAt: num(s.signalAt, 0),
       endsAt: endsAt,
@@ -406,7 +540,7 @@
     var t = num(now);
     if (s.phase === PHASE.ENDED) return PHASE.ENDED;
     if (s.phase === PHASE.IDLE) return PHASE.IDLE;
-    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY) {
+    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY || s.mode === MODE.RANKING) {
       if (!s.startAt) return s.phase;
       if (t < s.startAt) return PHASE.COUNTDOWN;
       return PHASE.RUNNING;
@@ -436,6 +570,7 @@
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
+    RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
     normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
@@ -448,6 +583,10 @@
     createRelayTeam: createRelayTeam, normalizeRelayTeam: normalizeRelayTeam,
     relayHit: relayHit, relayProgress: relayProgress, relayWinner: relayWinner,
     describeRelay: describeRelay,
+    sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
+    rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,
+    medalForRank: medalForRank, rankLabel: rankLabel, computeLeaderboard: computeLeaderboard,
+    projectRank: projectRank, pruneLeaderboard: pruneLeaderboard,
     neededWins: neededWins, matchWinner: matchWinner,
     sanitizeMode: sanitizeMode, sanitizePhase: sanitizePhase,
     buildState: buildState, phaseFromClock: phaseFromClock,

@@ -147,7 +147,7 @@
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
   /* ---------------- 팀 이어발차기 ---------------- */
-  eq('모드 목록 4종', C.MODE_LIST.join(','), 'speed,reaction,target,relay');
+  eq('모드 목록 5종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,ranking');
   eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
   ok('relay 모드 이름', /이어발차기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
   eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
@@ -232,6 +232,101 @@
   eq('이어발차기 buildState 보정', C.buildState({ relayTeamSize: 7, relayHits: 15 }).relayHits, 15);
   eq('이어발차기 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
   eq('이어발차기 phaseFromClock 진행', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 1500), 'running');
+
+  /* ---------------- 스피드 랭킹 ---------------- */
+  eq('랭킹 모드 허용', C.sanitizeMode('ranking'), 'ranking');
+  ok('랭킹 모드 이름', /스피드 랭킹/.test(C.MODE_LABEL.ranking), C.MODE_LABEL.ranking);
+  eq('랭킹 시간대 5종', C.RANKING_DURATIONS.join(','), '10,30,45,60,90');
+  eq('랭킹 기본 시간 30초', C.DEFAULTS.rankingDuration, 30);
+  eq('랭킹 기본 코너 홍', C.DEFAULTS.rankingCorner, 'red');
+  eq('랭킹 시간 보정: 45', C.sanitizeRankingDuration(45), 45);
+  eq('랭킹 시간 보정: 문자열 60', C.sanitizeRankingDuration('60'), 60);
+  eq('랭킹 시간 보정: 33 → 30', C.sanitizeRankingDuration(33), 30);
+  eq('랭킹 시간 보정: 빈 값 → 30', C.sanitizeRankingDuration(undefined), 30);
+  eq('랭킹 시간 보정: 3 → 10', C.sanitizeRankingDuration(3), 10);
+  eq('랭킹 코너 보정: blue', C.sanitizeRankingCorner('blue'), 'blue');
+  eq('랭킹 코너 보정: 이상한 값 → red', C.sanitizeRankingCorner('green'), 'red');
+  eq('랭킹 시간 이름 10초', C.rankDurationLabel(10), '10초');
+  eq('랭킹 시간 이름 60초', C.rankDurationLabel(60), '1분');
+  eq('랭킹 시간 이름 90초', C.rankDurationLabel(90), '1분30초');
+
+  eq('메달: 1등 금', C.medalForRank(1), 'gold');
+  eq('메달: 2등 은', C.medalForRank(2), 'silver');
+  eq('메달: 3등 동', C.medalForRank(3), 'bronze');
+  eq('메달: 4등 없음', C.medalForRank(4), '');
+  eq('메달: 0등 없음', C.medalForRank(0), '');
+  eq('순위 표기: 단독', C.rankLabel(2, false), '2등');
+  eq('순위 표기: 공동', C.rankLabel(1, true), '공동 1등');
+
+  var rankEntries = {
+    a: { name: '김지훈', hits: 42, at: 1000 },
+    b: { name: '이서준', hits: 38, at: 2000 },
+    c: { name: '박도윤', hits: 38, at: 3000 },
+    d: { name: '최하늘', hits: 30, at: 4000 }
+  };
+  var board1 = C.computeLeaderboard(rankEntries);
+  eq('랭킹: 참가 인원', board1.total, 4);
+  eq('랭킹: 1위 이름', board1.rows[0].name, '김지훈');
+  eq('랭킹: 1위 등수·금메달', board1.rows[0].rank + '/' + board1.rows[0].medal, '1/gold');
+  eq('랭킹: 공동 2등 두 명', board1.rows[1].rank + ',' + board1.rows[2].rank, '2,2');
+  eq('랭킹: 공동 2등 표시', board1.rows[1].shared, true);
+  eq('랭킹: 공동 2등은 은메달', board1.rows[1].medal, 'silver');
+  eq('랭킹: 공동 2등 다음은 4등', board1.rows[3].rank, 4);
+  eq('랭킹: 4등은 메달 없음', board1.rows[3].medal, '');
+  eq('랭킹: 최고 기록', board1.topHits, 42);
+  eq('랭킹: 같은 개수는 먼저 세운 기록이 위', board1.rows[1].name, '이서준');
+  eq('랭킹: 배열도 허용', C.computeLeaderboard([{ name: 'A', hits: 3 }, { name: 'B', hits: 5 }]).rows[0].name, 'B');
+  eq('랭킹: 빈 보드', C.computeLeaderboard(null).total, 0);
+  eq('랭킹: 숫자 아닌 기록 무시', C.computeLeaderboard({ x: { name: 'X' }, y: { name: 'Y', hits: 4 } }).total, 1);
+  eq('랭킹: 음수 기록 무시', C.computeLeaderboard({ x: { name: 'X', hits: -2 } }).total, 0);
+  eq('랭킹: 이름 없는 기록', C.computeLeaderboard({ x: { hits: 7 } }).rows[0].name, '이름없음');
+  eq('랭킹: limit', C.computeLeaderboard(rankEntries, { limit: 2 }).rows.length, 2);
+
+  var tieTop = C.computeLeaderboard({
+    a: { name: 'A', hits: 10, at: 1 }, b: { name: 'B', hits: 10, at: 2 }, c: { name: 'C', hits: 5, at: 3 }
+  });
+  eq('동점 1등: 둘 다 1등', tieTop.rows[0].rank + ',' + tieTop.rows[1].rank, '1,1');
+  eq('동점 1등: 둘 다 공동 표시', tieTop.rows[0].shared && tieTop.rows[1].shared, true);
+  eq('동점 1등: 다음은 3등', tieTop.rows[2].rank, 3);
+  eq('동점 1등: 둘 다 금메달', tieTop.rows[0].medal + ',' + tieTop.rows[1].medal, 'gold,gold');
+  eq('동점 1등: 3등은 동메달(은메달 없음)', tieTop.rows[2].medal, 'bronze');
+  eq('동점 1등: 금메달 명단', tieTop.medals.gold.join(','), 'A,B');
+  eq('동점 1등: 은메달 없음', tieTop.medals.silver.length, 0);
+
+  var pj = C.projectRank(rankEntries, 40);
+  eq('예상 순위: 40개 → 2위', pj.rank, 2);
+  eq('예상 순위: 40개 → 은메달', pj.medal, 'silver');
+  eq('예상 순위: 1위까지 3개', pj.needed, 3);
+  eq('예상 순위: 1위 아님', pj.first, false);
+  eq('예상 순위: 43개 → 1위', C.projectRank(rankEntries, 43).rank, 1);
+  eq('예상 순위: 1위면 남은 개수 0', C.projectRank(rankEntries, 43).needed, 0);
+  var tiePj = C.projectRank(rankEntries, 38);
+  eq('예상 순위: 동점이면 같은 등수', tiePj.rank, 2);
+  eq('예상 순위: 동점이면 공동', tiePj.shared, true);
+  eq('예상 순위: 동점 2위 → 1위까지 5개', tiePj.needed, 5);
+  var topTie = C.projectRank({ a: { name: 'A', hits: 10, at: 1 }, b: { name: 'B', hits: 10, at: 2 } }, 10);
+  eq('예상 순위: 동점 1위 → 단독 1위까지 1개', topTie.needed, 1);
+  eq('예상 순위: 동점 1위도 1등', topTie.rank, 1);
+  eq('예상 순위: 최하위보다 적으면 5위', C.projectRank(rankEntries, 3).rank, 5);
+  eq('예상 순위: 최하위보다 1개 많으면 4위', C.projectRank(rankEntries, 31).rank, 4);
+  eq('예상 순위: 빈 보드 첫 도전은 1위', C.projectRank(null, 0).rank, 1);
+  eq('예상 순위: 참가 인원에 나 포함', C.projectRank(rankEntries, 40).total, 5);
+
+  var many = {};
+  for (var mi = 0; mi < 8; mi++) many['k' + mi] = { name: 'N' + mi, hits: mi, at: mi };
+  var pruned = C.pruneLeaderboard(many, 5);
+  eq('랭킹 정리: 5개 유지', pruned.keep.length, 5);
+  eq('랭킹 정리: 3개 삭제', pruned.drop.length, 3);
+  eq('랭킹 정리: 낮은 기록부터 삭제', pruned.drop.sort().join(','), 'k0,k1,k2');
+  eq('랭킹 정리: 5개 이하면 삭제 없음', C.pruneLeaderboard(rankEntries, 10).drop.length, 0);
+  eq('랭킹 정리: 유지 목록은 1위부터', pruned.keep[0].name, 'N7');
+
+  eq('랭킹 buildState 시간', C.buildState({ mode: 'ranking', rankingDuration: 45 }).rankingDuration, 45);
+  eq('랭킹 buildState 코너', C.buildState({ mode: 'ranking', rankingCorner: 'blue' }).rankingCorner, 'blue');
+  eq('랭킹 buildState 기본값', C.buildState({ mode: 'ranking' }).rankingDuration, 30);
+  eq('랭킹 buildState endsAt', C.buildState({ mode: 'ranking', rankingDuration: 10, startAt: 5000 }).endsAt, 15000);
+  eq('랭킹 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'ranking', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
+  eq('랭킹 phaseFromClock 진행', C.phaseFromClock({ mode: 'ranking', phase: 'countdown', startAt: 1000 }, 1500), 'running');
 
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];

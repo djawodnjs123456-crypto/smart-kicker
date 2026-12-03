@@ -238,9 +238,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js"></script>
-<script src="js/sensor-core.js"></script>
-<script src="js/sfx.js"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/sensor-core.js?v=12"></script>
+<script src="js/sfx.js?v=12"></script>
 <script>
 (function () {
   'use strict';
@@ -441,7 +441,7 @@
 
     var ph = currentPhase();
     var t = now();
-    if (ph === 'speed' || ph === 'relay') {
+    if (ph === 'speed' || ph === 'relay' || ph === 'ranking') {
       if (App.db) App.roomRef.child(App.team + '/hits').push({ t: t });
     } else if (ph === 'reaction-wait' || ph === 'reaction-go') {
       var r = { round: num(App.state.round, 1), t: t };
@@ -492,7 +492,7 @@
   /* ---------------- 상태 판정 ---------------- */
   function mode() {
     var m = App.state && App.state.mode;
-    return (m === 'reaction' || m === 'target' || m === 'relay') ? m : (m === 'speed' ? 'speed' : '');
+    return (m === 'reaction' || m === 'target' || m === 'relay' || m === 'ranking') ? m : (m === 'speed' ? 'speed' : '');
   }
   function currentPhase() {
     var st = App.state || {};
@@ -511,9 +511,9 @@
     if (!startAt) return 'idle';
     if (t < startAt) return 'countdown';
     if (m === 'relay') return st.phase === 'ended' ? 'ended' : 'relay';
-    if (m === 'speed') {
+    if (m === 'speed' || m === 'ranking') {
       var ends = num(st.endsAt, startAt + num(st.duration, 30) * 1000);
-      return t <= ends ? 'speed' : 'ended';
+      return t <= ends ? m : 'ended';
     }
     // target
     var dl = num(st.endsAt, startAt + (num(st.targetTime, 5) + 3) * 1000);
@@ -544,6 +544,7 @@
     if (!App.started) return '설정에서 센서 시작을 눌러 주세요';
     if (!m) return '전광판에서 모드를 시작하면 자동으로 켜집니다';
     if (m === 'speed') return '점수는 전광판에 표시됩니다';
+    if (m === 'ranking') return '랭킹 도전! 순위는 전광판에서 확인하세요';
     if (m === 'relay') return '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
     if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
     return '신호가 켜지면 즉시 차세요';
@@ -575,14 +576,15 @@
       var nn = Math.max(1, Math.ceil((num(st.startAt, 0) - t) / 1000));
       setText('phase', '곧 시작합니다');
       setText('big', nn);
-    } else if (ph === 'speed' || ph === 'relay') {
+    } else if (ph === 'speed' || ph === 'relay' || ph === 'ranking') {
       var relay = ph === 'relay';
+      var ranking = ph === 'ranking';
       var ends = num(st.endsAt, num(st.startAt) + num(st.duration, 30) * 1000);
       var left = Math.max(0, ends - t);
-      setText('phase', relay ? '🏃 이어발차기!' : '🔥 발차기!');
+      setText('phase', relay ? '🏃 이어발차기!' : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
       setText('big', App.hits);
       setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
-        : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회'));
+        : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회' + (ranking ? ' · 순위는 전광판' : '')));
     } else if (ph === 'reaction-wait') {
       if (App.myReaction) {
         setText('phase', '❌ 부정 출발');
@@ -630,6 +632,9 @@
         setText('big', '🎉');
         big.classList.add('small');
         setText('sub', r.winner === 'red' ? '홍코너 완주! 전광판을 보세요' : '청코너 완주! 전광판을 보세요');
+      } else if (r.mode === 'ranking') {
+        setText('big', num(r.hits, App.hits));
+        setText('sub', r.name ? (r.name + ' · ' + (r.shared ? '공동 ' : '') + num(r.rank) + '등') : ('내 기록 ' + num(r.hits, App.hits) + '개 · 순위는 전광판에서!'));
       } else if (r.mode === 'target' && r.redDiff !== undefined && r.redDiff !== null) {
         var myDiff = App.team === 'red' ? r.redDiff : r.blueDiff;
         setText('big', myDiff === null || myDiff === undefined ? '—' : C.fixed2(myDiff));

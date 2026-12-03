@@ -114,7 +114,7 @@
   }
   .hero .roundcode b{font-size:clamp(17px,2.4vh,26px); letter-spacing:.18em; color:var(--gold)}
   .modes{
-    display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(10px,1.2vw,20px);
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(10px,1.2vw,20px);
     flex:0 0 auto; height:clamp(320px,55vh,600px); margin:clamp(6px,1.8vh,20px) 0 auto; min-height:0;
   }
   .mode-card{
@@ -129,6 +129,7 @@
   .mode-card.reaction{--tint:rgba(47,139,255,.20); --accent:var(--blue-2)}
   .mode-card.target{--tint:rgba(255,46,85,.20); --accent:var(--red-2)}
   .mode-card.relay{--tint:rgba(53,224,138,.22); --accent:#5ef2a8}
+  .mode-card.ranking{--tint:rgba(168,120,255,.26); --accent:#cbaaff}
   .mode-card:hover{transform:translateY(-3px); border-color:rgba(255,255,255,.3); box-shadow:0 18px 50px rgba(0,0,0,.45)}
   .mc-head{display:flex; align-items:center; gap:12px; position:relative}
   .mc-icon{font-size:clamp(26px,4vh,46px); filter:drop-shadow(0 0 16px var(--tint))}
@@ -257,6 +258,70 @@
     100%{transform:translate(-50%,0) scale(1); opacity:1}
   }
 
+  /* ---------- 🏆 스피드 랭킹: 도전자 패널 · 실시간 순위표 ---------- */
+  body.mode-ranking .side.blue{display:none}
+  body.mode-ranking .side.red .tag{display:none}
+  /* 랭킹: 코너 이름은 맨 위, 미트 상태는 맨 아래, 큰 숫자는 가운데 (화면이 낮아도 글자가 겹치지 않게) */
+  body.mode-ranking .side.red{justify-content:space-between; padding:clamp(10px,2vh,26px) clamp(6px,1vw,16px)}
+  body.mode-ranking .side.red .corner{margin-top:0}
+  body.mode-ranking .side.red .score{margin:auto 0; line-height:.92}
+  body.mode-ranking .side.red .meta{margin-bottom:0}
+  body.mode-ranking .side.red.corner-blue{
+    --c:var(--blue); --c-soft:var(--blue-2);
+    --c-line:rgba(47,139,255,.45); --c-glow:rgba(47,139,255,.28);
+    background:radial-gradient(120% 90% at 50% 0%, var(--c-glow), rgba(8,10,20,.9) 70%);
+  }
+  .rank-panel{
+    display:none; flex-direction:column; gap:clamp(4px,.7vh,9px); min-height:0; overflow:hidden;
+    padding:clamp(8px,1.2vh,16px); border-radius:26px;
+    border:1px solid rgba(255,216,61,.30);
+    background:linear-gradient(180deg, rgba(255,216,61,.10), rgba(8,10,20,.9));
+  }
+  body.mode-ranking .rank-panel{display:flex}
+  .rk-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .rk-title{font-size:clamp(12px,1.9vh,20px); font-weight:900; color:var(--gold); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rk-count{font-size:clamp(9px,1.3vh,13px); color:var(--dim); font-weight:800; white-space:nowrap}
+  .rk-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(4px,.7vh,8px); overflow:auto; min-height:0; flex:1}
+  .rk-row{
+    display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center;
+    gap:clamp(6px,.9vw,12px); padding:clamp(5px,.9vh,11px) clamp(8px,.9vw,14px);
+    border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.045);
+  }
+  .rk-row .rk-medal{font-size:clamp(15px,2.5vh,28px); line-height:1}
+  .rk-row .rk-rank{font-size:clamp(9px,1.15vh,12px); font-weight:900; color:var(--dim); white-space:nowrap}
+  .rk-row .rk-name{font-size:clamp(12px,1.9vh,21px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rk-row .rk-hits{font-size:clamp(14px,2.3vh,26px); font-weight:900; font-variant-numeric:tabular-nums; color:#fff}
+  .rk-row .rk-hits em{font-style:normal; font-size:.58em; color:var(--dim); font-weight:800; margin-left:2px}
+  .rk-row.gold{background:linear-gradient(90deg, rgba(255,216,61,.34), rgba(255,216,61,.07)); border-color:rgba(255,216,61,.8); box-shadow:0 0 28px rgba(255,216,61,.28)}
+  .rk-row.gold .rk-rank{color:#ffe789}
+  .rk-row.gold .rk-name{color:#fff8d6; text-shadow:0 0 18px rgba(255,216,61,.5)}
+  .rk-row.gold .rk-hits{color:#ffe066}
+  .rk-row.silver{background:linear-gradient(90deg, rgba(214,228,245,.30), rgba(214,228,245,.06)); border-color:rgba(214,228,245,.72); box-shadow:0 0 24px rgba(200,220,255,.22)}
+  .rk-row.silver .rk-rank{color:#e6eeff}
+  .rk-row.silver .rk-name{color:#f2f7ff}
+  .rk-row.silver .rk-hits{color:#e8f1ff}
+  .rk-row.bronze{background:linear-gradient(90deg, rgba(255,150,80,.30), rgba(255,150,80,.06)); border-color:rgba(255,150,80,.7); box-shadow:0 0 24px rgba(255,130,60,.22)}
+  .rk-row.bronze .rk-rank{color:#ffc79b}
+  .rk-row.bronze .rk-name{color:#ffe6d4}
+  .rk-row.bronze .rk-hits{color:#ffbb8a}
+  .rk-row.live{border-style:dashed; border-color:rgba(53,224,138,.85); background:rgba(53,224,138,.14); box-shadow:0 0 26px rgba(53,224,138,.3)}
+  .rk-row.live .rk-name,.rk-row.live .rk-rank{color:#c3ffdf}
+  .rk-row.live .rk-hits{color:#8dffc0}
+  .rk-empty{list-style:none; padding:clamp(8px,1.4vh,16px); border-radius:14px; border:1px dashed var(--line); color:var(--dim); font-size:clamp(10px,1.4vh,14px); font-weight:700; text-align:center}
+  .rk-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
+  .rk-note{font-size:clamp(8px,1.05vh,11px); color:var(--dim); font-weight:700}
+  .c-rank{font-size:clamp(16px,3.6vh,40px); font-weight:900; letter-spacing:-.01em; color:#dbe3ff; min-height:1.05em; line-height:1.15}
+  .c-rank.gold{color:#ffe066; text-shadow:0 0 26px rgba(255,216,61,.55)}
+  .c-rank.silver{color:#e2ecfb; text-shadow:0 0 22px rgba(200,220,255,.45)}
+  .c-rank.bronze{color:#ffb179; text-shadow:0 0 22px rgba(255,140,70,.45)}
+  .btn.danger{border-color:rgba(255,46,85,.55); color:#ffb4c0; background:rgba(255,46,85,.12)}
+  .btn.danger:hover{background:rgba(255,46,85,.22)}
+  #rnName{width:100%; letter-spacing:0; text-align:center; font-size:clamp(16px,2.4vh,24px)}
+  .rn-quick{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px}
+  .rn-sum{display:flex; align-items:baseline; justify-content:center; gap:10px; margin:0 0 12px}
+  .rn-sum b{font-size:clamp(22px,3.4vh,34px); font-weight:900; color:var(--gold)}
+  .rn-sum span{color:var(--dim); font-weight:800; font-size:clamp(11px,1.4vh,14px)}
+
   .center{
     position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:clamp(2px,.5vh,8px); padding:clamp(8px,1.4vh,18px) clamp(6px,.8vw,14px);
@@ -368,11 +433,15 @@
     font-size:clamp(11px,1.4vh,14px); font-weight:700; opacity:0; pointer-events:none; transition:.25s;
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
+  body.view-arena .toast{bottom:108px}
   .hidden{display:none !important}
 
   /* 반응형 */
+  @media (max-width:1740px){
+    .modes{grid-template-columns:repeat(3,minmax(0,1fr)); height:auto}
+  }
   @media (max-width:1560px){
-    .modes{height:clamp(300px,52vh,520px); gap:clamp(8px,1vw,14px)}
+    .modes{height:auto; gap:clamp(8px,1vw,14px)}
     .mode-card{gap:clamp(6px,1vh,11px); padding:clamp(12px,1.5vh,20px); border-radius:22px}
     .mv-big{font-size:clamp(32px,7.6vh,88px)}
     .mc-head h2{font-size:clamp(15px,2.1vh,22px)}
@@ -407,6 +476,9 @@
   @media (max-width:920px){
     .score-row{grid-template-columns:1fr 1fr; grid-template-areas:"red blue" "center center"; grid-template-rows:1fr auto}
     .side.red{grid-area:red} .side.blue{grid-area:blue} .center{grid-area:center}
+    body.mode-ranking .score-row{grid-template-columns:1fr 1fr; grid-template-areas:"red red" "center center" "rk rk"; grid-template-rows:auto auto minmax(0,1fr)}
+    body.mode-ranking #sideRed{grid-area:red} body.mode-ranking .center{grid-area:center} body.mode-ranking .rank-panel{grid-area:rk}
+    body.mode-ranking .rank-panel{min-height:0}
     .side .score{font-size:clamp(48px,18vh,120px)}
     .c-main{font-size:clamp(34px,9vh,64px)}
     .brand small{display:none}
@@ -414,6 +486,9 @@
   @media (max-height:560px){
     .side .score{font-size:clamp(40px,20vh,110px)}
     .c-main{font-size:clamp(30px,12vh,80px)}
+  }
+  @media (max-width:560px){
+    body.mode-ranking .ctl-group{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -454,7 +529,7 @@
   <div class="hero">
     <div>
       <h1>발차기 한 방에 <span>승부가 갈린다</span></h1>
-      <p><b>아래 4개 모드 중 하나를 눌러 바로 시작하세요.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
+      <p><b>아래 5개 모드 중 하나를 눌러 바로 시작하세요.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
     </div>
     <div class="roundcode">도장 코드 <b id="roomBig">0000</b> <span style="color:var(--dim)">· 미트 폰과 같은 코드</span></div>
   </div>
@@ -584,6 +659,38 @@
       <button class="mc-go" data-start="relay">시작 ▶</button>
       <div class="mc-note">1인당 목표 발차기를 채우면 다음 주자에게 넘어갑니다</div>
     </div>
+
+    <div class="mode-card ranking" data-mode="ranking">
+      <div class="mc-head">
+        <span class="mc-icon">🏆</span>
+        <div><h2>스피드 랭킹</h2><p>한 명씩 도전! 시간대별 순위표</p></div>
+      </div>
+      <div class="mc-body">
+        <ul>
+          <li>30초 랭킹과 60초 랭킹은 따로 매겨요</li>
+          <li>차는 동안 내 순위가 실시간으로 올라가요</li>
+          <li class="star">같은 개수는 공동 1등! 금·은·동 메달</li>
+        </ul>
+      </div>
+      <div class="mc-visual">
+        <div class="mv-big">🏆</div>
+        <div class="mv-line" id="mvRank">기록 없음</div>
+        <div class="mv-hint">끝나면 이름을 입력해 저장</div>
+      </div>
+      <div class="mc-set" data-set="rankingDuration">
+        <button class="opt" data-v="10">10초</button>
+        <button class="opt" data-v="30">30초</button>
+        <button class="opt" data-v="45">45초</button>
+        <button class="opt" data-v="60">1분</button>
+        <button class="opt" data-v="90">1분30초</button>
+      </div>
+      <div class="mc-set" data-set="rankingCorner">
+        <button class="opt" data-v="red">🔴 홍코너 미트</button>
+        <button class="opt" data-v="blue">🔵 청코너 미트</button>
+      </div>
+      <button class="mc-go" data-start="ranking">도전 시작 ▶</button>
+      <div class="mc-note">한 명씩 차고, 끝나면 이름을 입력해 저장합니다</div>
+    </div>
   </div>
 
   <div class="home-foot">
@@ -597,7 +704,7 @@
   <div class="score-row">
     <section class="side red" id="sideRed">
       <span class="tag">RED CORNER</span>
-      <div class="corner"><span class="led" id="ledRed"></span>홍코너</div>
+      <div class="corner"><span class="led" id="ledRed"></span><span id="cornerNameRed">홍코너</span></div>
       <div class="relay-panel" id="relayPanelRed">
         <div class="rp-row"><span id="relayRunnerRed">1번 주자</span><span class="of" id="relayOfRed">/ 5명</span></div>
         <div class="rp-bar"><i id="relayBarRed"></i></div>
@@ -615,13 +722,14 @@
       <div class="c-main" id="cMain">30</div>
       <div class="c-unit" id="cUnit">초</div>
       <div class="c-status" id="cStatus">시작을 누르세요</div>
+      <div class="c-rank" id="rankLive"></div>
       <div class="c-diff" id="cDiff"></div>
       <div class="c-extra" id="cExtra"></div>
     </section>
 
     <section class="side blue" id="sideBlue">
       <span class="tag">BLUE CORNER</span>
-      <div class="corner"><span class="led" id="ledBlue"></span>청코너</div>
+      <div class="corner"><span class="led" id="ledBlue"></span><span id="cornerNameBlue">청코너</span></div>
       <div class="relay-panel" id="relayPanelBlue">
         <div class="rp-row"><span id="relayRunnerBlue">1번 주자</span><span class="of" id="relayOfBlue">/ 5명</span></div>
         <div class="rp-bar"><i id="relayBarBlue"></i></div>
@@ -633,6 +741,18 @@
       <div class="relay-callout" id="calloutBlue"></div>
       <div class="combo" id="comboBlue"></div>
     </section>
+
+    <section class="rank-panel" id="rankPanel">
+      <div class="rk-head">
+        <span class="rk-title">🏆 <b id="rkDur">30초</b> 랭킹</span>
+        <span class="rk-count" id="rkCount">0명</span>
+      </div>
+      <ol class="rk-list" id="rkList"></ol>
+      <div class="rk-foot">
+        <button class="ctl mini" id="btnRankReset">🗑️ 랭킹 초기화</button>
+        <span class="rk-note" id="rkNote">이 도장 코드의 기록입니다</span>
+      </div>
+    </section>
   </div>
 
   <div class="result-bar" id="resultBar">
@@ -642,6 +762,7 @@
     </div>
     <div class="rb-actions" id="rbActions">
       <button class="btn huge hidden" id="rbTiebreak">⏱️ 타임어택으로 이동</button>
+      <button class="btn primary hidden" id="rbRankSave">✍️ 이름 입력해서 저장</button>
       <button class="btn primary" id="rbAgain">↻ 다시 하기</button>
       <button class="btn ghost" id="rbHome">← 메인으로 나가기</button>
     </div>
@@ -691,6 +812,34 @@
   </div>
 </div>
 
+<div class="modal" id="rankNameModal">
+  <div class="modal-card" style="width:min(560px,94vw)">
+    <button class="close-x" data-close>✕</button>
+    <h3>🏆 이름을 입력하면 랭킹에 저장됩니다</h3>
+    <div class="rn-sum"><b id="rnHits">0</b><span id="rnSummary">30초 랭킹</span></div>
+    <p id="rnRankLine" style="text-align:center;margin:0 0 12px;color:#ffd83d;font-weight:900">이 순간 순위를 계산합니다</p>
+    <div class="rn-quick" id="rnQuick"></div>
+    <input id="rnName" maxlength="12" autocomplete="off" placeholder="수련생 이름" />
+    <div class="modal-row" style="justify-content:center">
+      <button class="btn primary" id="rnSave">저장</button>
+      <button class="btn ghost" id="rnSkip">건너뛰기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rankResetModal">
+  <div class="modal-card" style="width:min(520px,94vw)">
+    <button class="close-x" data-close>✕</button>
+    <h3>🗑️ 랭킹 초기화</h3>
+    <p id="rankResetDesc">지우면 되돌릴 수 없습니다. 지울 범위를 골라 주세요.</p>
+    <div class="modal-row" style="flex-direction:column;align-items:stretch">
+      <button class="btn danger" id="rankResetOne">현재 시간대 랭킹만 지우기</button>
+      <button class="btn danger" id="rankResetAll">모든 시간대 랭킹 지우기</button>
+      <button class="btn ghost" data-close>취소</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="helpModal">
   <div class="modal-card">
     <button class="close-x" data-close>✕</button>
@@ -702,6 +851,7 @@
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
+      <p style="color:#c8d2ef"><b>7. 스피드 랭킹</b><br>한 명씩 도전합니다. 고른 시간(10·30·45·60·90초) 동안 차고, 차는 동안 <b>실시간 내 순위</b>가 순위표에서 올라갑니다. 시간이 끝나면 이름을 입력해 저장하면 그 시간대 순위표에 들어갑니다. <b>시간대마다 순위표가 따로</b> 있고, 같은 개수는 <b>공동 순위</b>(둘 다 공동 1등 → 다음은 3등)로 매기며 1·2·3등에게 금·은·동 메달이 붙습니다. 🗑️ 랭킹 초기화 버튼으로 지울 수 있습니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -711,8 +861,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js"></script>
-<script src="js/sfx.js"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/sfx.js?v=12"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -721,14 +871,16 @@
   var DB_URL = 'https://chaoreum-default-rtdb.asia-southeast1.firebasedatabase.app';
   var LS_KEY = 'sk_settings_v1';
   var ROOM_KEY = 'sk_room_v1';
+  var RANK_KEY = 'sk_rankings_v1';
+  var RANK_MAX_ROWS = 6;
 
   /* ---------------- 상태 ---------------- */
   var App = {
     settings: Object.assign({}, C.DEFAULTS),
     room: C.DEFAULTS.roomCode,
     db: null, roomRef: null, online: false, offset: 0,
-    data: { state: {}, red: {}, blue: {}, result: {}, settings: {} },
-    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null } },
+    data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
+    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {} },
     run: null,
     lastDataAt: 0,
     seq: 0,
@@ -759,6 +911,7 @@
     } catch (e) {}
   }
   function saveSettings() {
+    App.settingsLoaded = true;   // 이 기기에서 직접 고친 설정이 도장 방의 예전 설정에 덮어쓰이지 않게
     try { localStorage.setItem(LS_KEY, JSON.stringify(App.settings)); } catch (e) {}
     try { localStorage.setItem(ROOM_KEY, App.settings.roomCode); } catch (e) {}
     if (App.db) {
@@ -769,6 +922,8 @@
         bestOf: App.settings.bestOf,
         relayTeamSize: App.settings.relayTeamSize,
         relayHits: App.settings.relayHits,
+        rankingDuration: App.settings.rankingDuration,
+        rankingCorner: App.settings.rankingCorner,
         sound: App.settings.sound,
         voice: App.settings.voice
       };
@@ -811,6 +966,7 @@
         blue: raw.blue || {},
         result: raw.result || {},
         settings: raw.settings || {},
+        rankings: raw.rankings || {},
         trigger: raw.trigger || {}
       };
       App.lastDataAt = Date.now();
@@ -822,6 +978,8 @@
         if (s.bestOf) App.settings.bestOf = C.num(s.bestOf, 1);
         if (s.relayTeamSize) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
         if (s.relayHits) App.settings.relayHits = C.sanitizeRelayHits(s.relayHits);
+        if (s.rankingDuration) App.settings.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
+        if (s.rankingCorner) App.settings.rankingCorner = C.sanitizeRankingCorner(s.rankingCorner);
         App.settingsLoaded = true;
         syncSettingsUI();
       }
@@ -852,6 +1010,13 @@
     $$('[data-set="bestOf"] .opt').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.v) === C.num(s.bestOf));
     });
+    $$('[data-set="rankingDuration"] .opt').forEach(function (b) {
+      b.classList.toggle('on', C.num(b.dataset.v) === C.num(rankingDuration()));
+    });
+    $$('[data-set="rankingCorner"] .opt').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.v === rankingCorner());
+    });
+    renderRankHome();
     var inTeam = $('#inRelayTeam');
     if (inTeam && document.activeElement !== inTeam) inTeam.value = C.num(s.relayTeamSize);
     var inHits = $('#inRelayHits');
@@ -880,6 +1045,15 @@
         var lbl = d === 90 ? '1분30초' : d + '초';
         html += '<button class="opt' + (C.num(App.settings.speedDuration) === d ? ' on' : '') + '" data-quick="duration" data-v="' + d + '">' + lbl + '</button>';
       });
+    } else if (mode === 'ranking') {
+      html += '<span class="ctl-label">시간</span>';
+      C.RANKING_DURATIONS.forEach(function (d) {
+        html += '<button class="opt' + (C.num(rankingDuration()) === d ? ' on' : '') + '" data-quick="rankingDuration" data-v="' + d + '">' + C.rankDurationLabel(d) + '</button>';
+      });
+      html += '<span class="ctl-label" style="margin-left:10px">미트</span>';
+      html += '<button class="opt' + (rankingCorner() === 'red' ? ' on' : '') + '" data-quick="rankingCorner" data-v="red">🔴 홍</button>';
+      html += '<button class="opt' + (rankingCorner() === 'blue' ? ' on' : '') + '" data-quick="rankingCorner" data-v="blue">🔵 청</button>';
+      html += '<button class="opt" data-quick="rankReset">🗑️ 초기화</button>';
     } else if (mode === 'target') {
       html += '<span class="ctl-label">목표</span>';
       C.TARGET_TIMES.forEach(function (d) {
@@ -909,8 +1083,14 @@
     document.body.classList.add('view-home');
     document.body.classList.remove('view-arena');
     document.body.classList.remove('mode-relay');
+    document.body.classList.remove('mode-ranking');
     App.run = null;
     $('#resultBar').classList.remove('show');
+    var side = $('#sideRed');
+    if (side) side.classList.remove('corner-blue');
+    setText($('#cornerNameRed'), '홍코너');
+    setText($('#rankLive'), '');
+    setText($('#cExtra'), '');
     renderConn();
   }
   function showArena() {
@@ -967,12 +1147,367 @@
     return l || r;
   }
 
+  /* ---------------- 🏆 스피드 랭킹 ---------------- */
+  function persistLocalRankings() {
+    try { localStorage.setItem(RANK_KEY, JSON.stringify(App.local.rankings || {})); } catch (e) {}
+  }
+  function loadLocalRankings() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(RANK_KEY) || '{}');
+      App.local.rankings = (raw && typeof raw === 'object') ? raw : {};
+    } catch (e) { App.local.rankings = {}; }
+  }
+  function rankingDuration() { return C.sanitizeRankingDuration(App.settings.rankingDuration); }
+  function rankingCorner() { return C.sanitizeRankingCorner(App.settings.rankingCorner); }
+  function activeRankingDuration() {
+    if (App.run && App.run.mode === 'ranking') return C.sanitizeRankingDuration(App.run.rankingDuration);
+    return rankingDuration();
+  }
+  /* 도장 코드 + 시간대별 기록. 서버 기록과 이 기기의 기록을 합칩니다. */
+  function rankingEntries(dur) {
+    var d = String(C.sanitizeRankingDuration(dur));
+    var remote = (App.data.rankings && App.data.rankings[d]) || {};
+    var bucket = App.local.rankings && App.local.rankings[App.room];
+    var local = (bucket && bucket[d]) || {};
+    var hasRemote = Object.keys(remote).length > 0;
+    var hasLocal = Object.keys(local).length > 0;
+    if (hasRemote && hasLocal) return Object.assign({}, remote, local);
+    return hasRemote ? remote : local;
+  }
+  function saveRankEntry(name, hits, dur, corner) {
+    var d = String(C.sanitizeRankingDuration(dur));
+    var id = 'r' + now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var clean = String(name === undefined || name === null ? '' : name).replace(/[<>]/g, '').trim().slice(0, 12);
+    var entry = {
+      name: clean || '이름없음',
+      hits: Math.max(0, Math.floor(C.num(hits))),
+      at: now(),
+      corner: C.sanitizeRankingCorner(corner)
+    };
+    var toDb = !!(App.db && App.roomRef);
+    if (toDb) {
+      try { App.roomRef.child('rankings/' + d + '/' + id).set(entry); } catch (e) { toDb = false; }
+    }
+    if (!toDb) {
+      App.local.rankings[App.room] = App.local.rankings[App.room] || {};
+      App.local.rankings[App.room][d] = App.local.rankings[App.room][d] || {};
+      App.local.rankings[App.room][d][id] = entry;
+      persistLocalRankings();
+    }
+    pruneRankings(d);
+    return { id: id, entry: entry, duration: Number(d), stored: toDb ? 'db' : 'local' };
+  }
+  function pruneRankings(dur) {
+    var d = String(C.sanitizeRankingDuration(dur));
+    var res = C.pruneLeaderboard(rankingEntries(d), C.RANKING_MAX_ENTRIES);
+    if (!res.drop.length) return;
+    res.drop.forEach(function (id) {
+      if (App.db && App.roomRef) { try { App.roomRef.child('rankings/' + d + '/' + id).remove(); } catch (e) {} }
+      var bucket = App.local.rankings[App.room];
+      if (bucket && bucket[d] && bucket[d][id]) delete bucket[d][id];
+    });
+    persistLocalRankings();
+  }
+  function escHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  /* 경기 중 실시간 타격 수 (코너 미트 하나만 셉니다) */
+  function rankLiveHits(run, t) {
+    if (!run) return 0;
+    var corner = C.sanitizeRankingCorner(run.rankingCorner);
+    var end = Math.min(C.num(t, now()), C.num(run.endsAt, now()));
+    return C.countHits(teamHits(corner), run.startAt, end, 0);
+  }
+  function rankFinalHits(run) {
+    if (!run) return 0;
+    var corner = C.sanitizeRankingCorner(run.rankingCorner);
+    return C.countHits(teamHits(corner), run.startAt, run.endsAt);
+  }
+  function rankRowHtml(row) {
+    var medal = row.medal === 'gold' ? '🥇' : row.medal === 'silver' ? '🥈' : row.medal === 'bronze' ? '🥉' : (row.live ? '⚡' : '·');
+    var cls = 'rk-row' + (row.medal ? ' ' + row.medal : '') + (row.live ? ' live' : '');
+    var label = row.live ? (row.hits > 0 ? C.rankLabel(row.rank, row.shared) : '도전') : C.rankLabel(row.rank, row.shared);
+    return '<li class="' + cls + '">' +
+      '<span class="rk-medal">' + medal + '</span>' +
+      '<span class="rk-rank">' + escHtml(label) + '</span>' +
+      '<span class="rk-name">' + escHtml(row.live ? '도전 중' : row.name) + '</span>' +
+      '<span class="rk-hits">' + Math.max(0, Math.floor(C.num(row.hits))) + '<em>개</em></span>' +
+      '</li>';
+  }
+  function renderRankLive(pj) {
+    var el = $('#rankLive');
+    if (!el) return;
+    el.className = 'c-rank' + (pj && pj.medal ? ' ' + pj.medal : '');
+    if (!pj) { el.textContent = ''; return; }
+    if (pj.hits === 0 && pj.total <= 1) { el.textContent = ''; return; }
+    var medal = pj.medal === 'gold' ? '🥇 ' : pj.medal === 'silver' ? '🥈 ' : pj.medal === 'bronze' ? '🥉 ' : '';
+    el.textContent = medal + '현재 ' + C.rankLabel(pj.rank, pj.shared) + '!';
+  }
+  /* 순위표를 그리고, 지금 도전 중인 기록이면 그 자리에 점선 줄을 끼워 넣습니다. */
+  function renderRankBoard(dur, liveHits) {
+    var d = C.sanitizeRankingDuration(dur === undefined ? activeRankingDuration() : dur);
+    var entries = rankingEntries(d);
+    var board = C.computeLeaderboard(entries, { limit: 0 });
+    var live = (liveHits === null || liveHits === undefined) ? null : Math.max(0, Math.floor(C.num(liveHits)));
+    var pj = live === null ? null : C.projectRank(entries, live);
+    /* 실시간 도전 기록을 순위표에 함께 넣어, 뒤 사람들의 등수도 같이 밀립니다. */
+    var showLive = !!pj && (live > 0 || board.total > 0);
+    var items = board.rows;
+    if (showLive) {
+      var withLive = Object.assign({}, entries);
+      withLive.__live__ = { name: '도전 중', hits: live, at: 9e15, corner: '' };
+      items = C.computeLeaderboard(withLive).rows.map(function (r) {
+        if (r.id !== '__live__') return r;
+        return Object.assign({}, r, { live: true, medal: live > 0 ? r.medal : '' });
+      });
+    }
+    var shown = items.slice(0, RANK_MAX_ROWS);
+    if (showLive) {
+      var liveIdx = -1;
+      for (var i = 0; i < items.length; i++) if (items[i].live) liveIdx = i;
+      if (liveIdx >= RANK_MAX_ROWS) shown = shown.slice(0, RANK_MAX_ROWS - 1).concat([items[liveIdx]]);
+    }
+    var list = $('#rkList');
+    if (list) {
+      list.innerHTML = shown.length ? shown.map(rankRowHtml).join('')
+        : '<li class="rk-empty">아직 기록이 없어요<br>첫 도전자가 바로 1등!</li>';
+    }
+    setText($('#rkDur'), C.rankDurationLabel(d));
+    setText($('#rkCount'), board.total + '명');
+    renderRankLive(pj);
+    if (pj) {
+      var extra;
+      if (!board.total) extra = '첫 기록에 도전! · 참가 1명';
+      else if (pj.needed > 0) extra = (pj.first ? '1개 더 차면 단독 1등! · ' : '바로 위까지 ' + pj.needed + '개! · ') + '참가 ' + pj.total + '명 · 최고 ' + board.topHits + '개';
+      else extra = (pj.first ? '지금 1등! 지켜라! · ' : '') + '참가 ' + pj.total + '명 · 최고 ' + board.topHits + '개';
+      setText($('#cExtra'), extra);
+    }
+    renderRankHome();
+    return { board: board, pj: pj };
+  }
+  function renderRankHome() {
+    var el = $('#mvRank');
+    if (!el) return;
+    var board = C.computeLeaderboard(rankingEntries(rankingDuration()));
+    var top = board.rows[0];
+    setText(el, top ? (top.name + ' ' + top.hits + '개') : '기록 없음');
+  }
+  function renderRankingChrome(run) {
+    var corner = C.sanitizeRankingCorner(run && run.rankingCorner);
+    setText($('#cornerNameRed'), (corner === 'blue' ? '청코너' : '홍코너') + ' 도전자');
+    var side = $('#sideRed');
+    if (side) {
+      side.classList.toggle('corner-blue', corner === 'blue');
+      var tag = side.querySelector('.tag');
+      if (tag) setText(tag, 'CHALLENGER');
+    }
+    setText($('#rkDur'), C.rankDurationLabel(run ? run.rankingDuration : rankingDuration()));
+  }
+  function renderRankMeta(run) {
+    if (!run) return;
+    var corner = C.sanitizeRankingCorner(run.rankingCorner);
+    var alive = sensorAlive(corner);
+    var who = corner === 'blue' ? '🔵 청코너' : '🔴 홍코너';
+    setText($('#metaRed'), alive ? (who + ' 미트 연결됨') : (who + ' 센서 대기'));
+  }
+  function updateRankScore(run, hits) {
+    if (!run) return;
+    if (hits === C.num(run.lastRankHits, 0)) return;
+    var last = C.num(run.lastRankHits, 0);
+    run.lastRankHits = hits;
+    var el = $('#scoreRed');
+    if (el) {
+      setText(el, hits);
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+    if (hits > last) {
+      var corner = C.sanitizeRankingCorner(run.rankingCorner);
+      var side = $('#sideRed');
+      if (side) {
+        side.classList.add('hit');
+        setTimeout(function () { side.classList.remove('hit'); }, 170);
+      }
+      Effects.burst(corner, 1);
+      Sfx.hit(1);
+      var label = C.comboLabel(hits);
+      if (label) showCombo('red', label);
+    }
+  }
+  function writeRankResult(run, hits, row) {
+    if (!App.db || !App.roomRef || !run) return;
+    try {
+      App.roomRef.update({
+        result: {
+          mode: 'ranking',
+          duration: C.sanitizeRankingDuration(run.rankingDuration),
+          corner: C.sanitizeRankingCorner(run.rankingCorner),
+          hits: Math.max(0, Math.floor(C.num(hits))),
+          name: row ? row.name : '',
+          rank: row ? row.rank : 0,
+          shared: row ? !!row.shared : false,
+          at: now(),
+          matchId: run.matchId
+        }
+      });
+    } catch (e) {}
+  }
+  function finishRanking() {
+    var run = App.run;
+    if (!run || run.flags.done) return;
+    run.flags.done = true;
+    run.phase = C.PHASE.ENDED;
+    var hits = rankFinalHits(run);
+    run.rankFinalHits = hits;
+    run.rankSaved = null;
+    setText($('#cMain'), hits);
+    setText($('#cUnit'), '개');
+    setText($('#cStatus'), '기록 집계 완료');
+    var pj = C.projectRank(rankingEntries(run.rankingDuration), hits);
+    renderRankLive(pj);
+    Sfx.buzzer();
+    Sfx.whistleEnd();
+    Sfx.speak(hits + '개! 이름을 입력해 주세요', { rate: 1.05 });
+    Effects.burst(C.sanitizeRankingCorner(run.rankingCorner), 1.8);
+    renderRankBoard(run.rankingDuration, null);
+    writeRankResult(run, hits, null);
+    pushState();
+    showRankResult(hits, null);
+    openRankNameModal();
+  }
+  function rankMedalEmoji(medal) {
+    return medal === 'gold' ? '🥇' : medal === 'silver' ? '🥈' : medal === 'bronze' ? '🥉' : '🏆';
+  }
+  function showRankResult(hits, row) {
+    var run = App.run;
+    if (!run || run.mode !== 'ranking') return;
+    var bar = $('#resultBar');
+    bar.classList.add('show');
+    $('#rbTiebreak').classList.add('hidden');
+    $('#rbAgain').classList.remove('hidden');
+    $('#rbHome').classList.remove('hidden');
+    setText($('#rbAgain'), '↻ 다시 도전');
+    var total = C.computeLeaderboard(rankingEntries(run.rankingDuration)).total;
+    if (row) {
+      $('#rbRankSave').classList.add('hidden');
+      setText($('#rbTitle'), rankMedalEmoji(row.medal) + ' ' + C.rankLabel(row.rank, row.shared) + ' 등록!');
+      setText($('#rbSub'), row.name + ' · ' + C.rankDurationLabel(run.rankingDuration) + ' · ' + C.num(row.hits) + '개 · 참가 ' + total + '명');
+      setText($('#cMain'), C.num(row.hits));
+      setText($('#cUnit'), '개 · ' + C.rankLabel(row.rank, row.shared));
+      setText($('#cStatus'), row.rank === 1 ? '🏆 1등! 축하합니다!' : '기록 저장 완료');
+      setText($('#cExtra'), C.rankDurationLabel(run.rankingDuration) + ' · 참가 ' + total + '명');
+      var corner = C.sanitizeRankingCorner(run.rankingCorner);
+      Effects.burst(corner, 1.6);
+      Effects.burst(C.opposite(corner), 1.2);
+      if (row.rank === 1) {
+        Sfx.fanfare(corner);
+        Sfx.speak(C.rankLabel(row.rank, row.shared) + '! 축하합니다!', { rate: 1.02 });
+      } else {
+        Sfx.softHit();
+        Sfx.speak(C.rankLabel(row.rank, row.shared) + '! 잘했습니다!', { rate: 1.02 });
+      }
+    } else {
+      $('#rbRankSave').classList.remove('hidden');
+      setText($('#rbTitle'), '🏆 ' + C.num(hits) + '개!');
+      setText($('#rbSub'), C.rankDurationLabel(run.rankingDuration) + ' 랭킹 · 이름을 입력하면 순위표에 저장됩니다');
+      setText($('#cStatus'), '이름을 입력해 주세요');
+    }
+    renderQuickSet();
+  }
+  function renderRankQuickNames(dur) {
+    var box = $('#rnQuick');
+    if (!box) return;
+    var board = C.computeLeaderboard(rankingEntries(dur));
+    var seen = {}, names = [];
+    board.rows.forEach(function (r) {
+      if (!seen[r.name] && names.length < 8) { seen[r.name] = 1; names.push(r.name); }
+    });
+    box.innerHTML = names.map(function (n) {
+      return '<button type="button" class="opt" data-rnname="' + escHtml(n) + '">' + escHtml(n) + '</button>';
+    }).join('');
+  }
+  function openRankNameModal() {
+    var run = App.run;
+    if (!run || run.mode !== 'ranking' || run.rankFinalHits === undefined) return;
+    var hits = C.num(run.rankFinalHits, 0);
+    var pj = C.projectRank(rankingEntries(run.rankingDuration), hits);
+    setText($('#rnHits'), hits + '개');
+    setText($('#rnSummary'), C.rankDurationLabel(run.rankingDuration) + ' 랭킹 · ' + (C.sanitizeRankingCorner(run.rankingCorner) === 'blue' ? '🔵 청코너' : '🔴 홍코너'));
+    var line = $('#rnRankLine');
+    if (line) {
+      line.textContent = rankMedalEmoji(pj.medal) + ' ' + C.rankLabel(pj.rank, pj.shared) + ' 기록!' + (pj.first && !pj.shared ? ' 최고 기록!' : '');
+    }
+    renderRankQuickNames(run.rankingDuration);
+    var input = $('#rnName');
+    if (input) input.value = App.settings.lastName || '';
+    openModal('#rankNameModal');
+    setTimeout(function () { if (input) { try { input.focus(); input.select(); } catch (e) {} } }, 80);
+  }
+  function saveRankFromModal() {
+    var run = App.run;
+    if (!run || run.mode !== 'ranking' || run.rankFinalHits === undefined) return false;
+    var input = $('#rnName');
+    var name = (input ? input.value : '').trim();
+    if (!name) { toast('이름을 입력해 주세요'); if (input) input.focus(); return false; }
+    var res = saveRankEntry(name, run.rankFinalHits, run.rankingDuration, run.rankingCorner);
+    App.settings.lastName = res.entry.name;
+    saveSettings();
+    var board = C.computeLeaderboard(rankingEntries(run.rankingDuration));
+    var row = null;
+    for (var i = 0; i < board.rows.length; i++) if (board.rows[i].id === res.id) row = board.rows[i];
+    run.rankSaved = row;
+    closeModals();
+    renderRankBoard(run.rankingDuration, null);
+    writeRankResult(run, run.rankFinalHits, row);
+    showRankResult(run.rankFinalHits, row);
+    toast(res.entry.name + ' · ' + C.rankLabel(row ? row.rank : 1, row ? row.shared : false) + ' 저장 완료');
+    return true;
+  }
+  function openRankReset() {
+    var dur = activeRankingDuration();
+    setText($('#rankResetDesc'), C.rankDurationLabel(dur) + ' 랭킹만 지울지, 모든 시간대 랭킹을 지울지 골라 주세요. 지우면 되돌릴 수 없습니다.');
+    setText($('#rankResetOne'), '🗑️ ' + C.rankDurationLabel(dur) + ' 랭킹만 지우기');
+    openModal('#rankResetModal');
+  }
+  function clearRankings(scope) {
+    var dur = activeRankingDuration();
+    var d = String(dur);
+    if (scope === 'all') {
+      if (App.db && App.roomRef) { try { App.roomRef.child('rankings').remove(); } catch (e) {} }
+      if (App.local.rankings) delete App.local.rankings[App.room];
+      App.data.rankings = {};
+    } else {
+      if (App.db && App.roomRef) { try { App.roomRef.child('rankings/' + d).remove(); } catch (e) {} }
+      var bucket = App.local.rankings && App.local.rankings[App.room];
+      if (bucket && bucket[d]) delete bucket[d];
+      if (App.data.rankings && App.data.rankings[d]) delete App.data.rankings[d];
+    }
+    persistLocalRankings();
+    closeModals();
+    renderRankBoard(dur, null);
+    renderRankHome();
+    toast(scope === 'all' ? '모든 시간대 랭킹을 초기화했습니다' : C.rankDurationLabel(dur) + ' 랭킹을 초기화했습니다');
+  }
+
   /* ---------------- 경기 시작 ---------------- */
   function startGame(mode, opts) {
     opts = opts || {};
     if (!Sfx.isEnabled()) { /* 무음 상태여도 진행 */ }
     Sfx.unlock();
     var s = App.settings;
+    if (mode === 'ranking') {
+      var want = C.sanitizeRankingCorner(s.rankingCorner);
+      if (!sensorAlive(want) && sensorAlive(C.opposite(want))) {
+        s.rankingCorner = C.opposite(want);
+        toast((s.rankingCorner === 'blue' ? '🔵 청코너' : '🔴 홍코너') + ' 센서로 집계합니다');
+      }
+      s.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
+      syncSettingsUI();
+      saveSettings();
+    }
     var t0 = now();
     var run = {
       mode: mode,
@@ -1017,6 +1552,14 @@
       run.endsAt = 0;
       run.phase = C.PHASE.COUNTDOWN;
       run.lastHitT = { red: run.startAt, blue: run.startAt };
+    } else if (mode === 'ranking') {
+      run.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
+      run.rankingCorner = C.sanitizeRankingCorner(s.rankingCorner);
+      run.duration = run.rankingDuration;
+      run.startAt = t0 + 3000;
+      run.endsAt = run.startAt + run.rankingDuration * 1000;
+      run.phase = C.PHASE.COUNTDOWN;
+      run.lastRankHits = 0;
     } else {
       run.startAt = t0 + 3000;
       run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
@@ -1025,7 +1568,11 @@
 
     showArena();
     document.body.classList.toggle('mode-relay', mode === 'relay');
-    setText($('#cMode'), C.modeLabel(mode));
+    document.body.classList.toggle('mode-ranking', mode === 'ranking');
+    setText($('#cMode'), mode === 'ranking' ? C.modeLabel(mode) + ' · ' + C.rankDurationLabel(run.rankingDuration) : C.modeLabel(mode));
+    if (mode === 'ranking') renderRankingChrome(run);
+    setText($('#rbAgain'), mode === 'ranking' ? '↻ 다시 도전' : '↻ 다시 하기');
+    $('#rbRankSave').classList.add('hidden');
     pushState();
     renderQuickSet();
     $('#resultBar').classList.remove('show');
@@ -1036,6 +1583,9 @@
     if (mode === 'target') {
       Sfx.whistleStart();
       Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
+    } else if (mode === 'ranking') {
+      Sfx.whistleStart();
+      Sfx.speak(C.rankDurationLabel(run.rankingDuration) + ' 스피드 랭킹! 최대한 많이 차세요!', { rate: 1.05 });
     } else if (mode === 'relay') {
       Sfx.whistleStart();
       Sfx.speak(run.relayTeamSize + '명 이어발차기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
@@ -1067,6 +1617,8 @@
       tiebreaker: !!run.tiebreaker,
       relayTeamSize: C.sanitizeRelayTeamSize(run.relayTeamSize),
       relayHits: C.sanitizeRelayHits(run.relayHits),
+      rankingDuration: C.sanitizeRankingDuration(run.rankingDuration),
+      rankingCorner: C.sanitizeRankingCorner(run.rankingCorner),
       updatedAt: now()
     };
     if (run.mode === 'relay' && run.relay) {
@@ -1109,6 +1661,15 @@
     if (run && run.mode === 'relay') renderRelay(now());
     setText($('#cDiff'), '');
     $('#cMain').classList.remove('warn');
+    if (run && run.mode === 'ranking') {
+      renderRankingChrome(run);
+      renderRankMeta(run);
+      renderRankBoard(run.rankingDuration, null);
+      setText($('#cExtra'), '');
+      setText($('#cStatus'), '🏆 ' + C.rankDurationLabel(run.rankingDuration) + ' 랭킹 도전!');
+    } else {
+      renderRankLive(null);
+    }
     if (App.run) { App.run.lastRedHits = 0; App.run.lastBlueHits = 0; }
     setText($('#comboRed'), '');
     setText($('#comboBlue'), '');
@@ -1226,6 +1787,37 @@
           renderRelay(t);
         }
       }
+    } else if (run.mode === 'ranking') {
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        remain = run.startAt - t;
+        var nk = Math.ceil(remain / 1000);
+        setText($('#cMain'), Math.max(0, nk));
+        setText($('#cUnit'), '초 뒤 시작');
+        setText($('#cStatus'), '🏆 ' + C.rankDurationLabel(run.rankingDuration) + ' 랭킹 도전!');
+        if (nk > 0 && nk <= 3 && !run.flags['beep' + nk]) {
+          Sfx.countdown(nk);
+          Sfx.speak(String(nk), { interrupt: true, rate: 1.15 });
+          run.flags['beep' + nk] = 1;
+        }
+        if (remain <= 0) {
+          run.phase = C.PHASE.RUNNING;
+          pushState();
+          Sfx.go();
+          Sfx.speak('시작!', { interrupt: true, rate: 1.15 });
+          Effects.flash();
+        }
+      } else if (run.phase === C.PHASE.RUNNING) {
+        remain = run.endsAt - t;
+        setText($('#cMain'), Math.max(0, Math.ceil(remain / 1000)));
+        setText($('#cUnit'), '초 남음');
+        if (remain <= 5000 && !run.flags.last5) { run.flags.last5 = 1; $('#cMain').classList.add('warn'); }
+        setText($('#cStatus'), '🔥 지금이다! 미트를 차세요!');
+        var rh = rankLiveHits(run, t);
+        updateRankScore(run, rh);
+        renderRankBoard(run.rankingDuration, rh);
+        renderRankMeta(run);
+        if (remain <= 0) finishRanking();
+      }
     } else {
       // target
       if (run.phase === C.PHASE.COUNTDOWN) {
@@ -1284,7 +1876,7 @@
   /* 목표 시간 / 반응속도 모드: 점수판 자리에 기록과 오차를 보여 줍니다. */
   function updateTeamPanels() {
     var run = App.run;
-    if (!run || run.mode === 'speed' || run.mode === 'relay') return;
+    if (!run || run.mode === 'speed' || run.mode === 'relay' || run.mode === 'ranking') return;
     ['red', 'blue'].forEach(function (team) {
       var scoreEl = team === 'red' ? $('#scoreRed') : $('#scoreBlue');
       var metaEl = team === 'red' ? $('#metaRed') : $('#metaBlue');
@@ -1660,8 +2252,10 @@
     var run = App.run;
     var bar = $('#resultBar');
     bar.classList.add('show');
+    $('#rbRankSave').classList.add('hidden');
     $('#rbAgain').classList.remove('hidden');
     $('#rbHome').classList.remove('hidden');
+    setText($('#rbAgain'), '↻ 다시 하기');
     var tie = result.winner === 'tie' || result.winner === 'none';
     var btnTB = $('#rbTiebreak');
 
@@ -1793,7 +2387,8 @@
     var run = App.run;
     if (!run) { toast('먼저 모드를 시작하세요'); return; }
     var t = now();
-    if (run.mode === 'speed') {
+    if (run.mode === 'ranking') team = C.sanitizeRankingCorner(run.rankingCorner);
+    if (run.mode === 'speed' || run.mode === 'ranking') {
       if (run.phase !== C.PHASE.RUNNING) return;
       if (App.db) {
         App.roomRef.child(team + '/hits').push({ t: t });
@@ -1982,6 +2577,8 @@
         if (key === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
         if (key === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
         if (key === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
+        if (key === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
+        if (key === 'rankingCorner') App.settings.rankingCorner = C.sanitizeRankingCorner(b.dataset.v);
         syncSettingsUI(); saveSettings();
       });
     });
@@ -2033,6 +2630,17 @@
       if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
       if (k === 'relayHitsStep') App.settings.relayHits = C.sanitizeRelayHits(C.num(App.settings.relayHits, 10) + C.num(b.dataset.v, 0));
       if (k === 'blind') App.settings.blind = !App.settings.blind;
+      if (k === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
+      if (k === 'rankingCorner') {
+        App.settings.rankingCorner = C.sanitizeRankingCorner(b.dataset.v);
+        if (App.run && App.run.mode === 'ranking' && App.run.phase !== C.PHASE.ENDED) {
+          App.run.rankingCorner = App.settings.rankingCorner;
+          App.run.lastRankHits = 0;
+          renderRankingChrome(App.run);
+          toast((App.run.rankingCorner === 'blue' ? '🔵 청코너' : '🔴 홍코너') + ' 미트로 셉니다');
+        }
+      }
+      if (k === 'rankReset') { openRankReset(); return; }
       syncSettingsUI(); saveSettings();
     });
 
@@ -2051,6 +2659,28 @@
       startGame(mode, { targetTime: App.run && App.run.targetTime });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
+    $('#rbRankSave').addEventListener('click', function () { openRankNameModal(); });
+    $('#btnRankReset').addEventListener('click', function () { openRankReset(); });
+    $('#rankResetOne').addEventListener('click', function () { clearRankings('one'); });
+    $('#rankResetAll').addEventListener('click', function () { clearRankings('all'); });
+    $('#rnSave').addEventListener('click', function () { saveRankFromModal(); });
+    $('#rnSkip').addEventListener('click', function () {
+      closeModals();
+      if (App.run && App.run.mode === 'ranking') {
+        showRankResult(App.run.rankFinalHits, null);
+        renderRankBoard(App.run.rankingDuration, null);
+      }
+      toast('랭킹에 저장하지 않았습니다');
+    });
+    $('#rnName').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); saveRankFromModal(); }
+    });
+    $('#rnQuick').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rnname]');
+      if (!b) return;
+      var input = $('#rnName');
+      if (input) { input.value = b.dataset.rnname; input.focus(); }
+    });
 
     $('#soundBtn').addEventListener('click', function () {
       App.settings.sound = !App.settings.sound;
@@ -2069,6 +2699,7 @@
     $('#roomSave').addEventListener('click', function () {
       var code = C.normalizeRoomCode($('#roomInput').value);
       App.settings.roomCode = code;
+      App.room = code;
       saveSettings();
       syncSettingsUI();
       rebindRoom();
@@ -2093,6 +2724,7 @@
         if (document.body.classList.contains('view-home')) {
           startGame(App.selectedMode || 'speed');
         } else if (App.run && App.run.phase === C.PHASE.ENDED) {
+          if (App.run.mode === 'ranking' && !App.run.rankSaved) { openRankNameModal(); return; }
           var mw = C.matchWinner(App.run.seriesRed, App.run.seriesBlue, App.run.bestOf);
           if (App.run.mode === 'reaction' && !mw.done && App.run.bestOf > 1) nextRound();
           else $('#rbAgain').click();
@@ -2137,6 +2769,7 @@
   /* ---------------- 시작 ---------------- */
   function boot() {
     loadSettings();
+    loadLocalRankings();
     var hasSavedRoom = false;
     try { hasSavedRoom = !!localStorage.getItem(ROOM_KEY); } catch (e) {}
     var hasQueryRoom = false;
@@ -2167,7 +2800,12 @@
 
   window.SK = {
     App: App, startGame: startGame, testHit: testHit, stopGame: stopGame,
-    resetGame: resetGame, startTiebreaker: startTiebreaker, now: now
+    resetGame: resetGame, startTiebreaker: startTiebreaker, now: now,
+    rank: {
+      entries: rankingEntries, board: function (dur) { return C.computeLeaderboard(rankingEntries(dur)); },
+      save: saveRankEntry, clear: clearRankings, render: renderRankBoard,
+      corner: rankingCorner, duration: rankingDuration
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
