@@ -1206,8 +1206,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=21"></script>
-<script src="js/sfx.js?v=21"></script>
+<script src="js/core.js?v=22"></script>
+<script src="js/sfx.js?v=22"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3450,8 +3450,6 @@
       App.settings.speedDuration = dur;
       saveSettings();
       startGame('speed', { rankOn: true, duration: dur });
-    });
-      startGame('speed', { rankOn: true });
     });
     $('#btnRankHomeView').addEventListener('click', stopGame);
     $('#btnRankGo').addEventListener('click', function () {
