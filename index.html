@@ -1090,7 +1090,7 @@
       html += '<span class="ctl-label" style="margin-left:10px">미트</span>';
       html += '<button class="opt' + (rankingCorner() === 'red' ? ' on' : '') + '" data-quick="rankingCorner" data-v="red">🔴 홍</button>';
       html += '<button class="opt' + (rankingCorner() === 'blue' ? ' on' : '') + '" data-quick="rankingCorner" data-v="blue">🔵 청</button>';
-      html += '<button class="opt" data-quick="rankReset">🗑️ 초기화</button>';
+      /* 초기화는 순위표 안 '🗑️ 랭킹 초기화' 버튼으로 합니다 (퀵바가 넘치지 않게) */
     } else if (mode === 'target') {
       html += '<span class="ctl-label">목표</span>';
       C.TARGET_TIMES.forEach(function (d) {
