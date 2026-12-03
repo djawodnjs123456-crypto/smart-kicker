@@ -1207,7 +1207,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" title="현재 빌드 버전"><i class="patch-dot"></i>Patch 1.0.32</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.33 🔄</span>
   </div>
 </main>
 
@@ -1457,8 +1457,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=32"></script>
-<script src="js/sfx.js?v=32"></script>
+<script src="js/core.js?v=33"></script>
+<script src="js/sfx.js?v=33"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -4378,6 +4378,24 @@
       if (App.settings.sound) { Sfx.unlock(); Sfx.beep(880, 0.1, 0.2); }
       syncSettingsUI(); saveSettings();
       toast(App.settings.sound ? '사운드 켜짐' : '사운드 꺼짐');
+    });
+    if ($('#patchRefresh')) $('#patchRefresh').addEventListener('click', function () {
+      toast('최신 버전 불러오는 중…');
+      var done = false;
+      var finish = function () {
+        if (done) return;
+        done = true;
+        var u = new URL(location.href);
+        u.searchParams.set('_r', Date.now());
+        location.replace(u.toString());
+      };
+      var tasks = [];
+      try {
+        if ('caches' in window) tasks.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) { return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); })); }));
+      } catch (e) {}
+      Promise.all(tasks).then(finish, finish);
+      setTimeout(finish, 900);
     });
     $('#fullBtn').addEventListener('click', toggleFull);
     $('#qrBtn').addEventListener('click', openQr);
