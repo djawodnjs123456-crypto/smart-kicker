@@ -829,10 +829,10 @@
         <button class="opt" data-v="60">60초</button>
         <button class="opt" data-v="90" data-rank-only="0">1분30초</button>
       </div>
-      <div class="mc-set rank-toggle-row">
-        <button type="button" class="opt rank-toggle" id="rankToggleCard" data-set="rankRecord" data-v="1" aria-pressed="false">🏆 랭킹 기록 OFF</button>
+      <div class="mc-go-row" style="display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; margin-top:4px">
+        <button class="mc-go" data-start="speed">시작 ▶</button>
+        <button type="button" class="opt rank-toggle" id="rankToggleCard" data-set="rankRecord" data-v="1" aria-pressed="false" style="min-height:46px; padding:10px 16px; border-radius:14px; font-weight:800">🏆 랭킹 기록 OFF</button>
       </div>
-      <button class="mc-go" data-start="speed">시작 ▶</button>
       <div class="mc-note">켜면 끝나고 이름을 저장해 순위표에 올라갑니다</div>
     </div>
 
@@ -938,7 +938,7 @@
       </div>
       <div class="mc-body">
         <ul>
-          <li>시간대(10·15·20·30·45·60·90초)마다 순위표가 따로</li>
+          <li>시간대(10초·30초·1분)마다 순위표가 따로</li>
           <li>같은 개수는 공동 순위! 금·은·동 메달</li>
           <li class="star">기록은 ⚡ 스피드 발차기의 🏆 랭킹 기록으로!</li>
         </ul>
@@ -954,7 +954,6 @@
         <button class="opt" data-v="60">1분</button>
       </div>
       <button class="mc-go view" id="btnRankView">🏆 순위표 보기</button>
-      <button class="mc-go ranklink" id="btnRankChallenge">⚡ 랭킹전 하러 가기</button>
       <div class="mc-note">순위표 확인·초기화 전용 · 랭킹전은 스피드 발차기에서</div>
     </div>
   </div>
@@ -1209,8 +1208,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=17"></script>
-<script src="js/sfx.js?v=17"></script>
+<script src="js/core.js?v=18"></script>
+<script src="js/sfx.js?v=18"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3402,7 +3401,7 @@
     $('#rbHome').addEventListener('click', function () { stopGame(); });
     $('#rbRankSave').addEventListener('click', function () { openRankNameModal(App.run); });
     $('#btnRankView').addEventListener('click', function (ev) { ev.stopPropagation(); openRankView(); });
-    $('#btnRankChallenge').addEventListener('click', function (ev) {
+    if ($('#btnRankChallenge')) $('#btnRankChallenge').addEventListener('click', function (ev) {
       ev.stopPropagation();
       App.settings.speedDuration = rankingDuration();
       setRankRecord(true);
