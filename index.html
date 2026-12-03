@@ -449,8 +449,8 @@
     box-shadow:0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,216,61,.12) inset;
     overflow:hidden;
   }
-  .rbd-head{flex:0 0 auto}
-  .rbd-head h3{margin:0; font-size:clamp(17px,2.8vh,32px); font-weight:900; letter-spacing:-.01em; color:#fff8d6}
+  .rbd-head{flex:0 0 auto; text-align:center}
+  .rbd-head h3{margin:0; font-size:clamp(21px,3.2vh,34px); font-weight:900; letter-spacing:-.01em; color:#ffe67a; text-shadow:0 2px 14px rgba(255,215,0,.28)}
   .rbd-head p{margin:4px 0 0; color:#c8d2ef; font-weight:800; font-size:clamp(11px,1.5vh,16px); line-height:1.45}
   .rbd-players{
     display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.4vw,20px);
@@ -1202,7 +1202,7 @@
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
   </div>
 </main>
-<span id="appVerBadge" style="position:fixed; right:10px; bottom:6px; z-index:45; font-size:11px; font-weight:700; color:rgba(205,215,242,.42); letter-spacing:.03em; pointer-events:none; user-select:none;">v30</span>
+<span id="appVerBadge" style="position:fixed; right:10px; bottom:6px; z-index:45; font-size:11px; font-weight:700; color:rgba(205,215,242,.42); letter-spacing:.03em; pointer-events:none; user-select:none;">v31</span>
 
 <!-- ================= 경기장 ================= -->
 <main id="arena">
@@ -1404,7 +1404,7 @@
   <div class="modal-card rank-board-card">
     <button class="close-x" data-close>✕</button>
     <div class="rbd-head">
-      <h3>🏆 <span id="rbdDur">10초</span> 랭킹 결과</h3>
+      <h3>🏆 결과 발표! · <span id="rbdDur">10초</span></h3>
       <p id="rbdSummary"></p>
     </div>
     <div class="rbd-players" id="rbdPlayers"></div>
@@ -1450,8 +1450,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=30"></script>
-<script src="js/sfx.js?v=30"></script>
+<script src="js/core.js?v=31"></script>
+<script src="js/sfx.js?v=31"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3511,7 +3511,9 @@
     };
     var spoke = Sfx.speak('종료!', {
       rate: 1.05,
-      onEnd: function () { speechDone = true; tryOpenBoard(); }
+      onEnd: function () {
+        setTimeout(function () { speechDone = true; tryOpenBoard(); }, 350);
+      }
     });
     if (!spoke) {
       speechDone = true;
@@ -3782,8 +3784,8 @@
       /* 스피드 대결~팀 이어발차기 일반 승부는 팡파르 음 없이 승리한 코너 쪽에만 폭죽 + 승리 멘트 */
       if (!(result.rankOn && result.mode === 'speed')) {
         try { arenaConfettiBurst(result.winner); } catch (e) {}
+        Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
       }
-      Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
     }
     renderQuickSet();
   }
