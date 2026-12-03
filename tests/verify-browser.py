@@ -20,6 +20,7 @@ SMART KICKER 브라우저 검증 스크립트
 import http.server
 import json
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -56,6 +57,12 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=WS, **kw)
 
@@ -64,6 +71,7 @@ def serve():
     class Srv(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
         daemon_threads = True
+        request_queue_size = 128
 
     srv = Srv(("127.0.0.1", PORT), QuietHandler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -134,6 +142,27 @@ OVERFLOW_JS = """
 }
 """
 
+# 결과창(모달) 안쪽만 보는 넘침 검사: 뒤에 깔린 경기장 이펙트는 제외합니다.
+MODAL_OVERFLOW_JS = """
+() => {
+  const w = window.innerWidth;
+  const card = document.querySelector('.rank-board-card');
+  if (!card) return {innerW: w, missing: true, bad: [{tag: 'NO_MODAL'}]};
+  const bad = [];
+  for (const el of card.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    if (r.right > w + 1.5 || r.left < -1.5) {
+      bad.push({tag: el.tagName, cls: String(el.className).slice(0, 40), left: Math.round(r.left), right: Math.round(r.right)});
+    }
+  }
+  const cr = card.getBoundingClientRect();
+  return {innerW: w, cardJSON: {left: Math.round(cr.left), right: Math.round(cr.right), width: Math.round(cr.width), height: Math.round(cr.height), scrollH: card.scrollHeight, clientH: card.clientHeight}, bad: bad.slice(0, 8)};
+}
+"""
+
 
 def collect_errors(page, bucket):
     page.on("pageerror", lambda e: bucket.append("pageerror: " + str(e) + " | " + (getattr(e, "stack", "") or "")[:400]))
@@ -158,7 +187,14 @@ def main():
     print(f"로컬 서버: {BASE}  (workspace={WS})")
     fails = 0
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
+        browser = p.chromium.launch(args=[
+            "--no-sandbox",
+            "--autoplay-policy=no-user-gesture-required",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+            "--disable-software-rasterizer",
+            "--js-flags=--max-old-space-size=512",
+        ])
 
         # ---------------------------------------------------------------- 단위 테스트
         section("1. 단위 테스트 (게임 규칙 · 센서 감지)")
@@ -253,11 +289,37 @@ def main():
         check("센서 홍코너 접속 표시", bool(db_get("red/connected")), str(db_get("red")))
         check("센서 청코너 접속 표시", bool(db_get("blue/connected")), str(db_get("blue")))
 
+        # --- 네 모드 모두 경기장에 들어가기만 해서는 시작하지 않는다 (▶ 시작 필요)
+        section("3-1. 진입 직후 자동 시작 없음 (4개 모드)")
+        for label, mode_sel, mode_name in [
+            ("스피드 발차기", '[data-start="speed"]', "speed"),
+            ("반응속도", '[data-start="reaction"]', "reaction"),
+            ("타임어택", '[data-start="target"]', "target"),
+            ("팀 이어발차기", '[data-start="relay"]', "relay"),
+        ]:
+            if not tv.evaluate("() => document.body.classList.contains('view-home')"):
+                tv.click("#topHome")
+                tv.wait_for_timeout(400)
+            tv.click(mode_sel)
+            tv.wait_for_timeout(1400)
+            phase = tv.evaluate("() => SK.App.run && SK.App.run.phase")
+            mode_now = tv.evaluate("() => SK.App.run && SK.App.run.mode")
+            check(f"{label}: 진입 직후 자동 시작 안 함(대기)", phase == "idle" and mode_now == mode_name, f"{mode_name}/{phase}")
+            check(f"{label}: 대기 화면에 ▶ 시작 안내", "시작" in tv.inner_text("#cStatus"), tv.inner_text("#cStatus"))
+            check(f"{label}: 시작 전에는 시간·신호가 흘러가지 않음",
+                  tv.evaluate("() => !SK.App.run.startAt && SK.App.run.phase === 'idle'"),
+                  str(tv.evaluate("() => [SK.App.run.startAt, SK.App.run.phase]")))
+            tv.click("#topHome")
+            tv.wait_for_timeout(350)
+        check("메인으로 복귀", tv.evaluate("() => document.body.classList.contains('view-home')"))
+
         # --- 연타 배틀 (10초) : 5:5 동점 만들기
         titles = tv.evaluate("() => [...document.querySelectorAll('.mode-card h2')].map(e => e.textContent)")
         check("메인 화면에 5개 모드 카드", titles == ["스피드 발차기 대결", "반응속도 대결", "타임어택 시간 맞추기", "팀 이어발차기", "스피드 랭킹"], str(titles))
         tv.click('[data-set="duration"] .opt[data-v="10"]')
         tv.click('[data-start="speed"]')
+        check("연타 진입 직후 대기(자동 시작 없음)", wait_phase(tv, "SK.App.run && SK.App.run.phase==='idle'", 4))
+        tv.click("#btnStart")
         check("연타 경기 시작 → 카운트다운", wait_phase(tv, "SK.App.run && SK.App.run.phase==='countdown'", 6))
         tv.wait_for_timeout(400)
         tv.screenshot(path=os.path.join(SHOTS, "smart-kicker-tv-countdown.png"))
@@ -329,6 +391,8 @@ def main():
         tv.wait_for_timeout(600)
         check("카드 클릭으로 타임어택 진입", tv.evaluate("() => SK.App.run && SK.App.run.mode") == "target",
               str(tv.evaluate("() => SK.App.run && SK.App.run.mode")))
+        check("타임어택도 진입 직후 대기", tv.evaluate("() => SK.App.run.phase") == "idle", str(tv.evaluate("() => SK.App.run.phase")))
+        tv.click("#btnStart")
         check("타임어택 진행", wait_phase(tv, "SK.App.run && SK.App.run.phase==='running'", 8))
         tv.wait_for_timeout(1900)
         big_txt = s_red.inner_text("#big").strip()
@@ -343,6 +407,9 @@ def main():
         tv.click('[data-set="bestOf"] .opt[data-v="1"]')
         tv.click('[data-start="reaction"]')
         check("반응속도 시작", wait_phase(tv, "SK.App.run && SK.App.run.mode==='reaction'", 5))
+        check("반응속도 진입 직후 대기", tv.evaluate("() => SK.App.run.phase") == "idle", str(tv.evaluate("() => SK.App.run.phase")))
+        tv.click("#btnStart")
+        check("반응속도 ▶ 시작 → 카운트다운", wait_phase(tv, "SK.App.run && SK.App.run.phase==='waiting' && SK.App.run.startAt > 0", 5))
         sig = tv.evaluate("() => SK.App.run.signalAt")
         schedule(s_red, sig + 60)
         tv.wait_for_timeout(300)
@@ -360,6 +427,8 @@ def main():
         tv.click('[data-set="bestOf"] .opt[data-v="3"]')
         tv.click('[data-start="reaction"]')
         check("3판 반응속도 시작", wait_phase(tv, "SK.App.run && SK.App.run.mode==='reaction' && SK.App.run.bestOf===3", 5))
+        tv.click("#btnStart")
+        check("3판 반응속도 ▶ 시작", wait_phase(tv, "SK.App.run && SK.App.run.startAt > 0", 5))
 
         def play_round(winner_page, rnd):
             ok = wait_phase(tv, f"SK.App.run && SK.App.run.round==={rnd} && SK.App.run.signalAt && SK.now() >= SK.App.run.signalAt - 40", 16)
@@ -412,6 +481,10 @@ def main():
               page2.inner_text("#connText"))
         page2.click('[data-set="duration"] .opt[data-v="10"]')
         page2.click('[data-start="speed"]')
+        page2.wait_for_timeout(300)
+        check("로컬 모드도 진입 직후 대기", page2.evaluate("() => SK.App.run && SK.App.run.phase") == "idle",
+              str(page2.evaluate("() => SK.App.run && SK.App.run.phase")))
+        page2.click("#btnStart")
         page2.wait_for_timeout(3600)
         for i in range(3):
             page2.keyboard.press("Space")
@@ -476,6 +549,10 @@ def main():
         rtv.dispatch_event("#inRelayHits", "change")
         rtv.wait_for_timeout(300)
         rtv.click('[data-start="relay"]')
+        check("이어발차기 진입 직후 대기", wait_phase(rtv, "SK.App.run && SK.App.run.mode==='relay' && SK.App.run.phase==='idle'", 5))
+        rtv.wait_for_timeout(900)
+        check("이어발차기 1초 지나도 대기", rtv.evaluate("() => SK.App.run.phase") == "idle", str(rtv.evaluate("() => SK.App.run.phase")))
+        rtv.click("#btnStart")
         check("이어발차기 시작 → 카운트다운", wait_phase(rtv, "SK.App.run && SK.App.run.mode==='relay' && SK.App.run.phase==='countdown'", 6))
         check("설정값 반영(3명 × 5개)", rtv.evaluate("() => [SK.App.run.relayTeamSize, SK.App.run.relayHits]") == [3, 5],
               str(rtv.evaluate("() => [SK.App.run.relayTeamSize, SK.App.run.relayHits]")))
@@ -591,20 +668,24 @@ def main():
               ktv.evaluate("() => !document.querySelector('[data-start=\"ranking\"]')"))
         check("랭킹 카드에 '🏆 순위표 보기' 버튼", ktv.is_visible("#btnRankView") and "순위표 보기" in ktv.inner_text("#btnRankView"))
         check("랭킹 카드에 '⚡ 랭킹전 하러 가기' 링크", ktv.is_visible("#btnRankChallenge") and "랭킹전" in ktv.inner_text("#btnRankChallenge"))
-        check("스피드 카드에 🏆 랭킹 기록 스위치(기본 OFF)", "랭킹 기록 OFF" in ktv.inner_text("#rankToggleCard"), ktv.inner_text("#rankToggleCard"))
+        check("스피드 카드에는 랭킹 스위치 없음(랭킹은 스피드 랭킹 카드에서)", not ktv.query_selector("#rankToggleCard"))
         klay = ktv.evaluate(OVERFLOW_JS)
         check("1280x720 랭킹 홈 가로 넘침 없음", len(klay["bad"]) == 0 and klay["scrollW"] <= 1280 + 1, json.dumps(klay, ensure_ascii=False))
         ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-home.png"))
 
-        # 랭킹 기록 ON → 시간이 10·30·60이 아니면 30초로
+        # ⚡ 랭킹전 하러 가기 → 시간대가 10·30·60이 아니면 30초로 맞춤
         ktv.click('[data-set="duration"] .opt[data-v="15"]')
-        ktv.click("#rankToggleCard")
-        ktv.wait_for_timeout(300)
-        check("스위치 ON + 15초 → 30초로 맞춤", ktv.evaluate("() => SK.App.settings.speedDuration") == 30,
-              str(ktv.evaluate("() => SK.App.settings.speedDuration")))
-        check("스위치 ON이면 스피드 시간대도 3개만 보임",
-              ktv.evaluate("() => [...document.querySelectorAll('[data-set=duration] .opt')].filter(b => !b.classList.contains('hidden')).map(b => b.textContent.trim()).join(',')") == "10초,30초,60초")
-        ktv.click('[data-set="duration"] .opt[data-v="10"]')
+        ktv.click("#btnRankChallenge")
+        ktv.wait_for_timeout(900)
+        check("랭킹전 하러 가기 → 준비 화면", ktv.evaluate("() => !!SK.App.run && SK.App.run.setup === true"))
+        check("15초였어도 랭킹은 30초로 맞춤", ktv.evaluate("() => SK.App.run && SK.App.run.duration") == 30,
+              str(ktv.evaluate("() => SK.App.run && SK.App.run.duration")))
+        ktv.click("#rsHome")
+        ktv.wait_for_timeout(600)
+        check("랭킹전이면 스피드 시간대도 3개만 보임",
+              ktv.evaluate("() => [...document.querySelectorAll('[data-set=duration] .opt')].filter(b => !b.classList.contains('hidden')).map(b => b.textContent.trim()).join(',')") == "10초,30초,60초",
+              ktv.evaluate("() => [...document.querySelectorAll('[data-set=duration] .opt')].filter(b => !b.classList.contains('hidden')).map(b => b.textContent.trim()).join(',')"))
+        check("준비 화면에서 메인 복귀", ktv.evaluate("() => document.body.classList.contains('view-home')"))
 
         ksctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                     is_mobile=True, has_touch=True,
@@ -635,7 +716,8 @@ def main():
                 ktv.wait_for_timeout(gap)
 
         # --- 경기 전 준비 화면 (학년·이름)
-        ktv.click('[data-start="speed"]')
+        ktv.click('[data-set="rankingDuration"] .opt[data-v="10"]')
+        ktv.click("#btnRankChallenge")
         ktv.wait_for_timeout(700)
         check("랭킹전 시작 → 준비 화면(카운트다운 아님)",
               ktv.evaluate("() => !!SK.App.run && SK.App.run.setup === true && SK.App.run.phase === 'idle'"))
@@ -672,16 +754,55 @@ def main():
         check("두 코너가 Firebase에 자동 저장됨", len(board10) == 2, json.dumps(board10, ensure_ascii=False))
         check("학년까지 저장됨", sorted(v.get("grade") for v in board10.values()) == ["2학년", "3학년"],
               json.dumps(board10, ensure_ascii=False))
-        check("스포트라이트: 두 선수 칸", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player').length") == 2)
-        check("스포트라이트: 선수마다 2개 미니칸(학년/전체)",
-              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-col').length === 2)"))
-        check("스포트라이트: 위·나·아래 3줄", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-col:first-child .rbd-srow').length") == 3)
-        check("스포트라이트: 1등 왕관", "👑" in ktv.inner_text("#rbdPlayers"))
-        check("스포트라이트: 결과 요약에 전체·학년 순위", "전체" in ktv.inner_text("#rbdSummary") and "3학년" in ktv.inner_text("#rbdSummary"),
+        check("결과창: 두 선수 칸", ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player').length") == 2)
+        check("결과창: 선수마다 10단위 묶음 목록 1개",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-band').length === 1)"))
+        check("결과창: 1~10등 최대 10줄",
+              1 <= ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow').length") <= 10)
+        check("결과창: 블러 없음(선명한 줄)",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-brow')].every(r => getComputedStyle(r).filter === 'none')"))
+        check("결과창: 내 등수 줄 강조(👈 나)",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => !!p.querySelector('.rbd-brow.me') && p.querySelector('.rbd-brow.me').textContent.indexOf('나') >= 0)"))
+        check("결과창: 선수마다 전체/학년 탭 2개",
+              ktv.evaluate("() => [...document.querySelectorAll('#rbdPlayers .rbd-player')].every(p => p.querySelectorAll('.rbd-tab').length === 2)"))
+        namesize = ktv.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#rbdPlayers .rbd-bname')).fontSize)")
+        check("결과창: 이름 글씨 큼지막(≥15px @1280x720)", namesize >= 15, str(namesize))
+        check("결과창: 상단에 전체·학년 등수 함께 표시",
+              "전체" in ktv.inner_text("#rbdPlayers") and "3학년" in ktv.inner_text("#rbdPlayers"),
+              ktv.inner_text("#rbdPlayers")[:160])
+        check("결과창: 1등 왕관", "👑" in ktv.inner_text("#rbdPlayers"))
+        check("결과창: 결과 요약에 전체·학년 순위", "전체" in ktv.inner_text("#rbdSummary") and "3학년" in ktv.inner_text("#rbdSummary"),
               ktv.inner_text("#rbdSummary"))
-        klay = ktv.evaluate(OVERFLOW_JS)
-        check("1280x720 스포트라이트 가로 넘침 없음", len(klay["bad"]) == 0, json.dumps(klay, ensure_ascii=False))
+        klay = ktv.evaluate(MODAL_OVERFLOW_JS)
+        check("1280x720 결과창 가로 넘침 없음", len(klay["bad"]) == 0, json.dumps(klay, ensure_ascii=False))
+        check("1280x720 결과창이 화면을 크게 씀(410px 초과)",
+              ktv.evaluate("() => { const r = document.querySelector('.rank-board-card').getBoundingClientRect(); return r.width; }") > 410,
+              str(ktv.evaluate("() => document.querySelector('.rank-board-card').getBoundingClientRect().width")))
         ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-spotlight.png"))
+
+        # --- 학년/전체 탭 전환
+        ktv.click('#rbdPlayers .rbd-player:first-child .rbd-tab[data-rbdtab="grade"]')
+        ktv.wait_for_timeout(400)
+        check("결과창: [3학년 순위] 탭 전환",
+              "3학년 순위" in ktv.inner_text("#rbdPlayers .rbd-player:first-child .rbd-bandtitle"),
+              ktv.inner_text("#rbdPlayers .rbd-player:first-child .rbd-bandtitle"))
+        check("결과창: 탭 바꿔도 내 줄은 강조",
+              ktv.evaluate("() => !!document.querySelector('#rbdPlayers .rbd-player:first-child .rbd-brow.me')"))
+        ktv.click('#rbdPlayers .rbd-player:first-child .rbd-tab[data-rbdtab="all"]')
+        ktv.wait_for_timeout(300)
+
+        # --- 폰(390x844)에서도 결과창이 넘치지 않는지 + 캡처
+        ktv.set_viewport_size({"width": 390, "height": 844})
+        ktv.wait_for_timeout(600)
+        kmob = ktv.evaluate(MODAL_OVERFLOW_JS)
+        check("390x844 결과창 가로 넘침 없음", len(kmob["bad"]) == 0, json.dumps(kmob, ensure_ascii=False))
+        check("390x844 결과창이 한 화면(92vh) 안",
+              ktv.evaluate("() => document.querySelector('.rank-board-card').getBoundingClientRect().height <= innerHeight * 0.93 + 1"))
+        ktv.evaluate("() => { const c = document.querySelector('.rank-board-card'); c.scrollTop = 0; const p = document.querySelector('#rbdPlayers'); if (p) p.scrollTop = 0; }")
+        ktv.wait_for_timeout(200)
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-rank-spotlight-390.png"))
+        ktv.set_viewport_size({"width": 1280, "height": 720})
+        ktv.wait_for_timeout(500)
 
         # --- 다음 도전자 → 이름 비우고 준비 화면
         ktv.click("#rbdNextChallenger")
@@ -754,6 +875,24 @@ def main():
         ktv.click("#rkPrev")
         ktv.wait_for_timeout(400)
         check("이전 10명으로 2페이지", ktv.inner_text("#rkPageLabel").strip() == "11~20위", ktv.inner_text("#rkPageLabel"))
+        ktv.click("#rkPrev")
+        ktv.wait_for_timeout(400)
+
+        # --- 순위표 글씨 크기 · 1등 금색
+        ktv.wait_for_timeout(400)
+        rname = ktv.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#rkList .rk-name')).fontSize)")
+        check("순위표(목록) 이름 글씨 ≥15px", rname >= 15, str(rname))
+        rhits = ktv.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#rkList .rk-hits')).fontSize)")
+        check("순위표(목록) 점수 글씨 ≥15px", rhits >= 15, str(rhits))
+        cname = ktv.evaluate("() => { const b = document.querySelector('.rk-card.gold .rk-c-names b'); return b ? parseFloat(getComputedStyle(b).fontSize) : 0; }")
+        check("순위표 1등 카드 이름 ≥17px", cname >= 17, str(cname))
+        gold = ktv.evaluate("() => { const e = document.querySelector('.rk-card.gold'); if (!e) return null; const cs = getComputedStyle(e); return {bc: cs.borderColor, bw: cs.borderWidth, after: getComputedStyle(e, '::after').animationName}; }")
+        check("순위표에 금카드가 있음", bool(gold), str(gold))
+        grgb = [int(float(x)) for x in re.findall(r"[\d.]+", gold["bc"])][:3] if gold else []
+        check("1등 테두리가 밝은 금색(구리·갈색 아님)", len(grgb) == 3 and grgb[0] >= 240 and grgb[1] >= 190 and grgb[2] <= 110, str(grgb))
+        check("1등 카드 금색 두께 2px", bool(gold) and gold["bw"].startswith("2"), str(gold["bw"] if gold else None))
+        check("1등 카드 금빛 반짝임 효과", bool(gold) and gold["after"] == "goldSweep", str(gold["after"] if gold else None))
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-v23-ranking-pc.png"))
 
         # --- 초기화
         ktv.click("#btnRankReset")
@@ -779,16 +918,74 @@ def main():
         check("← 메인 모드 선택으로 홈 복귀", ktv.evaluate("() => document.body.classList.contains('view-home') && SK.rank.viewing() === false"))
         check("홈 미리보기도 초기화", "기록 없음" in ktv.inner_text("#mvRank"), ktv.inner_text("#mvRank"))
 
-        # --- 오프라인(스위치 OFF)이면 이름 모달 없이
-        ktv.click("#rankToggleCard")
-        ktv.wait_for_timeout(200)
-        check("스피드 카드 스위치 OFF", "랭킹 기록 OFF" in ktv.inner_text("#rankToggleCard"))
+        # --- 랭킹 OFF(일반 스피드)는 이름 모달·결과창 없이
+        if not ktv.evaluate("() => document.body.classList.contains('view-home')"):
+            ktv.click("#topHome")
+            ktv.wait_for_timeout(500)
+        ktv.evaluate("() => { SK.App.settings.rankRecord = false; }")
+        ktv.click('[data-set="duration"] .opt[data-v="10"]')
         ktv.click('[data-start="speed"]')
-        check("OFF 경기 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 8))
+        check("일반 스피드 진입도 대기", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='idle'", 4))
+        ktv.click("#btnStart")
+        check("일반 스피드 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 8))
         ktv.keyboard.press("Space")
-        check("OFF 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
+        check("일반 스피드 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 20))
         ktv.wait_for_timeout(900)
-        check("OFF면 이름 모달·스포트라이트 없음", not ktv.is_visible("#rankNameModal") and not ktv.is_visible("#rankBoardModal"))
+        check("랭킹 OFF면 이름 모달·결과창 없음", not ktv.is_visible("#rankNameModal") and not ktv.is_visible("#rankBoardModal"))
+
+        # ---------------------------------------------------------------- v23 결과창 실제 모습(10명 기록 + 우리 반)
+        section("7. v23 결과창 10단위 묶음 (기록 20명 + 우리 반)")
+        seed10 = {}
+        for i in range(20):
+            seed10["r10%02d" % i] = {"name": "학생%d" % (i + 1), "grade": ["1학년", "2학년", "3학년", "4학년"][i % 4],
+                                     "hits": 30 - i, "at": 10 + i}
+        db_put3("rankings/10", seed10)
+        if not ktv.evaluate("() => document.body.classList.contains('view-home')"):
+            ktv.click("#topHome")
+            ktv.wait_for_timeout(600)
+        ktv.click('[data-set="rankingDuration"] .opt[data-v="10"]')
+        ktv.click("#btnRankChallenge")
+        ktv.wait_for_timeout(700)
+        ktv.fill("#rsNameRed", "엄재원")
+        ktv.select_option("#rsGradeRed", "4학년")
+        ktv.fill("#rsNameBlue", "왕희선")
+        ktv.select_option("#rsGradeBlue", "3학년")
+        ktv.click("#rsStart")
+        check("v23: 랭킹전 진행", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='running'", 10))
+        ktv.wait_for_timeout(400)
+        for _ in range(26):
+            kred.evaluate("() => SKSensor.hit()")
+            ktv.wait_for_timeout(150)
+        for _ in range(6):
+            kblue.evaluate("() => SKSensor.hit()")
+            ktv.wait_for_timeout(150)
+        check("v23: 랭킹 경기 종료", wait_phase(ktv, "SK.App.run && SK.App.run.phase==='ended'", 18))
+        ktv.wait_for_timeout(1500)
+        check("v23: 결과창이 떠 있음", ktv.is_visible("#rankBoardModal"))
+        band_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow').length")
+        check("v23: 결과창 10줄 나열", band_rows == 10, str(band_rows))
+        me_rows = ktv.evaluate("() => document.querySelectorAll('#rbdPlayers .rbd-player:first-child .rbd-band .rbd-brow.me').length")
+        check("v23: 결과창 내 줄 1개 강조", me_rows == 1, str(me_rows))
+        me_txt = ktv.evaluate("() => (document.querySelector('#rbdPlayers .rbd-player:first-child .rbd-brow.me') || {}).textContent || ''")
+        check("v23: 내 줄에 이름·👈 나 표시", "엄재원" in me_txt and "나" in me_txt, me_txt)
+        modal_w = ktv.evaluate("() => document.querySelector('.rank-board-card').getBoundingClientRect().width")
+        check("v23: 1280x720 결과창 폭 1100px 이상", modal_w >= 1100, str(modal_w))
+        ktv.evaluate("() => { const c = document.querySelector('.rank-board-card'); if (c) c.scrollTop = 0; const p = document.querySelector('#rbdPlayers'); if (p) p.scrollTop = 0; }")
+        ktv.wait_for_timeout(300)
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-v23-spot-pc.png"))
+        ktv.set_viewport_size({"width": 390, "height": 844})
+        ktv.wait_for_timeout(700)
+        mob = ktv.evaluate(MODAL_OVERFLOW_JS)
+        check("v23: 390x844 결과창 가로 넘침 없음", len(mob["bad"]) == 0, json.dumps(mob, ensure_ascii=False))
+        ktv.evaluate("() => { const c = document.querySelector('.rank-board-card'); if (c) c.scrollTop = 0; const p = document.querySelector('#rbdPlayers'); if (p) p.scrollTop = 0; }")
+        ktv.wait_for_timeout(250)
+        ktv.screenshot(path=os.path.join(SHOTS, "smart-kicker-v23-spot-mobile.png"))
+        ktv.set_viewport_size({"width": 1280, "height": 720})
+        ktv.wait_for_timeout(400)
+        ktv.click("#rbdClose")
+        ktv.wait_for_timeout(300)
+        ktv.click("#topHome")
+        ktv.wait_for_timeout(400)
 
         # 390 화면에서도 순위표 한 화면
         pctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,

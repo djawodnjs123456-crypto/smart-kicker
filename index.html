@@ -321,15 +321,30 @@
   }
   .rk-c-top{display:flex; align-items:center; gap:clamp(5px,.8vw,10px); min-width:0}
   .rk-c-medal{font-size:clamp(20px,3.9vh,44px); line-height:1; filter:drop-shadow(0 0 12px rgba(255,216,61,.35))}
-  .rk-c-rank{font-size:clamp(10px,1.7vh,18px); font-weight:900; color:var(--dim); white-space:nowrap}
+  .rk-c-rank{font-size:clamp(11px,1.85vh,20px); font-weight:900; color:var(--dim); white-space:nowrap}
   .rk-c-hits{margin-left:auto; font-size:clamp(18px,3.5vh,42px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums; line-height:1}
   .rk-c-hits em{font-style:normal; font-size:.5em; color:var(--dim); font-weight:800; margin-left:2px}
   .rk-c-names{display:flex; flex-direction:column; gap:1px; min-width:0}
-  .rk-c-names b{font-size:clamp(12px,1.9vh,21px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .rk-card.gold{background:linear-gradient(160deg, rgba(255,216,61,.34), rgba(255,216,61,.06)); border-color:rgba(255,216,61,.8); box-shadow:0 0 30px rgba(255,216,61,.26)}
-  .rk-card.gold .rk-c-rank{color:#ffe789}
-  .rk-card.gold .rk-c-names b{color:#fff8d6; text-shadow:0 0 18px rgba(255,216,61,.5)}
-  .rk-card.gold .rk-c-hits{color:#ffe066}
+  .rk-c-names b{font-size:clamp(17px,2.9vh,34px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em}
+  /* 1등은 어두운 배경 위에서도 '번쩍이는 금색'으로 보이게 (구리·갈색 톤 금지) */
+  .rk-card.gold{
+    position:relative; overflow:hidden;
+    background:
+      radial-gradient(120% 130% at 18% 0%, rgba(255,246,170,.52), rgba(255,214,10,.20) 44%, rgba(255,190,0,.04) 74%),
+      linear-gradient(155deg, #3b2c00, #120e03 72%);
+    border:2px solid #ffd700;
+    box-shadow:0 0 0 1px rgba(255,247,190,.55) inset, 0 0 34px rgba(255,204,0,.55), 0 12px 40px rgba(255,170,0,.28);
+  }
+  .rk-card.gold::after{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(112deg, transparent 38%, rgba(255,255,255,.30) 50%, transparent 62%);
+    background-size:320% 100%; animation:goldSweep 3.4s linear infinite;
+  }
+  @keyframes goldSweep{0%{background-position:170% 0}100%{background-position:-70% 0}}
+  .rk-card.gold .rk-c-rank{color:#ffe873}
+  .rk-card.gold .rk-c-names b{color:#fffbe0; text-shadow:0 0 20px rgba(255,214,0,.9), 0 0 4px rgba(255,235,140,.9)}
+  .rk-card.gold .rk-c-hits{color:#ffe14d; text-shadow:0 0 16px rgba(255,200,0,.6)}
+  .rk-card.gold .rk-c-medal{filter:drop-shadow(0 0 18px rgba(255,214,0,.95))}
   .rk-card.silver{background:linear-gradient(160deg, rgba(214,228,245,.30), rgba(214,228,245,.05)); border-color:rgba(214,228,245,.72); box-shadow:0 0 26px rgba(200,220,255,.22)}
   .rk-card.silver .rk-c-rank{color:#e6eeff}
   .rk-card.silver .rk-c-names b{color:#f2f7ff}
@@ -347,10 +362,11 @@
     gap:clamp(6px,.9vw,12px); padding:clamp(5px,.9vh,11px) clamp(8px,.9vw,14px);
     border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.045);
   }
-  .rk-row .rk-medal{font-size:clamp(14px,2.3vh,26px); line-height:1}
-  .rk-row .rk-rank{font-size:clamp(9px,1.15vh,12px); font-weight:900; color:var(--dim); white-space:nowrap}
-  .rk-row .rk-name{font-size:clamp(12px,1.7vh,19px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .rk-row .rk-hits{font-size:clamp(13px,2.1vh,24px); font-weight:900; font-variant-numeric:tabular-nums; color:#fff}
+  .rk-row{gap:clamp(7px,1vw,14px); padding:clamp(6px,1vh,12px) clamp(9px,1vw,16px)}
+  .rk-row .rk-medal{font-size:clamp(15px,2.5vh,28px); line-height:1; filter:drop-shadow(0 0 10px rgba(255,216,61,.35))}
+  .rk-row .rk-rank{font-size:clamp(11px,1.5vh,16px); font-weight:900; color:#c8d2ef; white-space:nowrap}
+  .rk-row .rk-name{font-size:clamp(16px,2.5vh,30px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em}
+  .rk-row .rk-hits{font-size:clamp(15px,2.3vh,27px); font-weight:900; font-variant-numeric:tabular-nums; color:#fff}
   .rk-row .rk-hits em{font-style:normal; font-size:.58em; color:var(--dim); font-weight:800; margin-left:2px}
   .rk-empty{list-style:none; padding:clamp(8px,1.4vh,16px); border-radius:14px; border:1px dashed var(--line); color:var(--dim); font-size:clamp(10px,1.4vh,14px); font-weight:700; text-align:center}
   .rk-foot{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:auto}
@@ -365,6 +381,15 @@
   }
   .rk-c-rank .rk-subrank{font-size:.7em}
   .rbd-row .rbd-hits em{font-style:normal; font-size:.58em; color:var(--dim); margin-left:2px}
+  @media (max-height:780px){
+    .rk-podium{gap:clamp(6px,.9vw,12px)}
+    .rk-card{padding:clamp(6px,1.1vh,14px) clamp(9px,1vw,16px)}
+    .rk-c-medal{font-size:clamp(18px,3.2vh,34px)}
+    .rk-c-names b{font-size:clamp(15px,2.4vh,26px)}
+    .rk-row{padding:clamp(3px,.6vh,7px) clamp(8px,.9vw,14px)}
+    .rk-row .rk-name{font-size:clamp(15px,2.3vh,24px)}
+    .rk-row .rk-hits{font-size:clamp(14px,2.1vh,22px)}
+  }
   @media (max-width:620px){
     .rk-row .rk-subrank{display:block; margin:2px 0 0 0; width:max-content; font-size:.72em}
   }
@@ -406,90 +431,117 @@
   .rs-actions{display:flex; gap:10px; flex-wrap:wrap}
   .rs-actions .huge{flex:1 1 auto; margin:0; animation:none !important}
 
-  /* ---------- 🏆 끝나고 바로 보는 랭킹 결과 (3줄 스포트라이트) ---------- */
-  .rank-board-card{width:min(1060px,96vw)}
-  .rbd-head h3{margin:0}
-  .rbd-head p{margin:4px 0 12px; color:#c8d2ef; font-weight:800; font-size:clamp(11px,1.45vh,14px); line-height:1.5}
-  .rbd-players{display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.4vw,18px); align-items:stretch}
-  .rbd-players.single{grid-template-columns:minmax(0,720px); justify-content:center}
+  /* ---------- 🏆 끝나고 바로 보는 랭킹 결과 (10단위 묶음 결과창) ---------- */
+  .modal-card.rank-board-card{
+    width:min(94vw,1180px); max-width:min(94vw,1180px); max-height:92vh; min-height:0;
+    display:flex; flex-direction:column; gap:clamp(6px,1vh,12px);
+    padding:clamp(14px,2.2vh,26px) clamp(14px,1.8vw,30px);
+    background:linear-gradient(180deg,#141a33,#0a0e1c 62%);
+    border:1px solid rgba(255,216,61,.35);
+    box-shadow:0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,216,61,.12) inset;
+    overflow:hidden;
+  }
+  .rbd-head{flex:0 0 auto}
+  .rbd-head h3{margin:0; font-size:clamp(17px,2.8vh,32px); font-weight:900; letter-spacing:-.01em; color:#fff8d6}
+  .rbd-head p{margin:4px 0 0; color:#c8d2ef; font-weight:800; font-size:clamp(11px,1.5vh,16px); line-height:1.45}
+  .rbd-players{
+    display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.4vw,20px);
+    align-items:start; min-height:0; flex:1 1 auto; overflow:auto; padding-right:2px;
+  }
+  .rbd-players.single{grid-template-columns:minmax(0,820px); justify-content:center}
   .rbd-player{
-    --pc:var(--gold); min-width:0; border-radius:22px; padding:clamp(10px,1.5vh,18px);
+    --pc:var(--gold); min-width:0; border-radius:20px; padding:clamp(8px,1.2vh,16px);
     border:2px solid rgba(255,255,255,.16); background:rgba(255,255,255,.03);
+    display:flex; flex-direction:column; gap:clamp(3px,.6vh,8px);
   }
   .rbd-player.red{--pc:var(--red); border-color:rgba(255,46,85,.55); background:linear-gradient(180deg, rgba(255,46,85,.16), rgba(8,10,20,.55))}
   .rbd-player.blue{--pc:var(--blue); border-color:rgba(47,139,255,.55); background:linear-gradient(180deg, rgba(47,139,255,.16), rgba(8,10,20,.55))}
-  .rbd-p-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px}
-  .rbd-p-head span{font-weight:900; font-size:clamp(12px,1.7vh,18px); color:var(--pc); white-space:nowrap}
-  .rbd-p-head b{font-weight:900; font-size:clamp(11px,1.5vh,15px); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .rbd-cols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(6px,.9vw,12px)}
-  .rbd-col{min-width:0}
-  .rbd-col-title{text-align:center; font-weight:900; font-size:clamp(10px,1.35vh,13px); color:var(--dim); margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .rbd-col-title b{color:#fff; font-size:1.06em}
-  .rbd-spot{display:flex; flex-direction:column; gap:clamp(4px,.7vh,7px)}
-  .rbd-srow{
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:center;
-    padding:clamp(5px,.8vh,8px) clamp(6px,.7vw,10px); border-radius:11px; min-width:0;
-    border:1px solid var(--line); background:rgba(255,255,255,.04); transform-origin:center;
+  .rbd-p-head{display:flex; align-items:center; gap:clamp(6px,.8vw,12px); flex-wrap:wrap; min-width:0}
+  .rbd-corner{font-weight:900; font-size:clamp(12px,1.8vh,20px); color:var(--pc); white-space:nowrap}
+  .rbd-pname{font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; line-height:1.15}
+  .rbd-phits{margin-left:auto; font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.15}
+  .rbd-phits em{font-style:normal; font-size:.5em; color:var(--dim); margin-left:2px}
+  .rbd-rkchips{display:flex; gap:clamp(4px,.6vw,8px); flex-wrap:wrap}
+  .rbd-rkchip{
+    display:inline-flex; align-items:baseline; gap:4px; padding:2px clamp(7px,.7vw,12px); border-radius:10px;
+    background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.16);
+    font-size:clamp(11px,1.55vh,17px); font-weight:900; color:#c3ceef; white-space:nowrap;
   }
-  .rbd-srow .rbd-s-rank{font-size:clamp(10px,1.35vh,13px); font-weight:900; color:var(--dim); white-space:nowrap}
-  .rbd-srow .rbd-s-name{font-size:clamp(10px,1.4vh,14px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .rbd-srow .rbd-s-hits{font-size:clamp(10px,1.4vh,15px); font-weight:900; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums}
-  .rbd-srow .rbd-s-hits em{font-style:normal; font-size:.6em; color:var(--dim); margin-left:1px}
-  .rbd-srow.above, .rbd-srow.below{filter:blur(1.4px); opacity:.55; transform:scale(.92)}
-  .rbd-srow.current{
-    transform:scale(1.04); position:relative; z-index:2;
-    grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-areas:"rank hits hits" "name name name" "tag tag tag";
-    row-gap:1px;
-    border-color:var(--gold); background:linear-gradient(160deg, rgba(255,216,61,.24), rgba(255,255,255,.03));
-    box-shadow:0 0 26px rgba(255,216,61,.35);
+  .rbd-rkchip b{font-size:1.24em; color:#fff}
+  .rbd-rkchip.all{border-color:rgba(255,216,61,.55)}
+  .rbd-rkchip.all b{color:var(--gold); text-shadow:0 0 14px rgba(255,216,61,.45)}
+  .rbd-tabs{display:flex; gap:6px; flex-wrap:wrap}
+  .rbd-tab{
+    font:inherit; cursor:pointer; padding:clamp(3px,.55vh,6px) clamp(9px,.9vw,14px); border-radius:999px;
+    border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#b9c4e4;
+    font-size:clamp(11px,1.5vh,16px); font-weight:900; white-space:nowrap;
   }
-  .rbd-srow.current .rbd-s-rank{grid-area:rank}
-  .rbd-srow.current .rbd-s-name{grid-area:name; font-size:clamp(12px,1.7vh,18px)}
-  .rbd-srow.current .rbd-s-hits{grid-area:hits; justify-self:end}
-  .rbd-srow.current .rbd-s-rank{font-size:clamp(16px,2.6vh,28px); color:#ffe066; line-height:1}
-  .rbd-srow.current .rbd-s-name{font-size:clamp(11px,1.6vh,16px); color:#fff}
-  .rbd-srow.current .rbd-s-hits{font-size:clamp(14px,2.2vh,24px); color:#ffe066}
-  @keyframes podiumShimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
-  .rbd-srow.current > *{position:relative; z-index:1}
-  .rbd-srow.current.medal-gold{
-    background:rgba(255,216,61,.20);
-    border-color:#ffe789; box-shadow:0 0 34px rgba(255,216,61,.55);
+  .rbd-tab:hover{border-color:rgba(255,216,61,.6); color:#fff}
+  .rbd-tab.on{
+    background:linear-gradient(90deg, rgba(255,216,61,.42), rgba(255,216,61,.16));
+    border-color:rgba(255,216,61,.9); color:#fff8d6; box-shadow:0 0 14px rgba(255,216,61,.28);
   }
-  .rbd-srow.current.medal-silver{
-    background:rgba(214,228,245,.16);
-    border-color:rgba(214,228,245,.9); box-shadow:0 0 24px rgba(200,220,255,.38);
+  .rbd-bandtitle{font-size:clamp(10px,1.4vh,15px); font-weight:900; color:var(--dim)}
+  .rbd-bandtitle b{color:#fff}
+  .rbd-band{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(3px,.5vh,6px); min-height:0}
+  .rbd-brow{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center;
+    gap:clamp(4px,.6vw,10px); padding:clamp(3px,.6vh,8px) clamp(7px,.8vw,13px);
+    border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.045);
+    min-width:0;
   }
-  .rbd-srow.current.medal-silver .rbd-s-rank{color:#e8f1ff}
-  .rbd-srow.current.medal-silver .rbd-s-hits{color:#e8f1ff}
-  .rbd-srow.current.medal-bronze{
-    background:rgba(255,150,80,.18);
-    border-color:rgba(255,150,80,.95); box-shadow:0 0 24px rgba(255,130,60,.38);
+  .rbd-brank{font-size:clamp(12px,1.9vh,22px); font-weight:900; color:#c8d2ef; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rbd-bname{font-size:clamp(14px,2.2vh,28px); font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; letter-spacing:-.01em}
+  .rbd-bgrade{
+    display:inline-block; padding:0 6px; margin-right:6px; border-radius:6px; vertical-align:2px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16);
+    font-size:.58em; font-weight:900; color:#cfd9f5; white-space:nowrap;
   }
-  .rbd-srow.current.medal-bronze .rbd-s-rank{color:#ffc79b}
-  .rbd-srow.current.medal-bronze .rbd-s-hits{color:#ffc79b}
-  .rbd-srow.current.medal-gold::after, .rbd-srow.current.medal-silver::after, .rbd-srow.current.medal-bronze::after{
-    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0;
-    background:linear-gradient(110deg, transparent 42%, rgba(255,255,255,.14) 50%, transparent 58%);
-    background-size:300% 100%; animation:podiumShimmer 2.6s linear infinite;
+  .rbd-bhits{font-size:clamp(15px,2.3vh,27px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .rbd-bhits em{font-style:normal; font-size:.54em; color:var(--dim); margin-left:1px}
+  .rbd-bme{
+    display:none; justify-self:end; white-space:nowrap; padding:2px 8px; border-radius:999px;
+    background:#ffe066; color:#241a00; font-weight:900; font-size:clamp(10px,1.4vh,15px);
   }
-  .rbd-stag{grid-area:tag; justify-self:start; margin-top:2px; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.38); font-size:clamp(8px,1.05vh,11px); font-weight:900; color:#fff; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis}
-  .rbd-srow.empty{grid-template-columns:1fr; text-align:center; border-style:dashed; color:var(--dim); font-weight:900; font-size:clamp(9px,1.2vh,12px); filter:none; opacity:.7; transform:none}
-  .rbd-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px}
-  @media (max-width:520px){
-    .rs-corners{grid-template-columns:1fr}
-    .rs-grade{flex-basis:96px; width:96px}
+  .rbd-brow.me{
+    border:2px solid #ffe066;
+    background:linear-gradient(100deg, rgba(255,224,102,.42), rgba(255,216,61,.16) 55%, rgba(255,255,255,.06));
+    box-shadow:0 0 26px rgba(255,216,61,.45), 0 0 0 1px rgba(255,247,190,.5) inset;
+    transform:scale(1.015); position:relative; z-index:2;
   }
-  @media (max-width:760px){
+  .rbd-brow.me .rbd-bme{display:inline-block}
+  .rbd-brow.me .rbd-brank{color:#ffe066}
+  .rbd-brow.gold{border-color:rgba(255,215,0,.95); background:linear-gradient(100deg, rgba(255,226,90,.30), rgba(255,196,0,.10)); box-shadow:0 0 22px rgba(255,200,0,.35)}
+  .rbd-brow.gold .rbd-brank{color:#ffe066}
+  .rbd-brow.silver{border-color:rgba(214,228,245,.8); background:linear-gradient(100deg, rgba(214,228,245,.22), rgba(255,255,255,.04))}
+  .rbd-brow.silver .rbd-brank{color:#e8f1ff}
+  .rbd-brow.bronze{border-color:rgba(255,150,80,.85); background:linear-gradient(100deg, rgba(255,150,80,.22), rgba(255,255,255,.04))}
+  .rbd-brow.bronze .rbd-brank{color:#ffc79b}
+  .rbd-brow.me.gold{border-color:#fff1a8; box-shadow:0 0 34px rgba(255,205,0,.6), 0 0 0 1px rgba(255,247,190,.6) inset}
+  .rbd-empty{list-style:none; padding:clamp(6px,1.2vh,14px); border-radius:12px; border:1px dashed rgba(255,255,255,.18); color:var(--dim); font-weight:900; font-size:clamp(11px,1.4vh,15px); text-align:center}
+  .rbd-actions{flex:0 0 auto; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:2px}
+  .rbd-actions .btn{font-size:clamp(12px,1.7vh,18px); padding:clamp(8px,1.2vh,13px) clamp(12px,1.2vw,20px)}
+  @media (max-width:820px){
     .rbd-players{grid-template-columns:1fr}
+    .rbd-players.single{grid-template-columns:1fr}
+    .rbd-pname{font-size:clamp(17px,2.7vh,26px)}
+    .rbd-phits{font-size:clamp(17px,2.7vh,26px)}
+    .rbd-bname{font-size:clamp(14px,2.1vh,20px)}
+    .rbd-bhits{font-size:clamp(14px,2.1vh,20px)}
   }
-  @media (max-height:560px){
-    .rbd-player{padding:6px 8px}
-    .rbd-srow{padding:3px 6px}
-    .rbd-srow.current .rbd-s-rank{font-size:16px}
-    .rbd-actions{margin-top:8px}
-    .rbd-head p{margin:2px 0 6px}
-    .rank-board-card{max-height:92vh}
+  @media (max-height:760px){
+    .rbd-head p{display:none}
+    .rbd-head h3{font-size:clamp(16px,2.5vh,26px)}
+    .rbd-pname, .rbd-phits{font-size:clamp(17px,2.8vh,30px)}
+    .rbd-rkchip{font-size:clamp(10px,1.45vh,15px); padding:1px 9px}
+    .rbd-tab{font-size:clamp(10px,1.4vh,14px); padding:2px 10px}
+    .rbd-bandtitle{font-size:clamp(9px,1.3vh,13px)}
+    .rbd-actions .btn{font-size:clamp(11px,1.55vh,16px); padding:7px 14px}
+  }
+  @media (max-height:600px){
+    .rbd-head p{display:none}
+    .rbd-brow{padding:2px 7px}
+    .rbd-brow.me{transform:none}
   }
   .c-rank{font-size:clamp(16px,3.6vh,40px); font-weight:900; letter-spacing:-.01em; color:#dbe3ff; min-height:1.05em; line-height:1.15}
   .c-rank.gold{color:#ffe066; text-shadow:0 0 26px rgba(255,216,61,.55)}
@@ -797,7 +849,7 @@
   <div class="hero">
     <div>
       <h1>발차기 한 방에 <span>승부가 갈린다</span></h1>
-      <p><b>아래 5개 모드 중 하나를 눌러 바로 시작하세요.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
+      <p><b>아래 5개 모드 중 하나를 누르고 ▶ 시작을 누르면 3·2·1 뒤 시작합니다.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
     </div>
     <div class="roundcode">도장 코드 <b id="roomBig">0000</b> <span style="color:var(--dim)">· 미트 폰과 같은 코드</span></div>
   </div>
@@ -818,7 +870,7 @@
       <div class="mc-visual">
         <div class="mv-big">⚡</div>
         <div class="mv-line" id="mvSpeed">30초</div>
-        <div class="mv-hint">눌러서 바로 시작</div>
+        <div class="mv-hint">들어가서 ▶ 시작</div>
       </div>
       <div class="mc-set" data-set="duration">
         <button class="opt" data-v="10">10초</button>
@@ -830,7 +882,7 @@
         <button class="opt" data-v="90" data-rank-only="0">1분30초</button>
       </div>
       <button class="mc-go" data-start="speed">시작 ▶</button>
-      <div class="mc-note">누구든 바로 시작 · 랭킹전은 아래 스피드 랭킹에서</div>
+      <div class="mc-note">▶ 시작을 누르면 폰과 같이 3·2·1 · 랭킹전은 아래 스피드 랭킹에서</div>
     </div>
 
     <div class="mode-card reaction" data-mode="reaction">
@@ -1196,7 +1248,7 @@
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
-      <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 <b>3줄 스포트라이트</b>(학년 등수·전체 등수 두 칸에 바로 위·나·바로 아래)로 바로 뜨고, 1등은 👑 팡파르·금빛, 2등 🥈, 3등 🥉으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
+      <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 <b>내가 속한 10등 구간 순위표</b>(1~10등, 11~20등 …)가 블러 없이 한 번에 뜨고, 내 줄은 <b>👈 나</b>로 강조됩니다(전체/학년 탭으로 전환). 1등은 👑 팡파르·금빛, 2등 🥈, 3등 🥉으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -1206,8 +1258,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=22"></script>
-<script src="js/sfx.js?v=22"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/sfx.js?v=23"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1226,7 +1278,7 @@
     rankGrade: 'all',
     rankPage: 0,
     instant: { ids: [], filter: 'all', page: 0 },
-    db: null, roomRef: null, online: false, offset: 0,
+    db: null, roomRef: null, online: false, offset: 0, clockSynced: false,
     data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
     local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {} },
     run: null,
@@ -1289,6 +1341,7 @@
       App.db = app.database();
       App.db.ref('.info/serverTimeOffset').on('value', function (s) {
         App.offset = C.num(s.val(), 0);
+        App.clockSynced = true;
       });
       App.db.ref('.info/connected').on('value', function (s) {
         App.online = !!s.val();
@@ -1446,6 +1499,8 @@
     clearRankBadges();
     setText($('#cExtra'), '');
     renderConn();
+    renderQuickSet();
+    syncSettingsUI();      /* 랭킹 기록 ON/OFF에 따라 홈 시간대 칩을 다시 맞춥니다 */
     renderRankHome();
   }
   function showArena() {
@@ -2008,36 +2063,53 @@
     openInstantRankBoard(run, run.rankSaved);
     return true;
   }
-  /* ---------------- 🏆 끝나고 바로 보는 3줄 스포트라이트 결과 ---------------- */
-  function spotlightRow(row, opts) {
-    opts = opts || {};
-    if (!row) {
-      return '<div class="rbd-srow empty">' + escHtml(opts.empty || '최고 기록!') + '</div>';
-    }
+  /* ---------------- 🏆 끝나고 바로 보는 10단위 묶음 결과 ---------------- */
+  var RBD_BAND_SIZE = 10;
+  function rbdBandRow(row, me) {
     var medal = row.medal || '';
-    var emoji = medal === 'gold' ? '👑 ' : medal === 'silver' ? '🥈 ' : medal === 'bronze' ? '🥉 ' : '';
-    var cls = 'rbd-srow ' + (opts.cls || '') + (opts.cls === 'current' && medal ? ' medal-' + medal : '');
-    var tag = '';
-    if (opts.cls === 'current' && opts.sub) tag = '<span class="rbd-stag">' + escHtml(opts.sub) + '</span>';
-    return '<div class="' + cls + '">' +
-      '<span class="rbd-s-rank">' + emoji + escHtml(C.rankLabel(row.rank, row.shared)) + '</span>' +
-      '<span class="rbd-s-name">' + escHtml(row.name) + '</span>' +
-      '<span class="rbd-s-hits">' + Math.max(0, Math.floor(C.num(row.hits))) + '<em>개</em></span>' +
-      tag +
-    '</div>';
+    var crown = medal === 'gold' ? '👑' : medal === 'silver' ? '🥈' : medal === 'bronze' ? '🥉' : '';
+    var cls = 'rbd-brow' + (medal ? ' ' + medal : '') + (me ? ' me' : '');
+    return '<li class="' + cls + '">' +
+      '<span class="rbd-brank">' + (crown ? crown + ' ' : '') + escHtml(C.rankLabel(row.rank, row.shared)) + '</span>' +
+      '<span class="rbd-bname">' + (row.grade ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '') + escHtml(row.name) + '</span>' +
+      '<span class="rbd-bhits">' + Math.max(0, Math.floor(C.num(row.hits))) + '<em>개</em></span>' +
+      '<span class="rbd-bme">👈 나</span>' +
+    '</li>';
   }
-  function spotlightColumn(title, rows, id, otherLabel) {
-    var spot = C.getRankSpotlight(rows, id);
-    var cur = spot.current;
-    var sub = '';
-    if (cur && otherLabel) sub = otherLabel;
-    return '<div class="rbd-col">' +
-      '<div class="rbd-col-title">' + title + '</div>' +
-      '<div class="rbd-spot">' +
-        spotlightRow(spot.above, { cls: 'above', empty: (spot.current && spot.current.rank === 1) ? '최고 기록!' : '—' }) +
-        spotlightRow(cur, { cls: 'current', sub: sub }) +
-        spotlightRow(spot.below, { cls: 'below', empty: '—' }) +
+  /* 한 코너(선수)의 결과: 전체/학년 중 고른 쪽의 내 10단위 묶음을 처음부터 끝까지 보여 줍니다. */
+  function rbdPlayerHtml(p, overallList) {
+    var id = p.saved.id;
+    var tabMap = (App.instant && App.instant.tab) || {};
+    var hasGrade = !!(p.gradeList && p.gradeList.length);
+    var tab = (tabMap[id] === 'grade' && hasGrade) ? 'grade' : 'all';
+    var rows = tab === 'grade' ? p.gradeList : overallList;
+    var band = C.rankBand(rows, id, RBD_BAND_SIZE);
+    var scope = tab === 'grade' ? (escHtml(p.saved.grade) + ' 순위') : '전체 순위';
+    var allLabel = p.all ? C.rankLabel(p.all.rank, p.all.shared) : '—';
+    var gradeLabel = p.gradeRow ? C.rankLabel(p.gradeRow.rank, p.gradeRow.shared) : '—';
+    var tabs = '<div class="rbd-tabs">' +
+      '<button type="button" class="rbd-tab' + (tab === 'all' ? ' on' : '') + '" data-rbdtab="all" data-rbdid="' + escHtml(String(id)) + '">전체 순위</button>' +
+      (hasGrade ? '<button type="button" class="rbd-tab' + (tab === 'grade' ? ' on' : '') + '" data-rbdtab="grade" data-rbdid="' + escHtml(String(id)) + '">' + escHtml(p.saved.grade) + ' 순위</button>' : '') +
+    '</div>';
+    var title = (band.rows.length && band.current)
+      ? (scope + ' <b>' + escHtml(band.label) + '</b> · 내가 <b>' + escHtml(C.rankLabel(band.current.rank, band.current.shared)) + '</b>')
+      : (scope + ' · 기록이 없어요');
+    var list = band.rows.length
+      ? band.rows.map(function (r) { return rbdBandRow(r, String(r.id) === String(id)); }).join('')
+      : '<li class="rbd-empty">이 순위에 기록이 없어요</li>';
+    return '<div class="rbd-player ' + p.saved.team + '">' +
+      '<div class="rbd-p-head">' +
+        '<span class="rbd-corner">' + (p.saved.team === 'red' ? '🔴 홍코너' : '🔵 청코너') + '</span>' +
+        '<span class="rbd-pname">' + escHtml(p.saved.name) + '</span>' +
+        '<span class="rbd-phits">' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '<em>개</em></span>' +
       '</div>' +
+      '<div class="rbd-rkchips">' +
+        '<span class="rbd-rkchip all">전체 <b>' + escHtml(allLabel) + '</b></span>' +
+        '<span class="rbd-rkchip">' + escHtml(p.saved.grade) + ' <b>' + escHtml(gradeLabel) + '</b></span>' +
+      '</div>' +
+      tabs +
+      '<div class="rbd-bandtitle">' + title + '</div>' +
+      '<ol class="rbd-band">' + list + '</ol>' +
     '</div>';
   }
   function openInstantRankBoard(run, saved) {
@@ -2045,7 +2117,7 @@
     if (!run) return;
     saved = (saved || run.rankSaved || []).filter(Boolean);
     if (!saved.length) return;
-    App.instant = { saved: saved };
+    App.instant = { saved: saved, tab: (App.instant && App.instant.tab) || {} };
     setText($('#rbdDur'), C.rankDurationLabel(C.sanitizeRankingDuration(run.duration)));
     renderInstantBoard();
     openModal('#rankBoardModal');
@@ -2067,7 +2139,6 @@
     if (!run) return;
     var d = C.sanitizeRankingDuration(run.duration);
     var entries = rankingEntries(d);
-    var maps = rankMaps(entries);
     var overallList = C.computeLeaderboard(entries).rows;
     var saved = (App.instant && App.instant.saved) || [];
     var players = saved.map(function (s) {
@@ -2082,23 +2153,10 @@
     var box = $('#rbdPlayers');
     if (box) {
       box.className = 'rbd-players' + (players.length === 1 ? ' single' : '');
-      box.innerHTML = players.map(function (p) {
-        var gradeTitle = '<b>' + escHtml(p.saved.grade) + '</b> 등수';
-        var overallTitle = '전체 등수';
-        var gradeSub = p.all ? '전체 ' + C.rankLabel(p.all.rank, p.all.shared) : '';
-        var allSub = p.gradeRow ? p.saved.grade + ' ' + C.rankLabel(p.gradeRow.rank, p.gradeRow.shared) : '';
-        return '<div class="rbd-player ' + p.saved.team + '">' +
-          '<div class="rbd-p-head"><span>' + (p.saved.team === 'red' ? '🔴 홍코너' : '🔵 청코너') + '</span>' +
-            '<b>' + escHtml(p.saved.name) + ' · ' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '개</b></div>' +
-          '<div class="rbd-cols">' +
-            spotlightColumn(gradeTitle, p.gradeList, p.saved.id, gradeSub) +
-            spotlightColumn(overallTitle, overallList, p.saved.id, allSub) +
-          '</div>' +
-        '</div>';
-      }).join('');
+      box.innerHTML = players.map(function (p) { return rbdPlayerHtml(p, overallList); }).join('');
     }
     var parts = players.map(function (p) {
-      return '[' + p.saved.grade + '] ' + p.saved.name + ' ' + p.saved.hits + '개 · 전체 ' +
+      return '[' + p.saved.grade + '] ' + p.saved.name + ' ' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '개 · 전체 ' +
         C.rankLabel(p.all.rank, p.all.shared) + (p.gradeRow ? ' · ' + p.saved.grade + ' ' + C.rankLabel(p.gradeRow.rank, p.gradeRow.shared) : '');
     });
     setText($('#rbdSummary'), parts.join('   /   '));
@@ -2165,16 +2223,17 @@
     });
     run.setup = false;
     document.body.classList.remove('rank-ready');
-    run.startAt = now() + 3000;
-    run.endsAt = run.startAt + run.duration * 1000;
-    run.phase = C.PHASE.COUNTDOWN;
     run.flags = {};
     clearRankBadges();
     renderCornerNames(run);
-    pushState();
-    setText($('#cStatus'), '🏆 랭킹 기록 ON · ' + C.rankDurationLabel(run.duration) + ' 랭킹');
-    Sfx.whistleStart();
-    Sfx.speak(C.rankDurationLabel(run.duration) + ' 랭킹 기록! 준비!', { rate: 1.05 });
+    /* 폰(센서)도 같은 startAt을 받아 같이 3·2·1 → 시작 */
+    ensureClock(function () {
+      if (App.run !== run) return;
+      armCountdown(run);
+      pushState();
+      setText($('#cStatus'), '🏆 랭킹 기록 ON · ' + C.rankDurationLabel(run.duration) + ' 랭킹');
+      announceStart(run);
+    });
   }
   /* 끝나면 이름이 있는 코너는 바로 저장하고, 이름이 빈 코너만 나중에 묻습니다. */
   function autoSaveRanked(run, r, b) {
@@ -2196,6 +2255,50 @@
     return out;
   }
 
+  /* ---------------- 폰 ↔ 전광판 시작 신호 맞추기 ---------------- */
+  var START_LEAD_MS = 3000;
+  /* Firebase 서버 시계를 아직 못 받았으면(페이지를 열자마자 시작 등) 잠깐 기다렸다가 시작합니다.
+     전광판 시계와 폰 시계가 같은 서버 시간을 보게 되어 카운트다운이 어긋나지 않습니다. */
+  function ensureClock(cb) {
+    if (!App.db || App.clockSynced) { cb(); return; }
+    var t0 = Date.now();
+    try {
+      App.db.ref('.info/serverTimeOffset').once('value', function (s) {
+        App.offset = C.num(s.val(), 0);
+        App.clockSynced = true;
+      });
+    } catch (e) {}
+    (function wait() {
+      if (App.clockSynced || !App.db || Date.now() - t0 > 1200) { cb(); return; }
+      setTimeout(wait, 60);
+    })();
+  }
+  /* 시작 타임스탬프(startAt/endsAt/signalAt)를 서버 시계 기준으로 한 번에 잡습니다.
+     전광판과 폰이 같은 startAt을 보기 때문에 같이 3·2·1이 되고 같이 끝나죠. */
+  function armCountdown(run, lead) {
+    if (!run) return null;
+    var leadMs = Math.max(1200, C.num(lead, START_LEAD_MS));
+    run.paused = false;
+    run.pauseRemainMs = 0;
+    run.startAt = now() + leadMs;
+    run.flags = {};
+    if (run.mode === 'speed') {
+      run.endsAt = run.startAt + run.duration * 1000;
+      run.phase = C.PHASE.COUNTDOWN;
+    } else if (run.mode === 'reaction') {
+      run.signalAt = run.startAt + C.pickSignalDelay();
+      run.phase = C.PHASE.WAITING;
+    } else if (run.mode === 'relay') {
+      run.endsAt = 0;
+      run.lastHitT = { red: run.startAt, blue: run.startAt };
+      run.phase = C.PHASE.COUNTDOWN;
+    } else {
+      run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
+      run.phase = C.PHASE.COUNTDOWN;
+    }
+    return run;
+  }
+
   /* ---------------- 경기 시작 ---------------- */
   function startGame(mode, opts) {
     opts = opts || {};
@@ -2212,6 +2315,7 @@
       if (opts.duration === undefined) opts.duration = C.sanitizeRankingDuration(s.rankingDuration);
     }
     var t0 = now();
+    var startNow = !!opts.immediate;
     var run = {
       mode: mode,
       matchId: 'm' + t0.toString(36) + '-' + Math.random().toString(36).slice(2, 6),
@@ -2257,18 +2361,14 @@
           red: { name: '', grade: C.normalizeGrade(s.lastGradeRed) || '1학년' },
           blue: { name: '', grade: C.normalizeGrade(s.lastGradeBlue) || '1학년' }
         };
-      } else if (opts.immediate) {
-        run.startAt = t0 + 3000;
-        run.endsAt = run.startAt + run.duration * 1000;
-        run.phase = C.PHASE.COUNTDOWN;
+      } else if (startNow) {
+        run.phase = C.PHASE.IDLE;          /* 아래에서 armCountdown()으로 시작합니다 */
       } else {
         /* 경기장에 들어온 직후엔 ▶ 시작을 누르기 전까지 대기합니다. */
         run.phase = C.PHASE.IDLE;
       }
     } else if (mode === 'reaction') {
-      run.startAt = t0 + 900;
-      run.signalAt = run.startAt + C.pickSignalDelay();
-      run.phase = C.PHASE.WAITING;
+      run.phase = C.PHASE.IDLE;
     } else if (mode === 'relay') {
       run.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
       run.relayHits = C.sanitizeRelayHits(s.relayHits);
@@ -2276,15 +2376,12 @@
         red: C.createRelayTeam(run.relayTeamSize, run.relayHits),
         blue: C.createRelayTeam(run.relayTeamSize, run.relayHits)
       };
-      run.startAt = t0 + 3000;
-      run.endsAt = 0;
-      run.phase = C.PHASE.COUNTDOWN;
-      run.lastHitT = { red: run.startAt, blue: run.startAt };
+      run.phase = C.PHASE.IDLE;
     } else {
-      run.startAt = t0 + 3000;
-      run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
-      run.phase = C.PHASE.COUNTDOWN;
+      run.phase = C.PHASE.IDLE;
     }
+    /* 진입 직후에는 네 모드 모두 대기 → ▶ 시작을 눌렀을 때만 카운트다운 */
+    if (startNow && !run.setup) armCountdown(run);
 
     showArena();
     document.body.classList.toggle('mode-relay', mode === 'relay');
@@ -2307,25 +2404,46 @@
     }
     runLoop();
 
-    if (mode === 'target') {
+    if (run.setup) {
+      /* 랭킹전 준비 화면에서는 소리 없이 기다립니다 */
+    } else if (startNow) {
+      announceStart(run);
+    } else {
+      /* 네 모드 모두 진입 직후에는 ▶ 시작을 누를 때까지 대기 */
+      renderIdleArena(run);
+      Sfx.speak(C.modeLabel(mode) + ' 준비. 시작을 누르면 시작합니다', { rate: 1.02 });
+    }
+  }
+
+  /* 경기 시작 안내음: 코너가 준비되면 한 번만 */
+  function announceStart(run) {
+    if (!run) return;
+    if (run.mode === 'speed') {
       Sfx.whistleStart();
-      Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
-    } else if (mode === 'speed' && run.rankOn) {
-      if (!run.setup) {
-        Sfx.whistleStart();
-        Sfx.speak(C.rankDurationLabel(run.duration) + ' 랭킹 기록! 준비!', { rate: 1.05 });
-      }
-    } else if (mode === 'relay') {
+      Sfx.speak(run.rankOn
+        ? C.rankDurationLabel(run.duration) + ' 랭킹 기록! 준비!'
+        : '준비!', { rate: 1.05 });
+    } else if (run.mode === 'reaction') {
+      Sfx.whistleStart();
+      Sfx.speak('반응속도 배틀! 준비!', { rate: 1.05 });
+    } else if (run.mode === 'relay') {
       Sfx.whistleStart();
       Sfx.speak(run.relayTeamSize + '명 이어발차기! 1인당 ' + run.relayHits + '개! 준비!', { rate: 1.05 });
-    } else if (mode === 'speed' && run.phase === C.PHASE.COUNTDOWN) {
-      Sfx.whistleStart();
-      Sfx.speak('준비!', { rate: 1.05 });
-    } else if (mode === 'speed') {
-      /* 대기 중에는 시작 안내만 표시 */
     } else {
-      Sfx.speak('반응속도 배틀! 준비!', { rate: 1.05 });
+      Sfx.whistleStart();
+      Sfx.speak('목표 ' + C.fixed2(run.targetTime) + '초! 가장 가깝게 때리세요', { rate: 1.02 });
     }
+  }
+  /* 시작을 누르기 전, 경기장 대기 화면 */
+  function renderIdleArena(run) {
+    if (!run) return;
+    var hint = run.mode === 'reaction' ? '▶ 시작을 누르면 3·2·1 뒤 신호가 켜집니다'
+      : run.mode === 'relay' ? '▶ 시작을 누르면 3·2·1 뒤 이어발차기 시작'
+      : run.mode === 'target' ? '▶ 시작을 누르면 3·2·1 뒤 ' + C.fixed2(run.targetTime) + '초 목표 시작'
+      : '▶ 시작을 누르면 3·2·1 뒤 시작합니다';
+    setText($('#cMain'), run.mode === 'speed' ? run.duration : '준비');
+    setText($('#cUnit'), run.mode === 'speed' ? '초 대기' : '시작 대기');
+    setText($('#cStatus'), hint);
   }
 
   function pushState() {
@@ -2349,6 +2467,8 @@
       relayTeamSize: C.sanitizeRelayTeamSize(run.relayTeamSize),
       relayHits: C.sanitizeRelayHits(run.relayHits),
       rankOn: !!run.rankOn,
+      /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
+      sentAt: now(),
       updatedAt: now()
     };
     if (run.mode === 'relay' && run.relay) {
@@ -2417,6 +2537,13 @@
     if (!run) return;
     var remain;
 
+    /* ▶ 시작 전 대기: 반응속도·타임어택·이어발차기도 진입한 것만으로는 시작하지 않습니다 */
+    if (run.phase === C.PHASE.IDLE && !run.setup && run.mode !== 'speed') {
+      renderIdleArena(run);
+      renderSensors();
+      return;
+    }
+
     if (run.mode === 'speed') {
       if (run.phase === C.PHASE.IDLE) {
         if (run.paused) {
@@ -2463,7 +2590,18 @@
     } else if (run.mode === 'reaction') {
       if (run.phase === C.PHASE.WAITING) {
         var before = run.signalAt - t;
-        if (before > 0) {
+        if (run.startAt && t < run.startAt) {
+          /* 3·2·1 카운트다운 (폰도 같은 startAt으로 같이 셉니다) */
+          var cr = Math.ceil((run.startAt - t) / 1000);
+          setText($('#cMain'), Math.max(0, cr));
+          setText($('#cUnit'), '초 뒤 시작');
+          setText($('#cStatus'), '⚡ 반응속도 대결 · 곧 신호가 켜집니다');
+          if (cr > 0 && cr <= 3 && !run.flags['beep' + cr]) {
+            Sfx.countdown(cr);
+            Sfx.speak(String(cr), { interrupt: true, rate: 1.15 });
+            run.flags['beep' + cr] = 1;
+          }
+        } else if (before > 0) {
           setText($('#cMain'), '준비…');
           setText($('#cUnit'), '신호를 기다리세요');
           setText($('#cStatus'), '아직! 신호가 켜지면 그때 차세요');
@@ -3040,7 +3178,7 @@
     var target = App.settings.targetTime || 5;
     Sfx.tiebreakStart();
     Sfx.speak('타이브레이커! 목표 ' + C.fixed2(target) + '초. 가장 가깝게 때리세요!', { rate: 1.02 });
-    startGame('target', { targetTime: target, blind: true, tiebreaker: true });
+    startGame('target', { targetTime: target, blind: true, tiebreaker: true, immediate: true });
   }
 
   /* ---------------- 리셋/정지 ---------------- */
@@ -3085,6 +3223,7 @@
     App.local.hits = { red: {}, blue: {} };
     App.local.reaction = { red: null, blue: null };
     App.local.target = { red: null, blue: null };
+    var wasIdle = !!(App.run && App.run.phase === C.PHASE.IDLE);
     if (App.db && App.roomRef) {
       try {
         App.roomRef.update({
@@ -3100,6 +3239,23 @@
       App.run.flags = {};
       App.run.lastRedHits = 0;
       App.run.lastBlueHits = 0;
+      if (wasIdle) {
+        /* 아직 ▶ 시작 전이면 리셋해도 대기 상태 그대로 */
+        App.run.paused = false;
+        App.run.startAt = 0;
+        App.run.endsAt = 0;
+        App.run.signalAt = 0;
+        App.run.phase = C.PHASE.IDLE;
+        if (App.run.relay) {
+          App.run.relay = {
+            red: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits),
+            blue: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits)
+          };
+        }
+        pushState();
+        renderIdleArena(App.run);
+        toast('리셋 완료 · ▶ 시작을 누르면 시작합니다');
+      } else {
       if (App.run.mode === 'speed') { App.run.startAt = now(); App.run.endsAt = now() + App.run.duration * 1000; }
       else if (App.run.mode === 'target') { App.run.startAt = now(); App.run.endsAt = now() + (App.run.targetTime + 3) * 1000; }
       else if (App.run.mode === 'relay') {
@@ -3115,7 +3271,8 @@
       }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
-      pushState();
+        pushState();
+      }
     }
     $('#resultBar').classList.remove('show');
     setText($('#scoreRed'), 0);
@@ -3408,24 +3565,32 @@
     $('#btnStart').addEventListener('click', function () {
       var run = App.run;
       if (run && run.setup) { beginRun(); return; }
-      if (run && run.mode === 'speed' && run.phase === C.PHASE.IDLE) {
-        var t = now();
-        if (run.paused) {
-          var rem = Math.max(200, run.pauseRemainMs || (run.duration * 1000));
-          run.paused = false;
-          run.endsAt = t + rem;
-          run.phase = C.PHASE.RUNNING;
-          pushState();
-          Sfx.go();
-          Sfx.speak('이어서 시작!', { interrupt: true, rate: 1.1 });
-        } else {
-          run.startAt = t + 3000;
-          run.endsAt = run.startAt + run.duration * 1000;
-          run.phase = C.PHASE.COUNTDOWN;
-          pushState();
-          Sfx.whistleStart();
-          Sfx.speak('준비!', { rate: 1.05 });
+      if (run && run.phase === C.PHASE.IDLE) {
+        /* 일시정지했던 스피드는 남은 시간부터 이어서 */
+        if (run.mode === 'speed' && run.paused && run.pauseRemainMs) {
+          ensureClock(function () {
+            if (App.run !== run) return;
+            var rem = Math.max(200, run.pauseRemainMs || (run.duration * 1000));
+            run.paused = false;
+            run.endsAt = now() + rem;
+            run.phase = C.PHASE.RUNNING;
+            pushState();
+            Sfx.go();
+            Sfx.speak('이어서 시작!', { interrupt: true, rate: 1.1 });
+          });
+          return;
         }
+        /* 반응속도·타임어택·이어발차기는 ▶ 시작을 누를 때 처음부터 시작합니다 */
+        if (run.mode !== 'speed') {
+          startGame(run.mode, { immediate: true, targetTime: run.targetTime, blind: run.blind, tiebreaker: run.tiebreaker });
+          return;
+        }
+        ensureClock(function () {
+          if (App.run !== run) return;
+          armCountdown(run);
+          pushState();
+          announceStart(run);
+        });
         return;
       }
       var mode = run ? run.mode : (App.selectedMode || 'speed');
@@ -3439,7 +3604,7 @@
     $('#btnHitBlue').addEventListener('click', function () { testHit('blue'); });
     $('#rbAgain').addEventListener('click', function () {
       var mode = App.run ? App.run.mode : 'speed';
-      startGame(mode, { targetTime: App.run && App.run.targetTime });
+      startGame(mode, { targetTime: App.run && App.run.targetTime, immediate: true });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
     $('#rbRankSave').addEventListener('click', function () { openRankNameModal(App.run); });
@@ -3500,7 +3665,16 @@
     });
     $('#rsStart').addEventListener('click', beginRun);
     $('#rsHome').addEventListener('click', stopGame);
-    /* 끝나고 바로 보는 3줄 스포트라이트 결과 */
+    /* 끝나고 바로 보는 10단위 묶음 결과 */
+    $('#rbdPlayers').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rbdtab]');
+      if (!b) return;
+      App.instant = App.instant || {};
+      App.instant.tab = App.instant.tab || {};
+      App.instant.tab[b.dataset.rbdid] = b.dataset.rbdtab === 'grade' ? 'grade' : 'all';
+      renderInstantBoard();
+      Sfx.softHit();
+    });
     $('#rbdClose').addEventListener('click', function () { closeModals(); });
     $('#rbdViewBoard').addEventListener('click', function () {
       var run = App.run;

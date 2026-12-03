@@ -428,6 +428,48 @@
   eq('스포트라이트: 인덱스', C.getRankSpotlight(spotBoard, spotBoard[3].id).index, 3);
   eq('스포트라이트: 빈 목록', C.getRankSpotlight(null, 'x').above, null);
 
+  /* 결과창 10단위 묶음: 내가 속한 구간을 처음부터 끝까지 */
+  var bandSeed = {};
+  for (var bi = 0; bi < 25; bi++) {
+    bandSeed['p' + bi] = { name: 'P' + bi, grade: '1학년', hits: 100 - bi, at: bi + 1 };
+  }
+  var bandRows = C.computeLeaderboard(bandSeed).rows;
+  var band3 = C.rankBand(bandRows, bandRows[2].id, 10);
+  eq('묶음: 3등은 1~10등 구간', band3.band, 0);
+  eq('묶음: 1~10등 줄 수', band3.rows.length, 10);
+  eq('묶음: 첫 줄이 1등', band3.rows[0].rank, 1);
+  eq('묶음: 마지막 줄이 10등', band3.rows[9].rank, 10);
+  eq('묶음: 구간 표기', band3.label, '1~10등');
+  eq('묶음: 내 줄', band3.current.name, 'P2');
+  eq('묶음: 내 위치', band3.index, 2);
+  var band8 = C.rankBand(bandRows, bandRows[7].id, 10);
+  eq('묶음: 8등도 1~10등 구간', band8.rows[0].rank, 1);
+  eq('묶음: 8등이 구간 안에 있음', band8.rows[7].name, 'P7');
+  var band15 = C.rankBand(bandRows, bandRows[14].id, 10);
+  eq('묶음: 15등은 11~20등 구간', band15.band, 1);
+  eq('묶음: 11~20등 첫 줄', band15.rows[0].rank, 11);
+  eq('묶음: 11~20등 줄 수', band15.rows.length, 10);
+  eq('묶음: 구간 표기(11~20)', band15.label, '11~20등');
+  var bandLast = C.rankBand(bandRows, bandRows[24].id, 10);
+  eq('묶음: 마지막 구간은 남은 만큼', bandLast.rows.length, 5);
+  eq('묶음: 마지막 구간 표기', bandLast.label, '21~25등');
+  eq('묶음: 없는 id는 빈 목록', C.rankBand(bandRows, 'zzz', 10).rows.length, 0);
+  eq('묶음: 없는 id 표기 없음', C.rankBand(bandRows, 'zzz', 10).label, '');
+  eq('묶음: 빈 순위표', C.rankBand(null, 'x', 10).band, -1);
+  (function () {
+    /* 공동 순위가 있어도 내 줄은 반드시 묶음 안에 들어와야 합니다 */
+    var tieSeed = {};
+    for (var ti = 0; ti < 20; ti++) tieSeed['t' + ti] = { name: 'T' + ti, grade: '1학년', hits: 50 - Math.floor(ti / 2), at: ti + 1 };
+    var tieRows = C.computeLeaderboard(tieSeed).rows;
+    var okAll = true;
+    for (var k = 0; k < tieRows.length; k++) {
+      var b = C.rankBand(tieRows, tieRows[k].id, 10);
+      var inside = b.rows.some(function (r) { return r.id === tieRows[k].id; });
+      if (!inside || b.rows.length > 10) okAll = false;
+    }
+    ok('묶음: 공동 순위여도 내 줄 포함 · 최대 10줄', okAll);
+  })();
+
   var badge1 = C.rankBadge(C.projectRank(rankEntries, 43));
   eq('순위 배지: 1등 문구', badge1.text, '🥇 현재 1등!');
   eq('순위 배지: 1등 사수', badge1.hint, '1등 사수!');

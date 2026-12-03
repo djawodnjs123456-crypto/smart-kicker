@@ -557,6 +557,29 @@
       below: i < list.length - 1 ? list[i + 1] : null
     };
   }
+  /* 결과창 10단위 묶음: 내가 속한 10줄 구간(1~10등, 11~20등 …)을 통째로 돌려줍니다. */
+  function rankBand(rows, targetId, size) {
+    var list = Array.isArray(rows) ? rows : [];
+    var n = Math.max(1, Math.floor(num(size, 10)));
+    var id = String(targetId === undefined || targetId === null ? '' : targetId);
+    var i = -1;
+    for (var k = 0; k < list.length; k++) {
+      if (String(list[k] && list[k].id) === id) { i = k; break; }
+    }
+    if (i < 0) return { index: -1, band: -1, from: 0, to: 0, current: null, rows: [], label: '', size: n };
+    var band = Math.floor(i / n);
+    var from = band * n;
+    var to = Math.min(list.length, from + n);
+    var page = list.slice(from, to);
+    var first = page[0], last = page[page.length - 1];
+    var label = '';
+    if (first && last) {
+      label = (first.rank === last.rank)
+        ? rankLabel(first.rank, first.shared)
+        : ((first.rank === 1 ? '1' : String(first.rank)) + '~' + last.rank + '등');
+    }
+    return { index: i, band: band, from: from, to: to, current: list[i], rows: page, label: label, size: n };
+  }
   /* 아직 한 번도 안 찼을 때: 지금 1등 기록까지 몇 개 필요한지 */
   function rankGoal(entries, durationSec) {
     var board = computeLeaderboard(entries);
@@ -695,7 +718,7 @@
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,
     medalForRank: medalForRank, rankLabel: rankLabel, computeLeaderboard: computeLeaderboard,
     projectRank: projectRank, rankBadge: rankBadge, rankGoal: rankGoal,
-    pageForRank: pageForRank, rankPageWindow: rankPageWindow, getRankSpotlight: getRankSpotlight,
+    pageForRank: pageForRank, rankPageWindow: rankPageWindow, getRankSpotlight: getRankSpotlight, rankBand: rankBand,
     pruneLeaderboard: pruneLeaderboard,
     neededWins: neededWins, matchWinner: matchWinner,
     sanitizeMode: sanitizeMode, sanitizePhase: sanitizePhase,

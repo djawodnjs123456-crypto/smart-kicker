@@ -238,9 +238,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=22"></script>
-<script src="js/sensor-core.js?v=22"></script>
-<script src="js/sfx.js?v=22"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/sensor-core.js?v=23"></script>
+<script src="js/sfx.js?v=23"></script>
 <script>
 (function () {
   'use strict';
@@ -254,7 +254,7 @@
     threshold: S.PRESETS.elem.threshold,
     preset: 'elem',
     started: false,
-    db: null, roomRef: null, online: false, offset: 0,
+    db: null, roomRef: null, online: false, offset: 0, clockSynced: false,
     state: {}, result: {},
     detector: null,
     hits: 0,
@@ -330,7 +330,7 @@
     try {
       var app = firebase.initializeApp({ databaseURL: DB_URL, projectId: 'chaoreum' }, 'sk_sensor');
       App.db = app.database();
-      App.db.ref('.info/serverTimeOffset').on('value', function (s) { App.offset = num(s.val(), 0); });
+      App.db.ref('.info/serverTimeOffset').on('value', function (s) { App.offset = num(s.val(), 0); App.clockSynced = true; });
       App.db.ref('.info/connected').on('value', function (s) {
         App.online = !!s.val();
         setConn(App.online, App.online ? '연결됨' : '재연결 중');
@@ -524,6 +524,12 @@
   function onStateChange() {
     var st = App.state || {};
     var startAt = num(st.startAt, 0);
+    /* 서버 시계를 아직 못 받았을 때만, 전광판이 보낸 서버 시각(sentAt)으로 한 번 맞춥니다.
+       (오프셋이 이미 있으면 건드리지 않습니다 — 전광판과 폰이 같은 startAt을 그대로 봅니다) */
+    if (st.sentAt && !App.clockSynced) {
+      var est = num(st.sentAt, 0) - Date.now();
+      if (isFinite(est) && Math.abs(est) < 30000) App.offset = est;
+    }
     if (startAt && startAt !== App.lastStartAt) {
       App.lastStartAt = startAt;
       App.hits = 0;
