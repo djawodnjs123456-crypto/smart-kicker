@@ -12,6 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
+  /* 둥근 한글 웹폰트 (나눔스퀘어라운드) — 저장소에 함께 두어 인터넷이 느려도/없어도 동작합니다 */
+  @font-face{font-family:'NanumSquareRound';src:url('vendor/fonts/NanumSquareRoundR.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:'NanumSquareRound';src:url('vendor/fonts/NanumSquareRoundR.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+  @font-face{font-family:'NanumSquareRound';src:url('vendor/fonts/NanumSquareRoundB.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:'NanumSquareRound';src:url('vendor/fonts/NanumSquareRoundEB.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+  @font-face{font-family:'NanumSquareRound';src:url('vendor/fonts/NanumSquareRoundEB.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
   :root{
     --bg:#05070f;
     --panel:rgba(14,20,40,.72);
@@ -28,7 +34,7 @@
   html,body{height:100%}
   body{
     margin:0; background:var(--bg); color:var(--txt);
-    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    font-family:'NanumSquareRound','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
     overflow:hidden; user-select:none;
     display:flex; flex-direction:column;
     background-image:
@@ -43,7 +49,8 @@
     background-size:64px 64px;
     mask-image:radial-gradient(circle at 50% 40%, #000 30%, transparent 78%);
   }
-  button{font-family:inherit; color:inherit; cursor:pointer; border:0; background:none}
+  button, input, select, textarea{font-family:inherit}
+  button{color:inherit; cursor:pointer; border:0; background:none}
   canvas#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60}
 
   /* ---------- 상단 바 ---------- */
@@ -326,25 +333,26 @@
   .rk-c-hits em{font-style:normal; font-size:.5em; color:var(--dim); font-weight:800; margin-left:2px}
   .rk-c-names{display:flex; flex-direction:column; gap:1px; min-width:0}
   .rk-c-names b{font-size:clamp(17px,2.9vh,34px); font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em}
-  /* 1등은 어두운 배경 위에서도 '번쩍이는 금색'으로 보이게 (구리·갈색 톤 금지) */
+  /* 1등 카드는 금색 테두리만 또렷하게, 배경은 어둡게 눌러 흰 이름이 빛에 묻히지 않게 합니다 */
   .rk-card.gold{
     position:relative; overflow:hidden;
     background:
-      radial-gradient(120% 130% at 18% 0%, rgba(255,246,170,.52), rgba(255,214,10,.20) 44%, rgba(255,190,0,.04) 74%),
-      linear-gradient(155deg, #3b2c00, #120e03 72%);
+      radial-gradient(120% 130% at 18% 0%, rgba(255,236,150,.16), rgba(255,206,20,.06) 44%, rgba(255,190,0,.015) 74%),
+      linear-gradient(155deg, #2a2004, #0b0902 74%);
     border:2px solid #ffd700;
-    box-shadow:0 0 0 1px rgba(255,247,190,.55) inset, 0 0 34px rgba(255,204,0,.55), 0 12px 40px rgba(255,170,0,.28);
+    box-shadow:0 0 0 1px rgba(255,247,190,.40) inset, 0 0 26px rgba(255,204,0,.28), 0 12px 40px rgba(255,170,0,.16);
   }
+  .rk-card.gold > *{position:relative; z-index:1}
   .rk-card.gold::after{
-    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    background:linear-gradient(112deg, transparent 38%, rgba(255,255,255,.30) 50%, transparent 62%);
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0;
+    background:linear-gradient(112deg, transparent 42%, rgba(255,255,255,.13) 50%, transparent 58%);
     background-size:320% 100%; animation:goldSweep 3.4s linear infinite;
   }
   @keyframes goldSweep{0%{background-position:170% 0}100%{background-position:-70% 0}}
   .rk-card.gold .rk-c-rank{color:#ffe873}
-  .rk-card.gold .rk-c-names b{color:#fffbe0; text-shadow:0 0 20px rgba(255,214,0,.9), 0 0 4px rgba(255,235,140,.9)}
-  .rk-card.gold .rk-c-hits{color:#ffe14d; text-shadow:0 0 16px rgba(255,200,0,.6)}
-  .rk-card.gold .rk-c-medal{filter:drop-shadow(0 0 18px rgba(255,214,0,.95))}
+  .rk-card.gold .rk-c-names b{color:#fffdf2; text-shadow:0 2px 4px rgba(0,0,0,.75), 0 0 12px rgba(255,214,0,.20)}
+  .rk-card.gold .rk-c-hits{color:#ffe14d; text-shadow:0 2px 4px rgba(0,0,0,.6)}
+  .rk-card.gold .rk-c-medal{filter:drop-shadow(0 0 14px rgba(255,214,0,.55))}
   .rk-card.silver{background:linear-gradient(160deg, rgba(214,228,245,.30), rgba(214,228,245,.05)); border-color:rgba(214,228,245,.72); box-shadow:0 0 26px rgba(200,220,255,.22)}
   .rk-card.silver .rk-c-rank{color:#e6eeff}
   .rk-card.silver .rk-c-names b{color:#f2f7ff}
@@ -505,19 +513,19 @@
   }
   .rbd-brow.me{
     border:2px solid #ffe066;
-    background:linear-gradient(100deg, rgba(255,224,102,.42), rgba(255,216,61,.16) 55%, rgba(255,255,255,.06));
-    box-shadow:0 0 26px rgba(255,216,61,.45), 0 0 0 1px rgba(255,247,190,.5) inset;
+    background:linear-gradient(100deg, rgba(255,222,96,.24), rgba(255,216,61,.09) 55%, rgba(255,255,255,.04));
+    box-shadow:0 0 24px rgba(255,216,61,.25), 0 0 0 1px rgba(255,247,190,.32) inset;
     transform:scale(1.015); position:relative; z-index:2;
   }
   .rbd-brow.me .rbd-bme{display:inline-block}
   .rbd-brow.me .rbd-brank{color:#ffe066}
-  .rbd-brow.gold{border-color:rgba(255,215,0,.95); background:linear-gradient(100deg, rgba(255,226,90,.30), rgba(255,196,0,.10)); box-shadow:0 0 22px rgba(255,200,0,.35)}
+  .rbd-brow.gold{border-color:rgba(255,215,0,.95); background:linear-gradient(100deg, rgba(255,226,90,.18), rgba(255,196,0,.06)); box-shadow:0 0 20px rgba(255,200,0,.22)}
   .rbd-brow.gold .rbd-brank{color:#ffe066}
   .rbd-brow.silver{border-color:rgba(214,228,245,.8); background:linear-gradient(100deg, rgba(214,228,245,.22), rgba(255,255,255,.04))}
   .rbd-brow.silver .rbd-brank{color:#e8f1ff}
   .rbd-brow.bronze{border-color:rgba(255,150,80,.85); background:linear-gradient(100deg, rgba(255,150,80,.22), rgba(255,255,255,.04))}
   .rbd-brow.bronze .rbd-brank{color:#ffc79b}
-  .rbd-brow.me.gold{border-color:#fff1a8; box-shadow:0 0 34px rgba(255,205,0,.6), 0 0 0 1px rgba(255,247,190,.6) inset}
+  .rbd-brow.me.gold{border-color:#fff1a8; box-shadow:0 0 28px rgba(255,205,0,.34), 0 0 0 1px rgba(255,247,190,.4) inset}
   .rbd-empty{list-style:none; padding:clamp(6px,1.2vh,14px); border-radius:12px; border:1px dashed rgba(255,255,255,.18); color:var(--dim); font-weight:900; font-size:clamp(11px,1.4vh,15px); text-align:center}
   .rbd-actions{flex:0 0 auto; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:2px}
   .rbd-actions .btn{font-size:clamp(12px,1.7vh,18px); padding:clamp(8px,1.2vh,13px) clamp(12px,1.2vw,20px)}
@@ -1258,8 +1266,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=23"></script>
-<script src="js/sfx.js?v=23"></script>
+<script src="js/core.js?v=24"></script>
+<script src="js/sfx.js?v=24"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
