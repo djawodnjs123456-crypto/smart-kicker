@@ -1199,12 +1199,13 @@
 
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
-    <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면 <span style="opacity:.65; margin-left:8px; font-weight:700; font-size:11px; border:1px solid rgba(255,255,255,.16); padding:1px 6px; border-radius:999px">v28</span></span>
+    <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면 <span style="opacity:.65; margin-left:8px; font-weight:700; font-size:11px; border:1px solid rgba(255,255,255,.16); padding:1px 6px; border-radius:999px">v29</span></span>
   </div>
 </main>
 
 <!-- ================= 경기장 ================= -->
 <main id="arena">
+  <canvas class="rbd-confetti" id="arenaConfetti" aria-hidden="true" style="z-index:60"></canvas>
   <div class="score-row">
     <section class="side red" id="sideRed">
       <span class="tag">RED CORNER</span>
@@ -1448,8 +1449,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=28"></script>
-<script src="js/sfx.js?v=28"></script>
+<script src="js/core.js?v=29"></script>
+<script src="js/sfx.js?v=29"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2409,12 +2410,19 @@
   function rbdConfettiStop() {
     var st = rbdConfetti;
     rbdConfetti = null;
-    var cv = st ? st.canvas : $('#rbdConfetti');
     if (st && st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) {} }
-    if (cv) {
-      try { var g = cv.getContext('2d'); if (g) g.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
-      cv.classList.remove('on');
-    }
+    ['#rbdConfetti', '#arenaConfetti'].forEach(function (sel) {
+      var cv = $(sel);
+      if (cv) {
+        try { var g = cv.getContext('2d'); if (g) g.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
+        cv.classList.remove('on');
+      }
+    });
+  }
+
+  function arenaConfettiBurst(side) {
+    if (side !== 'red' && side !== 'blue') return;
+    confettiBurstOn($('#arenaConfetti'), side);
   }
 
   function rbdConfettiBurst() {
@@ -2427,6 +2435,10 @@
       cv.setAttribute('aria-hidden', 'true');
       modal.insertBefore(cv, modal.firstChild);
     }
+    confettiBurstOn(cv, null);
+  }
+
+  function confettiBurstOn(cv, side) {
     rbdConfettiStop();
     if (!cv || !cv.getContext) return;
     var reduced = false;
@@ -2444,7 +2456,11 @@
     try { g.setTransform(dpr, 0, 0, dpr, 0, 0); } catch (e) {}
     cv.classList.add('on');
 
-    var COLORS = ['#ffd700', '#ffb300', '#ffe873', '#ff3b5c', '#41d1ff', '#4dff9e', '#c86bff', '#ffffff'];
+    var COLORS = side === 'red'
+      ? ['#ff3b5c', '#ff7a8f', '#ffd700', '#ffe873', '#ffffff']
+      : side === 'blue'
+        ? ['#2f8bff', '#62b5ff', '#ffd700', '#ffe873', '#ffffff']
+        : ['#ffd700', '#ffb300', '#ffe873', '#ff3b5c', '#41d1ff', '#4dff9e', '#c86bff', '#ffffff'];
     var parts = [];
     var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     var add = function (x, y, vx, vy) {
@@ -2455,22 +2471,44 @@
         c: pick(COLORS), shape: Math.random() < 0.24 ? 'spark' : 'rect'
       });
     };
-    /* 좌·우 폭죽 포대: 아래에서 위로 사선 발사 */
     var n = Math.min(240, Math.max(110, Math.round(W / 6)));
     var per = Math.round(n / 2);
-    for (var i = 0; i < per; i++) {
-      var sp = 900 + Math.random() * 900;
-      add(2, H + 6, sp * (0.62 + Math.random() * 0.5), -(sp * (0.82 + Math.random() * 0.55)));
-    }
-    for (var j = 0; j < per; j++) {
-      var sp2 = 900 + Math.random() * 900;
-      add(W - 2, H + 6, -sp2 * (0.62 + Math.random() * 0.5), -(sp2 * (0.82 + Math.random() * 0.55)));
-    }
-    /* 위쪽 가운데 한 방 */
-    var top = Math.round(n * 0.35);
-    for (var k = 0; k < top; k++) {
-      var ang = Math.random() * Math.PI * 2, spd = 260 + Math.random() * 620;
-      add(W * (0.35 + Math.random() * 0.3), H * (0.16 + Math.random() * 0.12), Math.cos(ang) * spd, Math.sin(ang) * spd);
+    if (side === 'red') {
+      /* 홍코너(왼쪽)만 빵빠레 */
+      for (var r1 = 0; r1 < per; r1++) {
+        var spr = 850 + Math.random() * 850;
+        add(2, H + 6, spr * (0.28 + Math.random() * 0.45), -(spr * (0.85 + Math.random() * 0.55)));
+      }
+      for (var r2 = 0; r2 < Math.round(n * 0.35); r2++) {
+        var angR = Math.random() * Math.PI * 2, spdR = 240 + Math.random() * 560;
+        add(W * (0.14 + Math.random() * 0.18), H * (0.18 + Math.random() * 0.14), Math.cos(angR) * spdR, Math.sin(angR) * spdR);
+      }
+    } else if (side === 'blue') {
+      /* 청코너(오른쪽)만 빵빠레 */
+      for (var b1 = 0; b1 < per; b1++) {
+        var spb = 850 + Math.random() * 850;
+        add(W - 2, H + 6, -spb * (0.28 + Math.random() * 0.45), -(spb * (0.85 + Math.random() * 0.55)));
+      }
+      for (var b2 = 0; b2 < Math.round(n * 0.35); b2++) {
+        var angB = Math.random() * Math.PI * 2, spdB = 240 + Math.random() * 560;
+        add(W * (0.68 + Math.random() * 0.18), H * (0.18 + Math.random() * 0.14), Math.cos(angB) * spdB, Math.sin(angB) * spdB);
+      }
+    } else {
+      /* 좌·우 폭죽 포대: 아래에서 위로 사선 발사 */
+      for (var i = 0; i < per; i++) {
+        var sp = 900 + Math.random() * 900;
+        add(2, H + 6, sp * (0.62 + Math.random() * 0.5), -(sp * (0.82 + Math.random() * 0.55)));
+      }
+      for (var j = 0; j < per; j++) {
+        var sp2 = 900 + Math.random() * 900;
+        add(W - 2, H + 6, -sp2 * (0.62 + Math.random() * 0.5), -(sp2 * (0.82 + Math.random() * 0.55)));
+      }
+      /* 위쪽 가운데 한 방 */
+      var top = Math.round(n * 0.35);
+      for (var k = 0; k < top; k++) {
+        var ang = Math.random() * Math.PI * 2, spd = 260 + Math.random() * 620;
+        add(W * (0.35 + Math.random() * 0.3), H * (0.16 + Math.random() * 0.12), Math.cos(ang) * spd, Math.sin(ang) * spd);
+      }
     }
 
     var st = { canvas: cv, ctx: g, raf: 0, w: W, h: H, parts: parts };
@@ -3554,9 +3592,7 @@
     setText($('#cMain'), res.winner === 'none' ? '—' : C.fixed2(res.winner === 'red' ? res.redTime : res.blueTime));
     setText($('#cUnit'), res.reason === 'faster' ? '초' : '');
     setText($('#cStatus'), C.describeReaction(res));
-    if (res.reason === 'faster') Sfx.fanfare(res.winner);
-    else Sfx.miss();
-    Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), { rate: 1.05 });
+    if (res.reason !== 'faster') Sfx.miss();
 
     var mw = C.matchWinner(run.seriesRed, run.seriesBlue, run.bestOf);
     var result = {
@@ -3571,16 +3607,45 @@
     writeResult(result);
 
     if (mw.done || run.bestOf === 1) {
+      Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), { rate: 1.05 });
       var final = result;
       if (run.bestOf === 1) { final.winner = res.winner === 'none' ? 'tie' : res.winner; final.tie = res.winner === 'tie' || res.winner === 'none'; }
       showResult(final);
       pushState();
     } else if (res.winner === 'none') {
-      // 다시
-      setTimeout(function () { nextRound(); }, 1600);
+      Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), { rate: 1.05 });
+      clearTimeout(App._roundTimer);
+      App._roundTimer = setTimeout(function () { nextRound(); }, 1800);
     } else {
       showRoundBanner(res, mw);
-      setTimeout(function () { nextRound(); }, 3200);
+      clearTimeout(App._roundTimer);
+      var rMatchId = run.matchId;
+      var rRound = run.round;
+      var goNextPrep = function () {
+        if (!App.run || App.run.matchId !== rMatchId || App.run.round !== rRound) return;
+        var prepStarted = false;
+        var launchNext = function () {
+          if (prepStarted) return;
+          prepStarted = true;
+          clearTimeout(App._roundTimer);
+          if (!App.run || App.run.matchId !== rMatchId || App.run.round !== rRound) return;
+          nextRound();
+        };
+        var spokePrep = Sfx.speak('다음 라운드 준비!', {
+          rate: 1.02,
+          onEnd: function () { App._roundTimer = setTimeout(launchNext, 250); }
+        });
+        App._roundTimer = setTimeout(launchNext, spokePrep ? 2200 : 1200);
+      };
+      var spokeRes = Sfx.speak(C.describeReaction(res).replace(/[🔴🔵⚡]/g, ''), {
+        rate: 1.05,
+        onEnd: function () { App._roundTimer = setTimeout(goNextPrep, 450); }
+      });
+      if (!spokeRes) {
+        App._roundTimer = setTimeout(goNextPrep, 1500);
+      } else {
+        App._roundTimer = setTimeout(goNextPrep, 3200);
+      }
     }
   }
 
@@ -3600,7 +3665,7 @@
     if (!run) return;
     run.round += 1;
     run.flags = { lastRedHits: 0, lastBlueHits: 0 };
-    run.startAt = now() + 1500;
+    run.startAt = now() + 3200;
     run.signalAt = run.startAt + C.pickSignalDelay();
     run.phase = C.PHASE.WAITING;
     run.flags.roundDone = false;
@@ -3713,8 +3778,10 @@
       btnTB.classList.add('hidden');
     } else {
       btnTB.classList.add('hidden');
-      /* 랭킹 결과창(룰렛)이 이어서 열리면 팡파르는 1등 릴이 '딱' 멈추는 순간 한 번만 냅니다 */
-      if (!(result.rankOn && result.mode === 'speed')) Sfx.fanfare(result.winner);
+      /* 스피드 대결~팀 이어발차기 일반 승부는 팡파르 음 없이 승리한 코너 쪽에만 폭죽 + 승리 멘트 */
+      if (!(result.rankOn && result.mode === 'speed')) {
+        try { arenaConfettiBurst(result.winner); } catch (e) {}
+      }
       Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
     }
     renderQuickSet();
