@@ -456,9 +456,10 @@
     box-shadow:0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,216,61,.12) inset;
     overflow:hidden;
   }
-  .rbd-head{flex:0 0 auto; text-align:center}
-  .rbd-head h3{margin:0; font-size:clamp(21px,3.2vh,34px); font-weight:900; letter-spacing:-.01em; color:#ffe67a; text-shadow:0 2px 14px rgba(255,215,0,.28)}
-  .rbd-head p{margin:4px 0 0; color:#c8d2ef; font-weight:800; font-size:clamp(11px,1.5vh,16px); line-height:1.45}
+  .rbd-head{flex:0 0 auto; position:relative; display:flex; align-items:center; justify-content:center; min-height:clamp(34px,4.8vh,52px); padding:0 clamp(40px,4vw,64px)}
+  .rbd-head h3{margin:0; font-size:clamp(26px,4.3vh,46px); font-weight:900; letter-spacing:-.015em; color:#ffe67a; text-shadow:0 3px 18px rgba(255,215,0,.32); line-height:1.1}
+  .rbd-dur-pill{position:absolute; right:clamp(34px,3.4vw,52px); top:50%; transform:translateY(-50%); padding:4px 12px; border-radius:999px; background:rgba(255,216,61,.14); border:1px solid rgba(255,216,61,.42); color:#ffe67a; font-size:clamp(13px,2vh,20px); font-weight:900; white-space:nowrap}
+  .rbd-head p{display:none}
   .rbd-players{
     display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.4vw,20px);
     align-items:start; min-height:0; flex:1 1 auto; overflow:auto; padding-right:2px;
@@ -1207,7 +1208,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.33 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.34 🔄</span>
   </div>
 </main>
 
@@ -1411,8 +1412,8 @@
   <div class="modal-card rank-board-card">
     <button class="close-x" data-close>✕</button>
     <div class="rbd-head">
-      <h3>🏆 결과 발표! · <span id="rbdDur">10초</span></h3>
-      <p id="rbdSummary"></p>
+      <h3>🏆 결과 발표!</h3>
+      <span class="rbd-dur-pill" id="rbdDur">10초</span>
     </div>
     <div class="rbd-players" id="rbdPlayers"></div>
     <div class="rbd-actions">
@@ -1457,8 +1458,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=33"></script>
-<script src="js/sfx.js?v=33"></script>
+<script src="js/core.js?v=34"></script>
+<script src="js/sfx.js?v=34"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
