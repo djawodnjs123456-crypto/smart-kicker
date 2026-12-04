@@ -137,6 +137,7 @@
   .mode-card.reaction{--tint:rgba(47,139,255,.20); --accent:var(--blue-2)}
   .mode-card.target{--tint:rgba(255,46,85,.20); --accent:var(--red-2)}
   .mode-card.relay{--tint:rgba(53,224,138,.22); --accent:#5ef2a8}
+  .mode-card.run{--tint:rgba(120,200,255,.26); --accent:#8fd8ff}
   .mode-card.ranking{--tint:rgba(168,120,255,.26); --accent:#cbaaff}
   .mode-card:hover{transform:translateY(-3px); border-color:rgba(255,255,255,.3); box-shadow:0 18px 50px rgba(0,0,0,.45)}
   .mc-head{display:flex; align-items:center; gap:12px; position:relative}
@@ -519,6 +520,132 @@
     .solo-clock b{font-size:clamp(28px,min(9vh,9vw),80px)}
     .solo-sub{font-size:clamp(11px,1.6vh,16px)}
     .solo-panel{gap:clamp(4px,.9vh,10px); padding:0 2px}
+  }
+
+  /* ---------- 🏃 발차기 러닝 (러닝 레이스) ----------
+   * 발차기 1번 = 캐릭터가 한 걸음. 목표의 80%부터 결승선이 오른쪽 멀리서 나타납니다.
+   * ▸ 1인(센서 1개): 넓은 한 트랙 ▸ 2인(센서 2개): 위(홍)·아래(청) 두 레인 */
+  body.mode-run .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
+  body.mode-run .side{display:none}
+  body.mode-run .center{
+    grid-column:1; grid-row:1;
+    padding:0; border:2px solid rgba(120,200,255,.42); background:#0b1220; overflow:hidden;
+    box-shadow:0 0 60px rgba(47,139,255,.15) inset;
+  }
+  body.mode-run .center > .c-mode,
+  body.mode-run .center > .c-main,
+  body.mode-run .center > .c-unit,
+  body.mode-run .center > .c-status,
+  body.mode-run .center > .c-diff,
+  body.mode-run .center > .c-extra{display:none}
+  body.mode-run #rankLive{display:none}
+  .run-stage{display:none; position:absolute; inset:0; overflow:hidden; border-radius:24px; background:linear-gradient(180deg,#7cc9ff,#c8ecff)}
+  body.mode-run .run-stage{display:block}
+  .run-lanes{position:absolute; inset:0; display:flex; flex-direction:column}
+  .run-lane{position:relative; flex:1 1 0; min-height:0; overflow:hidden}
+  .run-lane + .run-lane{border-top:3px solid rgba(6,10,20,.55)}
+  body.run-solo .run-lane + .run-lane{display:none}
+  /* 배경·트랙 (오른쪽→왼쪽으로 흐르는 스크롤) */
+  .run-sky{position:absolute; left:0; top:0; height:100%; background:url('art/run-bg-wide.jpg') repeat-x 0 100%; background-size:auto 100%; will-change:transform}
+  .run-ground{position:absolute; left:0; bottom:0; height:30%; background:url('art/run-ground-wide.jpg') repeat-x 0 0; background-size:auto 100%; will-change:transform}
+  .run-ground::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,10,20,.28), rgba(6,10,20,0) 40%)}
+  /* 발밑 그림자 */
+  .run-char::after{content:""; position:absolute; left:50%; bottom:-2%; width:78%; height:9%; transform:translateX(-50%);
+    border-radius:50%; background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.45), rgba(0,0,0,0) 72%); z-index:-1}
+  /* 캐릭터 */
+  .run-char{position:absolute; left:23%; bottom:calc(30% - 2px); height:52%; z-index:4; transform-origin:50% 100%}
+  body.run-solo .run-char{left:20%; height:56%}
+  .run-body{position:relative; height:100%; animation:runBob .44s ease-in-out infinite}
+  .run-char img{position:absolute; left:0; bottom:0; height:100%; width:auto; filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+  .run-char .pose-kick{opacity:0}
+  .run-char .pose-run{opacity:1}
+  .run-lane.kick .run-char .pose-kick{opacity:1}
+  .run-lane.kick .run-char .pose-run{opacity:0}
+  .run-lane.kick .run-char{transform:translateX(10px) scale(1.03)}
+  .run-char{transition:transform .12s ease-out}
+  @keyframes runBob{
+    0%{transform:translateY(0) rotate(-2deg)}
+    50%{transform:translateY(-7%) rotate(2deg)}
+    100%{transform:translateY(0) rotate(-2deg)}
+  }
+  .run-lane.speed1 .run-body{animation-duration:.38s}
+  .run-lane.speed2 .run-body{animation-duration:.29s}
+  .run-lane.speed3 .run-body{animation-duration:.21s}
+  .run-lane.rest .run-body{animation-duration:.62s}
+  /* 속도선 */
+  .run-lines{position:absolute; inset:0; z-index:3; opacity:0; transition:opacity .3s}
+  .run-lane.speed2 .run-lines{opacity:.6}
+  .run-lane.speed3 .run-lines{opacity:1}
+  .run-lines i{position:absolute; height:4px; border-radius:4px; background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.92)); animation:runLine .55s linear infinite}
+  @keyframes runLine{0%{transform:translateX(34vw); opacity:0}25%{opacity:1}100%{transform:translateX(-8vw); opacity:0}}
+  /* 먼지 */
+  .run-dust{position:absolute; left:24%; bottom:calc(30% - 6px); width:16px; height:16px; border-radius:50%; z-index:3; pointer-events:none; background:rgba(255,255,255,.92); animation:runDust .62s ease-out forwards}
+  @keyframes runDust{0%{opacity:.95; transform:scale(.35)}100%{opacity:0; transform:scale(2.4) translate(-46px,-30px)}}
+  /* 결승선 */
+  .run-finish{position:absolute; left:0; bottom:calc(30% - 6px); height:68%; z-index:2; opacity:0; transform-origin:50% 100%; pointer-events:none; transition:opacity .3s}
+  .run-finish img{height:100%; width:auto; display:block; filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+  .run-finish.on{opacity:1}
+  .run-finish.pass{animation:runFinishPass .5s ease-out}
+  @keyframes runFinishPass{0%{transform:translateX(var(--fx)) scale(1)}45%{transform:translateX(var(--fx)) scale(1.12)}100%{transform:translateX(var(--fx)) scale(1)}}
+  /* 레인 정보(코너·개수·진행 바) */
+  .run-info{position:absolute; left:clamp(10px,1.2vw,22px); top:clamp(6px,1.1vh,12px); z-index:6; display:flex; flex-direction:column; align-items:flex-start; gap:3px}
+  body.run-solo .run-info{left:50%; transform:translateX(-50%); align-items:center}
+  .ri-top{display:flex; align-items:center; gap:clamp(6px,.8vw,12px)}
+  .ri-bottom{display:flex; align-items:center; gap:clamp(6px,.8vw,10px)}
+  .ri-name{display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px; font-size:clamp(10px,1.6vh,17px); font-weight:900; letter-spacing:.02em; background:rgba(6,10,20,.5); border:1px solid rgba(255,255,255,.25); color:#fff}
+  .run-lane.red .ri-name{border-color:rgba(255,46,85,.75); color:#ffd7de}
+  .run-lane.blue .ri-name{border-color:rgba(47,139,255,.75); color:#d9e9ff}
+  .ri-count{display:flex; align-items:baseline; gap:3px; font-weight:900; line-height:.92; color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 3px 16px rgba(0,0,0,.6)}
+  .ri-count b{font-size:clamp(22px,4.6vh,54px); letter-spacing:-.03em}
+  .ri-count .slash{font-size:clamp(12px,2.3vh,28px); opacity:.72}
+  .ri-count em{font-style:normal; font-size:clamp(14px,2.7vh,32px); color:#ffe789}
+  .ri-count .ri-unit{font-style:normal; font-size:clamp(10px,1.5vh,15px); color:#e7f0ff; opacity:.9; margin-left:1px}
+  body.run-solo .ri-count b{font-size:clamp(26px,5.4vh,68px)}
+  body.run-solo .ri-count em{font-size:clamp(16px,3.2vh,40px)}
+  .ri-count b.pop{animation:pop .18s ease-out}
+  .ri-bar{position:relative; width:clamp(92px,14vw,240px); height:clamp(7px,1.4vh,13px); border-radius:999px; background:rgba(6,10,20,.42); box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); overflow:visible}
+  .ri-bar i{display:block; height:100%; width:0%; border-radius:999px; transition:width .16s ease-out}
+  .run-lane.red .ri-bar i{background:linear-gradient(90deg,#ff7d96,#ff2e55); box-shadow:0 0 12px rgba(255,46,85,.7)}
+  .run-lane.blue .ri-bar i{background:linear-gradient(90deg,#8fd0ff,#2f8bff); box-shadow:0 0 12px rgba(47,139,255,.7)}
+  body.run-solo .ri-bar{width:clamp(170px,30vw,460px)}
+  body.run-solo .run-lane.red .ri-bar i{background:linear-gradient(90deg,#ffd83d,#7dffba); box-shadow:0 0 14px rgba(94,242,168,.75)}
+  .ri-bar .flag{position:absolute; left:80%; top:50%; width:clamp(11px,1.5vh,16px); height:clamp(8px,1.1vh,12px);
+    transform:translate(-50%,-55%); border-radius:2px; opacity:.9;
+    background:repeating-conic-gradient(#fff 0 25%, #101010 0 50%) 0 0/50% 50%;
+    box-shadow:0 0 6px rgba(0,0,0,.45)}
+  .ri-bar .flag::after{content:""; position:absolute; left:-3px; top:-10%; width:2px; height:135%; background:rgba(255,255,255,.9); border-radius:2px}
+  .ri-bar.finish-on .flag{opacity:1; animation:flagBlink .9s ease-in-out infinite}
+  @keyframes flagBlink{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.35)}}
+  .ri-left{font-size:clamp(9px,1.4vh,14px); font-weight:800; color:#eaf4ff; text-shadow:0 2px 10px rgba(0,0,0,.7); white-space:nowrap}
+  .run-lane.done{box-shadow:0 0 0 3px rgba(255,216,61,.55) inset}
+  .run-lane.lost{filter:grayscale(.35) brightness(.72)}
+  .run-lane.crossing .run-char{animation:runCross .7s ease-out .05s forwards}
+  @keyframes runCross{0%{transform:translateX(0) scale(1)}55%{transform:translateX(9%) scale(1.06)}100%{transform:translateX(14%) scale(1)}}
+  .center.run-hit{animation:runHitShake .22s ease-out}
+  @keyframes runHitShake{0%{transform:translate(0,0)}30%{transform:translate(-3px,2px)}60%{transform:translate(2px,-2px)}100%{transform:translate(0,0)}}
+  /* 3·2·1 카운트다운 */
+  .run-count{position:absolute; inset:0; z-index:9; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%, rgba(6,14,24,.35), rgba(4,8,16,.78) 78%)}
+  body.run-counting .run-count{display:flex}
+  .run-count b{font-size:clamp(80px,42vh,340px); font-weight:900; line-height:1; color:#fff; text-shadow:0 0 80px rgba(94,242,168,.75); animation:runCd .92s ease-out}
+  @keyframes runCd{0%{transform:scale(1.5); opacity:.2}30%{transform:scale(.94); opacity:1}50%{transform:scale(1.04)}100%{transform:scale(1); opacity:1}}
+  /* 완주 배너 */
+  .run-banner{position:absolute; left:50%; top:26%; z-index:11; transform:translate(-50%,-50%) rotate(-2deg) scale(.8); opacity:0; pointer-events:none; text-align:center; white-space:nowrap; padding:clamp(4px,.8vh,10px) clamp(14px,2vw,34px); border-radius:18px; background:rgba(6,10,20,.55); box-shadow:0 0 40px rgba(0,0,0,.35)}
+  body.run-done .run-banner{opacity:1; animation:runBannerIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  .run-banner b{display:block; font-size:clamp(26px,6.4vh,84px); font-weight:900; letter-spacing:-.02em; color:#fff; text-shadow:0 0 40px rgba(255,216,61,.9), 0 6px 0 rgba(0,0,0,.28)}
+  .run-banner span{display:block; margin-top:2px; font-size:clamp(12px,2.2vh,26px); font-weight:900; color:#ffe789}
+  @keyframes runBannerIn{0%{opacity:0; transform:translate(-50%,-50%) rotate(-8deg) scale(.55)}70%{opacity:1; transform:translate(-50%,-50%) rotate(1.5deg) scale(1.08)}100%{opacity:1; transform:translate(-50%,-50%) rotate(-1deg) scale(1)}}
+  /* 좁은 모바일에서도 트랙이 넘치지 않게 */
+  @media (max-width:520px){
+    .run-char{left:16%; height:44%}
+    body.run-solo .run-char{left:11%; height:44%}
+    .ri-count b{font-size:clamp(22px,4.6vh,40px)}
+    .ri-name{font-size:10px; padding:1px 8px}
+    .run-lane + .run-lane{border-top-width:2px}
+  }
+  @media (max-height:560px){
+    .run-char{height:70%}
+    .run-info{top:4px}
+    .ri-count b{font-size:clamp(18px,7vh,40px)}
   }
 
   /* ---------- ⚡ 스피드 발차기 승자 강조 ---------- */
@@ -1177,6 +1304,11 @@
   .ctl-group .st-goal{height:26px; min-width:0; padding:0 6px; border-radius:9px; gap:1px; font-size:clamp(10px,1.3vh,13px); color:#fff}
   .ctl-group .st-goal input{width:32px; font-size:inherit; text-align:center}
   .ctl-group .st-goal span{font-size:10px; color:#9dffc9}
+  /* 퀵바의 [ ]분 [ ]초 · [ ]초 직접 입력 (스피드·타임어택) */
+  .st-time .st-box.st-wide input{width:44px; text-align:center}
+  .st-time .st-box.st-dot input{width:52px; text-align:center}
+  .ctl-group .st-time .st-box{color:#fff}
+  .ctl-group .st-time .st-box span{color:var(--dim)}
 
   /* 모달 */
   .modal{
@@ -1232,6 +1364,31 @@
     .mc-head h2{font-size:clamp(15px,2.1vh,22px)}
     .mc-body{font-size:clamp(10px,1.25vh,13px)}
     .mc-body li{margin:2px 0}
+  }
+  /* 1280×720 빔프로젝터: 모드 6개가 한 화면에 (스크롤 없이) 들어가도록 카드를 조입니다 */
+  @media (min-width:1181px) and (max-height:860px){
+    .modes{height:auto; gap:clamp(8px,1vw,14px); margin:clamp(4px,1vh,12px) 0 auto}
+    .mode-card{gap:5px; padding:clamp(9px,1.2vh,14px) clamp(11px,1vw,16px); border-radius:20px}
+    .mode-card .mc-visual{display:none}
+    .mode-card.ranking .mc-visual{display:none}
+    .mc-icon{font-size:clamp(22px,3.2vh,32px)}
+    .mc-head{gap:9px}
+    .mc-head h2{font-size:clamp(14px,1.9vh,18px)}
+    .mc-head p{font-size:clamp(9px,1.1vh,11px)}
+    .mc-body{font-size:clamp(9px,1.15vh,11.5px); line-height:1.42}
+    .mc-body ul{padding-left:13px}
+    .mc-body li{margin:1px 0}
+    .opt{padding:5px 8px; font-size:clamp(9px,1.05vh,11px); border-radius:9px}
+    .mc-go{padding:8px 12px; font-size:clamp(11px,1.5vh,14px); border-radius:12px}
+    .mc-note{font-size:clamp(8px,1vh,10px); line-height:1.35}
+    .stepper-row{gap:6px}
+    .st-btn{width:26px; height:26px; font-size:14px; border-radius:8px}
+    .st-box{height:26px; min-width:52px; padding:0 7px; font-size:clamp(10px,1.2vh,12px); border-radius:9px}
+    .st-label{font-size:clamp(9px,1.1vh,11px)}
+    .relay-steppers{gap:4px}
+    .hero h1{font-size:clamp(19px,2.6vh,30px)}
+    .hero p{font-size:clamp(10px,1.2vh,13px)}
+    .home-foot{padding:7px 12px; font-size:clamp(9px,1.1vh,12px)}
   }
   @media (max-width:1180px){
     .modes{grid-template-columns:repeat(2,1fr); height:auto; gap:clamp(8px,1.2vw,16px)}
@@ -1358,7 +1515,7 @@
   <div class="hero">
     <div>
       <h1>발차기 한 방에 <span>승부가 갈린다</span></h1>
-      <p><b>아래 5개 모드 중 하나를 누르고 ▶ 시작을 누르면 3·2·1 뒤 시작합니다.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
+      <p><b>아래 6개 모드 중 하나를 누르고 ▶ 시작을 누르면 3·2·1 뒤 시작합니다.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
     </div>
     <div class="roundcode">도장 코드 <b id="roomBig">0000</b> <span style="color:var(--dim)">· 미트 폰과 같은 코드</span></div>
   </div>
@@ -1489,6 +1646,45 @@
       <div class="mc-note">인원 1명 = 🤝 1팀 협동 (목표 1~1,000개 · 제한 시간) · 여러 명은 2팀 대결</div>
     </div>
 
+    <div class="mode-card run" data-mode="run">
+      <div class="mc-head">
+        <span class="mc-icon">🏃‍♂️</span>
+        <div><h2>발차기 러닝</h2><p>발차기할 때마다 캐릭터가 앞으로!</p></div>
+      </div>
+      <div class="mc-body">
+        <ul>
+          <li>발차기 1번 = 앞으로 한 걸음</li>
+          <li class="star">80%부터 결승선이 나타나요</li>
+          <li>센서 1개 1인 질주 · 2개 홍·청 대결</li>
+        </ul>
+      </div>
+      <div class="mc-visual">
+        <div class="mv-big">🏁</div>
+        <div class="mv-line" id="mvRun">목표 50개</div>
+        <div class="mv-hint">결승선까지 질주!</div>
+      </div>
+      <div class="mc-set relay-steppers">
+        <div class="stepper-row">
+          <span class="st-label">목표 개수</span>
+          <div class="st-ctrl">
+            <button type="button" class="opt st-btn" data-step-key="runGoal" data-step="-1" aria-label="목표 개수 줄이기">−</button>
+            <label class="st-box"><input type="number" id="inRunGoal" min="1" max="1000" value="50" inputmode="numeric"><span>개</span></label>
+            <button type="button" class="opt st-btn" data-step-key="runGoal" data-step="1" aria-label="목표 개수 늘리기">+</button>
+          </div>
+        </div>
+        <div class="stepper-row">
+          <span class="st-label">제한 시간</span>
+          <div class="st-ctrl" data-run-time-fields>
+            <button type="button" class="opt" data-run-time-none="1">없음</button>
+            <label class="st-box"><input type="number" data-run-min min="0" max="60" step="1" inputmode="numeric" value="0" aria-label="제한 시간 분"><span>분</span></label>
+            <label class="st-box"><input type="number" data-run-sec min="0" max="59" step="1" inputmode="numeric" value="0" aria-label="제한 시간 초"><span>초</span></label>
+          </div>
+        </div>
+      </div>
+      <button class="mc-go" data-start="run">시작 ▶</button>
+      <div class="mc-note">목표 1~1,000개 · 2인 대결은 먼저 들어온 코너 승리</div>
+    </div>
+
     <div class="mode-card ranking" data-mode="ranking">
       <div class="mc-head">
         <span class="mc-icon">🏆</span>
@@ -1520,7 +1716,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.43 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.44 🔄</span>
   </div>
 </main>
 
@@ -1572,6 +1768,57 @@
           <label class="st-box"><input type="number" id="coopTimeSec" data-coop-sec min="0" max="59" step="1" inputmode="numeric" value="0"><span>초</span></label>
         </div>
         <div class="coop-mile" id="coopMile"></div>
+      </div>
+      <!-- 🏃 발차기 러닝: 레인(1인 1개 / 2인 2개) · 결승선 · 캐릭터 -->
+      <div class="run-stage" id="runStage">
+        <div class="run-lanes">
+          <div class="run-lane red" id="runLaneRed">
+            <div class="run-sky" id="runSkyRed"></div>
+            <div class="run-ground" id="runGroundRed"></div>
+            <div class="run-lines" id="runLinesRed"></div>
+            <div class="run-finish" id="runFinishRed"><img src="art/run-finish.png" alt="결승선" /></div>
+            <div class="run-char" id="runCharRed">
+              <div class="run-body">
+                <img class="pose-run" src="art/run-red.png" alt="홍코너 달리기" />
+                <img class="pose-kick" src="art/run-red-kick.png" alt="홍코너 발차기" />
+              </div>
+            </div>
+            <div class="run-info">
+              <div class="ri-top">
+                <span class="ri-name" id="runNameRed">🔴 홍코너</span>
+                <div class="ri-count"><b id="runCountRed">0</b><span class="slash">/</span><em id="runGoalRed">50</em><i class="ri-unit">개</i></div>
+              </div>
+              <div class="ri-bottom">
+                <div class="ri-bar" id="runBarWrapRed"><i id="runBarRed"></i><span class="flag"></span></div>
+                <div class="ri-left" id="runLeftRed">결승선까지 50개</div>
+              </div>
+            </div>
+          </div>
+          <div class="run-lane blue" id="runLaneBlue">
+            <div class="run-sky" id="runSkyBlue"></div>
+            <div class="run-ground" id="runGroundBlue"></div>
+            <div class="run-lines" id="runLinesBlue"></div>
+            <div class="run-finish" id="runFinishBlue"><img src="art/run-finish.png" alt="결승선" /></div>
+            <div class="run-char" id="runCharBlue">
+              <div class="run-body">
+                <img class="pose-run" src="art/run-blue.png" alt="청코너 달리기" />
+                <img class="pose-kick" src="art/run-blue-kick.png" alt="청코너 발차기" />
+              </div>
+            </div>
+            <div class="run-info">
+              <div class="ri-top">
+                <span class="ri-name" id="runNameBlue">🔵 청코너</span>
+                <div class="ri-count"><b id="runCountBlue">0</b><span class="slash">/</span><em id="runGoalBlue">50</em><i class="ri-unit">개</i></div>
+              </div>
+              <div class="ri-bottom">
+                <div class="ri-bar" id="runBarWrapBlue"><i id="runBarBlue"></i><span class="flag"></span></div>
+                <div class="ri-left" id="runLeftBlue">결승선까지 50개</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="run-count"><b id="runCountNum">3</b></div>
+        <div class="run-banner" id="runBanner"><b id="runBannerTitle">🏁 완주!</b><span id="runBannerSub"></span></div>
       </div>
       <!-- 🙋 1인 단독 (센서 1개) 가운데 큰 화면: 모드에 따라 같은 틀을 나눠 씁니다 -->
       <div class="solo-panel" id="soloPanel">
@@ -1809,6 +2056,8 @@
       <p style="color:#c8d2ef"><b>🙋 1인 단독 (센서 1개)</b><br><b>⚡ 스피드 발차기 · 🎯 반응속도 · ⏱️ 타임어택</b>에서 센서 폰이 <b>1개만 연결</b>되면 홍·청 좌우 화면 대신 <b>가운데 큰 1인 화면</b>으로 자동으로 바뀝니다. 어느 코너 센서로 차든(키보드 <kbd>Space</kbd>/<kbd>R</kbd>/<kbd>B</kbd>·터치 버튼도) 그 한 사람 기록으로 들어가고, <b>2개가 다시 연결되면 2인 대결</b>로 돌아옵니다. 화면이 바뀌는 것은 <b>▶ 시작 전 대기 중</b>뿐이라 경기 중에 갑자기 바뀌지 않습니다. 아래 퀵바의 <b>자동 / 🙋 1인(단독) / 🔴🔵 2인(대결)</b>로 직접 고정할 수도 있습니다.<br>스피드는 <b>내 발차기 개수 + 남은 시간</b>(마지막 5초 빨간 펄스·카운트다운)과 연타 콤보, 끝나면 기록 요약·폭죽·팡파르. 반응속도는 <b>준비 → 초록불 → 내 반응속도</b>와 최고 기록, 타임어택은 <b>목표 시간·내 기록·오차·정밀도 평가</b>가 크게 나옵니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다. 시작하면 다른 모드처럼 <b>3·2·1</b> 카운트다운 뒤 출발하고(그 전 타격은 세지 않습니다), 퀵바 <b>제한</b>이나 카드의 <b>제한 시간</b>(무제한·30초·1분·1분30초·2분·3분·5분)을 고르면 카드 가운데 <b>남은 시간</b>이 크게 뜨고 10초 이하에서는 빨갛게 맥동합니다. 제한 시간 안에 목표를 못 채우면 <b>😢 시간 초과! 실패...</b> 로 끝나고 <b>↻ 다시 하기</b>로 재도전합니다.</p>
       <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
+      <p style="color:#c8d2ef"><b>9. 🏃 발차기 러닝</b><br>발차기 1번마다 캐릭터가 앞으로 한 걸음 달립니다. 정해 놓은 <b>목표 개수(1~1,000개)</b>를 채우면 결승선을 끊고 완주! 목표의 <b>80%</b>에 가까워지면 화면 오른쪽 멀리서 <b>체크무늬 결승선</b>이 나타나 발차기를 칠 때마다 점점 가까워지고, 통과하는 순간 팡파르·폭죽과 함께 <b>완주 배너</b>가 뜹니다. <b>센서 1개(또는 🙋 1인 선택)</b>면 넓은 한 트랙에서 혼자 달리고, <b>센서 2개(또는 🔴🔵 2인 선택)</b>면 홍·청이 위·아래 두 레인에서 동시에 달려 <b>먼저 결승선에 들어온 코너가 승리</b>합니다. 연타할수록 달리기 속도·먼지·속도선이 강해지고, 잠깐 멈추면 자연스럽게 감속합니다. 제한 시간(없음·분·초)을 정하면 그 안에 결승선을 못 끊었을 때 실패합니다.</p>
+      <p style="color:#c8d2ef"><b>10. 시간 직접 입력</b><br><b>⚡ 스피드 발차기</b>는 아래 퀵바에서 <b>[ ]분 [ ]초</b>로 1초~10분(600초)까지 원하는 시간을 직접 넣을 수 있습니다. (🏆 랭킹전은 10초·30초·1분 고정) <b>⏱️ 타임어택</b>은 <b>[ ]초</b> 칸에 1.00~60.00초를 소수점까지 넣을 수 있습니다. 입력을 마치고 다른 곳을 누르거나 Enter를 누르면 적용되고, 경기 중에 바꾸면 다음 판부터 적용됩니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
   </div>
@@ -1818,8 +2067,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=43"></script>
-<script src="js/sfx.js?v=43"></script>
+<script src="js/core.js?v=44"></script>
+<script src="js/sfx.js?v=44"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1946,6 +2195,8 @@
         if (s.relayTeamSize) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
         if (s.relayHits) App.settings.relayHits = C.sanitizeRelayHits(s.relayHits);
         if (s.relayTimeLimit !== undefined) App.settings.relayTimeLimit = C.sanitizeCoopTimeLimit(s.relayTimeLimit);
+        if (s.runGoal) App.settings.runGoal = C.sanitizeRunGoal(s.runGoal);
+        if (s.runTimeLimit !== undefined) App.settings.runTimeLimit = C.sanitizeCoopTimeLimit(s.runTimeLimit);
         if (s.rankingDuration) App.settings.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
         if (s.rankRecord !== undefined) App.settings.rankRecord = C.sanitizeRankRecord(s.rankRecord);
         App.settingsLoaded = true;
@@ -1995,11 +2246,17 @@
     if (inTeam && document.activeElement !== inTeam) inTeam.value = C.num(s.relayTeamSize);
     var inHits = $('#inRelayHits');
     if (inHits && document.activeElement !== inHits) inHits.value = C.num(s.relayHits);
+    var inRunGoal = $('#inRunGoal');
+    if (inRunGoal && document.activeElement !== inRunGoal) inRunGoal.value = C.sanitizeRunGoal(s.runGoal);
+    syncRunTimeFields();
+    syncSpeedTimeFields();
     syncCoopGoalFields();
     var blind = $('#blindOpt');
     if (blind) blind.classList.toggle('on', !!s.blind);
-    setText($('#mvSpeed'), C.num(s.speedDuration) + '초');
-    setText($('#mvTarget'), C.fixed2(s.targetTime) + '초');
+    setText($('#mvSpeed'), C.durationLabel(s.speedDuration));
+    setText($('#mvTarget'), C.targetTimeLabel(s.targetTime));
+    var runLimit = C.sanitizeCoopTimeLimit(s.runTimeLimit);
+    setText($('#mvRun'), '목표 ' + C.sanitizeRunGoal(s.runGoal) + '개' + (runLimit > 0 ? ' · ' + C.coopLimitLabel(runLimit) : ''));
     setText($('#mvRelay'), C.relayIsCoop(s.relayTeamSize)
       ? ('🤝 협동 ' + C.sanitizeRelayHits(s.relayHits) + '개 · ' + C.coopLimitLabel(s.relayTimeLimit))
       : (C.num(s.relayTeamSize) + '명 × ' + C.num(s.relayHits) + '개'));
@@ -2014,9 +2271,18 @@
   function renderQuickSet() {
     var box = App.el.quickSet;
     if (!box) return;
-    /* 목표·분·초 칸에 타이핑 중이면 바를 다시 그리지 않습니다 (포커스 유지) */
+    /* 목표·분·초 칸에 타이핑 중이면 바를 다시 그리지 않습니다 (포커스 유지)
+     * 단, 모드가 바뀌면 그 모드의 칸이 아니므로 다시 그립니다. */
     var ae = document.activeElement;
-    if (ae && ae.matches && ae.matches('[data-coop-goal], [data-coop-min], [data-coop-sec]') && box.contains(ae)) return;
+    var modeNow = App.run ? App.run.mode : App.selectedMode || 'speed';
+    var aeMode = '';
+    if (ae && ae.matches) {
+      if (ae.matches('[data-coop-goal], [data-coop-min], [data-coop-sec]')) aeMode = 'relay';
+      else if (ae.matches('[data-run-goal], [data-run-min], [data-run-sec]')) aeMode = 'run';
+      else if (ae.matches('[data-speed-min], [data-speed-sec]')) aeMode = 'speed';
+      else if (ae.matches('[data-target-sec]')) aeMode = 'target';
+    }
+    if (aeMode && aeMode === modeNow && box.contains(ae)) return;
     var mode = App.run ? App.run.mode : App.selectedMode || 'speed';
     var html = '';
     if (mode === 'speed' || mode === 'ranking') {
@@ -2027,12 +2293,38 @@
         var lbl = on ? C.rankDurationLabel(d) : (d === 90 ? '1분30초' : d + '초');
         html += '<button class="opt' + (C.num(App.settings.speedDuration) === d ? ' on' : '') + '" data-quick="duration" data-v="' + d + '">' + lbl + '</button>';
       });
+      /* ✏️ 프리셋 옆에 [ ]분 [ ]초 직접 입력 (1초~10분). 랭킹전은 10·30·1분 고정 */
+      if (!on) {
+        var sd = C.sanitizeSpeedDuration(App.settings.speedDuration);
+        html += '<span class="st-time" data-speed-time-fields title="원하는 시간을 직접 넣으세요 (1초~10분)">';
+        html += '<label class="st-box st-wide"><input type="number" data-speed-min min="0" max="10" step="1" inputmode="numeric" value="' + Math.floor(sd / 60) + '" aria-label="스피드 시간 분"><span>분</span></label>';
+        html += '<label class="st-box st-wide"><input type="number" data-speed-sec min="0" max="59" step="1" inputmode="numeric" value="' + (sd % 60) + '" aria-label="스피드 시간 초"><span>초</span></label>';
+        html += '</span>';
+      }
     } else if (mode === 'target') {
       html += '<span class="ctl-label">목표</span>';
       C.TARGET_TIMES.forEach(function (d) {
         html += '<button class="opt' + (C.num(App.settings.targetTime) === d ? ' on' : '') + '" data-quick="targetTime" data-v="' + d + '">' + d.toFixed(2) + '초</button>';
       });
+      /* ✏️ 목표 시간 직접 입력 (1.00~60.00초) */
+      html += '<span class="st-time" data-target-time-fields title="목표 시간을 직접 넣으세요 (1.00~60.00초)">';
+      html += '<label class="st-box st-dot"><input type="number" data-target-sec min="1" max="60" step="0.01" inputmode="decimal" value="' + C.fixed2(C.sanitizeTargetTime(App.settings.targetTime)) + '" aria-label="타임어택 목표 시간(초)"><span>초</span></label>';
+      html += '</span>';
       html += '<button class="opt' + (App.settings.blind ? ' on' : '') + '" data-quick="blind" data-v="1">🙈 블라인드</button>';
+    } else if (mode === 'run') {
+      /* 🏃 발차기 러닝: 목표 개수 + 제한 시간 + 화면(1인/2인) */
+      var rGoal = App.run ? C.sanitizeRunGoal(App.run.runGoal) : C.sanitizeRunGoal(App.settings.runGoal);
+      html += '<span class="ctl-label">목표</span>';
+      html += '<button class="opt" data-quick="runGoalStep" data-v="-1" aria-label="목표 줄이기">−</button>';
+      html += '<label class="st-box st-goal"><input type="number" data-run-goal min="1" max="1000" step="1" inputmode="numeric" value="' + rGoal + '" aria-label="러닝 목표 개수"><span>개</span></label>';
+      html += '<button class="opt" data-quick="runGoalStep" data-v="1" aria-label="목표 늘리기">+</button>';
+      var rLim = C.sanitizeCoopTimeLimit(App.run ? App.run.runTimeLimit : App.settings.runTimeLimit);
+      html += '<span class="ctl-label" style="margin-left:10px">제한</span>';
+      html += '<span class="st-time" data-run-time-fields>';
+      html += '<button class="opt' + (rLim === 0 ? ' on' : '') + '" data-run-time-none="1">없음</button>';
+      html += '<label class="st-box st-wide"><input type="number" data-run-min min="0" max="60" step="1" inputmode="numeric" value="' + Math.floor(rLim / 60) + '" aria-label="러닝 제한 분"><span>분</span></label>';
+      html += '<label class="st-box st-wide"><input type="number" data-run-sec min="0" max="59" step="1" inputmode="numeric" value="' + (rLim % 60) + '" aria-label="러닝 제한 초"><span>초</span></label>';
+      html += '</span>';
     } else if (mode === 'relay') {
       /* 🤝 1팀 협동: 센서 1개로 다 같이 / 🔴🔵 2팀 대결: 한 주자씩 교대
        * 목표는 1~1,000개. 목표 빠른 선택은 가운데 큰 카드 안에 있습니다. */
@@ -2066,10 +2358,12 @@
         html += '<button class="opt' + (C.num(App.settings.bestOf) === p[0] ? ' on' : '') + '" data-quick="bestOf" data-v="' + p[0] + '">' + p[1] + '</button>';
       });
     }
-    /* 🙋 화면: 스피드·반응속도·타임어택은 센서 1개면 자동으로 1인 단독 큰 화면 */
-    if (C.soloSupported(mode) && !(App.run && App.run.mode === 'speed' && App.run.rankOn)) {
+    /* 화면(1인/2인) 칩: 스피드·반응속도·타임어택·러닝 공통 */
+    if ((C.soloSupported(mode) && !(App.run && App.run.mode === 'speed' && App.run.rankOn)) || mode === 'run') {
       var sl = soloLock();
-      var curSolo = App.run && App.run.mode === mode ? !!App.run.solo : soloWantedFor(mode);
+      var curSolo = mode === 'run'
+        ? (App.run && App.run.mode === 'run' ? !!App.run.runSolo : runSoloWanted())
+        : (App.run && App.run.mode === mode ? !!App.run.solo : soloWantedFor(mode));
       html += '<span class="ctl-label" style="margin-left:10px">화면</span>';
       html += '<button class="opt' + (sl === '' ? ' on' : '') + '" data-quick="soloAuto" data-v="1" title="센서가 1개만 연결되면 1인 단독으로 바꿉니다">자동</button>';
       html += '<button class="opt' + (sl === 'solo' ? ' on' : (sl === '' && curSolo ? ' cur' : '')) + '" data-quick="solo" data-v="1">🙋 1인(단독)</button>';
@@ -2114,6 +2408,173 @@
   }
   function stepRelayGoal(d) {
     setRelayGoal(C.num(App.settings.relayHits, 10) + C.num(d, 0) * C.relayGoalStep(App.settings.relayHits));
+  }
+
+  /* ---------------- 🏃 러닝 목표·제한 시간 · ⚡⏱ 시간 직접 입력 ---------------- */
+  function setRunGoal(v, opts) {
+    var o = opts || {};
+    App.settings.runGoal = C.sanitizeRunGoal(v);
+    saveSettings();
+    var run = App.run;
+    if (run && run.mode === 'run') {
+      if (run.phase === C.PHASE.IDLE) {
+        run.runGoal = C.sanitizeRunGoal(App.settings.runGoal);
+        run._runHits = { red: 0, blue: 0 };
+        run.runFinishShown = { red: false, blue: false };
+        renderRun(run, now());
+        pushState();
+      } else if (!o.soft) {
+        toast('목표 ' + C.sanitizeRunGoal(App.settings.runGoal) + '개 · 다음 판부터 적용됩니다');
+      }
+    }
+    if (!o.soft) syncTimeLabels();
+    var inGoal = $('#inRunGoal');
+    if (inGoal && document.activeElement !== inGoal) inGoal.value = C.sanitizeRunGoal(App.settings.runGoal);
+  }
+  function stepRunGoal(d) {
+    var cur = App.run && App.run.mode === 'run' && App.run.phase === C.PHASE.IDLE
+      ? C.sanitizeRunGoal(App.run.runGoal) : C.sanitizeRunGoal(App.settings.runGoal);
+    setRunGoal(cur + C.num(d, 0) * C.runGoalStep(cur));
+  }
+  function setRunTimeLimit(v, opts) {
+    var o = opts || {};
+    App.settings.runTimeLimit = C.sanitizeCoopTimeLimit(v);
+    saveSettings();
+    syncRunTimeFields();
+    var run = App.run;
+    if (run && run.mode === 'run') {
+      if (run.phase === C.PHASE.IDLE) {
+        run.runTimeLimit = App.settings.runTimeLimit;
+        renderRun(run, now());
+        pushState();
+      } else if (!o.soft) {
+        toast('제한 시간 ' + C.coopLimitLabel(App.settings.runTimeLimit) + ' · 다음 판부터 적용됩니다');
+      }
+    }
+    if (!o.soft) syncTimeLabels();
+  }
+  function syncRunTimeFields() {
+    var run = App.run;
+    var limit = C.sanitizeCoopTimeLimit(
+      (run && run.mode === 'run') ? run.runTimeLimit : App.settings.runTimeLimit
+    );
+    var m = Math.floor(limit / 60), s = limit % 60;
+    var wraps = document.querySelectorAll('[data-run-time-fields]');
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      var mEl = w.querySelector('[data-run-min]');
+      var sEl = w.querySelector('[data-run-sec]');
+      var typing = (document.activeElement === mEl) || (document.activeElement === sEl);
+      if (!typing && mEl && mEl.value !== String(m)) mEl.value = String(m);
+      if (!typing && sEl && sEl.value !== String(s)) sEl.value = String(s);
+      var nb = w.querySelector('[data-run-time-none]');
+      if (nb) nb.classList.toggle('on', limit === 0);
+    }
+  }
+  function applyRunTimeFields(wrap, normalize) {
+    if (!wrap) return;
+    var mEl = wrap.querySelector('[data-run-min]');
+    var sEl = wrap.querySelector('[data-run-sec]');
+    var m = Math.max(0, Math.floor(C.num(mEl && mEl.value, 0)));
+    var s = Math.max(0, Math.floor(C.num(sEl && sEl.value, 0)));
+    if (normalize) {
+      if (s >= 60) { m += Math.floor(s / 60); s = s % 60; }
+      if (m > 60) { m = 60; s = 0; }
+    }
+    setRunTimeLimit(m * 60 + s, { soft: !normalize });
+  }
+  /* 시간 관련 라벨·입력 칸만 다시 맞춥니다 (퀵바를 통째로 다시 그려 타이핑을 끊지 않도록) */
+  function syncTimeLabels() {
+    var s = App.settings;
+    setText($('#mvSpeed'), C.durationLabel(s.speedDuration));
+    setText($('#mvTarget'), C.targetTimeLabel(s.targetTime));
+    var lim = C.sanitizeCoopTimeLimit(s.runTimeLimit);
+    setText($('#mvRun'), '목표 ' + C.sanitizeRunGoal(s.runGoal) + '개' + (lim > 0 ? ' · ' + C.coopLimitLabel(lim) : ''));
+    syncSpeedTimeFields();
+    syncRunTimeFields();
+  }
+  /* ⚡ 스피드 시간 직접 입력 ([ ]분 [ ]초 → 1~600초) */
+  function setSpeedDuration(v, opts) {
+    var o = opts || {};
+    var next = C.sanitizeSpeedDuration(v);
+    var run = App.run;
+    App.settings.speedDuration = next;
+    saveSettings();
+    if (run && run.mode === 'speed') {
+      if (run.phase === C.PHASE.IDLE && !run.rankOn) {
+        run.duration = next;
+        pushState();
+      } else if (!o.soft) {
+        toast('시간 ' + C.durationLabel(next) + ' · 다음 판부터 적용됩니다');
+      }
+    }
+    if (!o.soft) syncTimeLabels();
+  }
+  function applySpeedTimeFields(wrap, normalize) {
+    if (!wrap) return;
+    var mEl = wrap.querySelector('[data-speed-min]');
+    var sEl = wrap.querySelector('[data-speed-sec]');
+    var m = Math.max(0, Math.floor(C.num(mEl && mEl.value, 0)));
+    var s = Math.max(0, Math.floor(C.num(sEl && sEl.value, 0)));
+    if (normalize) {
+      if (s >= 60) { m += Math.floor(s / 60); s = s % 60; }
+      if (m > 10) { m = 10; s = 0; }
+    }
+    var total = m * 60 + s;
+    if (!normalize) {
+      /* 타자 중: 0초는 아직 입력 중으로 보고 기다립니다 */
+      if (total <= 0) return;
+      setSpeedDuration(total, { soft: true });
+      return;
+    }
+    if (total <= 0) return;   /* 0분 0초는 무효 — 입력한 값은 그대로 두고 설정만 건드리지 않습니다 */
+    setSpeedDuration(total);
+  }
+  function syncSpeedTimeFields() {
+    var d = C.sanitizeSpeedDuration(App.settings.speedDuration);
+    var m = Math.floor(d / 60), s = d % 60;
+    var wraps = document.querySelectorAll('[data-speed-time-fields]');
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      var mEl = w.querySelector('[data-speed-min]');
+      var sEl = w.querySelector('[data-speed-sec]');
+      var typing = (document.activeElement === mEl) || (document.activeElement === sEl);
+      if (!typing && mEl && mEl.value !== String(m)) mEl.value = String(m);
+      if (!typing && sEl && sEl.value !== String(s)) sEl.value = String(s);
+    }
+  }
+  /* ⏱️ 타임어택 목표 시간 직접 입력 (1.00~60.00초) */
+  function setTargetTime(v, opts) {
+    var o = opts || {};
+    var next = C.sanitizeTargetTime(v);
+    var run = App.run;
+    App.settings.targetTime = next;
+    saveSettings();
+    if (run && run.mode === 'target') {
+      if (run.phase === C.PHASE.IDLE) {
+        run.targetTime = next;
+        renderTargetLive();
+        if (run.solo) renderSolo(run, now());
+        pushState();
+      } else if (!o.soft) {
+        toast('목표 ' + C.targetTimeLabel(next) + ' · 다음 판부터 적용됩니다');
+      }
+    }
+    if (!o.soft) syncTimeLabels();
+  }
+  function applyTargetTimeField(el, normalize) {
+    if (!el) return;
+    var raw = String(el.value == null ? '' : el.value).trim();
+    if (!normalize) {
+      if (!/^\d*(\.\d*)?$/.test(raw) || raw === '' || raw === '.') return;
+      var n = C.num(raw, NaN);
+      if (!isFinite(n) || n <= 0) return;   /* 타자 중인 값은 기다립니다 */
+      setTargetTime(n, { soft: true });
+      return;
+    }
+    setTargetTime(C.sanitizeTargetTime(raw));
+    var d = C.sanitizeTargetTime(App.settings.targetTime);
+    if (el.value !== C.fixed2(d)) el.value = C.fixed2(d);
   }
   /* 제한 시간 적용. soft=true 는 입력 칸에 타자 중일 때 화면을 다시 그리지 않습니다. */
   function setCoopTimeLimit(v, opts) {
@@ -2199,6 +2660,14 @@
     App.settings.soloLock = auto ? '' : (solo ? 'solo' : 'versus');
     saveSettings();
     var run = App.run;
+    /* 🏃 발차기 러닝: 같은 [자동/1인/2인] 고침을 러닝 레인에도 그대로 */
+    if (run && run.mode === 'run') {
+      var wantRun = auto ? runSoloWanted() : !!solo;
+      if (run.phase === C.PHASE.IDLE) { applyRunSolo(run, wantRun, false, auto); syncSettingsUI(); return; }
+      startGame('run', { runSolo: wantRun, goal: run.runGoal, timeLimit: run.runTimeLimit });
+      syncSettingsUI();
+      return;
+    }
     if (!run || !C.soloSupported(run.mode)) { syncSettingsUI(); return; }
     var want = auto ? soloWantedFor(run.mode) : !!solo;
     if (run.mode === 'speed' && run.rankOn) want = false;
@@ -2218,6 +2687,7 @@
     document.body.classList.remove('view-arena');
     document.body.classList.remove('mode-relay');
     document.body.classList.remove('mode-relay-coop');
+    document.body.classList.remove('mode-run', 'run-solo', 'run-done', 'run-counting');
     document.body.classList.remove('rank-view');
     document.body.classList.remove('mode-solo', 'solo-speed', 'solo-reaction', 'solo-target');
     syncSoloHitButtons(null);
@@ -3371,6 +3841,17 @@
       run.endsAt = 0;
       run.lastHitT = { red: run.startAt, blue: run.startAt, coop: run.startAt };
       run.phase = C.PHASE.COUNTDOWN;
+    } else if (run.mode === 'run') {
+      /* 🏃 러닝은 목표 개수로만 끝납니다. 제한 시간을 정했으면 그때까지 */
+      run.endsAt = run.runTimeLimit > 0 ? run.startAt + run.runTimeLimit * 1000 : 0;
+      run.finishedAt = 0;
+      run.runSpeed = { red: 0, blue: 0 };
+      run.runKicks = { red: [], blue: [] };
+      run.runSeen = { red: 0, blue: 0 };
+      run.runScroll = { red: 0, blue: 0 };
+      run.runFin = { red: 0, blue: 0 };
+      run.runFinishShown = { red: false, blue: false };
+      run.phase = C.PHASE.COUNTDOWN;
     } else {
       run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
       run.phase = C.PHASE.COUNTDOWN;
@@ -3418,6 +3899,12 @@
       relayHits: C.sanitizeRelayHits(s.relayHits), relayCooldown: C.RELAY_COOLDOWN_MS,
       relayTimeLimit: C.sanitizeCoopTimeLimit(s.relayTimeLimit),
       relayCoop: false, coopTeam: null, coopMile: 0, relayAuto: true,
+      /* 🏃 발차기 러닝: 목표 개수 · 제한 시간 · 1인/2인 레인 · 달리기 상태 */
+      runGoal: C.sanitizeRunGoal(s.runGoal),
+      runTimeLimit: C.sanitizeCoopTimeLimit(s.runTimeLimit),
+      runSolo: false, runScroll: { red: 0, blue: 0 }, runSpeed: { red: 0, blue: 0 },
+      runKicks: { red: [], blue: [] }, runSeen: { red: 0, blue: 0 }, runSide: { red: 0, blue: 0 },
+      runFinishShown: { red: false, blue: false }, runFin: { red: 0, blue: 0 },
       lastHitT: { red: 0, blue: 0, coop: 0 }, winner: null, finishedAt: 0
     };
     App.run = run;
@@ -3459,6 +3946,13 @@
       run.relayCoop = relayStartCoop(opts);
       resetRelayTeams(run);
       run.phase = C.PHASE.IDLE;
+    } else if (mode === 'run') {
+      /* 🏃 발차기 러닝: 센서 1개(또는 1인 선택)면 한 트랙, 기본은 홍·청 2트랙 */
+      run.runGoal = C.sanitizeRunGoal(opts.goal !== undefined ? opts.goal : s.runGoal);
+      run.runTimeLimit = C.sanitizeCoopTimeLimit(opts.timeLimit !== undefined ? opts.timeLimit : s.runTimeLimit);
+      run.runSolo = (opts.runSolo !== undefined) ? !!opts.runSolo : runSoloWanted();
+      run.runAuto = (opts.runSolo === undefined);
+      run.phase = C.PHASE.IDLE;
     } else {
       run.phase = C.PHASE.IDLE;
     }
@@ -3474,6 +3968,10 @@
     showArena();
     document.body.classList.toggle('mode-relay', mode === 'relay');
     document.body.classList.toggle('mode-relay-coop', mode === 'relay' && !!run.relayCoop);
+    document.body.classList.toggle('mode-run', mode === 'run');
+    document.body.classList.toggle('run-solo', mode === 'run' && !!run.runSolo);
+    document.body.classList.toggle('run-counting', false);
+    document.body.classList.toggle('run-done', false);
     document.body.classList.toggle('mode-solo', !!run.solo);
     document.body.classList.toggle('solo-speed', !!run.solo && mode === 'speed');
     document.body.classList.toggle('solo-reaction', !!run.solo && mode === 'reaction');
@@ -3482,11 +3980,15 @@
     document.body.classList.toggle('rank-ready', !!run.setup);
     setText($('#cMode'), mode === 'speed' && run.rankOn
       ? '⚡ 스피드 발차기 · 🏆 ' + C.rankDurationLabel(run.duration) + ' 랭킹'
-      : C.modeLabel(mode));
+      : (mode === 'run' ? '🏃 발차기 러닝 · 목표 ' + run.runGoal + '개' : C.modeLabel(mode)));
     setText($('#rbAgain'), '↻ 다시 하기');
     $('#rbRankSave').classList.add('hidden');
     clearRankBadges();
     pushState();
+    /* 입력 칸에 커서가 남아 있으면 새 모드의 빠른 설정 바가 옛 모드로 남을 수 있어 한 번 풀어 줍니다 */
+    if (App.el && App.el.quickSet && document.activeElement && App.el.quickSet.contains(document.activeElement)) {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
     renderQuickSet();
     $('#resultBar').classList.remove('show');
     $('#rbTiebreak').classList.add('hidden');
@@ -3551,6 +4053,9 @@
       relayHits: C.sanitizeRelayHits(run.relayHits),
       relayTimeLimit: C.sanitizeCoopTimeLimit(run.relayTimeLimit),
       relayCoop: !!run.relayCoop,
+      runGoal: C.sanitizeRunGoal(run.runGoal),
+      runTimeLimit: C.sanitizeCoopTimeLimit(run.runTimeLimit),
+      runSolo: !!run.runSolo,
       solo: !!run.solo,
       rankOn: !!run.rankOn,
       /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
@@ -3566,6 +4071,10 @@
       var pc = C.relayCoopProgress(run.coopTeam, run.relayHits);
       state.relayNow = pc.totalHits;
       state.relayGoal = pc.goal;
+    }
+    if (run.mode === 'run') {
+      state.runNow = run.runSolo ? runHitsFor('red', now()) : Math.max(runHitsFor('red', now()), runHitsFor('blue', now()));
+      state.runEndsAt = run.endsAt || 0;
     }
     var u = { state: state, trigger: { cmd: 'start', at: now(), seq: ++App.seq } };
     if (App.run.round === 1 && !App.run._cleared) {
@@ -3600,6 +4109,27 @@
       setRelayCallout($('#callout' + sfx), '', false);
     });
     if (run && run.mode === 'relay') renderRelay(now());
+    if (run && run.mode === 'run') {
+      /* 🏃 러닝: 개수·진행바·결승선·배너를 처음 상태로 */
+      document.body.classList.remove('run-done', 'run-counting');
+      run._runHits = { red: 0, blue: 0 };
+      run.runKicks = { red: [], blue: [] };
+      run.runSpeed = { red: 0, blue: 0 };
+      run.runFinishShown = { red: false, blue: false };
+      setText($('#runBannerTitle'), '🏁 완주!');
+      setText($('#runBannerSub'), '');
+      (run.runSolo ? ['red'] : ['red', 'blue']).forEach(function (team) {
+        var sfx = runLanePrefix(team);
+        var lane = runLane(team);
+        if (lane) lane.classList.remove('kick', 'done', 'lost', 'crossing');
+        setText($('#runCount' + sfx), 0);
+        setText($('#runGoal' + sfx), C.sanitizeRunGoal(run.runGoal));
+        setText($('#runLeft' + sfx), '결승선까지 ' + C.sanitizeRunGoal(run.runGoal) + '개');
+        var bar = $('#runBar' + sfx);
+        if (bar) bar.style.width = '0%';
+      });
+      renderRun(run, now());
+    }
     setText($('#cDiff'), '');
     $('#cMain').classList.remove('warn', 'cd');
     setText($('#rankLive'), '');
@@ -3634,6 +4164,7 @@
     if (run.phase === C.PHASE.IDLE && !run.setup && run.mode !== 'speed') {
       maybeAutoSolo(run);
       if (run.mode === 'relay') { maybeAutoCoop(run); renderRelay(t); }
+      if (run.mode === 'run') { maybeAutoRun(run); renderRun(run, t); }
       renderIdleArena(run);
       if (run.solo) renderSolo(run, t);
       renderSensors();
@@ -3806,6 +4337,41 @@
           renderRelay(t);
         }
       }
+    } else if (run.mode === 'run') {
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        remain = run.startAt - t;
+        var nRun = Math.ceil(remain / 1000);
+        if (nRun > 0 && nRun <= 3 && !run.flags['beep' + nRun]) {
+          Sfx.countdown(nRun);
+          Sfx.speak(String(nRun), { interrupt: true, rate: 1.15 });
+          run.flags['beep' + nRun] = 1;
+        }
+        if (remain <= 0) {
+          run.phase = C.PHASE.RUNNING;
+          run._runT = t;
+          run.runKicks = { red: [], blue: [] };
+          run.runSpeed = { red: 0, blue: 0 };
+          document.body.classList.remove('run-counting');
+          pushState();
+          Sfx.go();
+          Sfx.speak('출발!', { interrupt: true, rate: 1.15 });
+          Effects.flash();
+        }
+      } else if (run.phase === C.PHASE.RUNNING) {
+        var goalNow = C.sanitizeRunGoal(run.runGoal);
+        var rNow = runHitsFor('red', t);
+        var bNow = runHitsFor('blue', t);
+        if (C.runProgress(rNow, goalNow).finished || C.runProgress(bNow, goalNow).finished) {
+          finishRun({});
+        } else if (run.runTimeLimit > 0 && run.endsAt && t >= run.endsAt) {
+          finishRun({ fail: true });
+        }
+      }
+      if (App.run === run) {
+        renderRun(run, t);
+        renderSensors();
+        return;
+      }
     } else {
       // target
       if (run.phase === C.PHASE.COUNTDOWN) {
@@ -3906,7 +4472,7 @@
   /* 목표 시간 / 반응속도 모드: 점수판 자리에 기록과 오차를 보여 줍니다. */
   function updateTeamPanels() {
     var run = App.run;
-    if (!run || run.mode === 'speed' || run.mode === 'relay' || run.mode === 'ranking') return;
+    if (!run || run.mode === 'speed' || run.mode === 'relay' || run.mode === 'run' || run.mode === 'ranking') return;
     if (run.solo) return;                    /* 1인 화면은 solo-panel 이 직접 그립니다 */
     ['red', 'blue'].forEach(function (team) {
       var scoreEl = team === 'red' ? $('#scoreRed') : $('#scoreBlue');
@@ -3964,7 +4530,7 @@
     return soloWantedFor(run.mode);
   }
   function syncSoloHitButtons(run) {
-    var solo = !!(run && run.solo);
+    var solo = !!(run && (run.solo || (run.mode === 'run' && run.runSolo)));
     var blue = $('#btnHitBlue');
     if (blue) blue.classList.toggle('hidden', solo);
     var red = $('#btnHitRed');
@@ -4005,6 +4571,328 @@
     applySolo(run, want, true);
     toast(want ? '센서 1개만 연결됨 · 🙋 1인 단독 화면으로 바꿨어요'
                : '센서 2개 연결됨 · 🔴🔵 2인 대결로 바꿨어요');
+  }
+
+  /* ---------------- 🏃 발차기 러닝 (러닝 레이스) --------------
+   * 발차기 1번 = 캐릭터가 한 걸음. 목표 개수를 채우면 결승선 통과!
+   * ▸ 센서 1개(자동)·1인 선택: 한 트랙  ▸ 센서 2개·2인 선택·센서 0개: 홍·청 두 레인
+   * 3·2·1 뒤에만 타격을 세고, 목표의 80%부터 결승선이 보입니다.
+   */
+  function runSoloWanted() {
+    var lock = soloLock();
+    if (lock === 'solo') return true;
+    if (lock === 'versus') return false;
+    return C.soloFromSensors(sensorAlive('red'), sensorAlive('blue'),
+      !!(App.data.red || {}).connected, !!(App.data.blue || {}).connected);
+  }
+  function runLanePrefix(team) { return team === 'red' ? 'Red' : 'Blue'; }
+  function runLane(team) { return $('#runLane' + runLanePrefix(team)); }
+  function runLaneList(run) { return (run && run.runSolo) ? ['red'] : ['red', 'blue']; }
+
+  /* 화면 방식을 바꿉니다 (1인 한 트랙 ↔ 2인 두 레인). 경기 전 대기에서만 자동 전환 */
+  function applyRunSolo(run, solo, quiet, auto) {
+    if (!run || run.mode !== 'run') return;
+    run.runSolo = !!solo;
+    if (!quiet) run.runAuto = !!auto;
+    document.body.classList.toggle('run-solo', !!run.runSolo);
+    setText($('#runNameRed'), run.runSolo ? '🙋 1인 단독' : '🔴 홍코너');
+    setText($('#runNameBlue'), '🔵 청코너');
+    run.runScroll = { red: 0, blue: 0 };
+    run.runSpeed = { red: 0, blue: 0 };
+    run.runKicks = { red: [], blue: [] };
+    run.runSeen = { red: 0, blue: 0 };
+    run.runFin = { red: 0, blue: 0 };
+    run.runFinishShown = { red: false, blue: false };
+    document.body.classList.remove('run-done');
+    var lanes = runLaneList(run);
+    ['red', 'blue'].forEach(function (team) {
+      var lane = runLane(team);
+      if (!lane) return;
+      lane.classList.remove('kick', 'done', 'lost', 'crossing', 'speed1', 'speed2', 'speed3', 'rest');
+      var fin = $('#runFinish' + runLanePrefix(team));
+      if (fin) { fin.classList.remove('on'); fin.style.transform = 'translateX(140%)'; }
+    });
+    renderRun(run, now());
+    renderQuickSet();
+    pushState();
+    if (!quiet) {
+      toast(run.runSolo
+        ? '🙋 1인 단독 — 한 트랙에서 결승선까지!'
+        : '🔴🔵 2인 대결 — 홍·청이 두 레인에서 겨룹니다');
+    }
+    return lanes;
+  }
+  /* ▶ 시작 전 대기 중에만 센서 상태를 보고 자동으로 바꿉니다 */
+  function maybeAutoRun(run) {
+    if (!run || run.mode !== 'run' || run.phase !== C.PHASE.IDLE) return;
+    if (run.runAuto === false) return;      /* 손으로 고른 방식은 그대로 */
+    if (soloLock()) return;
+    var t = now();
+    if (run._runAutoT && t - run._runAutoT < 1200) return;
+    run._runAutoT = t;
+    var want = runSoloWanted();
+    if (want === !!run.runSolo) return;
+    applyRunSolo(run, want, true);
+    toast(want ? '센서 1개만 연결됨 · 🙋 1인 질주 화면으로 바꿨어요'
+               : '센서 2개 연결됨 · 🔴🔵 홍·청 대결로 바꿨어요');
+  }
+
+  /* 타격 집계 — 1인 단독이면 홍·청 어느 센서로 차든 한 사람 기록으로 합칩니다 */
+  function runHitsFor(team, endAt) {
+    var run = App.run;
+    if (!run || !run.startAt) return 0;
+    if (run.phase !== C.PHASE.RUNNING && run.phase !== C.PHASE.ENDED) return 0;
+    var end = Math.max(run.startAt, C.num(endAt, now()));
+    if (run.runSolo) {
+      return C.countHitsBoth(teamHits('red'), teamHits('blue'), run.startAt, end, 200, 0);
+    }
+    return C.countHits(teamHits(team), run.startAt, end, 200, 0);
+  }
+  /* 목표를 채운 정확한 시각(ms) — 둘 다 같은 순간에 들어오면 빠른 쪽이 승리 */
+  function runGoalTime(team, goal, endAt) {
+    var run = App.run;
+    if (!run || !run.startAt) return 0;
+    var g = C.sanitizeRunGoal(goal);
+    var end = C.num(endAt, now());
+    var times = [];
+    var list = run.runSolo ? ['red', 'blue'] : [team];
+    list.forEach(function (tm) {
+      var hits = teamHits(tm) || {};
+      Object.keys(hits).forEach(function (k) {
+        var t = C.num(hits[k] && hits[k].t, NaN);
+        if (!isFinite(t)) return;
+        if (t < run.startAt || t > end + 200) return;
+        times.push(t);
+      });
+    });
+    times.sort(function (a, b) { return a - b; });
+    return times.length >= g ? times[g - 1] : 0;
+  }
+
+  /* 레인 배경·트랙 스크롤 */
+  function scrollRunBand(el, x, aspect) {
+    if (!el) return;
+    var h = el.clientHeight || 1;
+    var period = Math.max(1, h * aspect);
+    var hostW = (el.parentNode && el.parentNode.clientWidth) || 1280;
+    var w = Math.ceil(Math.max(period * 2, hostW + period + 4));
+    if (el._w !== w) { el._w = w; el.style.width = w + 'px'; }
+    el.style.transform = 'translateX(' + (-(x % period)).toFixed(1) + 'px)';
+  }
+  function ensureRunLines(el) {
+    if (!el || el._ready) return;
+    for (var i = 0; i < 6; i++) {
+      var s = document.createElement('i');
+      s.style.top = (10 + i * 14) + '%';
+      s.style.left = (24 + (i % 3) * 9) + '%';
+      s.style.width = (5 + (i % 3) * 4) + 'vw';
+      s.style.animationDelay = (i * 0.08).toFixed(2) + 's';
+      s.style.animationDuration = (0.4 + (i % 4) * 0.06).toFixed(2) + 's';
+      el.appendChild(s);
+    }
+    el._ready = true;
+  }
+  /* 결승선 위치: frac 0(오른쪽 끝에서 등장) → 1(캐릭터가 지나가는 문 안), -1이면 아직 없음 */
+  function placeRunFinish(el, frac, laneW) {
+    if (!el) return;
+    var w = el.offsetWidth || laneW * 0.26;
+    if (frac < 0) {
+      el.classList.remove('on');
+      el.style.transform = 'translateX(' + Math.round(laneW + 30 - w * 0.8) + 'px) scale(.68)';
+      return;
+    }
+    el.classList.add('on');
+    var sc = 0.72 + 0.28 * Math.min(1, frac * 2.4);
+    /* transform-origin 이 50% 100% 라 가로 중심은 x + w/2 에 그대로 있습니다. */
+    var startX = laneW + 0.15 * w * 0.72 - w * (1 + 0.72) / 2;   /* 오른쪽 끝에서 85%쯤 보이게 등장 */
+    var endX = laneW * 0.34 - w / 2;                   /* 문 가운데가 캐릭터 앞 */
+    var x = Math.round(startX + (endX - startX) * Math.min(1, frac));
+    el.style.transform = 'translateX(' + x + 'px) scale(' + sc.toFixed(3) + ')';
+  }
+  /* 발차기 순간: 발차기 자세로 잠깐 바꾸고 먼지를 터뜨립니다 */
+  function runKickFx(team) {
+    var lane = runLane(team);
+    if (!lane) return;
+    App._runKick = App._runKick || {};
+    lane.classList.add('kick');
+    clearTimeout(App._runKick[team]);
+    App._runKick[team] = setTimeout(function () {
+      var el = runLane(team); if (el) el.classList.remove('kick');
+    }, 180);
+    var dust = document.createElement('span');
+    dust.className = 'run-dust';
+    dust.style.left = (16 + Math.random() * 8) + '%';
+    lane.appendChild(dust);
+    setTimeout(function () { if (dust.parentNode) dust.parentNode.removeChild(dust); }, 700);
+    var ctr = $('.center');
+    if (ctr) { ctr.classList.remove('run-hit'); void ctr.offsetWidth; ctr.classList.add('run-hit'); }
+  }
+
+  function renderRun(run, t) {
+    if (!run || run.mode !== 'run') return;
+    var goal = C.sanitizeRunGoal(run.runGoal);
+    var lanes = runLaneList(run);
+    var counting = run.phase === C.PHASE.COUNTDOWN;
+    document.body.classList.toggle('run-counting', counting);
+    if (counting) {
+      var n = Math.max(0, Math.ceil((run.startAt - t) / 1000));
+      var numEl = $('#runCountNum');
+      if (numEl && numEl.textContent !== String(n)) {
+        setText(numEl, n);
+        numEl.style.animation = 'none'; void numEl.offsetWidth; numEl.style.animation = '';
+      }
+    }
+    var dt = Math.min(0.05, Math.max(0.001, (t - (run._runT || t)) / 1000));
+    run._runT = t;
+
+    lanes.forEach(function (team) {
+      var sfx = runLanePrefix(team);
+      var lane = runLane(team);
+      if (!lane) return;
+      var hits = runHitsFor(team, t);
+      var prog = C.runProgress(hits, goal);
+      run._runHits = run._runHits || {};
+      var prev = C.num(run._runHits[team], 0);
+      run._runHits[team] = hits;
+      var gain = Math.max(0, hits - prev);
+
+      /* 개수·진행 바 */
+      var cEl = $('#runCount' + sfx);
+      if (cEl) {
+        if (cEl.textContent !== String(prog.hits)) {
+          setText(cEl, prog.hits);
+          cEl.classList.remove('pop'); void cEl.offsetWidth; cEl.classList.add('pop');
+        }
+      }
+      setText($('#runGoal' + sfx), goal);
+      setText($('#runLeft' + sfx), run.runSolo
+        ? (prog.finished ? '🏁 결승선 통과!' : '결승선까지 ' + prog.remain + '개')
+        : (prog.finished ? '🏁 완주!' : '결승선까지 ' + prog.remain + '개'));
+      var bar = $('#runBar' + sfx);
+      if (bar) bar.style.width = prog.pct + '%';
+      var wrap = $('#runBarWrap' + sfx);
+      if (wrap) wrap.classList.toggle('finish-on', prog.finishLineOn);
+
+      /* 발차기 속도 → 달리기 단계 */
+      var kicks = (run.runKicks[team] || []).filter(function (v) { return t - v < 1400; });
+      run.runKicks[team] = kicks;
+      if (gain > 0) {
+        for (var g = 0; g < Math.min(gain, 6); g++) kicks.push(t - g * 60);
+        if (run.phase === C.PHASE.RUNNING) {
+          runKickFx(team);
+          Sfx.hit(1);
+          var label = C.comboLabel(hits % 1000);
+        }
+      }
+      var kps = kicks.length / 1.4;
+      var level = run.phase === C.PHASE.RUNNING ? C.runSpeedLevel(kps) : 0;
+      lane.classList.toggle('rest', level === 0);
+      for (var lv = 1; lv <= 3; lv++) lane.classList.toggle('speed' + lv, level === lv);
+      var targetSpeed = level === 0 ? 26 : (level === 1 ? 240 : (level === 2 ? 380 : 520));
+      var cur = C.num(run.runSpeed[team], 0);
+      cur += (targetSpeed - cur) * Math.min(1, dt * 5.5);
+      run.runSpeed[team] = cur;
+      run.runScroll[team] = (C.num(run.runScroll[team], 0) + cur * dt);
+
+      /* 배경·트랙 스크롤 (하늘은 느리게 = 원) */
+      scrollRunBand($('#runSky' + sfx), run.runScroll[team] * 0.34, 5);
+      scrollRunBand($('#runGround' + sfx), run.runScroll[team], 4.5);
+      ensureRunLines($('#runLines' + sfx));
+
+      /* 결승선 */
+      var frac = C.runFinishFrac(prog.hits, goal);
+      var laneW = lane.clientWidth || 800;
+      placeRunFinish($('#runFinish' + sfx), frac, laneW);
+      if (frac >= 0 && !run.runFinishShown[team]) {
+        run.runFinishShown[team] = true;
+        if (run.phase === C.PHASE.RUNNING) {
+          Sfx.beep(1180, 0.12, 0.3);
+          setTimeout(function () { Sfx.beep(1560, 0.16, 0.3); }, 130);
+          if (run.runSolo) toast('🏁 결승선이 보인다! ' + prog.remain + '개 남았어요');
+        }
+      }
+      run.runFin[team] = frac;
+    });
+
+    if (run.phase !== C.PHASE.IDLE) {
+      document.body.classList.remove('run-rest');
+    }
+  }
+
+  /* 완주/시간 초과 순간 */
+  function finishRun(opt) {
+    var run = App.run;
+    if (!run || run.mode !== 'run' || run.flags.done) return;
+    opt = opt || {};
+    run.flags.done = true;
+    run.phase = C.PHASE.ENDED;
+    run.finishedAt = now();
+    var goal = C.sanitizeRunGoal(run.runGoal);
+    var elapsed = Math.max(0, (run.finishedAt - run.startAt) / 1000);
+    var r = runHitsFor('red', run.finishedAt);
+    var b = runHitsFor('blue', run.finishedAt);
+    document.body.classList.remove('run-counting');
+
+    var fail = !!opt.fail;
+    var winner = 'none';
+    if (!fail) {
+      if (run.runSolo) {
+        winner = 'solo';
+      } else {
+        var rt = runGoalTime('red', goal, run.finishedAt);
+        var bt = runGoalTime('blue', goal, run.finishedAt);
+        if (rt && bt) winner = rt <= bt ? 'red' : 'blue';
+        else if (rt) winner = 'red';
+        else if (bt) winner = 'blue';
+        else winner = r >= b ? 'red' : 'blue';
+      }
+    }
+
+    /* 완주한 코너는 밝게, 진 코너는 어둡게 */
+    ['red', 'blue'].forEach(function (team) {
+      var lane = runLane(team);
+      if (!lane) return;
+      if (run.runSolo) { lane.classList.add('done'); return; }
+      if (fail) { lane.classList.remove('done', 'lost'); return; }
+      if (team === winner) lane.classList.add('done', 'crossing');
+      else lane.classList.add('lost');
+    });
+
+    /* 배너 */
+    var title = '🏁 완주!', sub = '';
+    if (fail) {
+      title = '😢 시간 초과!';
+      sub = Math.max(r, b) + ' / ' + goal + '개 · 결승선까지 ' + Math.max(0, goal - Math.max(r, b)) + '개';
+    } else if (run.runSolo) {
+      title = '🏁 결승선 통과!';
+      sub = goal + '개 · ' + C.fixed2(elapsed) + '초';
+    } else {
+      title = '🏁 ' + (winner === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 완주!';
+      sub = '🔴 ' + Math.min(goal, r) + ' · 🔵 ' + Math.min(goal, b) + ' / ' + goal + '개 · ' + C.fixed2(elapsed) + '초';
+    }
+    setText($('#runBannerTitle'), title);
+    setText($('#runBannerSub'), sub);
+    document.body.classList.add('run-done');
+
+    var result = {
+      mode: 'run', solo: !!run.runSolo, winner: winner, tie: false,
+      goal: goal, redHits: r, blueHits: b, elapsed: C.round2(elapsed),
+      timeLimit: run.runTimeLimit, fail: fail,
+      at: now(), matchId: run.matchId
+    };
+    writeResult(result);
+    showResult(result);
+    pushState();
+
+    if (fail) {
+      Sfx.buzzer();
+      Sfx.speak('시간 초과! 결승선에 못 들어왔어요', { rate: 1.02 });
+    } else {
+      try { Sfx.stopFanfare(); } catch (e) {}
+      try { Sfx.fanfare(run.runSolo ? 'coop' : winner); } catch (e) {}
+      try { arenaConfettiBurst(run.runSolo ? 'coop' : winner, { boost: 1.7, duration: 4600 }); } catch (e) {}
+      Sfx.speak(run.runSolo ? ('완주! ' + goal + '개!') : ((winner === 'red' ? '홍코너' : '청코너') + ' 완주!'), { rate: 1.03 });
+    }
   }
 
   /* ---------------- 🙋 1인 최고 기록 (이 기기에 저장) ---------------- */
@@ -5071,8 +5959,8 @@
     $('#rbAgain').classList.remove('hidden');
     $('#rbHome').classList.remove('hidden');
     setText($('#rbAgain'), '↻ 다시 하기');
-    /* 🙋 1인 단독은 승부 대신 '내 기록'만 보여 줍니다 */
-    if (result && result.solo) { showSoloResult(result); return; }
+    /* 🙋 1인 단독은 승부 대신 '내 기록'만 보여 줍니다 (🏃 러닝은 아래에서 따로) */
+    if (result && result.solo && result.mode !== 'run') { showSoloResult(result); return; }
     var tie = result.winner === 'tie' || result.winner === 'none';
     var btnTB = $('#rbTiebreak');
 
@@ -5118,6 +6006,21 @@
       setText($('#cMain'), C.fixed2(result.elapsed));
       setText($('#cUnit'), '초 완주 기록');
       setText($('#cStatus'), '경기 종료');
+    } else if (result.mode === 'run' && result.fail) {
+      setText($('#rbTitle'), '😢 시간 초과! 결승선 실패...');
+      setText($('#rbSub'), C.describeRun(result) + (C.sanitizeCoopTimeLimit(result.timeLimit) > 0 ? ' · 제한 ' + C.coopLimitLabel(result.timeLimit) : ''));
+      setText($('#cStatus'), '↻ 다시 하기로 한 번 더 도전!');
+    } else if (result.mode === 'run') {
+      var runTitle = result.solo
+        ? '🏁 완주! ' + C.num(result.goal) + '개'
+        : '🏁 ' + (result.winner === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 완주!';
+      setText($('#rbTitle'), runTitle);
+      setText($('#rbSub'), (result.solo
+        ? '목표 ' + C.num(result.goal) + '개를 결승선에서 끊었어요'
+        : ('🔴 ' + Math.min(C.num(result.goal), C.num(result.redHits)) + ' · 🔵 ' + Math.min(C.num(result.goal), C.num(result.blueHits)) + ' / ' + C.num(result.goal) + '개로 먼저 들어왔어요')) +
+        ' · ' + C.fixed2(result.elapsed) + '초' +
+        (C.sanitizeCoopTimeLimit(result.timeLimit) > 0 ? ' · 제한 ' + C.coopLimitLabel(result.timeLimit) + ' 성공!' : ''));
+      setText($('#cStatus'), '🏁 완주! 수고했어요');
     } else {
       setText($('#rbTitle'), result.tie ? '⚡ 다시!' : C.winnerText(result.winner));
       setText($('#rbSub'), '라운드 ' + C.num(result.round) + ' · 🔴 ' + C.num(result.seriesRed) + ' : ' + C.num(result.seriesBlue) + ' 🔵');
@@ -5142,8 +6045,11 @@
     } else {
       btnTB.classList.add('hidden');
       /* 스피드 대결은 🎺 팡파레 + 승리한 코너 쪽 폭죽 + 승리 멘트,
-         팀 이어발차기는 폭죽 + 승리 멘트, 1팀 협동은 목표를 채운 순간이라 화면 가운데 폭죽 + 빵빠레로 축하합니다. */
-      if (!(result.rankOn && result.mode === 'speed')) {
+         팀 이어발차기는 폭죽 + 승리 멘트, 1팀 협동은 목표를 채운 순간이라 화면 가운데 폭죽 + 빵빠레로 축하합니다.
+         🏃 러닝은 완주 순간(finishRun)에 이미 팡파르·폭죽·멘트를 냈습니다. */
+      if (result.mode === 'run') {
+        /* 이미 축하 중 — 여기서는 결과 바만 */
+      } else if (!(result.rankOn && result.mode === 'speed')) {
         if (result.mode === 'speed') {
           markSpeedWin(result);          /* 👑 승자 코너 강조 + 더 풍성한 폭죽 */
           /* 🎺 승리 팡파레 — 바로 울리고, 승리 멘트는 살짝 늦춰 팡파레에 묻히지 않게 */
@@ -5285,6 +6191,16 @@
         resetRelayTeams(App.run);
         App.run.lastHitT = { red: App.run.startAt, blue: App.run.startAt, coop: App.run.startAt };
       }
+      else if (App.run.mode === 'run') {
+        App.run.startAt = now();
+        App.run.endsAt = App.run.runTimeLimit > 0 ? App.run.startAt + App.run.runTimeLimit * 1000 : 0;
+        App.run.finishedAt = 0;
+        App.run.flags = {};
+        App.run.runScroll = { red: 0, blue: 0 };
+        App.run.runSpeed = { red: 0, blue: 0 };
+        App.run.runKicks = { red: [], blue: [] };
+        App.run.runFinishShown = { red: false, blue: false };
+      }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
         pushState();
@@ -5333,6 +6249,11 @@
     } else if (run.mode === 'relay') {
       if (run.phase !== C.PHASE.RUNNING) return;
       // 소리와 이펙트는 진행 처리(consumeRelayHits)에서 한 번만 냅니다.
+      if (App.db) App.roomRef.child(team + '/hits').push({ t: t });
+      else App.local.hits[team]['l' + (++App.seq)] = { t: t };
+    } else if (run.mode === 'run') {
+      /* 🏃 러닝: 소리·먼지·발차기 자세는 renderRun()이 한 번만 냅니다 */
+      if (run.phase !== C.PHASE.RUNNING) return;
       if (App.db) App.roomRef.child(team + '/hits').push({ t: t });
       else App.local.hits[team]['l' + (++App.seq)] = { t: t };
     } else if (run.mode === 'target') {
@@ -5529,9 +6450,54 @@
         var d = C.num(b.dataset.step, 0);
         if (k === 'relayTeamSize') { stepRelayTeam(d); return; }
         if (k === 'relayHits') { stepRelayGoal(d); return; }
+        if (k === 'runGoal') { stepRunGoal(d); return; }
         syncSettingsUI(); saveSettings();
       });
     });
+    if ($('#inRunGoal')) {
+      $('#inRunGoal').addEventListener('change', function () {
+        setRunGoal(this.value);
+        this.value = String(C.sanitizeRunGoal(App.settings.runGoal));
+      });
+    }
+    /* 🏃 러닝 목표·제한 시간 · ⚡ 스피드 시간 · ⏱️ 타임어택 목표 시간 직접 입력 (홈 카드·퀵바 공통) */
+    var onRunGoalInput = function (ev) {
+      var el = ev.target;
+      if (!el || !el.matches || !el.matches('[data-run-goal]')) return;
+      if (ev.type === 'change') {
+        var next = C.sanitizeRunGoal(el.value);
+        el.value = String(next);
+        setRunGoal(next);
+        return;
+      }
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (!/^\d+$/.test(raw)) return;
+    var n = C.num(raw, NaN);
+      if (!isFinite(n) || n < 1 || n > 1000) return;
+      setRunGoal(n, { soft: true });
+    };
+    document.addEventListener('input', onRunGoalInput, true);
+    document.addEventListener('change', onRunGoalInput, true);
+    document.addEventListener('click', function (ev) {
+      var nb = ev.target.closest && ev.target.closest('[data-run-time-none]');
+      if (!nb) return;
+      ev.preventDefault();
+      setRunTimeLimit(0);
+    }, true);
+    var onRunTimeInput = function (ev) {
+      var el = ev.target;
+      if (!el || !el.matches) return;
+      /* [ ]분 [ ]초 는 두 칸을 함께 읽어야 해서, 타자가 끝났을 때(blur·Enter)만 적용합니다. */
+      if (el.matches('[data-run-min], [data-run-sec]')) {
+        if (ev.type === 'change') applyRunTimeFields(el.closest('[data-run-time-fields]'), true);
+      } else if (el.matches('[data-speed-min], [data-speed-sec]')) {
+        if (ev.type === 'change') applySpeedTimeFields(el.closest('[data-speed-time-fields]'), true);
+      } else if (el.matches('[data-target-sec]')) {
+        applyTargetTimeField(el, ev.type === 'change');
+      }
+    };
+    document.addEventListener('input', onRunTimeInput, true);
+    document.addEventListener('change', onRunTimeInput, true);
     if ($('#inRelayTeam')) {
       $('#inRelayTeam').addEventListener('change', function () {
         var next = C.sanitizeRelayTeamSize(this.value);
@@ -5609,6 +6575,7 @@
       if (k === 'relayTeamStep') stepRelayTeam(C.num(b.dataset.v, 0));
       if (k === 'relayGoal') setRelayGoal(b.dataset.v);
       if (k === 'relayGoalStep') stepRelayGoal(b.dataset.v);
+      if (k === 'runGoalStep') stepRunGoal(b.dataset.v);
       if (k === 'relayAuto') switchRelayMode(false, true);
       if (k === 'relayCoop') switchRelayMode(b.dataset.v === '1', false);
       if (k === 'soloAuto') switchSoloMode(false, true);
@@ -5653,14 +6620,18 @@
           });
           return;
         }
-        /* 반응속도·타임어택·이어발차기는 ▶ 시작을 누를 때 처음부터 시작합니다 */
+        /* 반응속도·타임어택·이어발차기·러닝은 ▶ 시작을 누를 때 처음부터 시작합니다 */
         if (run.mode !== 'speed') {
           startGame(run.mode, {
             immediate: true, targetTime: run.targetTime, blind: run.blind, tiebreaker: run.tiebreaker,
             /* 이어발차기는 지금 화면의 방식(1팀 협동/2팀 대결)을 그대로 이어서 시작합니다 */
             coop: run.mode === 'relay' ? !!run.relayCoop : undefined,
             /* 🙋 1인 단독도 지금 화면 그대로 다시 시작 */
-            solo: run.mode === 'relay' ? undefined : !!run.solo
+            solo: (run.mode === 'relay' || run.mode === 'run') ? undefined : !!run.solo,
+            /* 🏃 러닝은 목표·제한 시간·1인/2인 레인을 그대로 */
+            runSolo: run.mode === 'run' ? !!run.runSolo : undefined,
+            goal: run.mode === 'run' ? run.runGoal : undefined,
+            timeLimit: run.mode === 'run' ? run.runTimeLimit : undefined
           });
           return;
         }
@@ -5687,7 +6658,10 @@
       startGame(mode, {
         targetTime: run && run.targetTime, immediate: true,
         coop: run && run.mode === 'relay' ? !!run.relayCoop : undefined,
-        solo: run && run.mode !== 'relay' ? !!run.solo : undefined
+        solo: run && run.mode !== 'relay' && run.mode !== 'run' ? !!run.solo : undefined,
+        runSolo: run && run.mode === 'run' ? !!run.runSolo : undefined,
+        goal: run && run.mode === 'run' ? run.runGoal : undefined,
+        timeLimit: run && run.mode === 'run' ? run.runTimeLimit : undefined
       });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
@@ -5966,6 +6940,46 @@
   window.SK = {
     App: App, startGame: startGame, testHit: testHit, stopGame: stopGame,
     resetGame: resetGame, startTiebreaker: startTiebreaker, now: now,
+    /* 🏃 발차기 러닝 검증용 */
+    run: {
+      active: function () { return !!(App.run && App.run.mode === 'run'); },
+      start: function (goal, opts) {
+        if (goal) App.settings.runGoal = C.sanitizeRunGoal(goal);
+        startGame('run', Object.assign({ goal: App.settings.runGoal }, opts || {}));
+      },
+      startSolo: function (goal, timeLimit) {
+        if (goal) App.settings.runGoal = C.sanitizeRunGoal(goal);
+        if (timeLimit !== undefined) App.settings.runTimeLimit = C.sanitizeCoopTimeLimit(timeLimit);
+        startGame('run', { goal: App.settings.runGoal, runSolo: true, timeLimit: App.settings.runTimeLimit });
+      },
+      startVersus: function (goal) {
+        if (goal) App.settings.runGoal = C.sanitizeRunGoal(goal);
+        startGame('run', { goal: App.settings.runGoal, runSolo: false, timeLimit: App.settings.runTimeLimit });
+      },
+      goal: function () { return C.sanitizeRunGoal(App.run ? App.run.runGoal : App.settings.runGoal); },
+      solo: function () { return !!(App.run && App.run.runSolo); },
+      finish: function () { finishRun({}); },
+      progress: function () {
+        var run = App.run;
+        if (!run || run.mode !== 'run') return null;
+        return {
+          red: C.runProgress(runHitsFor('red', now()), run.runGoal),
+          blue: C.runProgress(runHitsFor('blue', now()), run.runGoal),
+          finishRed: C.runFinishFrac(runHitsFor('red', now()), run.runGoal),
+          finishBlue: C.runFinishFrac(runHitsFor('blue', now()), run.runGoal)
+        };
+      },
+      state: function () {
+        var run = App.run;
+        if (!run || run.mode !== 'run') return null;
+        return {
+          phase: run.phase, solo: !!run.runSolo, goal: run.runGoal, timeLimit: run.runTimeLimit,
+          redHits: runHitsFor('red', now()), blueHits: runHitsFor('blue', now()),
+          speed: { red: run.runSpeed && run.runSpeed.red, blue: run.runSpeed && run.runSpeed.blue },
+          done: !!run.flags.done
+        };
+      }
+    },
     /* 팀 이어발차기 검증용: 1팀 협동으로 바로 시작 */
     relay: {
       mode: function () {

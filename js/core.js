@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RANKING: 'ranking' };
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RUN: 'run', RANKING: 'ranking' };
   var PHASE = {
     IDLE: 'idle',
     COUNTDOWN: 'countdown',
@@ -18,10 +18,17 @@
     RUNNING: 'running',
     ENDED: 'ended'
   };
-  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RANKING];
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RUN, MODE.RANKING];
 
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
+  /* ⚡ 스피드 발차기 시간은 프리셋(10~90초) 말고도 [ ]분 [ ]초 로 직접 넣을 수 있습니다.
+   * 1초~10분(600초). 랭킹전은 10·30·1분 세 가지만 그대로 씁니다. */
+  var SPEED_MIN_SEC = 1;
+  var SPEED_MAX_SEC = 600;
   var TARGET_TIMES = [3, 5, 7, 10];
+  /* ⏱️ 타임어택 목표 시간도 직접 입력할 수 있습니다. 1.00~60.00초, 0.01초 단위. */
+  var TARGET_MIN_SEC = 1;
+  var TARGET_MAX_SEC = 60;
   var BEST_OF = [1, 3, 5];
   /* 팀 이어발차기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간
    * 인원을 1명으로 두면 '1팀 협동' — 센서 하나로 다 같이 목표 개수를 채웁니다.
@@ -48,6 +55,7 @@
     reaction: '🎯 반응속도 대결',
     target: '⏱️ 타임어택',
     relay: '🏃 팀 이어발차기',
+    run: '🏃 발차기 러닝',
     ranking: '🏆 스피드 랭킹'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
@@ -55,6 +63,8 @@
   var DEFAULTS = {
     roomCode: '0000',
     speedDuration: 30,
+    runGoal: 50,
+    runTimeLimit: 0,
     targetTime: 5,
     blind: true,
     bestOf: 1,
@@ -118,6 +128,32 @@
     if (hi <= lo) return lo;
     return Math.round(lo + (hi - lo) * r);
   }
+
+  /* ---------- ⚡ 스피드 발차기 시간 직접 입력 ----------
+   * 퀵바의 [ ]분 [ ]초 로 1초~10분(600초) 사이 아무 값이나 넣을 수 있습니다.
+   * 프리셋(10·15·20·30·45·60·90초)은 그대로 버튼으로 남아 있습니다.
+   */
+  function sanitizeSpeedDuration(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.speedDuration;
+    var n = num(v, NaN);
+    if (!isFinite(n) || n <= 0) return DEFAULTS.speedDuration;
+    return clamp(Math.round(n), SPEED_MIN_SEC, SPEED_MAX_SEC);
+  }
+  /* 시간 표시: 45 → '45초' · 60 → '1분' · 90 → '1분30초' · 75 → '1분15초' */
+  function durationLabel(sec) {
+    var n = Math.max(0, Math.floor(num(sec, DEFAULTS.speedDuration)));
+    var m = Math.floor(n / 60), r = n % 60;
+    if (!m) return n + '초';
+    return m + '분' + (r ? r + '초' : '');
+  }
+  /* ⏱️ 타임어택 목표 시간 직접 입력: 1.00~60.00초 (0.01초 단위) */
+  function sanitizeTargetTime(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.targetTime;
+    var n = num(v, NaN);
+    if (!isFinite(n) || n <= 0) return DEFAULTS.targetTime;
+    return clamp(round2(n), TARGET_MIN_SEC, TARGET_MAX_SEC);
+  }
+  function targetTimeLabel(v) { return fixed2(sanitizeTargetTime(v)) + '초'; }
 
   /* ---------- 연타 콤보 문구 ---------- */
   function comboLabel(n) {
@@ -565,6 +601,97 @@
     return '0.00';
   }
 
+  /* ---------- 🏃 발차기 러닝 (러닝 레이스) ----------
+   * 발차기 1번 = 캐릭터가 앞으로 한 걸음. 정해 놓은 목표 개수를 채우면 결승선 통과!
+   * ▸ 센서 1개(또는 1인 선택): 한 트랙에서 혼자 결승선까지
+   * ▸ 센서 2개(또는 2인 선택): 홍·청이 위·아래 레인에서 동시에 달려 먼저 들어온 쪽 승리
+   * 목표의 약 80%에 가까워지면 오른쪽 멀리서 결승선이 나타나 점점 가까워집니다.
+   */
+  var RUN_GOAL_MIN = 1;
+  var RUN_GOAL_MAX = 1000;
+  var RUN_GOAL_DEFAULT = 50;
+  var RUN_FINISH_PCT = 80;          /* 이 진행률부터 결승선이 보입니다 (목표의 80%) */
+
+  function sanitizeRunGoal(v) {
+    if (v === undefined || v === null || v === '') return RUN_GOAL_DEFAULT;
+    var n = num(v, NaN);
+    if (!isFinite(n)) return RUN_GOAL_DEFAULT;
+    return clamp(Math.floor(n), RUN_GOAL_MIN, RUN_GOAL_MAX);
+  }
+  /* 목표 개수 올리고 내릴 때 걸음: 20 미만 1, 50 미만 5, 100 미만 10, 500 미만 50, 그 위 100 */
+  function runGoalStep(v) {
+    var n = sanitizeRunGoal(v);
+    if (n < 20) return 5;
+    if (n < 100) return 10;
+    if (n < 500) return 50;
+    return 100;
+  }
+  /* 결승선이 나타나기 시작하는 개수 (목표의 80%, 최소 1개) */
+  function runFinishAt(goal) {
+    var g = sanitizeRunGoal(goal);
+    return Math.max(1, Math.ceil(g * RUN_FINISH_PCT / 100));
+  }
+  /* 진행 상태: 개수 → 퍼센트·남은 개수·결승선 표시 여부 */
+  function runProgress(hits, goal) {
+    var g = sanitizeRunGoal(goal);
+    var h = clamp(Math.floor(num(hits, 0)), 0, g);
+    var pctRaw = g > 0 ? (h / g) * 100 : 0;
+    return {
+      hits: h, goal: g,
+      pct: Math.round(clamp(pctRaw, 0, 100)),
+      pctRaw: round2(pctRaw),
+      remain: Math.max(0, g - h),
+      finishAt: runFinishAt(g),
+      finishLineOn: pctRaw >= RUN_FINISH_PCT,
+      finished: h >= g
+    };
+  }
+  /* 결승선 위치 0~1 (0 = 오른쪽 멀리, 1 = 캐릭터 바로 앞). 80% 전이면 -1 */
+  function runFinishFrac(hits, goal) {
+    var p = runProgress(hits, goal);
+    if (!p.finishLineOn) return -1;
+    if (p.finished) return 1;
+    return clamp((p.pctRaw - RUN_FINISH_PCT) / (100 - RUN_FINISH_PCT), 0, 1);
+  }
+  /* 발차기 속도(초당 몇 번) → 달리기 단계 0(서 있음)~3(전력 질주) */
+  function runSpeedLevel(kicksPerSec) {
+    var k = Math.max(0, num(kicksPerSec, 0));
+    if (k <= 0.15) return 0;
+    if (k < 1.2) return 1;
+    if (k < 2.4) return 2;
+    return 3;
+  }
+  /* 먼저 목표를 채운 쪽이 승리. 한 명(1인 단독)도 같은 함수를 씁니다. */
+  function runWinner(redHits, blueHits, goal) {
+    var g = sanitizeRunGoal(goal);
+    var r = clamp(Math.floor(num(redHits, 0)), 0, g);
+    var b = clamp(Math.floor(num(blueHits, 0)), 0, g);
+    var rd = r >= g, bd = b >= g;
+    var winner = 'none', tie = false;
+    if (rd || bd) {
+      if (rd && bd) { winner = 'tie'; tie = true; }
+      else winner = rd ? 'red' : 'blue';
+    }
+    return { winner: winner, tie: tie, done: rd || bd, redHits: r, blueHits: b, goal: g, redDone: rd, blueDone: bd };
+  }
+  /* 결과 문구: "🏁 🔴 홍코너 완주! 47 / 50개 · 21.35초" */
+  function describeRun(result) {
+    var r = result || {};
+    var g = sanitizeRunGoal(r.goal);
+    var el = finiteOrNull(r.elapsed);
+    var time = el === null ? '' : ' · ' + formatSeconds(el) + '초';
+    if (r.fail) {
+      return '😢 시간 초과! ' + clamp(Math.floor(num(r.hits, 0)), 0, g) + ' / ' + g + '개 · 결승선까지 ' +
+        Math.max(0, g - Math.floor(num(r.hits, 0))) + '개 남았어요';
+    }
+    if (r.solo) return '🏁 완주! ' + g + '개' + time;
+    if (r.winner === 'red' || r.winner === 'blue') {
+      return '🏁 ' + (r.winner === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 완주! ' +
+        g + '개' + time;
+    }
+    return '🏁 완주! ' + g + '개' + time;
+  }
+
   /* ---------- 스피드 랭킹 ----------
    * 한 명씩 도전해서 시간대(10·15·20·30·45·60·90초)별로 기록을 겨룹니다.
    * 같은 개수는 '공동 순위'로 묶고, 다음 사람은 그만큼 건너뜁니다. (1,1,3,4…) —
@@ -835,9 +962,8 @@
     var s = input || {};
     var mode = sanitizeMode(s.mode);
     var duration = Math.floor(num(s.duration, DEFAULTS.speedDuration));
-    if (SPEED_DURATIONS.indexOf(duration) < 0 && (duration < 3 || duration > 120)) duration = DEFAULTS.speedDuration;
-    var targetTime = num(s.targetTime, DEFAULTS.targetTime);
-    if (targetTime <= 0) targetTime = DEFAULTS.targetTime;
+    if (duration < SPEED_MIN_SEC || duration > SPEED_MAX_SEC) duration = DEFAULTS.speedDuration;
+    var targetTime = sanitizeTargetTime(s.targetTime);
     var bestOf = Math.floor(num(s.bestOf, DEFAULTS.bestOf));
     if (BEST_OF.indexOf(bestOf) < 0) bestOf = DEFAULTS.bestOf;
     var phase = sanitizePhase(s.phase);
@@ -846,11 +972,14 @@
     var rankingDuration = sanitizeRankingDuration(s.rankingDuration);
     var rankingCorner = sanitizeRankingCorner(s.rankingCorner);
     var relayTimeLimit = sanitizeCoopTimeLimit(s.relayTimeLimit);
+    var runGoal = sanitizeRunGoal(s.runGoal);
+    var runTimeLimit = sanitizeCoopTimeLimit(s.runTimeLimit);
     var startAt = num(s.startAt, 0);
     var endsAt = num(s.endsAt, 0);
     if (!endsAt && startAt > 0) {
       if (mode === MODE.SPEED) endsAt = startAt + duration * 1000;
       else if (mode === MODE.RANKING) endsAt = startAt + rankingDuration * 1000;
+      else if (mode === MODE.RUN && runTimeLimit > 0) endsAt = startAt + runTimeLimit * 1000;
     }
     return {
       mode: mode,
@@ -863,6 +992,9 @@
       relayTeamSize: relayTeamSize,
       relayHits: relayHits,
       relayTimeLimit: relayTimeLimit,
+      runGoal: runGoal,
+      runTimeLimit: runTimeLimit,
+      runSolo: !!s.runSolo,
       rankingDuration: rankingDuration,
       rankingCorner: rankingCorner,
       startAt: startAt,
@@ -879,7 +1011,7 @@
     var t = num(now);
     if (s.phase === PHASE.ENDED) return PHASE.ENDED;
     if (s.phase === PHASE.IDLE) return PHASE.IDLE;
-    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY || s.mode === MODE.RANKING) {
+    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY || s.mode === MODE.RUN || s.mode === MODE.RANKING) {
       if (!s.startAt) return s.phase;
       if (t < s.startAt) return PHASE.COUNTDOWN;
       return PHASE.RUNNING;
@@ -907,6 +1039,10 @@
   return {
     MODE: MODE, PHASE: PHASE, MODE_LIST: MODE_LIST,
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
+    SPEED_MIN_SEC: SPEED_MIN_SEC, SPEED_MAX_SEC: SPEED_MAX_SEC,
+    TARGET_MIN_SEC: TARGET_MIN_SEC, TARGET_MAX_SEC: TARGET_MAX_SEC,
+    RUN_GOAL_MIN: RUN_GOAL_MIN, RUN_GOAL_MAX: RUN_GOAL_MAX, RUN_GOAL_DEFAULT: RUN_GOAL_DEFAULT,
+    RUN_FINISH_PCT: RUN_FINISH_PCT,
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
     RELAY_MAX_HITS: RELAY_MAX_HITS, RELAY_GOAL_PRESETS: RELAY_GOAL_PRESETS,
@@ -917,6 +1053,11 @@
     normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
     secondsBetween: secondsBetween, formatClock: formatClock, formatSeconds: formatSeconds,
     blindVisible: blindVisible, pickSignalDelay: pickSignalDelay,
+    sanitizeSpeedDuration: sanitizeSpeedDuration, durationLabel: durationLabel,
+    sanitizeTargetTime: sanitizeTargetTime, targetTimeLabel: targetTimeLabel,
+    sanitizeRunGoal: sanitizeRunGoal, runGoalStep: runGoalStep, runFinishAt: runFinishAt,
+    runProgress: runProgress, runFinishFrac: runFinishFrac, runSpeedLevel: runSpeedLevel,
+    runWinner: runWinner, describeRun: describeRun,
     comboLabel: comboLabel, countHits: countHits, speedWinner: speedWinner,
     targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
     reactionWinner: reactionWinner, describeReaction: describeReaction,

@@ -264,9 +264,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=43"></script>
-<script src="js/sensor-core.js?v=43"></script>
-<script src="js/sfx.js?v=43"></script>
+<script src="js/core.js?v=44"></script>
+<script src="js/sensor-core.js?v=44"></script>
+<script src="js/sfx.js?v=44"></script>
 <script>
 (function () {
   'use strict';
@@ -558,7 +558,7 @@
   /* ---------------- 상태 판정 ---------------- */
   function mode() {
     var m = App.state && App.state.mode;
-    return (m === 'reaction' || m === 'target' || m === 'relay' || m === 'ranking') ? m : (m === 'speed' ? 'speed' : '');
+    return (m === 'reaction' || m === 'target' || m === 'relay' || m === 'run' || m === 'ranking') ? m : (m === 'speed' ? 'speed' : '');
   }
   function currentPhase() {
     var st = App.state || {};
@@ -577,6 +577,11 @@
     if (!startAt) return 'idle';
     if (t < startAt) return 'countdown';
     if (m === 'relay') return st.phase === 'ended' ? 'ended' : 'relay';
+    if (m === 'run') {
+      /* 🏃 러닝은 목표를 채우면 전광판이 바로 ended 를 보냅니다. 제한 시간이 있을 때만 시간으로도 판정 */
+      var rEnds = num(st.runEndsAt, 0);
+      return (rEnds && t > rEnds) ? 'ended' : 'run';
+    }
     if (m === 'speed' || m === 'ranking') {
       var ends = num(st.endsAt, startAt + num(st.duration, 30) * 1000);
       return t <= ends ? m : 'ended';
@@ -623,6 +628,11 @@
       return tl > 0 ? ('1팀 협동 · 제한 ' + C.coopLimitLabel(tl) + ' · 힘들면 다음 사람에게!') : '1팀 협동 · 힘들면 다음 사람에게!';
     }
     if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
+    if (m === 'run') {
+      var rg = C.sanitizeRunGoal(App.state.runGoal);
+      var tl = C.sanitizeCoopTimeLimit(App.state.runTimeLimit);
+      return '발차기 러닝! 목표 ' + rg + '개' + (tl > 0 ? ' · 제한 ' + C.coopLimitLabel(tl) : '') + ' · 전광판을 보세요';
+    }
     return '신호가 켜지면 즉시 차세요';
   }
 
@@ -652,15 +662,22 @@
       var nn = Math.max(1, Math.ceil((num(st.startAt, 0) - t) / 1000));
       setText('phase', '곧 시작합니다');
       setText('big', nn);
-    } else if (ph === 'speed' || ph === 'relay' || ph === 'ranking') {
+    } else if (ph === 'speed' || ph === 'relay' || ph === 'ranking' || ph === 'run') {
       var relay = ph === 'relay';
       var ranking = ph === 'ranking';
+      var running = ph === 'run';
       var ends = num(st.endsAt, num(st.startAt) + num(st.duration, 30) * 1000);
       var left = Math.max(0, ends - t);
       var coop = relay && num(st.relayCoop, 0);
-      setText('phase', relay ? (coop ? '🤝 1팀 협동!' : '🏃 이어발차기!') : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
+      setText('phase', relay ? (coop ? '🤝 1팀 협동!' : '🏃 이어발차기!') : (ranking ? '🏆 스피드 랭킹!' : (running ? '🏃 발차기 러닝!' : '🔥 발차기!')));
       setText('big', App.hits);
-      if (relay && coop) {
+      if (running) {
+        var rGoal = C.sanitizeRunGoal(st.runGoal);
+        var rLim = C.sanitizeCoopTimeLimit(st.runTimeLimit);
+        var rLeft = '';
+        if (rLim > 0) rLeft = '남은 ' + C.formatClock(Math.max(0, num(st.startAt, 0) + rLim * 1000 - t)) + ' · ';
+        setText('sub', rLeft + '내 타격 ' + App.hits + '회 · 결승선까지 ' + Math.max(0, rGoal - Math.min(rGoal, App.hits)) + '개');
+      } else if (relay && coop) {
         /* ⏱️ 제한 시간이 있으면 폰에서도 남은 시간을 같이 */
         var coopLimit = C.sanitizeCoopTimeLimit(st.relayTimeLimit);
         var leftTxt = '';
@@ -725,6 +742,13 @@
         } else {
           setText('sub', r.winner === 'red' ? '홍코너 완주! 전광판을 보세요' : '청코너 완주! 전광판을 보세요');
         }
+      } else if (r.mode === 'run') {
+        setText('big', r.fail ? '😢' : '🏁');
+        big.classList.add('small');
+        setText('sub', r.fail
+          ? ('시간 초과! ' + num(r.redHits) + ' / ' + num(r.goal) + '개 · 전광판을 보세요')
+          : (r.solo ? (num(r.goal) + '개 완주! 전광판을 보세요')
+                   : (r.winner === 'red' ? '홍코너 완주! 전광판을 보세요' : '청코너 완주! 전광판을 보세요')));
       } else if (r.mode === 'ranking') {
         setText('big', num(r.hits, App.hits));
         setText('sub', r.name ? (r.name + ' · ' + (r.shared ? '공동 ' : '') + num(r.rank) + '등') : ('내 기록 ' + num(r.hits, App.hits) + '개 · 순위는 전광판에서!'));

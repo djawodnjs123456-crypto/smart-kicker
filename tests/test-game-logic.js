@@ -152,7 +152,7 @@
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
   /* ---------------- 팀 이어발차기 ---------------- */
-  eq('모드 목록 5종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,ranking');
+  eq('모드 목록 6종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,run,ranking');
   eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
   ok('relay 모드 이름', /이어발차기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
   eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
@@ -676,6 +676,90 @@
   eq('오차 표시: -0.08', C.signedDiff(4.92, 5), '-0.08');
   eq('오차 표시: 0.00', C.signedDiff(5, 5), '0.00');
   ok('오차 표시: 기록 없음', C.signedDiff(null, 5) === null);
+
+  /* ---------------- 집계 ---------------- */
+  /* ---------------- ⚡ 스피드 시간 직접 입력 ---------------- */
+  eq('스피드 시간: 45초 그대로', C.sanitizeSpeedDuration(45), 45);
+  eq('스피드 시간: 75초 (1분15초)', C.sanitizeSpeedDuration('75'), 75);
+  eq('스피드 시간: 600초 최대', C.sanitizeSpeedDuration(600), 600);
+  eq('스피드 시간: 999초 → 600', C.sanitizeSpeedDuration(999), 600);
+  eq('스피드 시간: 0 → 기본 30', C.sanitizeSpeedDuration(0), 30);
+  eq('스피드 시간: 빈값 → 기본 30', C.sanitizeSpeedDuration(''), 30);
+  eq('스피드 시간: 12.6 → 13 (반올림)', C.sanitizeSpeedDuration(12.6), 13);
+  eq('시간 표시: 45초', C.durationLabel(45), '45초');
+  eq('시간 표시: 60초', C.durationLabel(60), '1분');
+  eq('시간 표시: 75초', C.durationLabel(75), '1분15초');
+  eq('시간 표시: 600초', C.durationLabel(600), '10분');
+
+  /* ---------------- ⏱️ 타임어택 목표 시간 직접 입력 ---------------- */
+  eq('타겟 시간: 12.5 그대로', C.sanitizeTargetTime(12.5), 12.5);
+  eq('타겟 시간: 4.567 → 4.57', C.sanitizeTargetTime(4.567), 4.57);
+  eq('타겟 시간: 0.3 → 1.00 (최소)', C.sanitizeTargetTime(0.3), 1);
+  eq('타겟 시간: 99 → 60 (최대)', C.sanitizeTargetTime(99), 60);
+  eq('타겟 시간: 빈값 → 기본 5', C.sanitizeTargetTime(''), 5);
+  eq('타겟 표시: 12.5 → 12.50초', C.targetTimeLabel(12.5), '12.50초');
+
+  /* ---------------- 🏃 발차기 러닝 ---------------- */
+  ok('러닝 모드가 MODE_LIST 에 있음', C.MODE_LIST.indexOf('run') >= 0);
+  eq('러닝 이름', C.MODE_LABEL.run, '🏃 발차기 러닝');
+  eq('러닝 목표: 기본 50', C.sanitizeRunGoal(''), 50);
+  eq('러닝 목표: 0 → 1', C.sanitizeRunGoal(0), 1);
+  eq('러닝 목표: 5000 → 1000', C.sanitizeRunGoal(5000), 1000);
+  eq('러닝 목표: 37 그대로', C.sanitizeRunGoal('37'), 37);
+  eq('러닝 목표 걸음: 10 → 5', C.runGoalStep(10), 5);
+  eq('러닝 목표 걸음: 60 → 10', C.runGoalStep(60), 10);
+  eq('러닝 목표 걸음: 300 → 50', C.runGoalStep(300), 50);
+  eq('결승선 등장: 목표 50 → 40개', C.runFinishAt(50), 40);
+  eq('결승선 등장: 목표 20 → 16개', C.runFinishAt(20), 16);
+  eq('결승선 등장: 목표 3 → 3개(최소 1)', C.runFinishAt(3), 3);
+  (function () {
+    var p0 = C.runProgress(0, 50);
+    eq('진행 0/50: 0%', p0.pct, 0);
+    eq('진행 0/50: 남은 50', p0.remain, 50);
+    ok('진행 0/50: 결승선 아직 없음', p0.finishLineOn === false);
+    var p79 = C.runProgress(39, 50);
+    eq('진행 39/50: 78%', p79.pct, 78);
+    ok('진행 39/50: 결승선 아직 없음', p79.finishLineOn === false);
+    var p80 = C.runProgress(40, 50);
+    eq('진행 40/50: 80%', p80.pct, 80);
+    ok('진행 40/50: 결승선 등장', p80.finishLineOn === true);
+    eq('결승선 위치(80%): 0', C.runFinishFrac(40, 50), 0);
+    eq('결승선 위치(90%): 0.5', C.runFinishFrac(45, 50), 0.5);
+    eq('결승선 위치(100%): 1', C.runFinishFrac(50, 50), 1);
+    eq('결승선 위치(50%): 숨김(-1)', C.runFinishFrac(25, 50), -1);
+    var pDone = C.runProgress(55, 50);
+    eq('목표를 넘게 차도 50/50 으로 멈춤', pDone.hits, 50);
+    ok('목표 도달 = 완주', pDone.finished === true && pDone.pct === 100);
+  })();
+  eq('달리기 단계: 0번/초 → 0', C.runSpeedLevel(0), 0);
+  eq('달리기 단계: 0.8번/초 → 1', C.runSpeedLevel(0.8), 1);
+  eq('달리기 단계: 2.0번/초 → 2', C.runSpeedLevel(2.0), 2);
+  eq('달리기 단계: 3.5번/초 → 3', C.runSpeedLevel(3.5), 3);
+  (function () {
+    var w = C.runWinner(50, 30, 50);
+    eq('2인: 목표 먼저 채운 홍 승리', w.winner, 'red');
+    ok('2인: 홍 완주', w.redDone === true && w.blueDone === false);
+    var w2 = C.runWinner(30, 50, 50);
+    eq('2인: 청 승리', w2.winner, 'blue');
+    var w3 = C.runWinner(20, 20, 50);
+    eq('2인: 아직 승자 없음', w3.winner, 'none');
+    ok('2인: 아직 완주 없음', w3.done === false);
+  })();
+  ok('결과 문구(1인): 완주 + 시간', C.describeRun({ solo: true, goal: 50, elapsed: 21.35 }).indexOf('완주! 50개') >= 0,
+    C.describeRun({ solo: true, goal: 50, elapsed: 21.35 }));
+  ok('결과 문구(2인): 홍 완주', C.describeRun({ winner: 'red', goal: 50, elapsed: 19.4 }).indexOf('🔴 홍코너') >= 0,
+    C.describeRun({ winner: 'red', goal: 50, elapsed: 19.4 }));
+  ok('결과 문구(시간 초과)', C.describeRun({ fail: true, goal: 50, hits: 37 }).indexOf('시간 초과') >= 0,
+    C.describeRun({ fail: true, goal: 50, hits: 37 }));
+  (function () {
+    var st = C.buildState({ mode: 'run', runGoal: 30, runTimeLimit: 90, startAt: 1000 });
+    eq('러닝 상태: 모드', st.mode, 'run');
+    eq('러닝 상태: 목표', st.runGoal, 30);
+    eq('러닝 상태: 제한 시간', st.runTimeLimit, 90);
+    eq('러닝 상태: 제한 시간이 있으면 endsAt 계산', st.endsAt, 91000);
+    var st2 = C.buildState({ mode: 'run', runGoal: 30, startAt: 1000 });
+    eq('러닝 상태: 무제한이면 endsAt 0', st2.endsAt, 0);
+  })();
 
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
