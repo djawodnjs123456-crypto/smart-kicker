@@ -570,6 +570,19 @@ def main():
         page.evaluate("() => SK.stopGame()")
         page.wait_for_timeout(300)
 
+        # 🎯 반응속도 회귀
+        page.evaluate("() => { SK.App.settings.soloLock = 'versus'; SK.startGame('reaction'); }")
+        page.wait_for_timeout(400)
+        page.click("#btnStart")
+        page.wait_for_function("() => SK.App.run && SK.App.run.phase === 'signal'", timeout=20000)
+        page.evaluate("() => SK.testHit('red')")
+        page.wait_for_function("() => document.querySelector('#resultBar').classList.contains('show')", timeout=8000)
+        page.wait_for_timeout(400)
+        rc = page.evaluate("() => ({ t: document.querySelector('#rbTitle').textContent, s: document.querySelector('#rbSub').textContent })")
+        check("반응속도: 라운드 판정·결과 표시", "홍코너" in (rc["t"] or "") or "초" in (rc["t"] or ""), json.dumps(rc, ensure_ascii=False))
+        page.evaluate("() => SK.stopGame()")
+        page.wait_for_timeout(300)
+
         page.evaluate("() => { SK.relay.startCoop(10, 0); }")
         page.wait_for_timeout(500)
         page.click("#btnStart")
