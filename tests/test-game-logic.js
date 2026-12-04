@@ -626,6 +626,57 @@
   eq('협동 buildState 제한시간', C.buildState({ mode: 'relay', relayTimeLimit: 90 }).relayTimeLimit, 90);
   eq('협동 buildState 제한시간 기본 무제한', C.buildState({ mode: 'relay' }).relayTimeLimit, 0);
 
+  /* ---------------- 🙋 1인 단독 (v43) ---------------- */
+  ok('1인: 스피드 지원', C.soloSupported('speed') === true);
+  ok('1인: 반응속도 지원', C.soloSupported('reaction') === true);
+  ok('1인: 타임어택 지원', C.soloSupported('target') === true);
+  ok('1인: 이어발차기는 협동으로 따로', C.soloSupported('relay') === false);
+  ok('1인: 랭킹은 2인 대결 유지', C.soloSupported('ranking') === false);
+  eq('1인 고정값: 자동', C.sanitizeSoloLock(''), '');
+  eq('1인 고정값: 1인', C.sanitizeSoloLock('solo'), 'solo');
+  eq('1인 고정값: 2인', C.sanitizeSoloLock('versus'), 'versus');
+  eq('1인 고정값: 이상한 값은 자동', C.sanitizeSoloLock('coop'), '');
+  eq('1인 고정값: undefined는 자동', C.sanitizeSoloLock(undefined), '');
+  ok('센서: 홍만 연결 → 1인', C.soloFromSensors(true, false, true, false) === true);
+  ok('센서: 청만 연결 → 1인', C.soloFromSensors(false, true, false, true) === true);
+  ok('센서: 둘 다 연결 → 2인', C.soloFromSensors(true, true, true, true) === false);
+  ok('센서: 하나도 없음 → 2인 (키보드 대결)', C.soloFromSensors(false, false, false, false) === false);
+  ok('센서: 둘 다였다가 하나 끊김 → 2인 유지', C.soloFromSensors(true, false, true, true) === false);
+  ok('센서: 청은 있었고 홍만 새로 연결 → 1인', C.soloFromSensors(true, false, true, false) === true);
+
+  (function () {
+    var a = { a: { t: 1000 }, b: { t: 1500 }, c: { t: 2100 } };
+    var b = { x: { t: 1200 }, y: { t: 1900 }, z: { t: 3000 } };
+    eq('1인 타격 합계: 홍+청 합쳐 5개 (시작전·종료후 제외)', C.countHitsBoth(a, b, 1000, 2000, 200, 0), 5);
+    eq('1인 타격 합계: 한쪽만 3개', C.countHitsBoth(a, null, 1000, 2000, 200, 0), 3);
+    eq('1인 타격 합계: 시작 전 제외', C.countHitsBoth({ p: { t: 500 } }, { q: { t: 900 } }, 1000, 2000, 200, 0), 0);
+    eq('1인 타격 합계: 종료 후 제외', C.countHitsBoth({ p: { t: 4000 } }, {}, 1000, 2000, 200, 0), 0);
+  })();
+
+  eq('1인 스피드 문구', C.describeSoloSpeed(87, 30), '🙋 30초 동안 87개!');
+  eq('1인 스피드 문구: 0개', C.describeSoloSpeed(0, 10), '🙋 10초 동안 0개!');
+  eq('1인 최고 기록: 더 많은 개수', C.soloBestHits(12, 15), 15);
+  eq('1인 최고 기록: 지난 기록 유지', C.soloBestHits(20, 15), 20);
+  eq('1인 최고 기록: 첫 기록', C.soloBestHits(0, 7), 7);
+  eq('1인 반응 최고: 더 빠른 기록', C.soloBestTime(0.241, 0.198), 0.198);
+  eq('1인 반응 최고: 느린 기록은 무시', C.soloBestTime(0.198, 0.32), 0.198);
+  eq('1인 반응 최고: 첫 기록', C.soloBestTime(null, 0.241), 0.241);
+  ok('1인 반응 최고: 기록 없음', C.soloBestTime(null, null) === null);
+
+  eq('정밀도: 0.02초 완벽', C.targetRating(0.02).level, 'perfect');
+  eq('정밀도: 완벽 문구', C.targetRating(0.02).text, '완벽해요!');
+  eq('정밀도: -0.02도 완벽 (절댓값)', C.soloSupported('target') && C.targetRating(-0.02).level, 'perfect');
+  eq('정밀도: 0.08초 정확', C.targetRating(0.08).level, 'great');
+  eq('정밀도: 0.20초 잘함', C.targetRating(0.20).level, 'good');
+  eq('정밀도: 0.40초 아쉬움', C.targetRating(0.40).level, 'ok');
+  eq('정밀도: 0.80초 아쉬움', C.targetRating(0.80).level, 'weak');
+  eq('정밀도: 2.00초 다시 도전', C.targetRating(2.00).level, 'far');
+  eq('정밀도: 기록 없음', C.targetRating(null).level, 'none');
+  eq('오차 표시: +0.12', C.signedDiff(5.12, 5), '+0.12');
+  eq('오차 표시: -0.08', C.signedDiff(4.92, 5), '-0.08');
+  eq('오차 표시: 0.00', C.signedDiff(5, 5), '0.00');
+  ok('오차 표시: 기록 없음', C.signedDiff(null, 5) === null);
+
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
   results.forEach(function (r) {

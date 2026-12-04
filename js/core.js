@@ -61,6 +61,7 @@
     relayTeamSize: 5,
     relayHits: 10,
     relayTimeLimit: 0,
+    soloLock: '',
     rankingDuration: 30,
     rankingCorner: 'red',
     rankRecord: false,
@@ -500,6 +501,70 @@
   /* 실패 안내 음성 */
   function coopFailSpeech() { return '시간 종료! 아쉽지만 실패!'; }
 
+  /* ---------- 🙋 1인 단독 (센서 1개) ----------
+   * ⚡ 스피드 · 🎯 반응속도 · ⏱️ 타임어택에서 센서가 1개만 연결되면
+   * 홍·청 좌우 분할을 숨기고 가운데 큰 1인 화면으로 바꿉니다.
+   * 화면 방식은 '자동'(센서를 보고 알아서) / '1인' / '2인' 셋 중에서 고릅니다.
+   */
+  var SOLO_MODES = [MODE.SPEED, MODE.REACTION, MODE.TARGET];
+  function soloSupported(mode) { return SOLO_MODES.indexOf(mode) >= 0; }
+  /* 화면 방식 고정값: ''(자동) · 'solo'(1인) · 'versus'(2인) */
+  function sanitizeSoloLock(v) { return (v === 'solo' || v === 'versus') ? v : ''; }
+  /* 센서가 정확히 1개만 살아 있고, 다른 쪽은 한 번도 연결된 적이 없을 때만 1인 단독.
+   * 둘 다 연결됐다가 하나가 꺼진 경우(잠깐 끊김)는 2인 대결을 유지합니다. */
+  function soloFromSensors(redAlive, blueAlive, redSeen, blueSeen) {
+    var r = !!redAlive, b = !!blueAlive;
+    if (r === b) return false;
+    return !(r ? !!blueSeen : !!redSeen);
+  }
+  /* 1인 화면에서는 홍·청 어느 센서로 차든 한 사람 기록으로 합칩니다. */
+  function countHitsBoth(redHits, blueHits, startAt, endAt, graceMs, startGraceMs) {
+    return countHits(redHits, startAt, endAt, graceMs, startGraceMs) +
+           countHits(blueHits, startAt, endAt, graceMs, startGraceMs);
+  }
+  /* 1인 스피드 결과 문구: "🙋 30초 동안 87개!" */
+  function describeSoloSpeed(hits, duration) {
+    var d = Math.max(1, Math.floor(num(duration, DEFAULTS.speedDuration)));
+    return '🙋 ' + d + '초 동안 ' + Math.max(0, Math.floor(num(hits, 0))) + '개!';
+  }
+  /* 1인 반응속도 최고 기록: 더 빠른(작은) 기록을 남깁니다. 없으면 null */
+  /* 1인 반응속도 최고 기록: 더 빠른(작은) 기록을 남깁니다. 없으면 null
+   * 반응속도는 0.001초(밀리초)까지 살려 두고, 화면에는 소수 둘째 자리로 보여 줍니다. */
+  function soloBestTime(prev, cur) {
+    var a = finiteOrNull(prev), b = finiteOrNull(cur);
+    if (a !== null && a <= 0) a = null;
+    if (b !== null && b <= 0) b = null;
+    var ms = function (v) { return Math.round(v * 1000) / 1000; };
+    if (a === null) return b === null ? null : ms(b);
+    if (b === null) return ms(a);
+    return ms(Math.min(a, b));
+  }
+  /* 1인 스피드 최고 기록: 더 많은(큰) 개수를 남깁니다. */
+  function soloBestHits(prev, cur) {
+    return Math.max(0, Math.floor(num(prev, 0)), Math.floor(num(cur, 0)));
+  }
+  /* 1인 타임어택 정밀도 평가 (오차의 절댓값 기준) */
+  function targetRating(diff) {
+    var d = finiteOrNull(diff);
+    if (d === null) return { level: 'none', emoji: '—', text: '기록 없음' };
+    d = Math.abs(d);
+    if (d <= 0.03) return { level: 'perfect', emoji: '🏆', text: '완벽해요!' };
+    if (d <= 0.10) return { level: 'great', emoji: '🎯', text: '정말 정확해요!' };
+    if (d <= 0.25) return { level: 'good', emoji: '👍', text: '잘했어요!' };
+    if (d <= 0.50) return { level: 'ok', emoji: '🙂', text: '조금 아쉬워요' };
+    if (d <= 1.00) return { level: 'weak', emoji: '😅', text: '아쉬워요' };
+    return { level: 'far', emoji: '💨', text: '다시 도전!' };
+  }
+  /* 부호 있는 오차 표시: +0.12 / -0.08 / 0.00 */
+  function signedDiff(hitTime, targetTime) {
+    var h = finiteOrNull(hitTime), t = finiteOrNull(targetTime);
+    if (h === null || t === null) return null;
+    var d = round2(h - t);
+    if (d > 0) return '+' + fixed2(d);
+    if (d < 0) return '-' + fixed2(Math.abs(d));
+    return '0.00';
+  }
+
   /* ---------- 스피드 랭킹 ----------
    * 한 명씩 도전해서 시간대(10·15·20·30·45·60·90초)별로 기록을 겨룹니다.
    * 같은 개수는 '공동 순위'로 묶고, 다음 사람은 그만큼 건너뜁니다. (1,1,3,4…) —
@@ -866,6 +931,10 @@
     sanitizeCoopTimeLimit: sanitizeCoopTimeLimit, coopLimitLabel: coopLimitLabel,
     coopDeadline: coopDeadline, coopTimeState: coopTimeState, coopOutcome: coopOutcome,
     describeRelayCoopFail: describeRelayCoopFail, coopFailSpeech: coopFailSpeech,
+    SOLO_MODES: SOLO_MODES, soloSupported: soloSupported, sanitizeSoloLock: sanitizeSoloLock,
+    soloFromSensors: soloFromSensors, countHitsBoth: countHitsBoth,
+    describeSoloSpeed: describeSoloSpeed, soloBestTime: soloBestTime, soloBestHits: soloBestHits,
+    targetRating: targetRating, signedDiff: signedDiff,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
     sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,

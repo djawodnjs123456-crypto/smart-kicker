@@ -428,6 +428,99 @@
   body.coop-failed .center{border-color:rgba(255,77,106,.55); background:radial-gradient(120% 105% at 50% 0%, rgba(255,46,85,.20), rgba(13,7,16,.97) 68%)}
   body.coop-failed .coop-count b{color:#ffb4c0; text-shadow:0 0 46px rgba(255,77,106,.5)}
 
+  /* ---------- 🙋 1인 단독 (센서 1개): 홍·청을 숨기고 가운데 큰 1인 화면 ----------
+   * ⚡ 스피드 · 🎯 반응속도 · ⏱️ 타임어택 세 모드가 센서 1개만 연결되면 이 화면으로 바뀝니다.
+   * 경기 중에는 바뀌지 않고 ▶ 시작 전 대기 중에만 자동 전환합니다. */
+  body.mode-solo .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
+  body.mode-solo .side{display:none}
+  body.mode-solo .center{
+    grid-column:1; grid-row:1;
+    border:2px solid rgba(93,168,255,.45);
+    background:radial-gradient(120% 105% at 50% 0%, rgba(47,139,255,.20), rgba(7,12,22,.96) 68%);
+    box-shadow:0 0 70px rgba(47,139,255,.16) inset;
+  }
+  body.mode-solo .center > .c-mode,
+  body.mode-solo .center > .c-main,
+  body.mode-solo .center > .c-unit,
+  body.mode-solo .center > .c-status,
+  body.mode-solo .center > .c-diff,
+  body.mode-solo .center > .c-extra{display:none}
+  body.mode-solo #rankLive{display:none}
+  .solo-panel{display:none; flex-direction:column; align-items:center; justify-content:center; gap:clamp(4px,1.1vh,14px); width:100%; min-height:0}
+  body.mode-solo .solo-panel{display:flex}
+  .solo-top{display:flex; align-items:center; justify-content:center; gap:clamp(6px,1vw,14px); flex-wrap:wrap}
+  .solo-tag{
+    padding:clamp(3px,.5vh,6px) clamp(9px,1vw,16px); border-radius:999px;
+    border:1px solid rgba(93,168,255,.65); background:rgba(47,139,255,.20);
+    color:#d6e8ff; font-size:clamp(11px,1.75vh,19px); font-weight:900; letter-spacing:.02em; white-space:nowrap;
+  }
+  .solo-top em{font-style:normal; font-size:clamp(11px,1.75vh,19px); font-weight:900; color:#c8d2ef}
+  .solo-big{
+    font-size:clamp(66px,min(29vh,21vw),290px); line-height:.95; font-weight:900; letter-spacing:-.05em;
+    color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 60px rgba(47,139,255,.55);
+    padding:clamp(2px,1vh,12px) .06em 0;
+  }
+  .solo-big.pop{animation:pop .2s ease-out}
+  .solo-big.cd{animation:cdNum .9s ease-out}
+  .solo-big.warn{color:var(--gold); text-shadow:0 0 50px rgba(255,216,61,.6)}
+  .solo-big.green{color:#8effc3; text-shadow:0 0 48px rgba(53,224,138,.7)}
+  .solo-big.dim{color:#8e99bb; text-shadow:none}
+  .solo-unit{font-size:clamp(13px,2.4vh,30px); font-weight:800; color:#c8d2ef; margin-top:clamp(-8px,-1vh,-2px)}
+  .solo-clock{display:none; align-items:baseline; justify-content:center; gap:clamp(6px,.9vw,14px);
+    padding:clamp(2px,.5vh,7px) clamp(12px,1.6vw,26px); border-radius:18px;
+    border:1px solid rgba(255,255,255,.16); background:rgba(6,12,24,.5)}
+  body.solo-speed .solo-clock{display:flex}
+  .solo-clock span{font-size:clamp(10px,1.6vh,18px); font-weight:900; letter-spacing:.06em; color:#9db6e0; white-space:nowrap}
+  .solo-clock b{font-size:clamp(30px,min(9vh,7.2vw),96px); font-weight:900; line-height:1; letter-spacing:-.03em;
+    color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 34px rgba(47,139,255,.5)}
+  .solo-clock.final{border-color:#ff3d5f; background:rgba(58,7,16,.66); animation:timerPulse .8s ease-in-out infinite}
+  .solo-clock.final b{color:#ff6b86; text-shadow:0 0 44px rgba(255,61,95,.8)}
+  .solo-clock.final span{color:#ffc2cb}
+  .solo-combo{min-height:1.4em; font-size:clamp(15px,2.8vh,34px); font-weight:900; color:var(--gold); opacity:0; letter-spacing:.01em; text-align:center}
+  .solo-combo.show{animation:soloComboUp 1s ease-out}
+  @keyframes soloComboUp{
+    0%{opacity:0; transform:scale(.6)}
+    18%{opacity:1; transform:scale(1.15)}
+    34%{transform:scale(1)}
+    76%{opacity:1}
+    100%{opacity:0; transform:scale(1)}
+  }
+  .solo-stats{display:none; gap:clamp(8px,1.6vw,26px); justify-content:center; flex-wrap:wrap}
+  body.solo-target .solo-stats{display:flex}
+  .solo-stat{display:flex; align-items:baseline; gap:6px; padding:clamp(4px,.8vh,10px) clamp(9px,1.1vw,18px); border-radius:14px;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05)}
+  .solo-stat span{font-size:clamp(9px,1.4vh,15px); font-weight:800; color:#c8d2ef}
+  .solo-stat b{font-size:clamp(18px,3.2vh,42px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums}
+  .solo-stat em{font-style:normal; font-size:clamp(9px,1.4vh,15px); font-weight:800; color:#9db6e0}
+  .solo-stat.mine b{color:#8effc3}
+  .solo-stat.diff b{color:var(--gold)}
+  .solo-rating{display:none; font-size:clamp(17px,3.4vh,42px); font-weight:900; color:#ffe789; text-align:center; letter-spacing:-.01em; max-width:100%}
+  body.solo-target .solo-rating{display:block}
+  .solo-rating:empty{display:none}
+  .solo-sub{font-size:clamp(11px,1.9vh,20px); font-weight:900; color:#dbe3ff; text-align:center; min-height:1.3em; line-height:1.35; max-width:100%; padding:0 clamp(4px,.6vw,10px); word-break:keep-all}
+  .solo-sub em{font-style:normal; color:var(--gold)}
+  /* 타격 순간 카드 전체가 살짝 빛나기 */
+  .center.solo-hit{animation:soloHitGlow .3s ease-out}
+  @keyframes soloHitGlow{
+    0%{box-shadow:0 0 0 0 rgba(94,242,168,0)}
+    45%{box-shadow:0 0 90px rgba(94,242,168,.5) inset}
+    100%{box-shadow:0 0 70px rgba(47,139,255,.16) inset}
+  }
+  /* 아주 짧은 가로 화면(태블릿 가로)에서도 1인 카드가 넘치지 않게 */
+  @media (max-height:560px){
+    body.mode-solo .solo-panel{gap:clamp(2px,.6vh,8px)}
+    .solo-big{font-size:clamp(52px,min(26vh,17vw),180px)}
+    .solo-clock b{font-size:clamp(24px,min(8vh,6vw),72px)}
+    .solo-top{order:-1}
+    .solo-combo{font-size:clamp(12px,2.2vh,24px); min-height:1.15em}
+  }
+  @media (max-width:520px){
+    .solo-big{font-size:clamp(78px,min(30vh,26vw),240px)}
+    .solo-clock b{font-size:clamp(28px,min(9vh,9vw),80px)}
+    .solo-sub{font-size:clamp(11px,1.6vh,16px)}
+    .solo-panel{gap:clamp(4px,.9vh,10px); padding:0 2px}
+  }
+
   /* ---------- ⚡ 스피드 발차기 승자 강조 ---------- */
   .side.win{
     transform:translateY(-10px) scale(1.035); z-index:2;
@@ -1427,7 +1520,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.42 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.43 🔄</span>
   </div>
 </main>
 
@@ -1479,6 +1572,24 @@
           <label class="st-box"><input type="number" id="coopTimeSec" data-coop-sec min="0" max="59" step="1" inputmode="numeric" value="0"><span>초</span></label>
         </div>
         <div class="coop-mile" id="coopMile"></div>
+      </div>
+      <!-- 🙋 1인 단독 (센서 1개) 가운데 큰 화면: 모드에 따라 같은 틀을 나눠 씁니다 -->
+      <div class="solo-panel" id="soloPanel">
+        <div class="solo-top">
+          <span class="solo-tag" id="soloTag">🙋 1인 단독</span>
+          <em id="soloModeNote">⚡ 스피드 발차기</em>
+        </div>
+        <div class="solo-clock" id="soloClock"><span id="soloClockLbl">남은 시간</span><b id="soloClockNum">0:30</b></div>
+        <div class="solo-big" id="soloBig">0</div>
+        <div class="solo-unit" id="soloUnit">개</div>
+        <div class="solo-combo" id="soloCombo"></div>
+        <div class="solo-stats" id="soloStats">
+          <div class="solo-stat"><span>목표</span><b id="soloTarget">5.00</b><em>초</em></div>
+          <div class="solo-stat mine"><span>내 기록</span><b id="soloHit">—</b><em>초</em></div>
+          <div class="solo-stat diff"><span>오차</span><b id="soloDiff">—</b><em>초</em></div>
+        </div>
+        <div class="solo-rating" id="soloRating"></div>
+        <div class="solo-sub" id="soloSub">▶ 시작을 누르면 3·2·1 뒤 시작합니다</div>
       </div>
       <div class="c-main" id="cMain">30</div>
       <div class="c-unit" id="cUnit">초</div>
@@ -1695,6 +1806,7 @@
       <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요.</p>
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
+      <p style="color:#c8d2ef"><b>🙋 1인 단독 (센서 1개)</b><br><b>⚡ 스피드 발차기 · 🎯 반응속도 · ⏱️ 타임어택</b>에서 센서 폰이 <b>1개만 연결</b>되면 홍·청 좌우 화면 대신 <b>가운데 큰 1인 화면</b>으로 자동으로 바뀝니다. 어느 코너 센서로 차든(키보드 <kbd>Space</kbd>/<kbd>R</kbd>/<kbd>B</kbd>·터치 버튼도) 그 한 사람 기록으로 들어가고, <b>2개가 다시 연결되면 2인 대결</b>로 돌아옵니다. 화면이 바뀌는 것은 <b>▶ 시작 전 대기 중</b>뿐이라 경기 중에 갑자기 바뀌지 않습니다. 아래 퀵바의 <b>자동 / 🙋 1인(단독) / 🔴🔵 2인(대결)</b>로 직접 고정할 수도 있습니다.<br>스피드는 <b>내 발차기 개수 + 남은 시간</b>(마지막 5초 빨간 펄스·카운트다운)과 연타 콤보, 끝나면 기록 요약·폭죽·팡파르. 반응속도는 <b>준비 → 초록불 → 내 반응속도</b>와 최고 기록, 타임어택은 <b>목표 시간·내 기록·오차·정밀도 평가</b>가 크게 나옵니다.</p>
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다. 시작하면 다른 모드처럼 <b>3·2·1</b> 카운트다운 뒤 출발하고(그 전 타격은 세지 않습니다), 퀵바 <b>제한</b>이나 카드의 <b>제한 시간</b>(무제한·30초·1분·1분30초·2분·3분·5분)을 고르면 카드 가운데 <b>남은 시간</b>이 크게 뜨고 10초 이하에서는 빨갛게 맥동합니다. 제한 시간 안에 목표를 못 채우면 <b>😢 시간 초과! 실패...</b> 로 끝나고 <b>↻ 다시 하기</b>로 재도전합니다.</p>
       <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
@@ -1706,8 +1818,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=42"></script>
-<script src="js/sfx.js?v=42"></script>
+<script src="js/core.js?v=43"></script>
+<script src="js/sfx.js?v=43"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1717,6 +1829,7 @@
   var LS_KEY = 'sk_settings_v1';
   var ROOM_KEY = 'sk_room_v1';
   var RANK_KEY = 'sk_rankings_v1';
+  var SOLO_BEST_KEY = 'sk_solo_best_v1';
   var RANK_MAX_ROWS = 6;
 
   /* ---------------- 상태 ---------------- */
@@ -1728,7 +1841,7 @@
     instant: { ids: [], filter: 'all', page: 0 },
     db: null, roomRef: null, online: false, offset: 0, clockSynced: false,
     data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
-    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {} },
+    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {}, soloBest: {} },
     run: null,
     rankView: false,
     rankSig: '',
@@ -1756,6 +1869,7 @@
       if (raw && typeof raw === 'object') Object.assign(App.settings, raw);
     } catch (e) {}
     if (App.settings.relayLock !== 'coop' && App.settings.relayLock !== 'versus') App.settings.relayLock = '';
+    App.settings.soloLock = C.sanitizeSoloLock(App.settings.soloLock);
     try {
       var r = localStorage.getItem(ROOM_KEY);
       if (r) App.settings.roomCode = C.normalizeRoomCode(r);
@@ -1952,6 +2066,15 @@
         html += '<button class="opt' + (C.num(App.settings.bestOf) === p[0] ? ' on' : '') + '" data-quick="bestOf" data-v="' + p[0] + '">' + p[1] + '</button>';
       });
     }
+    /* 🙋 화면: 스피드·반응속도·타임어택은 센서 1개면 자동으로 1인 단독 큰 화면 */
+    if (C.soloSupported(mode) && !(App.run && App.run.mode === 'speed' && App.run.rankOn)) {
+      var sl = soloLock();
+      var curSolo = App.run && App.run.mode === mode ? !!App.run.solo : soloWantedFor(mode);
+      html += '<span class="ctl-label" style="margin-left:10px">화면</span>';
+      html += '<button class="opt' + (sl === '' ? ' on' : '') + '" data-quick="soloAuto" data-v="1" title="센서가 1개만 연결되면 1인 단독으로 바꿉니다">자동</button>';
+      html += '<button class="opt' + (sl === 'solo' ? ' on' : (sl === '' && curSolo ? ' cur' : '')) + '" data-quick="solo" data-v="1">🙋 1인(단독)</button>';
+      html += '<button class="opt' + (sl === 'versus' ? ' on' : (sl === '' && !curSolo ? ' cur' : '')) + '" data-quick="solo" data-v="0">🔴🔵 2인(대결)</button>';
+    }
     box.innerHTML = html;
   }
   /* 목표 개수 바꾸기: 홈 카드·빠른 설정·협동 카드의 직접 입력이 모두 이 함수를 씁니다
@@ -2071,6 +2194,24 @@
     toast(want ? '🤝 1팀 협동으로 바꿨어요 · ▶ 시작을 누르면 시작' : '🔴🔵 2팀 대결로 바꿨어요 · ▶ 시작을 누르면 시작');
   }
 
+  /* 퀵바의 [자동]/[🙋 1인(단독)]/[🔴🔵 2인(대결)] */
+  function switchSoloMode(solo, auto) {
+    App.settings.soloLock = auto ? '' : (solo ? 'solo' : 'versus');
+    saveSettings();
+    var run = App.run;
+    if (!run || !C.soloSupported(run.mode)) { syncSettingsUI(); return; }
+    var want = auto ? soloWantedFor(run.mode) : !!solo;
+    if (run.mode === 'speed' && run.rankOn) want = false;
+    if (run.phase === C.PHASE.IDLE && !run.setup) {
+      applySolo(run, want, false, auto);
+      syncSettingsUI();
+      return;
+    }
+    /* 경기 중에 바꾸면 레이아웃을 억지로 바꾸지 않고 대기 화면부터 새로 시작합니다 */
+    startGame(run.mode, { solo: want });
+    syncSettingsUI();
+  }
+
   /* ---------------- 뷰 ---------------- */
   function showHome() {
     document.body.classList.add('view-home');
@@ -2078,6 +2219,8 @@
     document.body.classList.remove('mode-relay');
     document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('rank-view');
+    document.body.classList.remove('mode-solo', 'solo-speed', 'solo-reaction', 'solo-target');
+    syncSoloHitButtons(null);
     clearResultFx();
     App.run = null;
     App.rankView = false;
@@ -3322,9 +3465,20 @@
     /* 진입 직후에는 네 모드 모두 대기 → ▶ 시작을 눌렀을 때만 카운트다운 */
     if (startNow && !run.setup) armCountdown(run);
 
+    /* 🙋 1인 단독: 센서 1개면 스피드·반응속도·타임어택을 가운데 큰 화면으로 */
+    run.solo = soloRunFor(run, opts);
+    run.soloAuto = !(opts && opts.solo !== undefined);
+    run.lastSoloHits = 0;
+    run.soloResult = null;
+
     showArena();
     document.body.classList.toggle('mode-relay', mode === 'relay');
     document.body.classList.toggle('mode-relay-coop', mode === 'relay' && !!run.relayCoop);
+    document.body.classList.toggle('mode-solo', !!run.solo);
+    document.body.classList.toggle('solo-speed', !!run.solo && mode === 'speed');
+    document.body.classList.toggle('solo-reaction', !!run.solo && mode === 'reaction');
+    document.body.classList.toggle('solo-target', !!run.solo && mode === 'target');
+    syncSoloHitButtons(run);
     document.body.classList.toggle('rank-ready', !!run.setup);
     setText($('#cMode'), mode === 'speed' && run.rankOn
       ? '⚡ 스피드 발차기 · 🏆 ' + C.rankDurationLabel(run.duration) + ' 랭킹'
@@ -3397,6 +3551,7 @@
       relayHits: C.sanitizeRelayHits(run.relayHits),
       relayTimeLimit: C.sanitizeCoopTimeLimit(run.relayTimeLimit),
       relayCoop: !!run.relayCoop,
+      solo: !!run.solo,
       rankOn: !!run.rankOn,
       /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
       sentAt: now(),
@@ -3454,6 +3609,8 @@
     setText($('#comboBlue'), '');
     $('#comboRed').classList.remove('show');
     $('#comboBlue').classList.remove('show');
+    resetSoloPanel();
+    if (App.run) App.run.lastSoloHits = 0;
   }
 
   /* ---------------- 루프 ---------------- */
@@ -3475,14 +3632,17 @@
 
     /* ▶ 시작 전 대기: 반응속도·타임어택·이어발차기도 진입한 것만으로는 시작하지 않습니다 */
     if (run.phase === C.PHASE.IDLE && !run.setup && run.mode !== 'speed') {
+      maybeAutoSolo(run);
       if (run.mode === 'relay') { maybeAutoCoop(run); renderRelay(t); }
       renderIdleArena(run);
+      if (run.solo) renderSolo(run, t);
       renderSensors();
       return;
     }
 
     if (run.mode === 'speed') {
       if (run.phase === C.PHASE.IDLE) {
+        maybeAutoSolo(run);
         if (run.paused) {
           setText($('#cMain'), Math.max(0, Math.ceil((run.pauseRemainMs || 0) / 1000)));
           setText($('#cUnit'), '일시정지');
@@ -3554,8 +3714,8 @@
           setText($('#cMain'), '준비');
           setText($('#cUnit'), '신호를 기다리세요');
           setText($('#cStatus'), '아직! 초록불이 켜지면 그때 차세요');
-          var pre = evaluateReaction(false);
-          if (pre && pre.ready) finishReaction(pre);
+          var pre = reactionEval();
+          if (pre && pre.ready) reactionFinish(pre);
         } else {
           run.phase = C.PHASE.SIGNAL;
           var ctrGo = $('.center'); if (ctrGo) ctrGo.classList.add('go-green');
@@ -3576,9 +3736,9 @@
         setText($('#cMain'), '⚡');
         setText($('#cUnit'), '차!');
         setText($('#cStatus'), '지금!');
-        var rr = evaluateReaction(false);
-        if (rr && rr.ready) finishReaction(rr);
-        else if (elapsed > 6) finishReaction({ winner: 'none', reason: 'nohit', redTime: null, blueTime: null });
+        var rr = reactionEval();
+        if (rr && rr.ready) reactionFinish(rr);
+        else if (elapsed > 6) reactionFinish({ winner: 'none', reason: 'nohit', redTime: null, blueTime: null });
       }
       setText($('#metaRed'), roundMeta('red'));
       setText($('#metaBlue'), roundMeta('blue'));
@@ -3674,11 +3834,12 @@
         setText($('#cStatus'), '🎯 ' + C.fixed2(run.targetTime) + '초에 맞춰 차세요!');
         renderTargetLive();
         var tg = readTargets();
-        var both = tg.red !== null && tg.blue !== null;
-        if (both || t >= run.endsAt) finishTarget();
+        var allHit = run.solo ? (tg.red !== null || tg.blue !== null) : (tg.red !== null && tg.blue !== null);
+        if (allHit || t >= run.endsAt) finishTarget();
       }
     }
 
+    if (run.solo) renderSolo(run, t);
     renderSensors();
     updateTeamPanels();
   }
@@ -3701,6 +3862,8 @@
       dropHitsBeforeStart(run);
     }
     var t = now();
+    /* 🙋 1인 단독: 홍·청 어느 센서로 차든 한 사람 개수로 합칩니다 */
+    if (run.solo) { updateSoloScore(soloHits(t)); return; }
     var r = runHitCount('red', t);
     var b = runHitCount('blue', t);
     updateScore('red', r, run.startAt, run.endsAt);
@@ -3744,6 +3907,7 @@
   function updateTeamPanels() {
     var run = App.run;
     if (!run || run.mode === 'speed' || run.mode === 'relay' || run.mode === 'ranking') return;
+    if (run.solo) return;                    /* 1인 화면은 solo-panel 이 직접 그립니다 */
     ['red', 'blue'].forEach(function (team) {
       var scoreEl = team === 'red' ? $('#scoreRed') : $('#scoreBlue');
       var metaEl = team === 'red' ? $('#metaRed') : $('#metaBlue');
@@ -3775,6 +3939,342 @@
     if (r === b) return false;
     var other = r ? (App.data.blue || {}) : (App.data.red || {});
     return !other.connected;
+  }
+
+  /* ---------------- 🙋 1인 단독 (센서 1개) ----------------
+   * ⚡ 스피드 · 🎯 반응속도 · ⏱️ 타임어택에서 센서가 1개만 연결되면
+   * 홍·청을 숨기고 가운데 큰 1인 화면으로 바꿉니다.
+   * App.settings.soloLock: ''(자동) · 'solo'(1인 고정) · 'versus'(2인 고정)
+   */
+  function soloLock() { return C.sanitizeSoloLock(App.settings.soloLock); }
+  /* 지금 센서 상태로 보면 1인 단독이어야 하는가 (자동 판단) */
+  function soloWantedFor(mode) {
+    if (!C.soloSupported(mode)) return false;
+    var lock = soloLock();
+    if (lock === 'solo') return true;
+    if (lock === 'versus') return false;
+    var redAlive = sensorAlive('red'), blueAlive = sensorAlive('blue');
+    return C.soloFromSensors(redAlive, blueAlive, !!(App.data.red || {}).connected, !!(App.data.blue || {}).connected);
+  }
+  /* 이번 판이 1인 단독 화면인가 (랭킹전은 홍·청 이름을 받는 기존 2인 화면을 그대로 씁니다) */
+  function soloRunFor(run, opts) {
+    if (!run || !C.soloSupported(run.mode)) return false;
+    if (run.mode === 'speed' && run.rankOn) return false;
+    if (opts && opts.solo !== undefined) return !!opts.solo;
+    return soloWantedFor(run.mode);
+  }
+  function syncSoloHitButtons(run) {
+    var solo = !!(run && run.solo);
+    var blue = $('#btnHitBlue');
+    if (blue) blue.classList.toggle('hidden', solo);
+    var red = $('#btnHitRed');
+    if (red) setText(red, solo ? '👊 내 타격 (Space)' : '🔴 홍 타격');
+  }
+  /* 화면 방식 바꾸기: 본문 클래스·버튼·안내를 한번에 맞춥니다.
+   * auto=true 는 '자동' 선택 — 앞으로도 센서 상태를 보고 알아서 바꿉니다. */
+  function applySolo(run, solo, quiet, auto) {
+    if (!run || !C.soloSupported(run.mode)) return;
+    if (run.mode === 'speed' && run.rankOn) solo = false;
+    run.solo = !!solo;
+    if (!quiet) run.soloAuto = !!auto;
+    document.body.classList.toggle('mode-solo', !!run.solo);
+    document.body.classList.toggle('solo-speed', !!run.solo && run.mode === 'speed');
+    document.body.classList.toggle('solo-reaction', !!run.solo && run.mode === 'reaction');
+    document.body.classList.toggle('solo-target', !!run.solo && run.mode === 'target');
+    run.lastSoloHits = 0;
+    syncSoloHitButtons(run);
+    resetSoloPanel();
+    renderQuickSet();
+    pushState();
+    if (!quiet) toast(auto
+      ? (run.solo ? '자동 · 센서 1개라 🙋 1인 단독 화면입니다' : '자동 · 센서 2개라 🔴🔵 2인 대결 화면입니다')
+      : (run.solo ? '🙋 1인 단독 — 가운데 큰 화면에서 내 기록을 잽니다' : '🔴🔵 2인 대결 — 홍·청이 겨룹니다'));
+  }
+  /* ▶ 시작 전 대기 중에만 자동 전환 (경기 중 레이아웃이 갑자기 바뀌지 않게) */
+  function maybeAutoSolo(run) {
+    if (!run || run.phase !== C.PHASE.IDLE || run.setup) return;
+    if (!C.soloSupported(run.mode)) return;
+    if (run.mode === 'speed' && run.rankOn) return;
+    if (run.soloAuto === false) return;       /* 손으로 고른 방식은 자동으로 바꾸지 않음 */
+    if (soloLock()) return;                   /* 자동이 아니면 그대로 */
+    var t = now();
+    if (run._soloT && t - run._soloT < 1200) return;
+    run._soloT = t;
+    var want = soloWantedFor(run.mode);
+    if (want === !!run.solo) return;
+    applySolo(run, want, true);
+    toast(want ? '센서 1개만 연결됨 · 🙋 1인 단독 화면으로 바꿨어요'
+               : '센서 2개 연결됨 · 🔴🔵 2인 대결로 바꿨어요');
+  }
+
+  /* ---------------- 🙋 1인 최고 기록 (이 기기에 저장) ---------------- */
+  function loadSoloBests() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SOLO_BEST_KEY) || '{}');
+      App.local.soloBest = (raw && typeof raw === 'object') ? raw : {};
+    } catch (e) { App.local.soloBest = {}; }
+  }
+  function soloBestGet(kind, key) {
+    var v = (App.local.soloBest || {})[kind + ':' + (key === undefined ? '' : key)];
+    return C.num(v, 0);
+  }
+  function soloBestSet(kind, key, v) {
+    App.local.soloBest = App.local.soloBest || {};
+    App.local.soloBest[kind + ':' + (key === undefined ? '' : key)] = C.num(v, 0);
+    try { localStorage.setItem(SOLO_BEST_KEY, JSON.stringify(App.local.soloBest)); } catch (e) {}
+  }
+
+  /* ---------------- 🙋 1인 화면 그리기 ---------------- */
+  function resetSoloPanel() {
+    setText($('#soloBig'), 0);
+    setText($('#soloUnit'), '개');
+    setText($('#soloCombo'), '');
+    setText($('#soloSub'), '');
+    setText($('#soloHit'), '—');
+    setText($('#soloDiff'), '—');
+    setText($('#soloRating'), '');
+    var clock = $('#soloClock'); if (clock) clock.classList.remove('final');
+    var big = $('#soloBig'); if (big) big.classList.remove('pop', 'cd', 'warn', 'green', 'dim');
+  }
+  function setSoloCombo(text) {
+    var el = $('#soloCombo');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+  /* 홍·청 둘 중 어느 센서로 차든 한 사람 기록으로 합칩니다. */
+  function soloHits(endAt) {
+    var run = App.run;
+    if (!run || !run.startAt) return 0;
+    if (run.phase !== C.PHASE.RUNNING && run.phase !== C.PHASE.ENDED) return 0;
+    var end = C.num(endAt, run.endsAt || now());
+    if (end < run.startAt) return 0;
+    return C.countHitsBoth(teamHits('red'), teamHits('blue'), run.startAt, end, 200, 0);
+  }
+  function updateSoloScore(n) {
+    var run = App.run;
+    if (!run) return;
+    var last = C.num(run.lastSoloHits, 0);
+    if (n === last) return;
+    var gain = Math.max(0, n - last);
+    run.lastSoloHits = n;
+    var el = $('#soloBig');
+    if (el) {
+      setText(el, n);
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+    if (gain > 0 && run.phase === C.PHASE.RUNNING) {
+      var ctr = $('.center');
+      if (ctr) { ctr.classList.remove('solo-hit'); void ctr.offsetWidth; ctr.classList.add('solo-hit'); }
+      Effects.burst('coop', Math.min(1.6, 0.8 + gain * 0.1));
+      Sfx.hit(1);
+      var label = C.comboLabel(n);
+      if (label) setSoloCombo(label);
+    }
+  }
+  /* 모드·단계에 맞춰 1인 카드의 큰 숫자·시계·보조 문구를 한곳에서 그립니다. */
+  function renderSolo(run, t) {
+    if (!run || !run.solo) return;
+    var bigEl = $('#soloBig'), unitEl = $('#soloUnit'), subEl = $('#soloSub');
+    var clockEl = $('#soloClock'), clockNum = $('#soloClockNum'), clockLbl = $('#soloClockLbl');
+    var noteEl = $('#soloModeNote');
+    if (noteEl) setText(noteEl, C.modeLabel(run.mode).replace(' 대결', ''));
+    var bigCls = function (add) {
+      if (!bigEl) return;
+      bigEl.classList.remove('warn', 'green', 'dim');
+      if (add) bigEl.classList.add(add);
+    };
+
+    if (run.mode === 'speed') {
+      var res = run.soloResult;
+      if (run.phase === C.PHASE.ENDED && res && res.kind === 'speed') {
+        setText(bigEl, res.hits);
+        setText(unitEl, '개');
+        bigCls(res.newRecord ? 'warn' : '');
+        if (clockLbl) setText(clockLbl, '기록');
+        setText(clockNum, '0:00');
+        if (clockEl) clockEl.classList.remove('final');
+        setText(subEl, (res.newRecord ? '🔥 신기록! ' : '') + '최고 기록 ' + res.best + '개 · ↻ 다시 하기로 한 번 더!');
+        return;
+      }
+      if (clockLbl) setText(clockLbl, '남은 시간');
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        var cd = Math.max(0, Math.ceil((run.startAt - t) / 1000));
+        setText(bigEl, cd);
+        setText(unitEl, '초 뒤 시작');
+        bigCls(cd <= 3 ? 'warn' : '');
+        setText(clockNum, C.formatClock(C.num(run.duration, 30) * 1000));
+        if (clockEl) clockEl.classList.remove('final');
+        setText(subEl, '곧 시작합니다!');
+        return;
+      }
+      if (run.phase !== C.PHASE.RUNNING) {
+        setText(bigEl, 0);
+        setText(unitEl, '개');
+        bigCls('');
+        setText(clockNum, C.formatClock(C.num(run.duration, 30) * 1000));
+        if (clockEl) clockEl.classList.remove('final');
+        setText(subEl, '▶ 시작을 누르면 ' + C.num(run.duration, 30) + '초 동안 내 기록을 잽니다');
+        return;
+      }
+      var remain = Math.max(0, run.endsAt - t);
+      setText(bigEl, C.num(run.lastSoloHits, soloHits(t)));
+      setText(unitEl, '개');
+      bigCls(remain <= 5000 ? 'warn' : '');
+      setText(clockNum, C.formatClock(remain));
+      if (clockEl) clockEl.classList.toggle('final', remain > 0 && remain <= 5000);
+      setText(subEl, '🔥 지금이다! 미트를 차세요!');
+      return;
+    }
+
+    if (run.mode === 'reaction') {
+      var resR = run.soloResult;
+      if (run.phase === C.PHASE.ENDED && resR && resR.kind === 'reaction') {
+        if (resR.falseStart) { setText(bigEl, '❌'); setText(unitEl, '부정 출발'); bigCls('warn'); }
+        else if (resR.nohit) { setText(bigEl, '—'); setText(unitEl, '기록 없음'); bigCls('dim'); }
+        else { setText(bigEl, C.fixed2(resR.time)); setText(unitEl, '초'); bigCls(resR.newRecord ? 'warn' : 'green'); }
+        setText(subEl, (resR.best ? '내 최고 기록 ' + C.fixed2(resR.best) + '초' : '') +
+          (resR.newRecord ? ' 🔥 신기록!' : '') + ' · ↻ 다시 하기로 한 번 더!');
+        return;
+      }
+      if (run.phase === C.PHASE.SIGNAL) {
+        setText(bigEl, '차!');
+        setText(unitEl, '지금!');
+        bigCls('green');
+        setText(subEl, '초록불! 지금 미트를 차세요');
+        return;
+      }
+      if (run.phase === C.PHASE.WAITING) {
+        if (run.startAt && t < run.startAt) {
+          setText(bigEl, Math.max(0, Math.ceil((run.startAt - t) / 1000)));
+          setText(unitEl, '초 뒤 시작');
+          bigCls('');
+          setText(subEl, '⚡ 반응속도 · 곧 신호가 켜집니다');
+          return;
+        }
+        setText(bigEl, '준비');
+        setText(unitEl, '초록불을 기다리세요');
+        bigCls('');
+        setText(subEl, '아직! 초록불이 켜지면 그때 차세요');
+        return;
+      }
+      setText(bigEl, '준비');
+      setText(unitEl, '시작 대기');
+      bigCls('');
+      setText(subEl, '▶ 시작을 누르면 3·2·1 뒤 초록불이 켜집니다' +
+        (soloBestGet('reaction', '') > 0 ? ' · 최고 ' + C.fixed2(soloBestGet('reaction', '')) + '초' : ''));
+      return;
+    }
+
+    /* target */
+    setText($('#soloTarget'), C.fixed2(run.targetTime));
+    var resT = run.soloResult;
+    if (run.phase === C.PHASE.COUNTDOWN) {
+      setText(bigEl, Math.max(0, Math.ceil((run.startAt - t) / 1000)));
+      setText(unitEl, '초 뒤 시작');
+      bigCls('');
+      setText($('#soloHit'), '—');
+      setText($('#soloDiff'), '—');
+      setText($('#soloRating'), '');
+      setText(subEl, '목표 ' + C.fixed2(run.targetTime) + '초에 맞추세요');
+      return;
+    }
+    if (run.phase === C.PHASE.RUNNING) {
+      var el = (t - run.startAt) / 1000;
+      var show = !run.blind || C.blindVisible(el, 1.5);
+      setText(bigEl, show ? C.fixed2(el) : '?.??');
+      setText(unitEl, show ? '초' : '초 (가려짐)');
+      bigCls('');
+      var tg = readTargets();
+      var hitT = tg.red !== null ? tg.red : tg.blue;
+      if (hitT !== null) {
+        var hitNow = (hitT - run.startAt) / 1000;
+        setText($('#soloHit'), C.fixed2(hitNow));
+        setText($('#soloDiff'), C.signedDiff(hitNow, run.targetTime) || '—');
+      }
+      setText($('#soloRating'), '');
+      setText(subEl, '🎯 ' + C.fixed2(run.targetTime) + '초에 맞춰 차세요!');
+      return;
+    }
+    if (run.phase === C.PHASE.ENDED && resT && resT.kind === 'target') {
+      var rt = resT.rating || C.targetRating(resT.diff);
+      setText(bigEl, resT.hitTime === null ? '—' : C.fixed2(resT.hitTime));
+      setText(unitEl, resT.hitTime === null ? '기록 없음' : '초');
+      bigCls(resT.diff === null ? 'dim' : (rt.level === 'perfect' ? 'warn' : 'green'));
+      setText($('#soloHit'), resT.hitTime === null ? '—' : C.fixed2(resT.hitTime));
+      setText($('#soloDiff'), resT.diff === null ? '—' : (C.signedDiff(resT.hitTime, run.targetTime) || '—'));
+      setText($('#soloRating'), rt.emoji + ' ' + rt.text);
+      setText(subEl, '목표 ' + C.fixed2(run.targetTime) + '초 · ↻ 다시 하기로 한 번 더!');
+      return;
+    }
+    setText(bigEl, C.fixed2(run.targetTime));
+    setText(unitEl, '초 목표');
+    bigCls('');
+    setText($('#soloHit'), '—');
+    setText($('#soloDiff'), '—');
+    setText($('#soloRating'), '');
+    setText(subEl, '▶ 시작을 누르면 3·2·1 뒤 ' + C.fixed2(run.targetTime) + '초 목표 시작');
+  }
+
+  /* ---------------- 🙋 1인 반응속도: 한 번에 한 기록 ----------------
+   * 다선승제 대신 '이번 기록 + 내 최고 기록'을 잽니다. 다시 하기로 계속 도전!
+   */
+  function evaluateSoloReaction() {
+    var run = App.run;
+    if (!run || !run.signalAt) return null;
+    var r = teamReaction('red'), b = teamReaction('blue');
+    var rt = (r && C.num(r.round) === run.round) ? C.num(r.t) : null;
+    var bt = (b && C.num(b.round) === run.round) ? C.num(b.t) : null;
+    var pick = null;
+    if (rt !== null && bt !== null) pick = Math.min(rt, bt);
+    else pick = rt !== null ? rt : bt;
+    if (pick === null) return { ready: false };
+    return { ready: true, t: pick, falseStart: pick < run.signalAt };
+  }
+  function finishReactionSolo(ev) {
+    var run = App.run;
+    if (!run || run.flags.roundDone) return;
+    run.flags.roundDone = true;
+    var ctr = $('.center'); if (ctr) ctr.classList.remove('go-green');
+    run.phase = C.PHASE.ENDED;
+    var time = null, falseStart = false, nohit = false;
+    if (ev && ev.ready) {
+      falseStart = !!ev.falseStart;
+      /* 밀리초까지 살려서 최고 기록을 비교하고, 화면에는 소수 둘째 자리로 보여 줍니다 */
+      if (!falseStart) time = Math.round(Math.max(0, ev.t - run.signalAt)) / 1000;
+    } else {
+      nohit = true;
+    }
+    var prev = soloBestGet('reaction', '');
+    var best = time === null ? (prev > 0 ? prev : null) : C.soloBestTime(prev > 0 ? prev : null, time);
+    var isNew = time !== null && (prev <= 0 || time < prev);
+    if (isNew) soloBestSet('reaction', '', time);
+    run.soloResult = { kind: 'reaction', time: time, falseStart: falseStart, nohit: nohit, best: best, newRecord: isNew };
+    var result = {
+      mode: 'reaction', solo: true, tie: false,
+      winner: (falseStart || nohit) ? 'none' : 'solo',
+      roundWinner: (falseStart || nohit) ? 'none' : 'solo',
+      reason: falseStart ? 'false-start' : (nohit ? 'nohit' : 'faster'),
+      time: time, falseStart: falseStart, best: best, newRecord: isNew,
+      round: run.round, bestOf: 1, seriesRed: 0, seriesBlue: 0,
+      at: now(), matchId: run.matchId
+    };
+    if (falseStart || nohit) Sfx.miss();
+    writeResult(result);
+    showResult(result);
+    pushState();
+  }
+  /* 두 코너·1인 화면 공통: 반응속도 판정을 한곳으로 */
+  function reactionEval() {
+    return (App.run && App.run.solo) ? evaluateSoloReaction() : evaluateReaction(false);
+  }
+  function reactionFinish(ev) {
+    if (App.run && App.run.solo) finishReactionSolo(ev);
+    else finishReaction(ev);
   }
   function relayStartCoop(opts) {
     if (opts && opts.coop !== undefined) return !!opts.coop;
@@ -4254,6 +4754,27 @@
     setTimeout(function () {
       var r = C.countHits(teamHits('red'), run.startAt, run.endsAt, 200, 0);
       var b = C.countHits(teamHits('blue'), run.startAt, run.endsAt, 200, 0);
+      /* 🙋 1인 단독: 홍·청 어느 센서로 차든 합쳐서 한 사람 기록으로 */
+      if (run.solo) {
+        var n = r + b;
+        updateSoloScore(n);
+        var prev = soloBestGet('speed', run.duration);
+        var isNew = n > prev;
+        if (isNew) soloBestSet('speed', run.duration, n);
+        var bestNow = C.soloBestHits(prev, n);
+        run.soloHits = n;
+        run.soloResult = { kind: 'speed', hits: n, duration: run.duration, best: bestNow, newRecord: isNew };
+        var sres = {
+          mode: 'speed', solo: true, winner: 'solo', tie: false,
+          hits: n, duration: run.duration, best: bestNow, newRecord: isNew,
+          at: now(), matchId: run.matchId, rankOn: false
+        };
+        writeResult(sres);
+        showResult(sres);
+        run.phase = C.PHASE.ENDED;
+        pushState();
+        return;
+      }
       updateScore('red', r, run.startAt, run.endsAt);
       updateScore('blue', b, run.startAt, run.endsAt);
       var res = C.speedWinner(r, b);
@@ -4422,6 +4943,26 @@
     run.phase = C.PHASE.ENDED;
     var tg = readTargets();
     Sfx.whistleEnd();
+    /* 🙋 1인 단독: 어느 센서로 차든 그 한 번의 기록과 오차를 잽니다 */
+    if (run.solo) {
+      var hitT = tg.red !== null ? tg.red : tg.blue;
+      var hit = hitT === null ? null : C.round2((hitT - run.startAt) / 1000);
+      var diff = hit === null ? null : C.round2(hit - run.targetTime);
+      var rating = C.targetRating(diff);
+      run.soloResult = { kind: 'target', hitTime: hit, diff: diff, rating: rating };
+      var sres = {
+        mode: 'target', solo: true, tie: false,
+        winner: hit === null ? 'none' : 'solo',
+        reason: hit === null ? 'nohit' : 'solo',
+        targetTime: run.targetTime, hitTime: hit, diff: diff, rating: rating,
+        redTime: hit, blueTime: hit, redDiff: diff, blueDiff: diff,
+        at: now(), matchId: run.matchId
+      };
+      writeResult(sres);
+      showResult(sres);
+      pushState();
+      return;
+    }
     var res = C.targetWinner(run.targetTime,
       tg.red === null ? null : (tg.red - run.startAt) / 1000,
       tg.blue === null ? null : (tg.blue - run.startAt) / 1000);
@@ -4463,6 +5004,65 @@
     try { App.roomRef.update(u); } catch (e) {}
   }
 
+  /* 🙋 1인 단독 결과: 목표·기록 요약 + 폭죽 + 팡파르 (홍·청 승부 없이 '내 기록'만) */
+  function showSoloResult(result) {
+    if (!result) return;
+    var ctr = $('.center');
+    if (ctr) ctr.classList.remove('go-green');
+    document.body.classList.remove('coop-done', 'coop-failed');
+    $('#rbRankSave').classList.add('hidden');
+    $('#rbAgain').classList.remove('hidden');
+    $('#rbHome').classList.remove('hidden');
+    $('#rbTiebreak').classList.add('hidden');
+    setText($('#rbAgain'), '↻ 다시 하기');
+
+    if (result.mode === 'speed') {
+      setText($('#rbTitle'), '🙋 ' + C.num(result.hits) + '개!' + (result.newRecord ? ' 🔥 신기록!' : ''));
+      setText($('#rbSub'), C.num(result.duration) + '초 스피드 발차기 · 최고 기록 ' + C.num(result.best) + '개' +
+        (result.newRecord ? ' · 방금 세웠어요!' : ' · 한 번 더 도전!'));
+      setText($('#cStatus'), '수고했어요!');
+      try { Sfx.stopFanfare(); } catch (e) {}
+      try { Sfx.fanfare('coop'); } catch (e) {}
+      try { arenaConfettiBurst('coop', { boost: 1.5, duration: 4400 }); } catch (e) {}
+      setTimeout(function () { Sfx.speak(C.num(result.hits) + '개! 잘했어요!', { rate: 1.03 }); }, 900);
+    } else if (result.mode === 'reaction') {
+      if (result.falseStart) {
+        setText($('#rbTitle'), '❌ 부정 출발!');
+        setText($('#rbSub'), '초록불이 켜지기 전에 찼어요 · ↻ 다시 하기로 한 번 더!');
+        setText($('#cStatus'), '초록불을 보고 차세요');
+      } else if (result.nohit) {
+        setText($('#rbTitle'), '😅 기록 없음');
+        setText($('#rbSub'), '초록불이 켜졌는데 타격이 없었어요 · ↻ 다시 하기로 한 번 더!');
+        setText($('#cStatus'), '다시 도전!');
+      } else {
+        setText($('#rbTitle'), '⚡ ' + C.fixed2(result.time) + '초!');
+        setText($('#rbSub'), '반응속도' + (result.newRecord
+          ? ' · 🔥 최고 기록!'
+          : (result.best ? ' · 내 최고 기록 ' + C.fixed2(result.best) + '초' : '')));
+        setText($('#cStatus'), '↻ 다시 하기로 한 번 더!');
+        try { Sfx.stopFanfare(); } catch (e) {}
+        try { Sfx.fanfare('coop'); } catch (e) {}
+        try { arenaConfettiBurst('coop', { boost: result.newRecord ? 1.4 : 1.0, duration: 3200 }); } catch (e) {}
+        setTimeout(function () { Sfx.speak(C.fixed2(result.time) + '초!', { rate: 1.03 }); }, 800);
+      }
+    } else if (result.mode === 'target') {
+      var rt = result.rating || C.targetRating(result.diff);
+      setText($('#rbTitle'), rt.emoji + ' ' + rt.text);
+      setText($('#rbSub'), '목표 ' + C.fixed2(result.targetTime) + '초 · 내 기록 ' +
+        (result.hitTime === null ? '없음' : C.fixed2(result.hitTime) + '초') +
+        (result.diff === null ? ' · 목표 시간 안에 차지 못했어요'
+          : ' · 오차 ' + C.signedDiff(result.hitTime, result.targetTime) + '초'));
+      setText($('#cStatus'), result.diff === null ? '다시 도전!' : '↻ 다시 하기로 한 번 더!');
+      if (result.diff !== null) {
+        if (rt.level === 'perfect' || rt.level === 'great') {
+          try { Sfx.fanfare('coop'); } catch (e) {}
+          try { arenaConfettiBurst('coop', { boost: rt.level === 'perfect' ? 1.6 : 1.1, duration: 3200 }); } catch (e) {}
+        }
+      }
+    }
+    renderQuickSet();
+  }
+
   function showResult(result) {
     var run = App.run;
     var bar = $('#resultBar');
@@ -4471,6 +5071,8 @@
     $('#rbAgain').classList.remove('hidden');
     $('#rbHome').classList.remove('hidden');
     setText($('#rbAgain'), '↻ 다시 하기');
+    /* 🙋 1인 단독은 승부 대신 '내 기록'만 보여 줍니다 */
+    if (result && result.solo) { showSoloResult(result); return; }
     var tie = result.winner === 'tie' || result.winner === 'none';
     var btnTB = $('#rbTiebreak');
 
@@ -4693,6 +5295,8 @@
     setText($('#scoreBlue'), 0);
     setText($('#cDiff'), '');
     $('#cMain').classList.remove('warn', 'cd');
+    if (App.run) { App.run.lastSoloHits = 0; App.run.soloResult = null; }
+    resetSoloPanel();
     Effects.clear();
     if (App.rankView && !App.run) renderRankView();
     toast('리셋 완료');
@@ -4823,8 +5427,8 @@
     else renderRankHome();
     // 반응속도: 센서 기록이 들어오면 즉시 판정 시도
     if (App.run && App.run.mode === 'reaction' && (App.run.phase === C.PHASE.SIGNAL || App.run.phase === C.PHASE.WAITING)) {
-      var rr = evaluateReaction(false);
-      if (rr && rr.ready) finishReaction(rr);
+      var rr = reactionEval();
+      if (rr && rr.ready) reactionFinish(rr);
     }
     if (App.run && App.run.mode === 'target' && App.run.phase === C.PHASE.RUNNING) {
       renderTargetLive();
@@ -5007,6 +5611,8 @@
       if (k === 'relayGoalStep') stepRelayGoal(b.dataset.v);
       if (k === 'relayAuto') switchRelayMode(false, true);
       if (k === 'relayCoop') switchRelayMode(b.dataset.v === '1', false);
+      if (k === 'soloAuto') switchSoloMode(false, true);
+      if (k === 'solo') switchSoloMode(b.dataset.v === '1', false);
       if (k === 'blind') App.settings.blind = !App.settings.blind;
       if (k === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
       if (k === 'rankRecord') {
@@ -5052,7 +5658,9 @@
           startGame(run.mode, {
             immediate: true, targetTime: run.targetTime, blind: run.blind, tiebreaker: run.tiebreaker,
             /* 이어발차기는 지금 화면의 방식(1팀 협동/2팀 대결)을 그대로 이어서 시작합니다 */
-            coop: run.mode === 'relay' ? !!run.relayCoop : undefined
+            coop: run.mode === 'relay' ? !!run.relayCoop : undefined,
+            /* 🙋 1인 단독도 지금 화면 그대로 다시 시작 */
+            solo: run.mode === 'relay' ? undefined : !!run.solo
           });
           return;
         }
@@ -5078,7 +5686,8 @@
       var mode = run ? run.mode : 'speed';
       startGame(mode, {
         targetTime: run && run.targetTime, immediate: true,
-        coop: run && run.mode === 'relay' ? !!run.relayCoop : undefined
+        coop: run && run.mode === 'relay' ? !!run.relayCoop : undefined,
+        solo: run && run.mode !== 'relay' ? !!run.solo : undefined
       });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
@@ -5324,6 +5933,7 @@
   function boot() {
     loadSettings();
     loadLocalRankings();
+    loadSoloBests();
     fillGradeSelects();
     var hasSavedRoom = false;
     try { hasSavedRoom = !!localStorage.getItem(ROOM_KEY); } catch (e) {}
@@ -5397,6 +6007,24 @@
       viewRender: renderRankView, saveFromModal: saveRankFromModal,
       /* 검증·테스트용: 결과창을 바로 엽니다 (App.run.duration 을 참조) */
       openInstant: function (saved) { openInstantRankBoard(App.run, saved); }
+    },
+    /* 🙋 1인 단독 검증용 */
+    solo: {
+      active: function () { return !!(App.run && App.run.solo); },
+      lock: soloLock,
+      setLock: function (v) { App.settings.soloLock = C.sanitizeSoloLock(v); saveSettings(); syncSettingsUI(); },
+      wanted: function () { return soloWantedFor(App.run ? App.run.mode : (App.selectedMode || 'speed')); },
+      apply: function (on) { if (App.run) { applySolo(App.run, !!on, true); renderSolo(App.run, now()); } },
+      best: function (kind, key) { return soloBestGet(kind, key); },
+      state: function () {
+        var run = App.run;
+        if (!run) return null;
+        return {
+          mode: run.mode, phase: run.phase, solo: !!run.solo, hits: C.num(run.lastSoloHits, 0),
+          result: run.soloResult || null, best: run.soloResult ? run.soloResult.best : null
+        };
+      },
+      start: function (mode, opts) { startGame(mode || 'speed', Object.assign({ solo: true }, opts || {})); }
     }
   };
 
