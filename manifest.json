@@ -5,7 +5,7 @@
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "id": "./index.html",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
