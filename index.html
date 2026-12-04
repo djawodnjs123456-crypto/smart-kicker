@@ -333,6 +333,13 @@
   }
   .coop-presets button:hover{border-color:rgba(94,242,168,.8); background:rgba(94,242,168,.18)}
   .coop-presets button.on{background:#5ef2a8; border-color:transparent; color:#062015; box-shadow:0 0 18px rgba(94,242,168,.5)}
+  /* ✏️ 목표 개수 직접 입력 — 제한 시간 칸과 나란한 [ 목표 1000 개 ] */
+  .coop-goal-fields .st-box{height:clamp(30px,4.8vh,44px); min-width:clamp(88px,7.4vw,124px); padding:0 clamp(8px,1vw,14px); border-radius:13px;
+    border:1px solid rgba(94,242,168,.4); background:rgba(6,20,14,.62); font-size:clamp(15px,2.6vh,26px); color:#fff}
+  .coop-goal-fields .st-box input{width:clamp(50px,4.6vw,80px); text-align:center; color:#fff; font-weight:900; font-size:inherit}
+  .coop-goal-fields .st-box span{font-size:clamp(11px,1.7vh,17px); color:#9dffc9}
+  .coop-goal-fields .st-box:focus-within{border-color:#5ef2a8; box-shadow:0 0 20px rgba(94,242,168,.4)}
+  .coop-goal-fields .cgl{font-size:clamp(10px,1.5vh,15px); color:#d8ffe9}
   .coop-mile{min-height:1.35em; font-size:clamp(13px,2.5vh,30px); font-weight:900; color:var(--gold); opacity:0; letter-spacing:.02em; text-align:center}  .coop-mile.show{animation:coopMile 1.7s ease-out}
   @keyframes coopMile{
     0%{opacity:0; transform:scale(.55)}
@@ -384,18 +391,30 @@
   body.mode-relay-coop.coop-counting .coop-countdown{display:flex}
   .coop-countdown b{font-size:clamp(90px,44vh,340px); font-weight:900; line-height:1; color:#8effc3; text-shadow:0 0 90px rgba(53,224,138,.7)}
   .coop-countdown b.tick{animation:coopTicker .92s ease-out}
-  /* ⏳ 끝나기 5초 전 카운트다운 (5·4·3·2·1) — 붉게 긴박하게 */
-  .coop-final{position:absolute; inset:0; z-index:9; display:none; align-items:center; justify-content:center; border-radius:26px;
-    background:radial-gradient(circle at 50% 45%, rgba(46,6,14,.93), rgba(3,6,12,.985) 78%)}
-  body.mode-relay-coop.coop-final-on .coop-final{display:flex}
-  .coop-final b{font-size:clamp(90px,44vh,340px); font-weight:900; line-height:1; color:#ff5b78;
-    text-shadow:0 0 70px rgba(255,60,90,.95), 0 0 26px rgba(255,120,145,.6)}
-  .coop-final b.tick{animation:coopFinalTicker .92s ease-out}
+  /* ⏳ 끝나기 5초 전 카운트다운 (5·4·3·2·1) — 위 '남은 시간' 네모 칸 안에서만 빨간불
+   * (아래 발차기 개수·진행 바는 가리지 않습니다) */
+  body.mode-relay-coop.coop-final-on .coop-timer{
+    border-color:#ff3d5f;
+    background:radial-gradient(circle at 50% 45%, rgba(122,8,26,.95), rgba(46,4,13,.9) 78%);
+    padding:clamp(3px,.8vh,10px) clamp(16px,2.2vw,40px);
+    box-shadow:0 0 0 2px rgba(255,61,95,.55), 0 0 64px rgba(255,61,95,.55), 0 0 58px rgba(255,61,95,.5) inset;
+    animation:finalBoxPulse .52s ease-in-out infinite;
+  }
+  body.mode-relay-coop.coop-final-on .coop-timer b{
+    color:#ff3d5f; font-size:clamp(40px,min(13.8vh,10.2vw),138px); line-height:1;
+    text-shadow:0 0 58px rgba(255,61,95,.95), 0 0 22px rgba(255,160,175,.75)
+  }
+  body.mode-relay-coop.coop-final-on .coop-timer .ct-label{color:#ffc2cb}
+  body.mode-relay-coop.coop-final-on .coop-timer b.tick{animation:coopFinalTicker .92s ease-out}
+  @keyframes finalBoxPulse{
+    0%,100%{transform:scale(1); box-shadow:0 0 0 2px rgba(255,61,95,.45), 0 0 46px rgba(255,61,95,.4), 0 0 40px rgba(255,61,95,.35) inset}
+    50%{transform:scale(1.035); box-shadow:0 0 0 3px rgba(255,61,95,.85), 0 0 84px rgba(255,61,95,.75), 0 0 70px rgba(255,61,95,.6) inset}
+  }
   @keyframes coopFinalTicker{
-    0%{transform:scale(1.5); opacity:0}
-    26%{transform:scale(.94); opacity:1}
-    40%{transform:scale(1.05)}
-    100%{transform:scale(.96); opacity:1}
+    0%{transform:scale(1.26); opacity:.5}
+    30%{transform:scale(.96); opacity:1}
+    46%{transform:scale(1.03)}
+    100%{transform:scale(1); opacity:1}
   }
   @keyframes coopTicker{
     0%{transform:scale(1.45); opacity:0}
@@ -1061,6 +1080,10 @@
   .ctl.mini{padding:8px 12px; font-size:clamp(10px,1.3vh,13px)}
   .ctl-group{display:flex; gap:3px; align-items:center; flex-wrap:wrap; min-width:0}
   .ctl-label{font-size:clamp(9px,1.15vh,12px); color:var(--dim); font-weight:800; letter-spacing:.1em; margin-right:2px; white-space:nowrap}
+  /* 퀵바의 목표 개수 입력 칸 (좁은 바에 맞춰 작게) */
+  .ctl-group .st-goal{height:26px; min-width:0; padding:0 6px; border-radius:9px; gap:1px; font-size:clamp(10px,1.3vh,13px); color:#fff}
+  .ctl-group .st-goal input{width:32px; font-size:inherit; text-align:center}
+  .ctl-group .st-goal span{font-size:10px; color:#9dffc9}
 
   /* 모달 */
   .modal{
@@ -1404,7 +1427,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.41 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.42 🔄</span>
   </div>
 </main>
 
@@ -1432,7 +1455,6 @@
       <div class="c-mode" id="cMode">⚡ 연타 배틀</div>
       <div class="coop-panel" id="coopPanel">
         <div class="coop-countdown" id="coopCountdown"><b id="coopCountdownNum">3</b></div>
-        <div class="coop-final" id="coopFinal"><b id="coopFinalNum">5</b></div>
         <div class="coop-title"><span>🤝 1팀 협동</span><em>힘들면 다음 사람에게 바통 터치!</em></div>
         <div class="coop-timer" id="coopTimer">
           <span class="ct-label" id="coopTimerLabel">경과 시간</span>
@@ -1446,7 +1468,10 @@
           <div class="coop-stat"><span>남은 개수</span><b id="coopLeft">500</b><em>개</em></div>
           <div class="coop-stat"><span>달성률</span><b id="coopPct">0</b><em>%</em></div>
         </div>
-        <div class="coop-presets" id="coopPresets"></div>
+        <div class="coop-presets coop-goal-fields" id="coopGoalSet" data-coop-goal-fields>
+          <span class="cgl">목표</span>
+          <label class="st-box"><input type="number" id="coopGoalHits" data-coop-goal min="1" max="1000" step="1" inputmode="numeric" value="10" aria-label="목표 발차기 개수"><span>개</span></label>
+        </div>
         <div class="coop-presets coop-time-fields" id="coopTimeSet" data-coop-time-fields>
           <span class="cgl">제한 시간</span>
           <button type="button" class="time-none" id="coopTimeNone" data-coop-time-none="1">없음</button>
@@ -1681,8 +1706,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=41"></script>
-<script src="js/sfx.js?v=41"></script>
+<script src="js/core.js?v=42"></script>
+<script src="js/sfx.js?v=42"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1856,6 +1881,7 @@
     if (inTeam && document.activeElement !== inTeam) inTeam.value = C.num(s.relayTeamSize);
     var inHits = $('#inRelayHits');
     if (inHits && document.activeElement !== inHits) inHits.value = C.num(s.relayHits);
+    syncCoopGoalFields();
     var blind = $('#blindOpt');
     if (blind) blind.classList.toggle('on', !!s.blind);
     setText($('#mvSpeed'), C.num(s.speedDuration) + '초');
@@ -1874,6 +1900,9 @@
   function renderQuickSet() {
     var box = App.el.quickSet;
     if (!box) return;
+    /* 목표·분·초 칸에 타이핑 중이면 바를 다시 그리지 않습니다 (포커스 유지) */
+    var ae = document.activeElement;
+    if (ae && ae.matches && ae.matches('[data-coop-goal], [data-coop-min], [data-coop-sec]') && box.contains(ae)) return;
     var mode = App.run ? App.run.mode : App.selectedMode || 'speed';
     var html = '';
     if (mode === 'speed' || mode === 'ranking') {
@@ -1901,9 +1930,8 @@
       html += '<button class="opt' + (lock === 'coop' ? ' on' : (lock === '' && coop ? ' cur' : '')) + '" data-quick="relayCoop" data-v="1">🤝 1팀 협동</button>';
       html += '<button class="opt' + (lock === 'versus' ? ' on' : (lock === '' && !coop ? ' cur' : '')) + '" data-quick="relayCoop" data-v="0">🔴🔵 2팀 대결</button>';
       html += '<span class="ctl-label" style="margin-left:10px">목표</span>';
-      html += '<button class="opt" data-quick="relayGoalStep" data-v="-1" aria-label="목표 줄이기">−</button>';
-      html += '<span class="st-qval">' + goal + '개</span>';
-      html += '<button class="opt" data-quick="relayGoalStep" data-v="1" aria-label="목표 늘리기">+</button>';
+      /* ✏️ 목표는 1~1,000개 직접 입력 (협동 카드의 목표 칸과 실시간 연동) */
+      html += '<label class="st-box st-goal"><input type="number" data-coop-goal min="1" max="1000" step="1" inputmode="numeric" value="' + goal + '" aria-label="목표 발차기 개수"><span>개</span></label>';
       /* ⏱️ 1팀 협동 제한 시간: [없음] + [ ]분 [ ]초 직접 입력 */
       var lim = C.sanitizeCoopTimeLimit(App.settings.relayTimeLimit);
       html += '<span class="ctl-label" style="margin-left:10px">제한</span>';
@@ -1926,16 +1954,19 @@
     }
     box.innerHTML = html;
   }
-  /* 목표 개수 바꾸기: 홈 카드·빠른 설정·큰 카드의 프리셋이 모두 이 함수를 씁니다 */
-  function setRelayGoal(v) {
+  /* 목표 개수 바꾸기: 홈 카드·빠른 설정·협동 카드의 직접 입력이 모두 이 함수를 씁니다
+   * opts.soft = 입력 칸에 타이핑 중 → 화면을 다시 그리지 않고 값만 반영 */
+  function setRelayGoal(v, opts) {
+    var o = opts || {};
     App.settings.relayHits = C.sanitizeRelayHits(v);
-    syncSettingsUI();
     saveSettings();
+    syncCoopGoalFields();
+    if (!o.soft) syncSettingsUI();
     var run = App.run;
     if (!run || run.mode !== 'relay') return;
     if (run.phase === C.PHASE.ENDED) {
       /* 목표를 고치면 다음 도전을 새로 준비합니다 (지난 결과 화면은 접습니다) */
-      startGame('relay', { coop: !!run.relayCoop });
+      if (!o.soft) startGame('relay', { coop: !!run.relayCoop });
       return;
     }
     if (run.phase === C.PHASE.IDLE) {
@@ -1946,7 +1977,17 @@
       return;
     }
     /* 카운트다운·경기 중에 바꾸면 이번 판은 그대로 두고 다음 판부터 적용합니다 */
-    toast('목표 ' + C.sanitizeRelayHits(App.settings.relayHits) + '개 · 다음 판부터 적용됩니다');
+    if (!o.soft) toast('목표 ' + C.sanitizeRelayHits(App.settings.relayHits) + '개 · 다음 판부터 적용됩니다');
+  }
+  /* 목표 입력 칸(협동 카드·퀵바)을 현재 설정에 맞춥니다 (타자 중인 칸은 건드리지 않음) */
+  function syncCoopGoalFields() {
+    var goal = C.sanitizeRelayHits(App.settings.relayHits);
+    var els = document.querySelectorAll('[data-coop-goal]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (document.activeElement === el) continue;
+      if (el.value !== String(goal)) el.value = String(goal);
+    }
   }
   function stepRelayGoal(d) {
     setRelayGoal(C.num(App.settings.relayHits, 10) + C.num(d, 0) * C.relayGoalStep(App.settings.relayHits));
@@ -3893,37 +3934,26 @@
           ? '제한 시간 ' + ts.label + ' 안에 ' + p.goal + '개 · 이정표 ' + C.relayMileStep(p.goal) + '개마다 축하!'
           : '이정표 ' + C.relayMileStep(p.goal) + '개마다 축하!'));
     }
-    /* ▶ 시작 전에만 빠른 목표 선택을 보여줍니다 (경기 중 오조작 방지) */
-    var presets = $('#coopPresets');
-    if (presets) {
-      var sig = run.phase + ':' + p.goal;
-      if (presets._sig !== sig) {
-        presets._sig = sig;
-        if (run.phase !== C.PHASE.IDLE && run.phase !== C.PHASE.ENDED) {
-          presets.innerHTML = '';
-        } else {
-          var ph = '<span class="cgl">목표</span>';
-          C.RELAY_GOAL_PRESETS.forEach(function (g) {
-            ph += '<button type="button" data-coop-goal="' + g + '"' + (p.goal === g ? ' class="on"' : '') + '>' + g + '</button>';
-          });
-          presets.innerHTML = ph;
-        }
-      }
-    }
-    /* ⏱️ 제한 시간 입력 칸은 시작 전/결과 화면에서만 보입니다 */
+    /* ▶ 시작 전/결과 화면에서만 목표·제한 시간을 바꿀 수 있습니다 (경기 중 오조작 방지) */
+    var setupOn = (run.phase === C.PHASE.IDLE || run.phase === C.PHASE.ENDED);
+    var gset = $('#coopGoalSet');
+    if (gset) gset.style.display = setupOn ? '' : 'none';
+    syncCoopGoalFields();
+    /* ⏱️ 제한 시간 입력 칸도 시작 전/결과 화면에서만 보입니다 */
     var tset = $('#coopTimeSet');
-    if (tset) tset.style.display = (run.phase === C.PHASE.IDLE || run.phase === C.PHASE.ENDED) ? '' : 'none';
+    if (tset) tset.style.display = setupOn ? '' : 'none';
     syncCoopTimeFields();
   }
-  /* 끝나기 5초 전 카운트다운 (5·4·3·2·1) — 카드 위에 붉게 크게 */
+  /* 끝나기 5초 전 카운트다운 (5·4·3·2·1) — 위 '남은 시간' 네모 칸만 붉게 맥동
+   * (아래 발차기 개수·진행 바는 가리지 않습니다. 숫자는 타이머 시계가 0:05… 로 보여 줍니다) */
   function setCoopFinalCount(n) {
     var on = (n !== '' && n !== null && n !== undefined);
     document.body.classList.toggle('coop-final-on', on);
-    var el = $('#coopFinalNum');
-    if (!el || !on) return;
-    /* 같은 숫자라도 매번 다시 넣어 첫 숫자(5)부터 펄스가 보이게 */
-    el.textContent = String(n);
+    var el = $('#coopTime');
+    if (!el) return;
     el.classList.remove('tick');
+    if (!on) return;
+    /* 칸마다 한 번씩 숫자가 튀어오르게 (같은 숫자라도 다시 걸어 5부터 보이게) */
     void el.offsetWidth;
     el.classList.add('tick');
   }
@@ -4914,13 +4944,26 @@
         setRelayGoal(this.value);
       });
     }
-    if ($('#coopPanel')) {
-      $('#coopPanel').addEventListener('click', function (ev) {
-        var b = ev.target.closest('[data-coop-goal]');
-        if (!b) return;
-        setRelayGoal(C.num(b.dataset.coopGoal));
-      });
-    }
+    /* ✏️ 목표 개수 직접 입력 (협동 카드·퀵바 공통)
+     * input: 타이핑 중 — 1~1,000 안의 숫자면 재렌더 없이 바로 반영 (포커스 유지)
+     * change(blur/Enter): 1~1,000 으로 정리해서 확정 */
+    var onCoopGoalInput = function (ev) {
+      var el = ev.target;
+      if (!el || !el.matches || !el.matches('[data-coop-goal]')) return;
+      if (ev.type === 'change') {
+        var next = C.sanitizeRelayHits(el.value);
+        el.value = String(next);
+        setRelayGoal(next, {});
+        return;
+      }
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (!/^\d+$/.test(raw)) return;   /* 비었거나 타자 중인 값은 기다립니다 */
+      var n = C.num(raw, NaN);
+      if (!isFinite(n) || n < 1 || n > 1000) return;
+      setRelayGoal(n, { soft: true });
+    };
+    document.addEventListener('input', onCoopGoalInput, true);
+    document.addEventListener('change', onCoopGoalInput, true);
     /* ⏱️ 제한 시간 [없음] 버튼 · [ ]분 [ ]초 입력 (퀵바·협동 카드 공통) */
     document.addEventListener('click', function (ev) {
       var nb = ev.target.closest && ev.target.closest('[data-coop-time-none]');
