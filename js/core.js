@@ -31,10 +31,8 @@
   var RELAY_COOLDOWN_MS = 1500;
   var RELAY_MAX_HITS = 1000;
   var RELAY_GOAL_PRESETS = [10, 50, 100, 200, 500, 1000];
-  /* 1팀 협동 제한 시간: 0 = 무제한. 10초 단위, 최대 1시간(3,600초).
+  /* 1팀 협동 제한 시간: 0 = 없음(무제한). 1초~최대 1시간(3,600초) 사이 임의의 정수.
    * 제한 시간을 정하면 그 안에 목표를 못 채웠을 때 실패합니다. */
-  var COOP_TIME_LIMITS = [0, 30, 60, 90, 120, 180, 300];
-  var COOP_TIME_STEP = 10;
   var COOP_TIME_MAX = 3600;
   /* 스피드 랭킹: 시간대마다 따로 매기는 순위표
    * 랭킹은 10초·30초·1분 세 가지만 씁니다. (⚡ 스피드 발차기의 시간 선택은 그대로)
@@ -423,20 +421,20 @@
   }
 
   /* ---------- 1팀 협동 제한 시간 ----------
-   * 0(무제한)이면 지금처럼 목표를 채울 때까지 계속하고,
-   * 제한 시간을 정하면 0이 되는 순간 목표를 못 채웠을 때 실패합니다.
+   * 0(없음·무제한)이면 목표를 채울 때까지 계속하고,
+   * 제한 시간을 정하면 그 시각에 목표를 못 채웠을 때 실패합니다.
+   * 프리셋에 맞춰 반올림하지 않고 1~3,600초 임의의 정수를 그대로 씁니다.
    */
   function sanitizeCoopTimeLimit(v) {
     if (v === undefined || v === null || v === '') return DEFAULTS.relayTimeLimit;
     var s = String(v).trim();
     if (!s) return DEFAULTS.relayTimeLimit;
-    if (/^(무제한|unlimited|none|off)$/i.test(s)) return 0;
+    if (/^(무제한|없음|unlimited|none|off)$/i.test(s)) return 0;
     var n = num(v, NaN);
     if (!isFinite(n) || n <= 0) return 0;
-    n = Math.round(n / COOP_TIME_STEP) * COOP_TIME_STEP;
-    return clamp(n, COOP_TIME_STEP, COOP_TIME_MAX);
+    return clamp(Math.round(n), 1, COOP_TIME_MAX);
   }
-  /* 표시용: 0 → '무제한' · 60 → '1분' · 90 → '1분30초' · 120 → '2분' */
+  /* 표시용: 0 → '없음' · 60 → '1분' · 90 → '1분30초' · 120 → '2분' · 75 → '1분15초' */
   function coopLimitLabel(sec) {
     var n = sanitizeCoopTimeLimit(sec);
     if (!n) return '무제한';
@@ -847,7 +845,7 @@
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
     RELAY_MAX_HITS: RELAY_MAX_HITS, RELAY_GOAL_PRESETS: RELAY_GOAL_PRESETS,
-    COOP_TIME_LIMITS: COOP_TIME_LIMITS, COOP_TIME_STEP: COOP_TIME_STEP, COOP_TIME_MAX: COOP_TIME_MAX,
+    COOP_TIME_MAX: COOP_TIME_MAX,
     RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,

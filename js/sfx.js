@@ -19,6 +19,12 @@
   var fanfareLoading = null;
   var fanfareEl = null;
   var fanfareSrc = null;
+  /* 타격 효과음 (사용자가 0ms로 앞 무음을 잘라 준 kick.wav) — 미리 디코딩해 즉시 재생 */
+  var KICK_URL = 'audio/kick.wav';
+  var kickBuf = null;
+  var kickLoading = null;
+  var kickVoices = [];            /* 지금 울리고 있는 타격음 보이스 */
+  var KICK_MAX_VOICES = 3;        /* 연타 때 겹쳐 뭉개지지 않게 최근 3개만 */
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -106,6 +112,60 @@
     return fanfareEl;
   }
 
+  /* kick.wav 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (첫 타격부터 0ms 재생) */
+  function loadKick() {
+    if (kickBuf || kickLoading) return kickLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      kickLoading = root.fetch(KICK_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { kickBuf = buf; kickLoading = null; return buf; })
+        .catch(function () { kickLoading = null; return null; });
+    } catch (e) { kickLoading = null; }
+    return kickLoading;
+  }
+  /* 가장 오래된 타격음 보이스를 25ms 페이드아웃으로 정리합니다 */
+  function fadeKickVoice(c, rec) {
+    if (!rec) return;
+    try {
+      var t = c.currentTime;
+      rec.g.gain.cancelScheduledValues(t);
+      rec.g.gain.setValueAtTime(Math.max(0.0001, rec.g.gain.value), t);
+      rec.g.gain.linearRampToValueAtTime(0.0001, t + 0.025);
+      rec.src.stop(t + 0.03);
+    } catch (e) {}
+  }
+  /* 미리 디코딩한 버퍼를 0ms 지연으로 재생 (연타 시 최근 3개만 유지) */
+  function playKickBuffer(c, p) {
+    var src, g, rec;
+    try {
+      src = c.createBufferSource();
+      src.buffer = kickBuf;
+      /* 연타가 기계음처럼 들리지 않도록 아주 미세한 피치 변주(±2%) */
+      src.playbackRate.value = 0.98 + Math.random() * 0.04;
+      g = c.createGain();
+      g.gain.value = clamp(0.9 * (0.7 + 0.3 * p), 0.35, 1.1);
+      src.connect(g);
+      g.connect(master);
+      src.start(0);                     /* 지금 바로 (앞 무음 0ms 파일) */
+    } catch (e) { return false; }
+    rec = { src: src, g: g };
+    kickVoices.push(rec);
+    src.onended = function () {
+      var i = kickVoices.indexOf(rec);
+      if (i >= 0) kickVoices.splice(i, 1);
+    };
+    while (kickVoices.length > KICK_MAX_VOICES) fadeKickVoice(c, kickVoices.shift());
+    return true;
+  }
+
   function tone(o) {
     if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
     var c = ensure();
@@ -163,7 +223,7 @@
   }
 
   var Sfx = {
-    init: function () { var ok = !!ensure(); loadFanfare(); return ok; },
+    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); return ok; },
 
     unlock: function () {
       var c = ensure();
@@ -182,6 +242,7 @@
         } catch (e) {}
       }
       loadFanfare();          /* 잠금이 풀리면 팡파르 음원도 미리 디코딩 */
+      loadKick();             /* 타격음도 미리 디코딩해 첫 타격부터 0ms */
     },
 
     setEnabled: function (v) {
@@ -193,16 +254,21 @@
       if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); }
     },
     isEnabled: function () { return enabled; },
+    /* 진단용: 지금 울리고 있는 타격음 보이스 수 · 파일 준비 여부 */
+    kickInfo: function () { return { ready: !!kickBuf, voices: kickVoices.length, max: KICK_MAX_VOICES }; },
     setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
     isVoice: function () { return voiceOn; },
     get state() { return ctx ? ctx.state : 'none'; },
 
-    /* 미트 타격음 (실제 가죽 미트 '퍽! 짝!' 다층 음향 모델링) */
+    /* 미트 타격음 — 사용자가 고른 kick.wav(앞 무음 0ms)를 미리 디코딩해 즉시 재생합니다.
+     * 아직 디코딩 전이거나 실패했을 때만 아래 합성 타격음으로 대신합니다. */
     hit: function (power) {
       if (!enabled) return;
       var c = ensure();
       if (!c) return;
       var p = clamp(num(power, 1), 0.55, 1.45);
+      if (kickBuf) { if (playKickBuffer(c, p)) return; }
+      else loadKick();                  /* 아직이면 지금이라도 받아 둡니다 */
       // 연타 시 기계음처럼 들리지 않도록 타격마다 미세한 자연 변주(±7%)
       var v = 0.93 + Math.random() * 0.14;
       var t = now();
@@ -293,6 +359,15 @@
       var n = num(step, 3);
       tone({ type: 'triangle', freq: n <= 1 ? 1046 : 700, dur: 0.16, gain: 0.32 });
       tone({ type: 'sine', freq: n <= 1 ? 1568 : 1400, dur: 0.1, gain: 0.1 });
+    },
+    /* 끝나기 5초 전 카운트다운 (5·4·3·2·1) — 숫자가 줄수록 조금씩 높아집니다 */
+    finalCountdown: function (step) {
+      if (!enabled) return;
+      var n = clamp(num(step, 5), 1, 5);
+      var base = 620 + (5 - n) * 90;
+      tone({ type: 'triangle', freq: base, dur: 0.15, gain: 0.34 });
+      tone({ type: 'sine', freq: base * 2, dur: 0.09, gain: 0.1 });
+      if (n <= 1) tone({ type: 'triangle', freq: 1244, dur: 0.26, gain: 0.3, delay: 0.02 });
     },
     go: function () {
       if (!enabled) return;

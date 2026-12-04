@@ -124,6 +124,10 @@ PROBE_JS = """() => {
     leftText: (q('#coopLeft') || {}).textContent,
     presets: [].map.call(document.querySelectorAll('#coopPresets button'), function (b) { return b.textContent.trim(); }),
     timePresets: [].map.call(document.querySelectorAll('#coopPresets [data-coop-time]'), function (b) { return b.textContent.trim(); }),
+    timeMin: (q('#coopTimeMin') || {}).value,
+    timeSec: (q('#coopTimeSec') || {}).value,
+    timeNone: !!q('#coopTimeNone'),
+    quickTime: [].map.call(document.querySelectorAll('#quickSet [data-coop-min], #quickSet [data-coop-sec]'), function (b) { return b.value; }),
     resultShown: document.querySelector('#resultBar').classList.contains('show'),
     rbTitle: (q('#rbTitle') || {}).textContent,
     rbSub: (q('#rbSub') || {}).textContent,
@@ -213,22 +217,25 @@ def main():
         check("협동 대기: 타이머 라벨 '남은 시간'", "남은 시간" in (idle["timerLabel"] or ""), idle["timerLabel"])
         check("협동 대기: 타이머 0:10 표시", idle["timerValue"] == "0:10", idle["timerValue"])
         check("협동 대기: 타이머 글씨 큼 (>=60px)", idle["timerFont"] >= 60, idle["timerFont"])
-        check("협동 대기: 제한 시간 프리셋 7종", idle["timePresets"] == ["무제한", "30초", "1분", "1분30초", "2분", "3분", "5분"], idle["timePresets"])
-        check("협동 대기: 퀵바에 제한 표시", "제한" in idle["quick"] and "10초" in idle["quick"], idle["quick"])
+        check("협동 대기: 제한 시간 입력 0분 10초", idle["timeMin"] == "0" and idle["timeSec"] == "10", f'{idle["timeMin"]}분 {idle["timeSec"]}초')
+        check("협동 대기: [없음] 버튼 있음", idle["timeNone"], "없음")
+        check("협동 대기: 퀵바에 제한 표시", "제한" in idle["quick"] and idle["quickTime"] == ["0", "10"], f'{idle["quick"]} / {idle["quickTime"]}')
         check("협동 대기: 목표 프리셋도 그대로", "1000" in idle["presets"], idle["presets"])
         page.screenshot(path=SHOT_IDLE)
 
-        # 퀵바 [−] 로 제한 시간 한 칸 내리면 무제한
-        page.click('#quickSet [data-quick="relayTimeStep"][data-v="-1"]')
+        # 퀵바 [없음] 으로 제한 시간 없애기
+        page.click('#quickSet [data-coop-time-none]')
         page.wait_for_timeout(250)
         quick1 = page.evaluate(PROBE_JS)
-        check("퀵바 −: 제한 10초 → 무제한", quick1["timeLimit"] == 0 and "무제한" in quick1["quick"], quick1["quick"])
+        check("퀵바 [없음]: 제한 10초 → 무제한", quick1["timeLimit"] == 0 and "없음" in quick1["quick"], quick1["quick"])
         check("무제한: 타이머는 '경과 시간'", "경과" in (quick1["timerLabel"] or ""), quick1["timerLabel"])
-        # 카드 프리셋으로 1분 선택
-        page.click('#coopPresets [data-coop-time="60"]')
+        # 카드 입력 칸으로 1분 입력
+        page.fill('#coopTimeMin', '1')
+        page.fill('#coopTimeSec', '0')
+        page.press('#coopTimeSec', 'Tab')
         page.wait_for_timeout(250)
         pres = page.evaluate(PROBE_JS)
-        check("카드 프리셋: 1분 선택됨", pres["timeLimit"] == 60 and pres["timerValue"] == "1:00", f'{pres["timeLimit"]} / {pres["timerValue"]}')
+        check("카드 입력: 1분 → 1:00", pres["timeLimit"] == 60 and pres["timerValue"] == "1:00", f'{pres["timeLimit"]} / {pres["timerValue"]}')
         # 다시 10초로 (실패 테스트용)
         page.evaluate("() => SK.relay.setTimeLimit(10)")
         page.wait_for_timeout(200)
@@ -329,7 +336,7 @@ def main():
         check("스피드: 승자 카드 확대(scale)", "matrix" in (win["redScale"] or ""), win["redScale"])
         check("스피드: 패자 카드 톤다운(filter)", win["blueFilter"] and win["blueFilter"] != "none", win["blueFilter"])
         check("스피드: 폭죽 터짐", win["confettiOn"], "꺼짐")
-        check("스피드: 팡파르 없음 (일반 대결)", win["fanfare"] == 0, win["fanfare"])
+        check("스피드: 팡파르 재생 (v41부터 일반 승부에도)", win["fanfare"] >= 1, win["fanfare"])
         page.screenshot(path=SHOT_WIN)
 
         # 다시 하기 → 강조 표시가 지워지는지
@@ -397,7 +404,7 @@ def main():
         print("   · 모바일: " + json.dumps({k: mob[k] for k in ('docScrollW', 'docScrollH', 'panelBottom', 'timerFont', 'timerValue', 'timePresets')}, ensure_ascii=False))
         check("모바일: 가로 스크롤 없음", mob["docScrollW"] <= 414, mob["docScrollW"])
         check("모바일: 카드가 화면 안에", mob["panelBottom"] <= 900, mob["panelBottom"])
-        check("모바일: 제한 시간 프리셋 보임", len(mob["timePresets"]) == 7, mob["timePresets"])
+        check("모바일: 분·초 입력 칸 보임", mob["timeMin"] == "1" and mob["timeSec"] == "0", f'{mob["timeMin"]}분 {mob["timeSec"]}초')
         mp.screenshot(path=SHOT_MOBILE)
 
         # ---------------------------------------------------------- 7) 오류/정리
