@@ -448,55 +448,73 @@
 
   /* ---------- 🏆 끝나고 바로 보는 랭킹 결과 (10단위 묶음 결과창) ---------- */
   .modal-card.rank-board-card{
-    width:min(94vw,1180px); max-width:min(94vw,1180px); max-height:92vh; min-height:0;
-    display:flex; flex-direction:column; gap:clamp(6px,1vh,12px);
-    padding:clamp(14px,2.2vh,26px) clamp(14px,1.8vw,30px);
+    /* min-width:0 이 없으면 flex 아이템의 min-content 때문에 카드가 화면보다 넓어져
+       오른쪽 코너가 화면 밖으로 밀려 잘립니다. 폭은 화면 안으로 고정합니다. */
+    width:min(98vw,1440px); max-width:min(98vw,1440px); min-width:0; max-height:94vh; min-height:0;
+    display:flex; flex-direction:column; gap:clamp(6px,1.1vh,12px);
+    padding:clamp(12px,1.9vh,22px) clamp(12px,1.5vw,24px);
     background:linear-gradient(180deg,#141a33,#0a0e1c 62%);
     border:1px solid rgba(255,216,61,.35);
     box-shadow:0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,216,61,.12) inset;
-    overflow:hidden;
+    overflow:hidden; box-sizing:border-box;
   }
-  .rbd-head{flex:0 0 auto; position:relative; display:flex; align-items:center; justify-content:center; min-height:clamp(34px,4.8vh,52px); padding:0 clamp(40px,4vw,64px)}
-  .rbd-head h3{margin:0; font-size:clamp(26px,4.3vh,46px); font-weight:900; letter-spacing:-.015em; color:#ffe67a; text-shadow:0 3px 18px rgba(255,215,0,.32); line-height:1.1}
-  .rbd-dur-pill{position:absolute; right:clamp(34px,3.4vw,52px); top:50%; transform:translateY(-50%); padding:4px 12px; border-radius:999px; background:rgba(255,216,61,.14); border:1px solid rgba(255,216,61,.42); color:#ffe67a; font-size:clamp(13px,2vh,20px); font-weight:900; white-space:nowrap}
+  .rbd-head{flex:0 0 auto; position:relative; display:flex; align-items:center; justify-content:center; min-height:clamp(34px,4.6vh,52px); padding:0 clamp(72px,7vw,96px)}
+  .rbd-head h3{margin:0; font-size:clamp(26px,4.6vh,42px); font-weight:900; letter-spacing:-.015em; color:#ffe67a; text-shadow:0 3px 18px rgba(255,215,0,.32); line-height:1.1; white-space:nowrap}
+  .rbd-dur-pill{position:absolute; right:clamp(6px,1vw,14px); top:50%; transform:translateY(-50%); padding:4px 12px; border-radius:999px; background:rgba(255,216,61,.14); border:1px solid rgba(255,216,61,.42); color:#ffe67a; font-size:clamp(14px,2.2vh,22px); font-weight:900; white-space:nowrap}
   .rbd-head p{display:none}
   .rbd-players{
-    display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.4vw,20px);
-    align-items:start; min-height:0; flex:1 1 auto; overflow:auto; padding-right:2px;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(8px,1vw,14px);
+    align-items:start; min-width:0; min-height:0; flex:1 1 auto; overflow:auto; padding-right:2px;
   }
-  .rbd-players.single{grid-template-columns:minmax(0,820px); justify-content:center}
+  .rbd-players.single{grid-template-columns:minmax(0,900px); justify-content:center}
   .rbd-player{
-    --pc:var(--gold); min-width:0; border-radius:20px; padding:clamp(8px,1.2vh,16px);
+    --pc:var(--gold); min-width:0; max-width:100%; box-sizing:border-box; border-radius:20px; padding:clamp(8px,1.2vh,15px) clamp(7px,.7vw,11px);
     border:2px solid rgba(255,255,255,.16); background:rgba(255,255,255,.03);
-    display:flex; flex-direction:column; gap:clamp(3px,.6vh,8px);
+    display:flex; flex-direction:column; gap:clamp(5px,.85vh,11px);
   }
   .rbd-player.red{--pc:var(--red); border-color:rgba(255,46,85,.55); background:linear-gradient(180deg, rgba(255,46,85,.16), rgba(8,10,20,.55))}
   .rbd-player.blue{--pc:var(--blue); border-color:rgba(47,139,255,.55); background:linear-gradient(180deg, rgba(47,139,255,.16), rgba(8,10,20,.55))}
-  .rbd-p-head{display:flex; align-items:center; gap:clamp(6px,.8vw,12px); flex-wrap:wrap; min-width:0}
-  .rbd-corner{font-weight:900; font-size:clamp(12px,1.8vh,20px); color:var(--pc); white-space:nowrap}
-  .rbd-pname{font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; line-height:1.15}
-  .rbd-phits{margin-left:auto; font-weight:900; font-size:clamp(19px,3.1vh,36px); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.15}
-  .rbd-phits em{font-style:normal; font-size:.5em; color:var(--dim); margin-left:2px}
+  .rbd-p-head{display:flex; align-items:center; gap:clamp(6px,.8vw,12px); flex-wrap:nowrap; min-width:0}
+  .rbd-corner{flex:0 0 auto; font-weight:900; font-size:clamp(14px,2.35vh,22px); color:var(--pc); white-space:nowrap; text-shadow:0 0 14px rgba(0,0,0,.6)}
+  .rbd-pname{font-weight:900; font-size:clamp(22px,4.1vh,42px); color:#fff; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; line-height:1.12}
+  .rbd-phits{flex:0 0 auto; margin-left:auto; font-weight:900; font-size:clamp(22px,4.1vh,42px); color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.12}
+  .rbd-phits em{font-style:normal; font-size:.56em; color:#cfe0ff; margin-left:2px}
   .rbd-rkchips{display:flex; gap:clamp(4px,.6vw,8px); flex-wrap:wrap}
+  /* ── 학년(시안) / 전체(골드) 두 축을 색으로 완전히 분리 ──────────────
+     왼쪽 = 🎓 학년 등수(스카이블루 #38BDF8), 오른쪽 = 🏆 전체 등수(앰버 #FBBF24).
+     위 등수 박스와 아래 3줄 칸이 같은 색 계열을 써서 한눈에 갈립니다. */
+  .rbd-hero.grade, .rbd-spotcol.grade{
+    --sc:#38bdf8; --sc-ink:#04121d; --sc-line:rgba(56,189,248,.72);
+    --sc-tint:rgba(56,189,248,.15); --sc-text:#7dd3fc; --sc-glow:rgba(56,189,248,.35);
+  }
+  .rbd-hero.all, .rbd-spotcol.all{
+    --sc:#fbbf24; --sc-ink:#221500; --sc-line:rgba(251,191,36,.72);
+    --sc-tint:rgba(251,191,36,.15); --sc-text:#fde047; --sc-glow:rgba(251,191,36,.35);
+  }
   /* 결과창 머리: '학년 N등 | 전체 N등'을 아래 두 칸과 1:1로 꽉 채워 배치 */
-  .rbd-heroes{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,14px)}
-  .rbd-heroes.single{grid-template-columns:1fr}
+  .rbd-heroes{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(8px,1vw,14px); min-width:0}
+  .rbd-heroes.single{grid-template-columns:minmax(0,1fr)}
   .rbd-hero{
     display:flex; align-items:center; justify-content:center; gap:clamp(6px,.7vw,11px); width:100%;
-    padding:clamp(5px,.7vh,9px) clamp(10px,1vw,16px); border-radius:13px;
-    border:2px solid rgba(255,255,255,.24); background:rgba(0,0,0,.46);
+    min-width:0; box-sizing:border-box; overflow:hidden;
+    padding:clamp(5px,.75vh,10px) clamp(8px,.8vw,13px); border-radius:14px;
+    border:2px solid var(--sc-line,rgba(255,255,255,.24));
+    background:linear-gradient(180deg, var(--sc-tint,rgba(255,255,255,.06)), rgba(0,0,0,.55));
     line-height:1; white-space:nowrap;
   }
-  .rbd-hero em{font-style:normal; font-size:clamp(10px,1.5vh,15px); font-weight:900; color:#cdd7f2; letter-spacing:.02em}
+  .rbd-hero em{
+    flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
+    font-style:normal; font-size:clamp(15px,2.6vh,23px); font-weight:900; letter-spacing:-.01em;
+    color:var(--sc-ink,#0b1020); background:var(--sc,#e5e7eb); padding:3px 10px; border-radius:999px;
+  }
   .rbd-hero b{
-    font-size:clamp(24px,3.9vh,36px); font-weight:900; color:#fff;
+    flex:0 0 auto; font-size:clamp(32px,6.4vh,54px); font-weight:900; color:#fff;
     letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-shadow:0 2px 3px rgba(0,0,0,.6);
   }
-  .rbd-hero.top{
-    border-color:#ffd700; background:linear-gradient(180deg, rgba(255,216,61,.20), rgba(0,0,0,.5));
-    box-shadow:0 0 18px rgba(255,204,0,.26);
-  }
-  .rbd-hero.top b{color:#ffe873; text-shadow:0 2px 3px rgba(0,0,0,.7), 0 0 12px rgba(255,204,0,.35)}
+  .rbd-hero.grade b{color:#eaf9ff}
+  .rbd-hero.all b{color:#ffe873; text-shadow:0 2px 3px rgba(0,0,0,.7), 0 0 16px rgba(255,204,0,.35)}
+  .rbd-hero.top{border-color:#ffd700; background:linear-gradient(180deg, var(--sc-tint,rgba(255,216,61,.2)), rgba(0,0,0,.5)); box-shadow:0 0 20px var(--sc-glow,rgba(255,204,0,.26))}
+  .rbd-hero.top b{color:#fff8d6; text-shadow:0 2px 3px rgba(0,0,0,.7), 0 0 14px var(--sc-glow,rgba(255,204,0,.35))}
   /* ---------- 🎰 등수 룰렛(파친코 릴): 등수 칸이 세로로 굴러 내려와 '딱' 멈춤 ---------- */
   .rbd-hero-val{display:inline-flex; align-items:center}
   .rbd-reel{
@@ -515,7 +533,7 @@
   .rbd-confetti.on{display:block}
   /* 결과창 모달은 화면 전체 흐림(backdrop-filter)을 쓰지 않습니다.
      릴이 굴러갈 때마다 전체 화면을 다시 흐리게 그리느라 프레임이 떨어지기 때문입니다. */
-  #rankBoardModal{background:rgba(3,6,14,.9); backdrop-filter:none; -webkit-backdrop-filter:none}
+  #rankBoardModal{background:rgba(3,6,14,.9); backdrop-filter:none; -webkit-backdrop-filter:none; padding:8px}
   .rbd-reel-it{
     display:block; height:1.16em; line-height:1.16em; font-size:inherit; color:inherit;
     font-weight:inherit; letter-spacing:inherit; white-space:nowrap; text-align:center;
@@ -578,48 +596,54 @@
     border-color:rgba(255,216,61,.9); color:#fff8d6; box-shadow:0 0 14px rgba(255,216,61,.28);
   }
   /* ---------- 결과창 스포트라이트 (학년 등수 | 전체 등수, 위·나·아래 3줄) ---------- */
-  .rbd-spotcols{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,16px); min-height:0; align-items:start}
-  .rbd-spotcols.single{grid-template-columns:1fr}
-  .rbd-spotcol{display:flex; flex-direction:column; gap:clamp(4px,.6vh,7px); min-width:0}
-  .rbd-spotlist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(4px,.7vh,9px)}
+  .rbd-spotcols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(6px,.75vw,12px); min-width:0; min-height:0; align-items:start}
+  .rbd-spotcols.single{grid-template-columns:minmax(0,1fr)}
+  .rbd-spotcol{
+    display:flex; flex-direction:column; gap:clamp(4px,.6vh,8px); min-width:0; box-sizing:border-box;
+    padding:clamp(5px,.75vh,9px) clamp(5px,.45vw,8px); border-radius:16px;
+    border:1.5px solid var(--sc-line,rgba(255,255,255,.14));
+    background:linear-gradient(180deg, var(--sc-tint,rgba(255,255,255,.03)), rgba(6,9,18,.55));
+  }
+  .rbd-spotlist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(6px,1vh,12px); min-width:0}
   .rbd-spot{
     display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
-    gap:clamp(6px,.7vw,12px); padding:clamp(7px,1.15vh,12px) clamp(8px,.8vw,13px);
-    border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05);
-    opacity:.85; min-width:0;
+    gap:clamp(5px,.55vw,10px); padding:clamp(8px,1.4vh,15px) clamp(7px,.6vw,10px);
+    border-radius:12px; border:1px solid rgba(255,255,255,.17); background:rgba(255,255,255,.06);
+    opacity:1; min-width:0; box-sizing:border-box;
   }
-  .rbd-spot .sp-rank{font-size:clamp(13px,2.15vh,19px); font-weight:900; color:#dbe3ff; white-space:nowrap; font-variant-numeric:tabular-nums}
-  .rbd-spot .sp-name{font-size:clamp(15px,2.5vh,20px); font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em}
-  .rbd-spot .sp-hits{font-size:clamp(14px,2.35vh,20px); font-weight:900; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums}
-  .rbd-spot .sp-hits em{font-style:normal; font-size:.56em; color:var(--dim); margin-left:1px}
+  .rbd-spot .sp-rank{font-size:clamp(17px,3.05vh,24px); font-weight:900; color:var(--sc-text,#dbe3ff); white-space:nowrap; font-variant-numeric:tabular-nums; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .rbd-spot .sp-name{font-size:clamp(19px,3.4vh,27px); font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em; min-width:0; text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  .rbd-spot .sp-hits{font-size:clamp(17px,3.05vh,24px); font-weight:900; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rbd-spot .sp-hits em{font-style:normal; font-size:.6em; color:#cfe0ff; margin-left:1px}
   .rbd-spot.empty{
     display:flex; align-items:center; justify-content:center; text-align:center;
-    border-style:dashed; border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.02);
-    opacity:.6; color:var(--dim); font-size:clamp(11px,1.5vh,15px); font-weight:800;
-    min-height:clamp(30px,4.4vh,46px);
+    border-style:dashed; border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.03);
+    opacity:1; color:#c3cee8; font-size:clamp(14px,2.3vh,19px); font-weight:800;
+    min-height:clamp(36px,5.2vh,56px);
   }
   /* 내 줄: 크고 또렷한 강조 카드 (블러 없음) */
   .rbd-spot.me{
-    display:flex; flex-direction:column; gap:clamp(3px,.5vh,7px);
-    opacity:1; padding:clamp(7px,1.25vh,14px) clamp(10px,1vw,16px);
+    display:flex; flex-direction:column; gap:clamp(4px,.7vh,9px);
+    opacity:1; padding:clamp(9px,1.5vh,16px) clamp(10px,1vw,16px);
     border:3px solid var(--me-accent,#ff6b7f); border-radius:16px;
     background:linear-gradient(105deg, rgba(6,9,18,.97), rgba(18,24,42,.92));
     box-shadow:0 0 0 1px rgba(0,0,0,.55) inset, 0 8px 24px rgba(0,0,0,.45);
     position:relative; z-index:2;
   }
   .rbd-spot.me .sp-line{display:flex; align-items:baseline; gap:clamp(6px,.7vw,12px); min-width:0}
-  .rbd-spot.me .sp-line2{display:flex; align-items:center; gap:8px; min-width:0}
-  .rbd-spot.me .sp-rank{font-size:clamp(21px,3.7vh,32px); color:var(--me-accent,#ff6b7f)}
-  .rbd-spot.me .sp-hits{margin-left:auto; font-size:clamp(21px,3.7vh,32px); color:#fff}
-  .rbd-spot.me .sp-name{font-size:clamp(23px,4.2vh,34px); color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.75); min-width:0}
+  .rbd-spot.me .sp-line2{display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0}
+  .rbd-spot.me .sp-rank{font-size:clamp(28px,5.1vh,40px); color:var(--me-accent,#ff6b7f)}
+  .rbd-spot.me .sp-hits{margin-left:auto; font-size:clamp(28px,5.1vh,40px); color:#fff}
+  .rbd-spot.me .sp-name{flex:1 1 auto; min-width:3em; font-size:clamp(26px,4.6vh,36px); color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.75)}
   .rbd-spot.me .sp-grade{
-    flex:0 0 auto; padding:0 7px; border-radius:7px; background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.22); font-size:clamp(11px,1.55vh,16px); font-weight:900; color:#eef2ff;
+    flex:0 0 auto; padding:0 8px; border-radius:7px; background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.26); font-size:clamp(14px,2.1vh,20px); font-weight:900; color:#eef2ff;
   }
+  /* '나' 배지: 줄 위로 띄워 겹치지 않고, 이름 줄 오른쪽 끝에 붙입니다 */
   .rbd-spot.me .sp-me{
-    position:absolute; top:-11px; right:-8px; padding:2px 9px; border-radius:999px;
+    flex:0 0 auto; margin-left:auto; padding:2px 11px; border-radius:999px;
     background:var(--me-accent,#ff6b7f); color:#0b0e16; border:1px solid rgba(0,0,0,.4);
-    font-size:clamp(10px,1.4vh,14px); font-weight:900; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.5);
+    font-size:clamp(13px,1.95vh,18px); font-weight:900; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.5);
   }
   .rbd-spot.me.gold{--me-accent:#ffd700; box-shadow:0 0 0 1px rgba(255,247,190,.35) inset, 0 10px 28px rgba(255,190,0,.20)}
   .rbd-spot.me.gold .sp-rank{color:#ffe873}
@@ -627,19 +651,25 @@
   .rbd-spot.me.silver .sp-rank{color:#eaf2ff}
   .rbd-spot.me.bronze{--me-accent:#ff9a5e}
   .rbd-spot.me.bronze .sp-rank{color:#ffc79b}
-  /* 폭이 좁은 노트북·프로젝터(960~1199px): 글씨를 한 단계 줄여 잘림 없이 */
+  /* 폭이 좁은 노트북·프로젝터(960~1199px): 글씨를 한 단계만 줄여 잘림 없이 */
   @media (min-width:960px) and (max-width:1199px){
-    .rbd-spot .sp-rank{font-size:clamp(12px,1.95vh,17px)}
-    .rbd-spot .sp-name{font-size:clamp(14px,2.25vh,18px)}
-    .rbd-spot .sp-hits{font-size:clamp(13px,2.15vh,18px)}
-    .rbd-spot .rbd-bgrade{font-size:.46em; padding:0 4px; margin-right:3px}
+    .rbd-spot .sp-rank{font-size:clamp(15px,2.5vh,21px)}
+    .rbd-spot .sp-name{font-size:clamp(16px,2.7vh,22px)}
+    .rbd-spot .sp-hits{font-size:clamp(15px,2.5vh,21px)}
+    .rbd-spot .rbd-bgrade{font-size:.5em; padding:0 4px; margin-right:3px}
+    .rbd-hero b{font-size:clamp(26px,4.8vh,42px)}
   }
   @media (max-width:959px){
     .rbd-spotcols{grid-template-columns:1fr}
   }
-  .rbd-bandtitle{font-size:clamp(10px,1.4vh,15px); font-weight:900; color:var(--dim)}
-  .rbd-bandtitle b{color:#fff}
-  .rbd-bandtitle .rbd-scope{color:#dbe4ff}
+  /* 칸 제목: 위 등수 박스와 중복되는 '3등 / 4명'은 빼고, 색 필 + 인원만 */
+  .rbd-bandtitle{display:flex; align-items:center; gap:6px; min-width:0; font-weight:900}
+  .rbd-bandtitle .rbd-scope{
+    display:inline-flex; align-items:center; gap:4px; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding:2px 11px; border-radius:999px; background:var(--sc,#e5e7eb); color:var(--sc-ink,#0b1020);
+    font-size:clamp(14px,2.3vh,20px); font-weight:900; letter-spacing:-.01em;
+  }
+  .rbd-bandtitle b{margin-left:auto; color:#fff; font-size:clamp(13px,2.05vh,17px); font-weight:900; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.7)}
   .rbd-bands{display:block; min-height:0}
   .rbd-bandcol{display:flex; flex-direction:column; gap:2px; min-height:0; min-width:0}
   /* 좁은 화면: 고른 탭의 목록만 */
@@ -676,9 +706,9 @@
   .rbd-brank{font-size:clamp(12px,1.9vh,22px); font-weight:900; color:#c8d2ef; white-space:nowrap; font-variant-numeric:tabular-nums}
   .rbd-bname{font-size:clamp(14px,2.2vh,28px); font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; letter-spacing:-.01em}
   .rbd-bgrade{
-    display:inline-block; padding:0 6px; margin-right:6px; border-radius:6px; vertical-align:2px;
-    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16);
-    font-size:.58em; font-weight:900; color:#cfd9f5; white-space:nowrap;
+    display:inline-block; padding:1px 6px; margin-right:6px; border-radius:6px; vertical-align:2px;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.24);
+    font-size:.54em; font-weight:900; color:#f2f6ff; white-space:nowrap;
   }
   .rbd-bhits{font-size:clamp(15px,2.3vh,27px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap}
   .rbd-bhits em{font-style:normal; font-size:.54em; color:var(--dim); margin-left:1px}
@@ -719,21 +749,19 @@
   .rbd-actions{flex:0 0 auto; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:2px}
   .rbd-actions .btn{font-size:clamp(12px,1.7vh,18px); padding:clamp(8px,1.2vh,13px) clamp(12px,1.2vw,20px)}
   @media (max-width:820px){
-    .rbd-players{grid-template-columns:1fr}
-    .rbd-players.single{grid-template-columns:1fr}
-    .rbd-pname{font-size:clamp(17px,2.7vh,26px)}
-    .rbd-phits{font-size:clamp(17px,2.7vh,26px)}
+    .rbd-players{grid-template-columns:minmax(0,1fr)}
+    .rbd-players.single{grid-template-columns:minmax(0,1fr)}
+    .rbd-pname{font-size:clamp(18px,2.9vh,28px)}
+    .rbd-phits{font-size:clamp(18px,2.9vh,28px)}
     .rbd-bname{font-size:clamp(14px,2.1vh,20px)}
     .rbd-bhits{font-size:clamp(14px,2.1vh,20px)}
   }
   @media (max-height:760px){
     .rbd-head p{display:none}
-    .rbd-head h3{font-size:clamp(16px,2.5vh,26px)}
-    .rbd-pname, .rbd-phits{font-size:clamp(17px,2.8vh,30px)}
-    .rbd-rkchip{font-size:clamp(10px,1.45vh,15px); padding:1px 9px}
-    .rbd-tab{font-size:clamp(10px,1.4vh,14px); padding:2px 10px}
-    .rbd-bandtitle{font-size:clamp(9px,1.3vh,13px)}
-    .rbd-actions .btn{font-size:clamp(11px,1.55vh,16px); padding:7px 14px}
+    .rbd-head h3{font-size:clamp(24px,4.2vh,36px)}
+    .rbd-rkchip{font-size:clamp(11px,1.55vh,16px); padding:1px 9px}
+    .rbd-tab{font-size:clamp(11px,1.5vh,15px); padding:2px 10px}
+    .rbd-actions .btn{font-size:clamp(13px,1.9vh,18px); padding:8px 16px}
   }
   @media (max-height:600px){
     .rbd-head p{display:none}
@@ -1215,7 +1243,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.37 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.38 🔄</span>
   </div>
 </main>
 
@@ -1465,8 +1493,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=37"></script>
-<script src="js/sfx.js?v=37"></script>
+<script src="js/core.js?v=38"></script>
+<script src="js/sfx.js?v=38"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2568,9 +2596,10 @@
     st.raf = requestAnimationFrame(frame);
   }
 
-  /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) — 등수는 룰렛으로 굴러 멈춥니다 */
-  function rbdHero(label, value, isTop, rank) {
-    return '<span class="rbd-hero' + (isTop ? ' top' : '') + '">' +
+  /* 결과창 머리의 큼지막한 등수 박스 (전체 N등 / 학년 N등) — 등수는 룰렛으로 굴러 멈춥니다
+     kind='grade'|'all' 로 색 계열을 나눕니다 (학년=시안, 전체=골드). */
+  function rbdHero(label, value, isTop, rank, kind) {
+    return '<span class="rbd-hero ' + (kind === 'grade' ? 'grade' : 'all') + (isTop ? ' top' : '') + '">' +
       '<em>' + escHtml(label) + '</em>' +
       '<b class="rbd-hero-val">' + rbdReelHtml(value || '—', rank) + '</b>' +
     '</span>';
@@ -2592,7 +2621,6 @@
       '</li>';
     }
     return '<li class="rbd-spot me' + (medal ? ' ' + medal : '') + '">' +
-      '<span class="sp-me">👈 나</span>' +
       '<div class="sp-line">' +
         '<span class="sp-rank">' + rbdReelHtml(rkRaw, row.rank) + '</span>' +
         '<span class="sp-hits">' + hits + '<em>개</em></span>' +
@@ -2600,6 +2628,7 @@
       '<div class="sp-line2">' +
         '<span class="sp-name">' + escHtml(row.name) + '</span>' +
         (row.grade ? '<span class="sp-grade">' + escHtml(row.grade) + '</span>' : '') +
+        '<span class="sp-me">나</span>' +
       '</div>' +
     '</li>';
   }
@@ -2611,12 +2640,14 @@
     var prev = idx > 0 ? rows[idx - 1] : null;
     var next = (idx >= 0 && idx < rows.length - 1) ? rows[idx + 1] : null;
     var showGrade = key === 'all';
-    var items = (prev ? rbdSpotRow(prev, false, showGrade) : '<li class="rbd-spot empty">바로 위 기록 없음</li>') +
+    var items = (prev ? rbdSpotRow(prev, false, showGrade) : '<li class="rbd-spot empty">바로 위 없음</li>') +
       (me ? rbdSpotRow(me, true, showGrade) : '<li class="rbd-spot empty">내 기록 없음</li>') +
-      (next ? rbdSpotRow(next, false, showGrade) : '<li class="rbd-spot empty">바로 아래 기록 없음</li>');
-    var count = rows.length ? (me ? escHtml(C.rankLabel(me.rank, me.shared)) + ' / ' + rows.length + '명' : rows.length + '명') : '';
-    return '<div class="rbd-spotcol" data-band="' + key + '">' +
-      '<div class="rbd-bandtitle"><span class="rbd-scope">' + scope + '</span>' + (count ? ' <b>' + escHtml(count) + '</b>' : '') + '</div>' +
+      (next ? rbdSpotRow(next, false, showGrade) : '<li class="rbd-spot empty">바로 아래 없음</li>');
+    /* 위 등수 박스(1학년 등수 3등)와 똑같은 말을 반복하지 않고, 색 필 + 인원만 */
+    var icon = key === 'grade' ? '🎓 ' : '🏆 ';
+    return '<div class="rbd-spotcol ' + key + '" data-band="' + key + '">' +
+      '<div class="rbd-bandtitle"><span class="rbd-scope">' + icon + scope + '</span>' +
+        (rows.length ? '<b>총 ' + rows.length + '명</b>' : '') + '</div>' +
       '<ol class="rbd-spotlist">' + items + '</ol>' +
     '</div>';
   }
@@ -2634,8 +2665,8 @@
         '<span class="rbd-phits">' + Math.max(0, Math.floor(C.num(p.saved.hits))) + '<em>개</em></span>' +
       '</div>' +
       '<div class="rbd-heroes' + (hasGrade ? '' : ' single') + '">' +
-        (hasGrade ? rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1), p.gradeRow && p.gradeRow.rank) : '') +
-        rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1), p.all && p.all.rank) +
+        (hasGrade ? rbdHero(escHtml(p.saved.grade) + ' 등수', gradeLabel, !!(p.gradeRow && p.gradeRow.rank === 1), p.gradeRow && p.gradeRow.rank, 'grade') : '') +
+        rbdHero('전체 등수', allLabel, !!(p.all && p.all.rank === 1), p.all && p.all.rank, 'all') +
       '</div>' +
       '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
     '</div>';
@@ -4523,7 +4554,9 @@
       save: saveRankEntry, clear: clearRankings,
       duration: rankingDuration,
       openView: openRankView, viewing: function () { return !!App.rankView; },
-      viewRender: renderRankView, saveFromModal: saveRankFromModal
+      viewRender: renderRankView, saveFromModal: saveRankFromModal,
+      /* 검증·테스트용: 결과창을 바로 엽니다 (App.run.duration 을 참조) */
+      openInstant: function (saved) { openInstantRankBoard(App.run, saved); }
     }
   };
 
