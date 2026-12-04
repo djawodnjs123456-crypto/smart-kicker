@@ -1458,6 +1458,10 @@
     .mc-head h2{font-size:16px}
     .mc-go{flex:1 1 100%}
   }
+  /* 아주 좁은 폰(≤400px)에서는 상단이 세 줄이 되지 않게 감도 배지를 숨깁니다 */
+  @media (max-width:400px){
+    .sens-dot{display:none}
+  }
   @media (max-width:920px){
     .score-row{grid-template-columns:1fr 1fr; grid-template-areas:"red blue" "center center"; grid-template-rows:1fr auto}
     .side.red{grid-area:red} .side.blue{grid-area:blue} .center{grid-area:center}
@@ -2856,7 +2860,7 @@
     ['red', 'blue'].forEach(function (team) {
       var el = $('#pill' + (team === 'red' ? 'RedSens' : 'BlueSens'));
       var st = sensState(team);
-      if (el) setText(el, st ? SENS_PRESETS[st.key].short : '감도');
+      if (el) setText(el, SENS_PRESETS[(st && st.key) || 'elem'].short);   /* 아직 모르면 기본(초등부) */
     });
     if (App.sensOpen) renderSensPop();
   }
