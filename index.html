@@ -1802,7 +1802,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.58 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.59 🔄</span>
   </div>
 </main>
 
@@ -7287,7 +7287,7 @@
       if (q.get('mode') && C.MODE_LIST.indexOf(q.get('mode')) >= 0) App.selectedMode = q.get('mode');
     } catch (e) {}
     if (!hasQueryRoom && !hasSavedRoom) {
-      App.settings.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+      App.settings.roomCode = C.DEFAULTS.roomCode || '0000';
       try { localStorage.setItem(ROOM_KEY, App.settings.roomCode); } catch (e) {}
     }
     App.settings.roomCode = C.normalizeRoomCode(App.settings.roomCode);
