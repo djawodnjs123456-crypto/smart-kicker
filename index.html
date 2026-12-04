@@ -1794,7 +1794,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.54 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.55 🔄</span>
   </div>
 </main>
 
@@ -4983,12 +4983,12 @@
       var warn = false;
       if (run.phase === C.PHASE.IDLE || counting) {
         setText(rcLbl, hasLim ? '제한 시간' : '경과 시간');
-        setText(rcNum, hasLim ? C.formatClock(run.runTimeLimit) : '0:00.0');
+        setText(rcNum, hasLim ? C.formatClock(run.runTimeLimit * 1000) : '0:00.0');
       } else if (hasLim) {
         var endAt = run.finishedAt ? Math.max(0, run.endsAt - run.finishedAt) : Math.max(0, run.endsAt - t);
         var remSec = Math.ceil(endAt / 1000);
         setText(rcLbl, '남은 시간');
-        setText(rcNum, C.formatClock(remSec));
+        setText(rcNum, C.formatClock(endAt));
         warn = (run.phase === C.PHASE.RUNNING && remSec > 0 && remSec <= 5);
       } else {
         var elSec = Math.max(0, ((run.finishedAt || t) - run.startAt) / 1000);
