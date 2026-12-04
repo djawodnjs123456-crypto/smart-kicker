@@ -402,6 +402,14 @@
       if (!enabled) return;
       tone({ type: 'sawtooth', freq: 300, to: 120, dur: 0.22, gain: 0.18 });
     },
+    /* 실패(시간 초과) — 내려가는 아쉬운 소리 */
+    fail: function () {
+      if (!enabled) return;
+      tone({ type: 'triangle', freq: 392, to: 330, dur: 0.24, gain: 0.22 });
+      tone({ type: 'triangle', freq: 311, to: 262, dur: 0.28, gain: 0.22, delay: 0.2 });
+      tone({ type: 'sine', freq: 196, to: 147, dur: 0.6, gain: 0.18, delay: 0.46 });
+      noise({ freq: 700, dur: 0.24, gain: 0.05, filter: 'lowpass', delay: 0.46 });
+    },
 
     /* ---------- 음성 ---------- */
     _voices: function () {

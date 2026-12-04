@@ -264,9 +264,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=39"></script>
-<script src="js/sensor-core.js?v=39"></script>
-<script src="js/sfx.js?v=39"></script>
+<script src="js/core.js?v=40"></script>
+<script src="js/sensor-core.js?v=40"></script>
+<script src="js/sfx.js?v=40"></script>
 <script>
 (function () {
   'use strict';
@@ -617,7 +617,11 @@
     if (!m) return '전광판에서 모드를 시작하면 자동으로 켜집니다';
     if (m === 'speed') return '점수는 전광판에 표시됩니다';
     if (m === 'ranking') return '랭킹 도전! 순위는 전광판에서 확인하세요';
-    if (m === 'relay') return num(App.state.relayCoop, 0) ? '1팀 협동 · 힘들면 다음 사람에게!' : '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
+    if (m === 'relay') {
+      if (!num(App.state.relayCoop, 0)) return '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
+      var tl = C.sanitizeCoopTimeLimit(App.state.relayTimeLimit);
+      return tl > 0 ? ('1팀 협동 · 제한 ' + C.coopLimitLabel(tl) + ' · 힘들면 다음 사람에게!') : '1팀 협동 · 힘들면 다음 사람에게!';
+    }
     if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
     return '신호가 켜지면 즉시 차세요';
   }
@@ -656,8 +660,19 @@
       var coop = relay && num(st.relayCoop, 0);
       setText('phase', relay ? (coop ? '🤝 1팀 협동!' : '🏃 이어발차기!') : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
       setText('big', App.hits);
-      setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
-        : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회' + (ranking ? ' · 순위는 전광판' : '')));
+      if (relay && coop) {
+        /* ⏱️ 제한 시간이 있으면 폰에서도 남은 시간을 같이 */
+        var coopLimit = C.sanitizeCoopTimeLimit(st.relayTimeLimit);
+        var leftTxt = '';
+        if (coopLimit > 0) {
+          var leftMs = Math.max(0, num(st.startAt, 0) + coopLimit * 1000 - t);
+          leftTxt = '남은 ' + C.formatClock(leftMs) + ' · ';
+        }
+        setText('sub', leftTxt + '내 타격 ' + App.hits + '회 · 전광판을 보세요');
+      } else {
+        setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
+          : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회' + (ranking ? ' · 순위는 전광판' : '')));
+      }
     } else if (ph === 'reaction-wait') {
       if (App.myReaction) {
         setText('phase', '❌ 부정 출발');
@@ -704,7 +719,12 @@
       if (r.mode === 'relay') {
         setText('big', '🎉');
         big.classList.add('small');
-        setText('sub', r.winner === 'red' ? '홍코너 완주! 전광판을 보세요' : '청코너 완주! 전광판을 보세요');
+        if (r.coop) {
+          if (r.fail) { setText('big', '😢'); setText('sub', '시간 초과! 실패... 전광판을 보세요'); }
+          else { setText('sub', '목표 달성! 전광판을 보세요'); }
+        } else {
+          setText('sub', r.winner === 'red' ? '홍코너 완주! 전광판을 보세요' : '청코너 완주! 전광판을 보세요');
+        }
       } else if (r.mode === 'ranking') {
         setText('big', num(r.hits, App.hits));
         setText('sub', r.name ? (r.name + ' · ' + (r.shared ? '공동 ' : '') + num(r.rank) + '등') : ('내 기록 ' + num(r.hits, App.hits) + '개 · 순위는 전광판에서!'));

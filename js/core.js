@@ -31,6 +31,11 @@
   var RELAY_COOLDOWN_MS = 1500;
   var RELAY_MAX_HITS = 1000;
   var RELAY_GOAL_PRESETS = [10, 50, 100, 200, 500, 1000];
+  /* 1팀 협동 제한 시간: 0 = 무제한. 10초 단위, 최대 1시간(3,600초).
+   * 제한 시간을 정하면 그 안에 목표를 못 채웠을 때 실패합니다. */
+  var COOP_TIME_LIMITS = [0, 30, 60, 90, 120, 180, 300];
+  var COOP_TIME_STEP = 10;
+  var COOP_TIME_MAX = 3600;
   /* 스피드 랭킹: 시간대마다 따로 매기는 순위표
    * 랭킹은 10초·30초·1분 세 가지만 씁니다. (⚡ 스피드 발차기의 시간 선택은 그대로)
    */
@@ -57,6 +62,7 @@
     bestOf: 1,
     relayTeamSize: 5,
     relayHits: 10,
+    relayTimeLimit: 0,
     rankingDuration: 30,
     rankingCorner: 'red',
     rankRecord: false,
@@ -416,6 +422,86 @@
     return '🎉 목표 ' + goal + '개 달성! · ' + formatSeconds(el === null ? 0 : el) + '초';
   }
 
+  /* ---------- 1팀 협동 제한 시간 ----------
+   * 0(무제한)이면 지금처럼 목표를 채울 때까지 계속하고,
+   * 제한 시간을 정하면 0이 되는 순간 목표를 못 채웠을 때 실패합니다.
+   */
+  function sanitizeCoopTimeLimit(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.relayTimeLimit;
+    var s = String(v).trim();
+    if (!s) return DEFAULTS.relayTimeLimit;
+    if (/^(무제한|unlimited|none|off)$/i.test(s)) return 0;
+    var n = num(v, NaN);
+    if (!isFinite(n) || n <= 0) return 0;
+    n = Math.round(n / COOP_TIME_STEP) * COOP_TIME_STEP;
+    return clamp(n, COOP_TIME_STEP, COOP_TIME_MAX);
+  }
+  /* 표시용: 0 → '무제한' · 60 → '1분' · 90 → '1분30초' · 120 → '2분' */
+  function coopLimitLabel(sec) {
+    var n = sanitizeCoopTimeLimit(sec);
+    if (!n) return '무제한';
+    var m = Math.floor(n / 60), r = n % 60;
+    if (!m) return n + '초';
+    return m + '분' + (r ? r + '초' : '');
+  }
+  /* 제한 시간이 끝나는 시각(ms). 무제한이거나 아직 시작 전이면 0 */
+  function coopDeadline(startAt, timeLimit) {
+    var limit = sanitizeCoopTimeLimit(timeLimit);
+    var s = Math.max(0, num(startAt, 0));
+    return (limit > 0 && s > 0) ? s + limit * 1000 : 0;
+  }
+  /* 남은 시간/경과 시간 계산 (화면·폰이 같은 숫자를 보도록 한곳에서)
+   * opts: {timeLimit, startAt, now, finishedAt}
+   *   clock     : 'M:SS' 남은 시간 (무제한이면 '0:00')
+   *   urgent    : 남은 10초 이하 (빨간 강조)
+   *   expired   : 제한 시간을 넘겼고 아직 완주 전
+   */
+  function coopTimeState(opts) {
+    var o = opts || {};
+    var limit = sanitizeCoopTimeLimit(o.timeLimit);
+    var startAt = Math.max(0, num(o.startAt, 0));
+    var finishedAt = Math.max(0, num(o.finishedAt, 0));
+    var t = num(o.now, 0);
+    var limitOn = limit > 0;
+    var deadline = coopDeadline(startAt, limit);
+    var endT = finishedAt > 0 ? finishedAt : t;
+    var elapsed = startAt > 0 ? Math.max(0, (endT - startAt) / 1000) : 0;
+    var remaining = limitOn ? Math.max(0, limit - elapsed) : 0;
+    return {
+      limit: limit, limitOn: limitOn, label: coopLimitLabel(limit),
+      startAt: startAt, deadline: deadline,
+      elapsed: round2(elapsed), remaining: round2(remaining),
+      clock: formatClock(remaining * 1000),
+      urgent: !!(limitOn && remaining <= 10),
+      expired: !!(limitOn && deadline > 0 && finishedAt <= 0 && t >= deadline)
+    };
+  }
+  /* 목표 달성 / 시간 초과 실패 판정 */
+  function coopOutcome(opts) {
+    var o = opts || {};
+    var goal = sanitizeRelayHits(o.goal);
+    var hits = clamp(Math.floor(num(o.hits, 0)), 0, goal);
+    var limit = sanitizeCoopTimeLimit(o.timeLimit);
+    var elapsed = Math.max(0, num(o.elapsed, 0));
+    var done = hits >= goal;
+    var timedOut = !done && limit > 0 && elapsed >= limit - 0.0001;
+    return {
+      goal: goal, hits: hits, remain: Math.max(0, goal - hits),
+      limit: limit, limitOn: limit > 0, elapsed: round2(elapsed),
+      success: done, fail: timedOut,
+      status: done ? 'success' : (timedOut ? 'fail' : 'running')
+    };
+  }
+  /* 실패 문구: "😢 시간 초과! 실패... · 달성 380 / 500개 (남은 120개)" */
+  function describeRelayCoopFail(result) {
+    var r = result || {};
+    var goal = sanitizeRelayHits(r.goal);
+    var hits = clamp(Math.floor(num(r.hits, 0)), 0, goal);
+    return '😢 시간 초과! 실패... · 달성 ' + hits + ' / ' + goal + '개 (남은 ' + Math.max(0, goal - hits) + '개)';
+  }
+  /* 실패 안내 음성 */
+  function coopFailSpeech() { return '시간 종료! 아쉽지만 실패!'; }
+
   /* ---------- 스피드 랭킹 ----------
    * 한 명씩 도전해서 시간대(10·15·20·30·45·60·90초)별로 기록을 겨룹니다.
    * 같은 개수는 '공동 순위'로 묶고, 다음 사람은 그만큼 건너뜁니다. (1,1,3,4…) —
@@ -696,6 +782,7 @@
     var relayHits = sanitizeRelayHits(s.relayHits);
     var rankingDuration = sanitizeRankingDuration(s.rankingDuration);
     var rankingCorner = sanitizeRankingCorner(s.rankingCorner);
+    var relayTimeLimit = sanitizeCoopTimeLimit(s.relayTimeLimit);
     var startAt = num(s.startAt, 0);
     var endsAt = num(s.endsAt, 0);
     if (!endsAt && startAt > 0) {
@@ -712,6 +799,7 @@
       blind: s.blind === undefined ? DEFAULTS.blind : !!s.blind,
       relayTeamSize: relayTeamSize,
       relayHits: relayHits,
+      relayTimeLimit: relayTimeLimit,
       rankingDuration: rankingDuration,
       rankingCorner: rankingCorner,
       startAt: startAt,
@@ -759,6 +847,7 @@
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
     RELAY_MAX_HITS: RELAY_MAX_HITS, RELAY_GOAL_PRESETS: RELAY_GOAL_PRESETS,
+    COOP_TIME_LIMITS: COOP_TIME_LIMITS, COOP_TIME_STEP: COOP_TIME_STEP, COOP_TIME_MAX: COOP_TIME_MAX,
     RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
@@ -776,6 +865,9 @@
     describeRelay: describeRelay,
     createRelayCoop: createRelayCoop, relayCoopHit: relayCoopHit,
     relayCoopProgress: relayCoopProgress, describeRelayCoop: describeRelayCoop,
+    sanitizeCoopTimeLimit: sanitizeCoopTimeLimit, coopLimitLabel: coopLimitLabel,
+    coopDeadline: coopDeadline, coopTimeState: coopTimeState, coopOutcome: coopOutcome,
+    describeRelayCoopFail: describeRelayCoopFail, coopFailSpeech: coopFailSpeech,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
     sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,

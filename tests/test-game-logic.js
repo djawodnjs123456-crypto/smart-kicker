@@ -558,6 +558,67 @@
   eq('랭킹 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'ranking', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
   eq('랭킹 phaseFromClock 진행', C.phaseFromClock({ mode: 'ranking', phase: 'countdown', startAt: 1000 }, 1500), 'running');
 
+  /* ---------------- 1팀 협동 제한 시간 (v40) ---------------- */
+  eq('제한시간: 기본값 무제한', C.sanitizeCoopTimeLimit(undefined), 0);
+  eq('제한시간: 0은 무제한', C.sanitizeCoopTimeLimit(0), 0);
+  eq('제한시간: 문자열 무제한', C.sanitizeCoopTimeLimit('무제한'), 0);
+  eq('제한시간: 음수는 무제한', C.sanitizeCoopTimeLimit(-30), 0);
+  eq('제한시간: 45초 → 10초 단위', C.sanitizeCoopTimeLimit(45), 50);
+  eq('제한시간: 90초 그대로', C.sanitizeCoopTimeLimit(90), 90);
+  eq('제한시간: 너무 작으면 10초', C.sanitizeCoopTimeLimit(3), 10);
+  eq('제한시간: 최대 1시간', C.sanitizeCoopTimeLimit(99999), 3600);
+  eq('제한시간 이름: 무제한', C.coopLimitLabel(0), '무제한');
+  eq('제한시간 이름: 30초', C.coopLimitLabel(30), '30초');
+  eq('제한시간 이름: 60초', C.coopLimitLabel(60), '1분');
+  eq('제한시간 이름: 90초', C.coopLimitLabel(90), '1분30초');
+  eq('제한시간 이름: 120초', C.coopLimitLabel(120), '2분');
+  eq('제한시간 이름: 300초', C.coopLimitLabel(300), '5분');
+  eq('제한시간 프리셋 7종', C.COOP_TIME_LIMITS.join(','), '0,30,60,90,120,180,300');
+  eq('제한시간 마감시각', C.coopDeadline(1000, 60), 61000);
+  eq('제한시간 마감시각: 무제한', C.coopDeadline(1000, 0), 0);
+  eq('제한시간 마감시각: 시작 전', C.coopDeadline(0, 60), 0);
+
+  var ts1 = C.coopTimeState({ timeLimit: 60, startAt: 1000, now: 31000 });
+  eq('시간상태: 30초 경과', ts1.elapsed, 30);
+  eq('시간상태: 30초 남음', ts1.remaining, 30);
+  eq('시간상태: 남은 시간 표시', ts1.clock, '0:30');
+  ok('시간상태: 아직 안 끝남', ts1.expired === false);
+  ok('시간상태: 아직 긴박하지 않음', ts1.urgent === false);
+  var ts2 = C.coopTimeState({ timeLimit: 60, startAt: 1000, now: 56000 });
+  eq('시간상태: 5초 남음', ts2.remaining, 5);
+  ok('시간상태: 10초 이하 긴박', ts2.urgent === true);
+  eq('시간상태: 5초 남음 표시', ts2.clock, '0:05');
+  var ts3 = C.coopTimeState({ timeLimit: 60, startAt: 1000, now: 61000 });
+  ok('시간상태: 0초에 시간 초과', ts3.expired === true);
+  eq('시간상태: 남은 시간 0', ts3.remaining, 0);
+  eq('시간상태: 0:00 표시', ts3.clock, '0:00');
+  var ts4 = C.coopTimeState({ timeLimit: 60, startAt: 1000, now: 90000, finishedAt: 40000 });
+  ok('시간상태: 완주했으면 시간 초과 아님', ts4.expired === false);
+  eq('시간상태: 완주 시각 기준 경과', ts4.elapsed, 39);
+  var ts5 = C.coopTimeState({ timeLimit: 0, startAt: 1000, now: 31000 });
+  ok('시간상태: 무제한은 제한 없음', ts5.limitOn === false);
+  eq('시간상태: 무제한 경과', ts5.elapsed, 30);
+  ok('시간상태: 무제한은 시간 초과 없음', ts5.expired === false);
+  var ts6 = C.coopTimeState({ timeLimit: 90, startAt: 0, now: 50000 });
+  eq('시간상태: 시작 전 경과 0', ts6.elapsed, 0);
+
+  var oc1 = C.coopOutcome({ goal: 500, hits: 500, timeLimit: 60, elapsed: 47.85 });
+  ok('결과판정: 목표 달성 성공', oc1.success === true && oc1.fail === false);
+  eq('결과판정: 성공 상태', oc1.status, 'success');
+  var oc2 = C.coopOutcome({ goal: 500, hits: 380, timeLimit: 60, elapsed: 60 });
+  ok('결과판정: 시간 초과 실패', oc2.fail === true && oc2.success === false);
+  eq('결과판정: 실패 상태', oc2.status, 'fail');
+  eq('결과판정: 남은 개수 120', oc2.remain, 120);
+  var oc3 = C.coopOutcome({ goal: 500, hits: 380, timeLimit: 0, elapsed: 600 });
+  ok('결과판정: 무제한은 실패 없음', oc3.fail === false && oc3.status === 'running');
+  var oc4 = C.coopOutcome({ goal: 50, hits: 80, timeLimit: 30, elapsed: 10 });
+  eq('결과판정: 목표보다 많이 치면 목표까지만', oc4.hits, 50);
+  ok('결과판정: 목표 초과는 성공', oc4.success === true);
+  eq('실패 문구', C.describeRelayCoopFail({ goal: 500, hits: 380 }), '😢 시간 초과! 실패... · 달성 380 / 500개 (남은 120개)');
+  eq('실패 음성', C.coopFailSpeech(), '시간 종료! 아쉽지만 실패!');
+  eq('협동 buildState 제한시간', C.buildState({ mode: 'relay', relayTimeLimit: 90 }).relayTimeLimit, 90);
+  eq('협동 buildState 제한시간 기본 무제한', C.buildState({ mode: 'relay' }).relayTimeLimit, 0);
+
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
   results.forEach(function (r) {
