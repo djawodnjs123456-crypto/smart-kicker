@@ -1802,7 +1802,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.57 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.58 🔄</span>
   </div>
 </main>
 
@@ -4601,8 +4601,17 @@
         var bNow = runHitsFor('blue', t);
         if (C.runProgress(rNow, goalNow).finished || C.runProgress(bNow, goalNow).finished) {
           finishRun({});
-        } else if (run.runTimeLimit > 0 && run.endsAt && t >= run.endsAt) {
-          finishRun({ fail: true });
+        } else if (run.runTimeLimit > 0 && run.endsAt) {
+          if (t >= run.endsAt) {
+            finishRun({ fail: true });
+          } else {
+            var secLeft = Math.max(0, Math.ceil((run.endsAt - t) / 1000));
+            if (secLeft > 0 && secLeft <= 5 && !run.flags['fc' + secLeft]) {
+              run.flags['fc' + secLeft] = 1;
+              Sfx.finalCountdown(secLeft);
+              Sfx.speak(String(secLeft), { interrupt: true, rate: 1.2, pitch: 1.05 });
+            }
+          }
         }
       }
       if (App.run === run) {
