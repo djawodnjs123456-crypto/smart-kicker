@@ -656,7 +656,7 @@
       var coop = relay && num(st.relayCoop, 0);
       setText('phase', relay ? (coop ? '🤝 1팀 협동!' : '🏃 이어발차기!') : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
       setText('big', App.hits);
-      setText('sub', relay ? ('내 타격 ' + App.hits + '회 · ' + (coop ? '총 ' + num(st.relayNow, 0) + '/' + num(st.relayGoal, 0) + '개' : '전광판을 보세요'))
+      setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
         : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회' + (ranking ? ' · 순위는 전광판' : '')));
     } else if (ph === 'reaction-wait') {
       if (App.myReaction) {
