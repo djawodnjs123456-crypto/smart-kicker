@@ -1570,22 +1570,22 @@
   </div>
   <div class="top-right">
     <div class="pills">
-      <button class="pill red" id="pillRed" title="홍코너 센서 감도 조절"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em><i class="sens-dot" id="pillRedSens" title="지금 홍코너 감도">11.0</i></button>
-      <button class="pill blue" id="pillBlue" title="청코너 센서 감도 조절"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em><i class="sens-dot" id="pillBlueSens" title="지금 청코너 감도">11.0</i></button>
+      <button class="pill red" id="pillRed" title="홍코너 센서 감도 조절"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em><i class="sens-dot" id="pillRedSens" title="지금 홍코너 감도">30.0</i></button>
+      <button class="pill blue" id="pillBlue" title="청코너 센서 감도 조절"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em><i class="sens-dot" id="pillBlueSens" title="지금 청코너 감도">30.0</i></button>
       <!-- 코너 버튼을 누르면 바로 아래에 열리는 감도 조절 (숫자 + 슬라이더 + 프리셋) -->
       <div class="sens-pop" id="sensPop" data-team="red">
         <b id="sensPopTitle">🔴 홍코너 감도</b>
         <div class="sens-val">
-          <span class="sens-num" id="sensPopNum">11.0</span>
+          <span class="sens-num" id="sensPopNum">30.0</span>
           <span class="sens-desc"><span id="sensPopDesc">초등부 · 보통 충격</span><i id="sensPopHint">숫자가 낮을수록 민감</i></span>
         </div>
-        <input type="range" class="sens-range" id="sensRange" min="3" max="40" step="0.5" value="11"
+        <input type="range" class="sens-range" id="sensRange" min="3" max="60" step="0.5" value="30"
                aria-label="센서 감도" title="끌어서 감도를 맞추세요" />
-        <div class="sens-scale"><span>3 · 민감</span><span>40 · 둔감</span></div>
+        <div class="sens-scale"><span>3 · 민감</span><span>60 · 둔감</span></div>
         <div class="sens-sep"></div>
-        <button class="sens-opt" data-preset="kids"><span>유치부</span><em>고감도 · 7.0</em></button>
-        <button class="sens-opt" data-preset="elem"><span>초등부</span><em>중감도 · 11.0</em></button>
-        <button class="sens-opt" data-preset="teen"><span>중·고등</span><em>저감도 · 17.0</em></button>
+        <button class="sens-opt" data-preset="kids"><span>유치부</span><em>고감도 · 18.0</em></button>
+        <button class="sens-opt" data-preset="elem"><span>초등부</span><em>중감도 · 30.0</em></button>
+        <button class="sens-opt" data-preset="teen"><span>중·고등</span><em>저감도 · 40.0</em></button>
         <div class="sens-note">끌거나 눌러서 맞추면 센서 폰에 바로 적용됩니다</div>
       </div>
     </div>
@@ -1802,7 +1802,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.59 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.60 🔄</span>
   </div>
 </main>
 
@@ -2867,11 +2867,11 @@
    */
   /* 감도 범위는 미트 폰(js/sensor-core.js THRESHOLD_MIN/MAX, sensor.html #thrRange)과 같아야 합니다 */
   var SENS_PRESETS = {
-    kids: { key: 'kids', label: '유치부', long: '유치부', tag: '고감도', short: '유치', threshold: 7, hint: '가벼운 충격도 인정' },
-    elem: { key: 'elem', label: '초등부', long: '초등부', tag: '중감도', short: '초등', threshold: 11, hint: '보통 충격' },
-    teen: { key: 'teen', label: '중·고등', long: '중·고등부·성인', tag: '저감도', short: '중·고', threshold: 17, hint: '강한 충격만' }
+    kids: { key: 'kids', label: '유치부', long: '유치부', tag: '고감도', short: '유치', threshold: 18, hint: '가벼운 충격도 인정' },
+    elem: { key: 'elem', label: '초등부', long: '초등부', tag: '중감도', short: '초등', threshold: 30, hint: '보통 충격' },
+    teen: { key: 'teen', label: '중·고등', long: '중·고등부·성인', tag: '저감도', short: '중·고', threshold: 40, hint: '강한 충격만' }
   };
-  var SENS_MIN = 3, SENS_MAX = 40, SENS_STEP = 0.5;
+  var SENS_MIN = 3, SENS_MAX = 60, SENS_STEP = 0.5;
   /* 슬라이더 값 → 0.5 단위로 맞춘 3.0~40.0 */
   function sensClampT(v) {
     var t = Math.round(C.num(v, SENS_PRESETS.elem.threshold) / SENS_STEP) * SENS_STEP;

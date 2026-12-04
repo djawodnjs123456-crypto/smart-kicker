@@ -16,13 +16,13 @@
 
   /* 감도 프리셋 (m/s², 기준선에서 튄 정도) */
   var PRESETS = {
-    kids: { key: 'kids', label: '유치부', short: '유치부', hint: '가벼운 충격도 인정', threshold: 7, cooldownMs: 130 },
-    elem: { key: 'elem', label: '초등부', short: '초등부', hint: '보통 충격', threshold: 11, cooldownMs: 130 },
-    teen: { key: 'teen', label: '중고등부·성인', short: '중·고등', hint: '강한 충격만', threshold: 17, cooldownMs: 140 }
+    kids: { key: 'kids', label: '유치부', short: '유치부', hint: '가벼운 충격도 인정', threshold: 18, cooldownMs: 130 },
+    elem: { key: 'elem', label: '초등부', short: '초등부', hint: '보통 충격', threshold: 30, cooldownMs: 130 },
+    teen: { key: 'teen', label: '중고등부·성인', short: '중·고등', hint: '강한 충격만', threshold: 40, cooldownMs: 140 }
   };
   var PRESET_LIST = [PRESETS.kids, PRESETS.elem, PRESETS.teen];
   var THRESHOLD_MIN = 3;
-  var THRESHOLD_MAX = 40;
+  var THRESHOLD_MAX = 60;
 
   function num(v, d) {
     var n = typeof v === 'number' ? v : parseFloat(v);
