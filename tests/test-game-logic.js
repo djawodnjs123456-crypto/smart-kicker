@@ -163,11 +163,14 @@
   eq('인원 보정: 5 그대로', C.sanitizeRelayTeamSize(5), 5);
   eq('인원 자유 설정: 4 → 4', C.sanitizeRelayTeamSize(4), 4);
   eq('인원 자유 설정: 9 → 9', C.sanitizeRelayTeamSize(9), 9);
-  eq('인원 하한 보정: 1 → 2', C.sanitizeRelayTeamSize(1), 2);
+  eq('인원 하한 보정: 1 → 1 (1팀 협동)', C.sanitizeRelayTeamSize(1), 1);
   eq('인원 상한 보정: 50 → 30', C.sanitizeRelayTeamSize(50), 30);
+  eq('인원 보정: 0 → 1', C.sanitizeRelayTeamSize(0), 1);
   eq('인원 보정: 빈 값 → 5', C.sanitizeRelayTeamSize(undefined), 5);
   eq('목표 자유 설정: 12 → 12', C.sanitizeRelayHits(12), 12);
-  eq('목표 상한 보정: 150 → 100', C.sanitizeRelayHits(150), 100);
+  eq('목표 1,000개 허용', C.sanitizeRelayHits(1000), 1000);
+  eq('목표 상한 보정: 1200 → 1,000', C.sanitizeRelayHits(1200), 1000);
+  eq('목표 상한 보정: 150 → 150', C.sanitizeRelayHits(150), 150);
 
   var rteam = C.createRelayTeam(3, 5);
   eq('주자 초기값', rteam.runner, 1);
@@ -237,6 +240,63 @@
   eq('이어발차기 buildState 보정', C.buildState({ relayTeamSize: 7, relayHits: 15 }).relayHits, 15);
   eq('이어발차기 phaseFromClock 카운트다운', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 500), 'countdown');
   eq('이어발차기 phaseFromClock 진행', C.phaseFromClock({ mode: 'relay', phase: 'countdown', startAt: 1000 }, 1500), 'running');
+
+  /* ---------------- 팀 이어발차기 · 1팀 협동 (v39) ---------------- */
+  eq('1팀 협동 판정: 인원 1', C.relayIsCoop(1), true);
+  eq('1팀 협동 판정: 인원 5', C.relayIsCoop(5), false);
+  eq('목표 프리셋', C.RELAY_GOAL_PRESETS.join(','), '10,50,100,200,500,1000');
+  eq('목표 최대 1,000개', C.RELAY_MAX_HITS, 1000);
+  eq('목표 걸음: 10 → 5', C.relayGoalStep(10), 5);
+  eq('목표 걸음: 50 → 10', C.relayGoalStep(50), 10);
+  eq('목표 걸음: 200 → 50', C.relayGoalStep(200), 50);
+  eq('목표 걸음: 1,000 → 100', C.relayGoalStep(1000), 100);
+  eq('이정표 걸음: 30개 목표 → 6', C.relayMileStep(30), 6);
+  eq('이정표 걸음: 100개 목표 → 25', C.relayMileStep(100), 25);
+  eq('이정표 걸음: 300개 목표 → 50', C.relayMileStep(300), 50);
+  eq('이정표 걸음: 1,000개 목표 → 100', C.relayMileStep(1000), 100);
+  eq('이정표 넘김', C.relayMilestone(95, 105, 1000), 100);
+  eq('이정표 안 넘김', C.relayMilestone(95, 99, 1000), 0);
+  eq('이정표 여러 칸 넘김도 한 번', C.relayMilestone(10, 240, 1000), 200);
+
+  var coop = C.createRelayCoop(500);
+  eq('협동 초기 상태 인원 1', coop.teamSize, 1);
+  eq('협동 초기 목표 500', coop.hitsPerRunner, 500);
+  var c1 = C.relayCoopHit(coop, 1000, 500);
+  eq('협동 첫 타격 카운트', c1.counted, true);
+  eq('협동 첫 타격 총 1개', c1.team.currentHits, 1);
+  eq('협동 교대 없음', c1.runnerDone, false);
+  eq('협동 완주 아님', c1.finished, false);
+  eq('협동 주자 번호 그대로 1', c1.team.runner, 1);
+
+  /* 초당 10개씩 142개: 쿨다운 없이 그대로 올라갑니다 */
+  var coopState = coop, coopHits = 0;
+  for (var ci = 0; ci < 142; ci++) {
+    var cr = C.relayCoopHit(coopState, 1000 + ci * 100, 500);
+    coopState = cr.team;
+    if (cr.counted) coopHits++;
+  }
+  eq('협동 142개 모두 카운트 (교대 멈춤 없음)', coopHits, 142);
+  var cprog = C.relayCoopProgress(coopState, 500);
+  eq('협동 진행 총 개수', cprog.totalHits, 142);
+  eq('협동 진행 목표', cprog.goal, 500);
+  eq('협동 남은 개수', cprog.remain, 358);
+  eq('협동 진행률 28%', cprog.teamPercent, 28);
+  eq('협동 완주 아님', cprog.finished, false);
+
+  var coopFull = { runner: 1, currentHits: 499, switchUntil: 0, finishedAt: 0 };
+  var cfin = C.relayCoopHit(coopFull, 9000, 500);
+  eq('협동 목표 달성', cfin.finished, true);
+  eq('협동 달성 시각', cfin.team.finishedAt, 9000);
+  var cfinProg = C.relayCoopProgress(cfin.team, 500);
+  eq('협동 달성 후 남은 0', cfinProg.remain, 0);
+  eq('협동 달성 후 100%', cfinProg.teamPercent, 100);
+  eq('협동 달성 후 타격 무시', C.relayCoopHit(cfin.team, 9500, 500).counted, false);
+  eq('협동 달성 후 사유', C.relayCoopHit(cfin.team, 9500, 500).reason, 'finished');
+  eq('협동 결과 문구', C.describeRelayCoop({ goal: 500, elapsed: 47.85 }), '🎉 목표 500개 달성! · 47.85초');
+  eq('협동 결과 문구 1,000개', C.describeRelayCoop({ goal: 1000, elapsed: 120 }), '🎉 목표 1000개 달성! · 120.00초');
+  eq('협동 buildState 인원 1 유지', C.buildState({ relayTeamSize: 1 }).relayTeamSize, 1);
+  eq('협동 buildState 목표 1,000 유지', C.buildState({ relayHits: 1000 }).relayHits, 1000);
+  eq('2팀 대결은 그대로 (인원 3, 교대 1.5초)', C.relayHit(C.createRelayTeam(3, 5), 1000, { teamSize: 3, hitsPerRunner: 5 }).counted, true);
 
   /* ---------------- 스피드 랭킹 ---------------- */
   eq('랭킹 모드 허용', C.sanitizeMode('ranking'), 'ranking');

@@ -626,15 +626,13 @@ def main():
         rreset = rtv.evaluate("() => { const r = SK.App.run; return r && r.mode === 'relay' ? [r.relay.red.runner, r.relay.red.currentHits, r.relay.blue.currentHits] : null; }")
         check("다시 하기 → 1번 주자 · 0개로 초기화", rreset == [1, 0, 0], str(rreset))
 
-        # 퀵바에서 인원/목표 바꾸기 (−/+ 스테퍼)
+        # 퀵바에서 인원/목표 바꾸기 (−/+ 스테퍼 · 목표는 작을 땐 5씩)
         for _ in range(2):
             rtv.click('[data-quick="relayTeamStep"][data-v="1"]')
             rtv.wait_for_timeout(120)
-        for _ in range(5):
-            rtv.click('[data-quick="relayHitsStep"][data-v="1"]')
-            rtv.wait_for_timeout(120)
+        rtv.click('[data-quick="relayGoalStep"][data-v="1"]')
         rtv.wait_for_timeout(300)
-        check("퀵바 설정 변경(+2/+5)", rtv.evaluate("() => [SK.App.settings.relayTeamSize, SK.App.settings.relayHits]") == [5, 10],
+        check("퀵바 설정 변경(+2명 / 목표 5→10)", rtv.evaluate("() => [SK.App.settings.relayTeamSize, SK.App.settings.relayHits]") == [5, 10],
               str(rtv.evaluate("() => [SK.App.settings.relayTeamSize, SK.App.settings.relayHits]")))
         check("퀵바 설정이 화면에 표시", "5명" in rtv.inner_text(".ctlbar") and "10개" in rtv.inner_text(".ctlbar"),
               rtv.inner_text(".ctlbar"))

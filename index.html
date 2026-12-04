@@ -162,6 +162,7 @@
     white-space:nowrap;
   }
   .ctl-group .opt{padding:5px 7px; font-size:clamp(9px,1.15vh,12px)}
+  .opt.cur{background:rgba(255,255,255,.10); box-shadow:inset 0 0 0 2px #5ef2a8; color:#fff}
   .ctl-group .rank-toggle{padding:5px 9px; font-size:clamp(9px,1.15vh,12px); width:auto}
   .opt:hover{border-color:rgba(255,255,255,.35); color:var(--txt)}
   .opt.on{background:var(--accent,var(--gold)); color:#0a0d18; border-color:transparent; box-shadow:0 0 18px var(--tint)}
@@ -284,6 +285,53 @@
     0%{transform:translate(-50%,14px) scale(.62); opacity:0}
     62%{transform:translate(-50%,-4px) scale(1.06); opacity:1}
     100%{transform:translate(-50%,0) scale(1); opacity:1}
+  }
+
+  /* ---------- 🤝 팀 이어발차기 1팀 협동: 홍·청을 숨기고 가운데 큰 챌린지 카드 ---------- */
+  body.mode-relay-coop .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
+  body.mode-relay-coop .side{display:none}
+  body.mode-relay-coop .center{
+    border:2px solid rgba(94,242,168,.45);
+    background:radial-gradient(120% 105% at 50% 0%, rgba(53,224,138,.22), rgba(7,12,22,.96) 68%);
+    box-shadow:0 0 70px rgba(53,224,138,.18) inset;
+  }
+  body.mode-relay-coop .center .c-main, body.mode-relay-coop .center .c-unit{display:none}
+  .coop-panel{display:none; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,1.5vh,18px); width:100%}
+  body.mode-relay-coop .coop-panel{display:flex}
+  .coop-title{display:flex; align-items:center; gap:clamp(6px,1vw,14px); flex-wrap:wrap; justify-content:center; font-size:clamp(12px,2vh,22px); font-weight:900; color:#9dffc9}
+  .coop-title em{font-style:normal; font-size:clamp(10px,1.45vh,15px); font-weight:800; color:#c8d2ef}
+  .coop-count{display:flex; align-items:baseline; justify-content:center; gap:clamp(6px,.9vw,16px); font-weight:900; line-height:.88; font-variant-numeric:tabular-nums}
+  .coop-count b{font-size:clamp(46px,min(20vh,15vw),200px); letter-spacing:-.05em; color:#fff; text-shadow:0 0 46px rgba(94,242,168,.6)}
+  .coop-count .coop-slash{font-size:clamp(22px,min(9vh,7vw),84px); color:#5ef2a8; opacity:.8}
+  .coop-count .coop-goal{font-size:clamp(28px,min(12vh,9vw),120px); letter-spacing:-.04em; color:#9dffc9}
+  .coop-count em{font-style:normal; font-size:clamp(13px,2.6vh,32px); color:#c8d2ef}
+  .coop-count b.pop{animation:pop .2s ease-out}
+  .coop-bar{position:relative; width:min(94%,1120px); height:clamp(12px,3vh,34px); border-radius:999px; overflow:hidden;
+    background:rgba(255,255,255,.10); box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+  .coop-bar i{display:block; height:100%; width:0%; border-radius:999px; transition:width .14s ease-out;
+    background:linear-gradient(90deg,#2ed07c,#7dffba 68%,#fff); box-shadow:0 0 26px rgba(94,242,168,.7)}
+  .coop-stats{display:flex; gap:clamp(8px,1.6vw,26px); justify-content:center; flex-wrap:wrap}
+  .coop-stat{display:flex; align-items:baseline; gap:6px; padding:clamp(4px,.8vh,9px) clamp(9px,1.1vw,16px); border-radius:13px;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05)}
+  .coop-stat span{font-size:clamp(9px,1.35vh,14px); font-weight:800; color:#c8d2ef}
+  .coop-stat b{font-size:clamp(16px,3vh,38px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums}
+  .coop-stat em{font-style:normal; font-size:clamp(9px,1.35vh,14px); font-weight:800; color:#9dffc9}
+  .coop-presets{display:flex; gap:clamp(5px,.8vw,12px); flex-wrap:wrap; justify-content:center; align-items:center}
+  .coop-presets .cgl{font-size:clamp(9px,1.3vh,13px); font-weight:800; color:#c8d2ef; letter-spacing:.06em}
+  .coop-presets button{
+    font:inherit; cursor:pointer; padding:clamp(5px,.9vh,10px) clamp(9px,1.1vw,16px); border-radius:12px;
+    border:1px solid rgba(94,242,168,.35); background:rgba(94,242,168,.08); color:#d8ffe9;
+    font-size:clamp(11px,1.6vh,16px); font-weight:900; font-variant-numeric:tabular-nums; transition:.15s;
+  }
+  .coop-presets button:hover{border-color:rgba(94,242,168,.8); background:rgba(94,242,168,.18)}
+  .coop-presets button.on{background:#5ef2a8; border-color:transparent; color:#062015; box-shadow:0 0 18px rgba(94,242,168,.5)}
+  .coop-mile{min-height:1.35em; font-size:clamp(13px,2.5vh,30px); font-weight:900; color:var(--gold); opacity:0; letter-spacing:.02em; text-align:center}  .coop-mile.show{animation:coopMile 1.7s ease-out}
+  @keyframes coopMile{
+    0%{opacity:0; transform:scale(.55)}
+    16%{opacity:1; transform:scale(1.14)}
+    28%{transform:scale(1)}
+    76%{opacity:1}
+    100%{opacity:0; transform:scale(1)}
   }
 
   /* ---------- 🏆 스피드 랭킹: 순위표 보기 전용 화면 ---------- */
@@ -1182,7 +1230,7 @@
         <ul>
           <li>정한 개수를 채우면 다음 주자로 자동 교대</li>
           <li>교대할 땐 1.5초 쉬어요 (미트 흔들림 방지)</li>
-          <li class="star">상대 팀보다 먼저 전원 완주하면 승리!</li>
+          <li class="star">센서가 1개면 🤝 1팀 협동 — 다 같이 목표 채우기!</li>
         </ul>
       </div>
       <div class="mc-visual">
@@ -1195,7 +1243,7 @@
           <span class="st-label">인원수</span>
           <div class="st-ctrl">
             <button type="button" class="opt st-btn" data-step-key="relayTeamSize" data-step="-1" aria-label="인원 줄이기">−</button>
-            <label class="st-box"><input type="number" id="inRelayTeam" min="2" max="30" value="5" inputmode="numeric"><span>명</span></label>
+            <label class="st-box"><input type="number" id="inRelayTeam" min="1" max="30" value="5" inputmode="numeric"><span>명</span></label>
             <button type="button" class="opt st-btn" data-step-key="relayTeamSize" data-step="1" aria-label="인원 늘리기">+</button>
           </div>
         </div>
@@ -1203,13 +1251,13 @@
           <span class="st-label">목표 개수</span>
           <div class="st-ctrl">
             <button type="button" class="opt st-btn" data-step-key="relayHits" data-step="-1" aria-label="목표 개수 줄이기">−</button>
-            <label class="st-box"><input type="number" id="inRelayHits" min="1" max="100" value="10" inputmode="numeric"><span>개</span></label>
+            <label class="st-box"><input type="number" id="inRelayHits" min="1" max="1000" value="10" inputmode="numeric"><span>개</span></label>
             <button type="button" class="opt st-btn" data-step-key="relayHits" data-step="1" aria-label="목표 개수 늘리기">+</button>
           </div>
         </div>
       </div>
       <button class="mc-go" data-start="relay">시작 ▶</button>
-      <div class="mc-note">1인당 목표 발차기를 채우면 다음 주자에게 넘어갑니다</div>
+      <div class="mc-note">인원 1명 = 🤝 1팀 협동 (목표 1~1,000개) · 여러 명은 2팀 대결</div>
     </div>
 
     <div class="mode-card ranking" data-mode="ranking">
@@ -1243,7 +1291,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.38 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.39 🔄</span>
   </div>
 </main>
 
@@ -1268,6 +1316,18 @@
 
     <section class="center">
       <div class="c-mode" id="cMode">⚡ 연타 배틀</div>
+      <div class="coop-panel" id="coopPanel">
+        <div class="coop-title"><span>🤝 1팀 협동</span><em>힘들면 다음 사람에게 바통 터치!</em></div>
+        <div class="coop-count"><b id="coopHits">0</b><span class="coop-slash">/</span><span class="coop-goal" id="coopGoal">500</span><em>개</em></div>
+        <div class="coop-bar"><i id="coopBar"></i></div>
+        <div class="coop-stats">
+          <div class="coop-stat"><span>경과</span><b id="coopTime">0.00</b><em>초</em></div>
+          <div class="coop-stat"><span>남은 개수</span><b id="coopLeft">500</b><em>개</em></div>
+          <div class="coop-stat"><span>달성률</span><b id="coopPct">0</b><em>%</em></div>
+        </div>
+        <div class="coop-presets" id="coopPresets"></div>
+        <div class="coop-mile" id="coopMile"></div>
+      </div>
       <div class="c-main" id="cMain">30</div>
       <div class="c-unit" id="cUnit">초</div>
       <div class="c-status" id="cStatus">시작을 누르세요</div>
@@ -1482,7 +1542,7 @@
       <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요.</p>
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
-      <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!</p>
+      <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다.</p>
       <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
@@ -1493,8 +1553,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=38"></script>
-<script src="js/sfx.js?v=38"></script>
+<script src="js/core.js?v=39"></script>
+<script src="js/sfx.js?v=39"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -1542,6 +1602,7 @@
       var raw = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
       if (raw && typeof raw === 'object') Object.assign(App.settings, raw);
     } catch (e) {}
+    if (App.settings.relayLock !== 'coop' && App.settings.relayLock !== 'versus') App.settings.relayLock = '';
     try {
       var r = localStorage.getItem(ROOM_KEY);
       if (r) App.settings.roomCode = C.normalizeRoomCode(r);
@@ -1669,7 +1730,9 @@
     if (blind) blind.classList.toggle('on', !!s.blind);
     setText($('#mvSpeed'), C.num(s.speedDuration) + '초');
     setText($('#mvTarget'), C.fixed2(s.targetTime) + '초');
-    setText($('#mvRelay'), C.num(s.relayTeamSize) + '명 × ' + C.num(s.relayHits) + '개');
+    setText($('#mvRelay'), C.relayIsCoop(s.relayTeamSize)
+      ? ('🤝 협동 ' + C.sanitizeRelayHits(s.relayHits) + '개')
+      : (C.num(s.relayTeamSize) + '명 × ' + C.num(s.relayHits) + '개'));
     setText($('#roomText'), s.roomCode);
     setText($('#roomBig'), s.roomCode);
     var sb = $('#soundBtn');
@@ -1698,14 +1761,25 @@
       });
       html += '<button class="opt' + (App.settings.blind ? ' on' : '') + '" data-quick="blind" data-v="1">🙈 블라인드</button>';
     } else if (mode === 'relay') {
-      html += '<span class="ctl-label">인원</span>';
-      html += '<button class="opt" data-quick="relayTeamStep" data-v="-1" aria-label="인원 줄이기">−</button>';
-      html += '<span class="st-qval">' + C.num(App.settings.relayTeamSize) + '명</span>';
-      html += '<button class="opt" data-quick="relayTeamStep" data-v="1" aria-label="인원 늘리기">+</button>';
+      /* 🤝 1팀 협동: 센서 1개로 다 같이 / 🔴🔵 2팀 대결: 한 주자씩 교대
+       * 목표는 1~1,000개. 목표 빠른 선택은 가운데 큰 카드 안에 있습니다. */
+      var coop = App.run ? !!App.run.relayCoop : relayStartCoop({});
+      var lock = relayLock();
+      var goal = C.sanitizeRelayHits(App.settings.relayHits);
+      html += '<span class="ctl-label">방식</span>';
+      html += '<button class="opt' + (lock === '' ? ' on' : '') + '" data-quick="relayAuto" data-v="1" title="센서가 1개만 연결되면 1팀 협동">자동</button>';
+      html += '<button class="opt' + (lock === 'coop' ? ' on' : (lock === '' && coop ? ' cur' : '')) + '" data-quick="relayCoop" data-v="1">🤝 1팀 협동</button>';
+      html += '<button class="opt' + (lock === 'versus' ? ' on' : (lock === '' && !coop ? ' cur' : '')) + '" data-quick="relayCoop" data-v="0">🔴🔵 2팀 대결</button>';
       html += '<span class="ctl-label" style="margin-left:10px">목표</span>';
-      html += '<button class="opt" data-quick="relayHitsStep" data-v="-1" aria-label="목표 개수 줄이기">−</button>';
-      html += '<span class="st-qval">' + C.num(App.settings.relayHits) + '개</span>';
-      html += '<button class="opt" data-quick="relayHitsStep" data-v="1" aria-label="목표 개수 늘리기">+</button>';
+      html += '<button class="opt" data-quick="relayGoalStep" data-v="-1" aria-label="목표 줄이기">−</button>';
+      html += '<span class="st-qval">' + goal + '개</span>';
+      html += '<button class="opt" data-quick="relayGoalStep" data-v="1" aria-label="목표 늘리기">+</button>';
+      if (!coop) {
+        html += '<span class="ctl-label" style="margin-left:10px">인원</span>';
+        html += '<button class="opt" data-quick="relayTeamStep" data-v="-1" aria-label="인원 줄이기">−</button>';
+        html += '<span class="st-qval">' + C.num(App.settings.relayTeamSize) + '명</span>';
+        html += '<button class="opt" data-quick="relayTeamStep" data-v="1" aria-label="인원 늘리기">+</button>';
+      }
     } else {
       html += '<span class="ctl-label">경기</span>';
       [[1, '단판'], [3, '3판'], [5, '5판']].forEach(function (p) {
@@ -1714,12 +1788,63 @@
     }
     box.innerHTML = html;
   }
+  /* 목표 개수 바꾸기: 홈 카드·빠른 설정·큰 카드의 프리셋이 모두 이 함수를 씁니다 */
+  function setRelayGoal(v) {
+    App.settings.relayHits = C.sanitizeRelayHits(v);
+    syncSettingsUI();
+    saveSettings();
+    var run = App.run;
+    if (!run || run.mode !== 'relay') return;
+    if (run.phase === C.PHASE.ENDED) {
+      /* 목표를 고치면 다음 도전을 새로 준비합니다 (지난 결과 화면은 접습니다) */
+      startGame('relay', { coop: !!run.relayCoop });
+      return;
+    }
+    if (run.phase === C.PHASE.IDLE) {
+      run.relayHits = C.sanitizeRelayHits(App.settings.relayHits);
+      resetRelayTeams(run);
+      renderRelay(now());
+      pushState();
+      return;
+    }
+    /* 카운트다운·경기 중에 바꾸면 이번 판은 그대로 두고 다음 판부터 적용합니다 */
+    toast('목표 ' + C.sanitizeRelayHits(App.settings.relayHits) + '개 · 다음 판부터 적용됩니다');
+  }
+  function stepRelayGoal(d) {
+    setRelayGoal(C.num(App.settings.relayHits, 10) + C.num(d, 0) * C.relayGoalStep(App.settings.relayHits));
+  }
+  /* 인원 1명 = 1팀 협동, 2명 이상 = 2팀 대결 (한 번 고르면 자동 전환은 쉼) */
+  function stepRelayTeam(d) {
+    var next = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(d, 0));
+    App.settings.relayTeamSize = next;
+    App.settings.relayLock = C.relayIsCoop(next) ? 'coop' : 'versus';
+    syncSettingsUI();
+    saveSettings();
+    if (App.run && App.run.mode === 'relay' && App.run.phase === C.PHASE.IDLE) {
+      applyRelayCoop(App.run, C.relayIsCoop(next), true);
+    }
+  }
+  /* 퀵바의 [자동]/[🤝 1팀 협동]/[🔴🔵 2팀 대결] */
+  function switchRelayMode(coop, auto) {
+    App.settings.relayLock = auto ? '' : (coop ? 'coop' : 'versus');
+    /* 인원이 1명인 채로 2팀 대결을 고르면 팀이 없으니 3명으로 맞춥니다 */
+    if (!auto && !coop && C.relayIsCoop(App.settings.relayTeamSize)) App.settings.relayTeamSize = 3;
+    syncSettingsUI();
+    saveSettings();
+    if (!App.run || App.run.mode !== 'relay') return;
+    var want = auto ? relayStartCoop({}) : !!coop;
+    if (App.run.phase === C.PHASE.IDLE) { applyRelayCoop(App.run, want, false); return; }
+    /* 경기 중에 바꾸면 점수를 섞지 않고 준비 화면부터 새로 시작합니다 */
+    startGame('relay', { coop: want });
+    toast(want ? '🤝 1팀 협동으로 바꿨어요 · ▶ 시작을 누르면 시작' : '🔴🔵 2팀 대결로 바꿨어요 · ▶ 시작을 누르면 시작');
+  }
 
   /* ---------------- 뷰 ---------------- */
   function showHome() {
     document.body.classList.add('view-home');
     document.body.classList.remove('view-arena');
     document.body.classList.remove('mode-relay');
+    document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('rank-view');
     App.run = null;
     App.rankView = false;
@@ -2025,6 +2150,7 @@
     App.selectedMode = 'ranking';
     showArena();
     document.body.classList.remove('mode-relay');
+    document.body.classList.remove('mode-relay-coop');
     document.body.classList.add('rank-view');
     $('#resultBar').classList.remove('show');
     $('#rbTiebreak').classList.add('hidden');
@@ -2465,7 +2591,7 @@
   }
 
   function arenaConfettiBurst(side) {
-    if (side !== 'red' && side !== 'blue') return;
+    if (side !== 'red' && side !== 'blue' && side !== 'coop') return;
     confettiBurstOn($('#arenaConfetti'), side);
   }
 
@@ -2864,7 +2990,7 @@
       run.phase = C.PHASE.WAITING;
     } else if (run.mode === 'relay') {
       run.endsAt = 0;
-      run.lastHitT = { red: run.startAt, blue: run.startAt };
+      run.lastHitT = { red: run.startAt, blue: run.startAt, coop: run.startAt };
       run.phase = C.PHASE.COUNTDOWN;
     } else {
       run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
@@ -2910,7 +3036,8 @@
       lastRedHits: 0, lastBlueHits: 0,
       relay: null, relayTeamSize: C.sanitizeRelayTeamSize(s.relayTeamSize),
       relayHits: C.sanitizeRelayHits(s.relayHits), relayCooldown: C.RELAY_COOLDOWN_MS,
-      lastHitT: { red: 0, blue: 0 }, winner: null, finishedAt: 0
+      relayCoop: false, coopTeam: null, coopMile: 0, relayAuto: true,
+      lastHitT: { red: 0, blue: 0, coop: 0 }, winner: null, finishedAt: 0
     };
     App.run = run;
     App.local.hits = { red: {}, blue: {} };
@@ -2947,10 +3074,9 @@
     } else if (mode === 'relay') {
       run.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
       run.relayHits = C.sanitizeRelayHits(s.relayHits);
-      run.relay = {
-        red: C.createRelayTeam(run.relayTeamSize, run.relayHits),
-        blue: C.createRelayTeam(run.relayTeamSize, run.relayHits)
-      };
+      run.relayAuto = !(opts && opts.coop !== undefined);
+      run.relayCoop = relayStartCoop(opts);
+      resetRelayTeams(run);
       run.phase = C.PHASE.IDLE;
     } else {
       run.phase = C.PHASE.IDLE;
@@ -2960,6 +3086,7 @@
 
     showArena();
     document.body.classList.toggle('mode-relay', mode === 'relay');
+    document.body.classList.toggle('mode-relay-coop', mode === 'relay' && !!run.relayCoop);
     document.body.classList.toggle('rank-ready', !!run.setup);
     setText($('#cMode'), mode === 'speed' && run.rankOn
       ? '⚡ 스피드 발차기 · 🏆 ' + C.rankDurationLabel(run.duration) + ' 랭킹'
@@ -2999,7 +3126,9 @@
     if (!run) return;
     var ctr = $('.center'); if (ctr) ctr.classList.remove('go-green');
     var hint = run.mode === 'reaction' ? '▶ 시작을 누르면 3·2·1 뒤 신호가 켜집니다'
-      : run.mode === 'relay' ? '▶ 시작을 누르면 3·2·1 뒤 이어발차기 시작'
+      : run.mode === 'relay' ? (run.relayCoop
+        ? '▶ 시작을 누르면 3·2·1 뒤 다 같이 목표 ' + C.sanitizeRelayHits(run.relayHits) + '개!'
+        : '▶ 시작을 누르면 3·2·1 뒤 이어발차기 시작')
       : run.mode === 'target' ? '▶ 시작을 누르면 3·2·1 뒤 ' + C.fixed2(run.targetTime) + '초 목표 시작'
       : '▶ 시작을 누르면 3·2·1 뒤 시작합니다';
     setText($('#cMain'), run.mode === 'speed' ? run.duration : '준비');
@@ -3027,6 +3156,7 @@
       tiebreaker: !!run.tiebreaker,
       relayTeamSize: C.sanitizeRelayTeamSize(run.relayTeamSize),
       relayHits: C.sanitizeRelayHits(run.relayHits),
+      relayCoop: !!run.relayCoop,
       rankOn: !!run.rankOn,
       /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
       sentAt: now(),
@@ -3036,6 +3166,11 @@
       var ro = { teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits };
       state.relayRed = C.relayProgress(run.relay.red, ro);
       state.relayBlue = C.relayProgress(run.relay.blue, ro);
+    }
+    if (run.mode === 'relay' && run.relayCoop && run.coopTeam) {
+      var pc = C.relayCoopProgress(run.coopTeam, run.relayHits);
+      state.relayNow = pc.totalHits;
+      state.relayGoal = pc.goal;
     }
     var u = { state: state, trigger: { cmd: 'start', at: now(), seq: ++App.seq } };
     if (App.run.round === 1 && !App.run._cleared) {
@@ -3100,6 +3235,7 @@
 
     /* ▶ 시작 전 대기: 반응속도·타임어택·이어발차기도 진입한 것만으로는 시작하지 않습니다 */
     if (run.phase === C.PHASE.IDLE && !run.setup && run.mode !== 'speed') {
+      if (run.mode === 'relay') { maybeAutoCoop(run); renderRelay(t); }
       renderIdleArena(run);
       renderSensors();
       return;
@@ -3201,7 +3337,9 @@
         var nr = Math.ceil(remain / 1000);
         setText($('#cMain'), Math.max(0, nr));
         setText($('#cUnit'), '초 뒤 시작');
-        setText($('#cStatus'), '🏃 이어발차기 준비!');
+        setText($('#cStatus'), run.relayCoop
+          ? '🏃 1팀 협동 · 목표 ' + C.sanitizeRelayHits(run.relayHits) + '개 준비!'
+          : '🏃 이어발차기 준비!');
         if (nr > 0 && nr <= 3 && !run.flags['beep' + nr]) {
           Sfx.countdown(nr);
           Sfx.speak(String(nr), { interrupt: true, rate: 1.15 });
@@ -3220,7 +3358,9 @@
         if (App.run === run && run.phase === C.PHASE.RUNNING) {
           setText($('#cMain'), C.formatSeconds((t - run.startAt) / 1000));
           setText($('#cUnit'), '초 경과');
-          setText($('#cStatus'), '🏃 먼저 전원 완주하는 팀 승리!');
+          setText($('#cStatus'), run.relayCoop
+            ? '🏃 힘들면 다음 사람! 계속 차면 총 개수가 올라가요'
+            : '🏃 먼저 전원 완주하는 팀 승리!');
           renderRelay(t);
         }
       }
@@ -3341,6 +3481,69 @@
     });
   }
   /* ---------------- 팀 이어발차기 ---------------- */
+  /* 인원 1명(=1팀 협동)이거나 센서가 1개만 연결됐을 때는 가운데 큰 협동 화면으로 갑니다.
+   * App.settings.relayLock: ''(자동) · 'coop'(1팀 고정) · 'versus'(2팀 고정) */
+  function relayLock() {
+    var v = App.settings.relayLock;
+    return (v === 'coop' || v === 'versus') ? v : '';
+  }
+  /* 홍·청 중 한 쪽만 센서가 살아 있고, 다른 쪽은 한 번도 연결된 적이 없을 때 */
+  function oneSensorOnly() {
+    var r = sensorAlive('red'), b = sensorAlive('blue');
+    if (r === b) return false;
+    var other = r ? (App.data.blue || {}) : (App.data.red || {});
+    return !other.connected;
+  }
+  function relayStartCoop(opts) {
+    if (opts && opts.coop !== undefined) return !!opts.coop;
+    var lock = relayLock();
+    if (lock === 'coop') return true;
+    if (lock === 'versus') return false;
+    if (C.relayIsCoop(App.settings.relayTeamSize)) return true;
+    return oneSensorOnly();
+  }
+  /* 대기 중 모드를 바꿀 때 인원·목표 상태를 새로 만듭니다 (아직 점수 없음) */
+  function resetRelayTeams(run) {
+    if (!run || run.mode !== 'relay') return;
+    run.relayHits = C.sanitizeRelayHits(run.relayHits);
+    if (run.relayCoop) {
+      run.coopTeam = C.createRelayCoop(run.relayHits);
+      run.relay = null;
+      run.coopMile = 0;
+    } else {
+      run.relayTeamSize = C.sanitizeRelayTeamSize(run.relayTeamSize);
+      run.relay = {
+        red: C.createRelayTeam(run.relayTeamSize, run.relayHits),
+        blue: C.createRelayTeam(run.relayTeamSize, run.relayHits)
+      };
+      run.coopTeam = null;
+    }
+    run.lastHitT = { red: now(), blue: now(), coop: now() };
+  }
+  function applyRelayCoop(run, coop, quiet) {
+    if (!run || run.mode !== 'relay') return;
+    run.relayCoop = !!coop;
+    if (!quiet) run.relayAuto = false;      /* 손으로 고른 방식은 자동 전환하지 않음 */
+    document.body.classList.toggle('mode-relay-coop', !!coop);
+    resetRelayTeams(run);
+    renderQuickSet();
+    renderRelay(now());
+    pushState();
+    if (!quiet) toast(coop ? '🤝 1팀 협동 — 다 같이 목표를 채웁니다' : '🔴🔵 2팀 대결 — 한 주자씩 교대합니다');
+  }
+  /* ▶ 시작 전 대기 중에만 자동 전환: 센서가 1개만 연결되면 협동 화면으로 */
+  function maybeAutoCoop(run) {
+    if (!run || run.mode !== 'relay' || run.phase !== C.PHASE.IDLE) return;
+    if (run.relayAuto === false) return;      /* 손으로 고른 모드는 자동으로 바꾸지 않음 */
+    var t = now();
+    if (run._autoT && t - run._autoT < 1200) return;
+    run._autoT = t;
+    if (C.relayIsCoop(App.settings.relayTeamSize) || relayLock()) return;
+    var want = oneSensorOnly();
+    if (want === !!run.relayCoop) return;
+    applyRelayCoop(run, want, true);
+    toast(want ? '센서 1개만 연결됨 · 🤝 1팀 협동으로 바꿨어요' : '센서 2개 연결됨 · 🔴🔵 2팀 대결로 바꿨어요');
+  }
   function relayOpts(run) {
     return { teamSize: run.relayTeamSize, hitsPerRunner: run.relayHits, cooldownMs: run.relayCooldown };
   }
@@ -3359,7 +3562,9 @@
   }
   function renderRelay(t) {
     var run = App.run;
-    if (!run || run.mode !== 'relay' || !run.relay) return;
+    if (!run || run.mode !== 'relay') return;
+    if (run.relayCoop) { renderRelayCoop(t); return; }
+    if (!run.relay) return;
     var opts = relayOpts(run);
     var parts = [];
     ['red', 'blue'].forEach(function (team) {
@@ -3386,10 +3591,60 @@
     var extra = $('#cExtra');
     if (extra) setText(extra, parts.join(' · '));
   }
+  /* 1팀 협동: 가운데 카드에 현재 총 개수 / 목표 · 진행 바 · 경과 · 남은 개수 */
+  function showCoopMile(text) {
+    var el = $('#coopMile');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+  function renderRelayCoop(t) {
+    var run = App.run;
+    if (!run || !run.coopTeam) return;
+    var p = C.relayCoopProgress(run.coopTeam, run.relayHits);
+    var hitsEl = $('#coopHits');
+    if (hitsEl && hitsEl.textContent !== String(p.totalHits)) {
+      hitsEl.textContent = String(p.totalHits);
+      hitsEl.classList.remove('pop');
+      void hitsEl.offsetWidth;
+      hitsEl.classList.add('pop');
+    }
+    setText($('#coopGoal'), p.goal);
+    var bar = $('#coopBar');
+    if (bar) bar.style.width = p.teamPercent + '%';
+    setText($('#coopLeft'), p.remain);
+    setText($('#coopPct'), p.teamPercent);
+    var started = run.startAt && (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED);
+    var endT = run.finishedAt ? run.finishedAt : t;
+    setText($('#coopTime'), started ? C.fixed2(Math.max(0, (endT - run.startAt) / 1000)) : '0.00');
+    var extra = $('#cExtra');
+    if (extra) setText(extra, p.finished ? '🎉 ' + p.goal + '개 완주!' : '이정표 ' + C.relayMileStep(p.goal) + '개마다 축하!');
+    /* ▶ 시작 전에만 빠른 목표 선택을 보여줍니다 (경기 중 오조작 방지) */
+    var presets = $('#coopPresets');
+    if (presets) {
+      var sig = run.phase + ':' + p.goal;
+      if (presets._sig !== sig) {
+        presets._sig = sig;
+        if (run.phase !== C.PHASE.IDLE && run.phase !== C.PHASE.ENDED) {
+          presets.innerHTML = '';
+        } else {
+          var ph = '<span class="cgl">목표 빠른 선택</span>';
+          C.RELAY_GOAL_PRESETS.forEach(function (g) {
+            ph += '<button type="button" data-coop-goal="' + g + '"' + (p.goal === g ? ' class="on"' : '') + '>' + g + '</button>';
+          });
+          presets.innerHTML = ph;
+        }
+      }
+    }
+  }
   /* 센서/키보드 타격을 시간 순서대로 하나씩 소화합니다. */
   function consumeRelayHits(t) {
     var run = App.run;
-    if (!run || run.mode !== 'relay' || !run.relay) return;
+    if (!run || run.mode !== 'relay') return;
+    if (run.relayCoop) { consumeCoopHits(t); return; }
+    if (!run.relay) return;
     ['red', 'blue'].forEach(function (team) {
       if (App.run !== run || run.phase !== C.PHASE.RUNNING) return;
       var raw = teamHits(team);
@@ -3414,6 +3669,7 @@
   }
   function applyRelayHit(team, hitAt) {
     var run = App.run;
+    if (!run || !run.relay) return;
     var res = C.relayHit(run.relay[team], hitAt, relayOpts(run));
     run.relay[team] = res.team;
     if (!res.counted) {
@@ -3440,6 +3696,77 @@
       pushState();
     }
     if (res.finished) finishRelay(team, hitAt);
+  }
+  /* 1팀 협동: 홍·청 어느 센서로 차든(또는 키보드·타격 버튼) 한 줄로 모아 총 개수에 반영합니다.
+   * 교대 쿨다운이 없어 아이들이 힘들면 서로 바통 터치하고 계속 차면 됩니다. */
+  function consumeCoopHits(t) {
+    var run = App.run;
+    if (!run || !run.coopTeam) return;
+    var ts = [];
+    ['red', 'blue'].forEach(function (team) {
+      var raw = teamHits(team);
+      Object.keys(raw).forEach(function (k) {
+        var ht = C.num(raw[k] && raw[k].t, NaN);
+        if (isFinite(ht)) ts.push(ht);
+      });
+    });
+    ts.sort(function (a, b) { return a - b; });
+    var last = C.num(run.lastHitT.coop, run.startAt);
+    for (var i = 0; i < ts.length; i++) {
+      var hitAt = ts[i];
+      if (hitAt <= last) continue;
+      if (hitAt > t + 1000) continue;
+      run.lastHitT.coop = hitAt;
+      if (hitAt < run.startAt) continue;
+      applyCoopHit(hitAt);
+      if (App.run !== run || run.phase !== C.PHASE.RUNNING) return;
+    }
+  }
+  function applyCoopHit(hitAt) {
+    var run = App.run;
+    if (!run || !run.coopTeam) return;
+    var before = C.relayCoopProgress(run.coopTeam, run.relayHits).totalHits;
+    var res = C.relayCoopHit(run.coopTeam, hitAt, run.relayHits);
+    run.coopTeam = res.team;
+    if (!res.counted) return;
+    var after = C.relayCoopProgress(run.coopTeam, run.relayHits).totalHits;
+    var scoreEl = $('#coopHits');
+    if (scoreEl) {
+      scoreEl.classList.remove('pop');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('pop');
+    }
+    Effects.burst('coop', 1);
+    Sfx.hit(1);
+    var mile = C.relayMilestone(before, after, run.relayHits);
+    if (mile && !res.finished) {
+      showCoopMile('🔥 ' + mile + '개 돌파!');
+      Sfx.runnerDone();
+    }
+    if (res.finished) finishRelayCoop(hitAt);
+  }
+  function finishRelayCoop(hitAt) {
+    var run = App.run;
+    if (!run || run.flags.done) return;
+    run.flags.done = true;
+    run.phase = C.PHASE.ENDED;
+    run.finishedAt = hitAt;
+    run.winner = 'coop';
+    var mEl = $('#coopMile');
+    if (mEl) { mEl.classList.remove('show'); mEl.textContent = ''; }
+    var p = C.relayCoopProgress(run.coopTeam, run.relayHits);
+    var elapsed = Math.max(0, (hitAt - run.startAt) / 1000);
+    var result = {
+      mode: 'relay', coop: true, winner: 'coop', tie: false,
+      elapsed: C.round2(elapsed),
+      goal: p.goal, hits: p.totalHits,
+      at: now(), matchId: run.matchId
+    };
+    Sfx.whistleEnd();
+    renderRelay(hitAt);
+    writeResult(result);
+    showResult(result);
+    pushState();
   }
   function finishRelay(team, hitAt) {
     var run = App.run;
@@ -3755,6 +4082,9 @@
     } else if (result.mode === 'reaction') {
       u['red/reactionTime'] = (result.redTime === null || result.redTime === undefined) ? null : result.redTime;
       u['blue/reactionTime'] = (result.blueTime === null || result.blueTime === undefined) ? null : result.blueTime;
+    } else if (result.mode === 'relay' && result.coop) {
+      u['coop/relayHits'] = C.num(result.hits);
+      u['coop/relayGoal'] = C.num(result.goal);
     } else if (result.mode === 'relay') {
       u['red/relayDone'] = C.num(result.redDone);
       u['blue/relayDone'] = C.num(result.blueDone);
@@ -3796,6 +4126,10 @@
       setText($('#cMain'), tie || winDiff === null ? '=' : C.fixed2(winDiff));
       setText($('#cUnit'), tie ? '또 동점' : (winDiff === null ? '' : '초 오차'));
       setText($('#cStatus'), line);
+    } else if (result.mode === 'relay' && result.coop) {
+      setText($('#rbTitle'), '🎉 목표 달성!');
+      setText($('#rbSub'), '목표 ' + C.num(result.goal) + '개 · ' + C.fixed2(result.elapsed) + '초 걸렸어요 · 다 같이 완주!');
+      setText($('#cStatus'), '🎉 목표 달성!');
     } else if (result.mode === 'relay') {
       setText($('#rbTitle'), C.winnerText(result.winner));
       setText($('#rbSub'), result.teamSize + '명 × ' + result.hitsPerRunner + '개 · 완주 기록 ' + C.fixed2(result.elapsed) + '초 · 🔴 완료 ' + C.num(result.redDone) + '/' + result.teamSize + '명 · 🔵 완료 ' + C.num(result.blueDone) + '/' + result.teamSize + '명');
@@ -3821,10 +4155,16 @@
       btnTB.classList.add('hidden');
     } else {
       btnTB.classList.add('hidden');
-      /* 스피드 대결~팀 이어발차기 일반 승부는 팡파르 음 없이 승리한 코너 쪽에만 폭죽 + 승리 멘트 */
+      /* 스피드 대결~팀 이어발차기 일반 승부는 팡파르 음 없이 승리한 코너 쪽에만 폭죽 + 승리 멘트
+         1팀 협동은 목표를 채운 순간이라 화면 가운데 폭죽 + 빵빠레로 축하합니다. */
       if (!(result.rankOn && result.mode === 'speed')) {
-        try { arenaConfettiBurst(result.winner); } catch (e) {}
-        Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
+        try { arenaConfettiBurst(result.coop ? 'coop' : result.winner); } catch (e) {}
+        if (result.coop) {
+          try { Sfx.fanfare('coop'); } catch (e) {}
+          Sfx.speak('목표 ' + C.num(result.goal) + '개 달성! ' + C.fixed2(result.elapsed) + '초!', { rate: 1.02 });
+        } else {
+          Sfx.speak(C.resultSpeech(result.winner), { rate: 1.02 });
+        }
       }
     }
     renderQuickSet();
@@ -3903,12 +4243,7 @@
         App.run.endsAt = 0;
         App.run.signalAt = 0;
         App.run.phase = C.PHASE.IDLE;
-        if (App.run.relay) {
-          App.run.relay = {
-            red: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits),
-            blue: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits)
-          };
-        }
+        if (App.run.mode === 'relay') resetRelayTeams(App.run);
         pushState();
         renderIdleArena(App.run);
         toast('리셋 완료 · ▶ 시작을 누르면 시작합니다');
@@ -3920,11 +4255,8 @@
         App.run.endsAt = 0;
         App.run.finishedAt = 0;
         App.run.winner = null;
-        App.run.relay = {
-          red: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits),
-          blue: C.createRelayTeam(App.run.relayTeamSize, App.run.relayHits)
-        };
-        App.run.lastHitT = { red: App.run.startAt, blue: App.run.startAt };
+        resetRelayTeams(App.run);
+        App.run.lastHitT = { red: App.run.startAt, blue: App.run.startAt, coop: App.run.startAt };
       }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
@@ -4003,9 +4335,11 @@
     function burst(team, power) {
       if (!ctx) return;
       var w = window.innerWidth, h = window.innerHeight;
-      var x = team === 'red' ? w * 0.22 : w * 0.78;
+      var x = team === 'red' ? w * 0.22 : (team === 'blue' ? w * 0.78 : w * 0.5);
       var y = h * 0.5;
-      var colors = team === 'red' ? ['#ff2e55', '#ff8fa3', '#ffd83d', '#fff'] : ['#2f8bff', '#8fd0ff', '#ffd83d', '#fff'];
+      var colors = team === 'red' ? ['#ff2e55', '#ff8fa3', '#ffd83d', '#fff']
+        : team === 'blue' ? ['#2f8bff', '#8fd0ff', '#ffd83d', '#fff']
+        : ['#2ed07c', '#7dffba', '#ffd83d', '#fff'];
       var n = Math.floor(18 + 14 * (power || 1));
       for (var i = 0; i < n; i++) {
         var a = Math.random() * Math.PI * 2;
@@ -4164,21 +4498,32 @@
         ev.stopPropagation();
         var k = b.dataset.stepKey;
         var d = C.num(b.dataset.step, 0);
-        if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + d);
-        if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(C.num(App.settings.relayHits, 10) + d);
+        if (k === 'relayTeamSize') { stepRelayTeam(d); return; }
+        if (k === 'relayHits') { stepRelayGoal(d); return; }
         syncSettingsUI(); saveSettings();
       });
     });
     if ($('#inRelayTeam')) {
       $('#inRelayTeam').addEventListener('change', function () {
-        App.settings.relayTeamSize = C.sanitizeRelayTeamSize(this.value);
+        var next = C.sanitizeRelayTeamSize(this.value);
+        App.settings.relayTeamSize = next;
+        App.settings.relayLock = C.relayIsCoop(next) ? 'coop' : 'versus';
         syncSettingsUI(); saveSettings();
+        if (App.run && App.run.mode === 'relay' && App.run.phase === C.PHASE.IDLE) {
+          applyRelayCoop(App.run, C.relayIsCoop(next), true);
+        }
       });
     }
     if ($('#inRelayHits')) {
       $('#inRelayHits').addEventListener('change', function () {
-        App.settings.relayHits = C.sanitizeRelayHits(this.value);
-        syncSettingsUI(); saveSettings();
+        setRelayGoal(this.value);
+      });
+    }
+    if ($('#coopPanel')) {
+      $('#coopPanel').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-coop-goal]');
+        if (!b) return;
+        setRelayGoal(C.num(b.dataset.coopGoal));
       });
     }
     $('#blindOpt').addEventListener('click', function () {
@@ -4204,10 +4549,12 @@
       if (k === 'duration') App.settings.speedDuration = C.num(b.dataset.v, 30);
       if (k === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
       if (k === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
-      if (k === 'relayTeamSize') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(b.dataset.v);
-      if (k === 'relayTeamStep') App.settings.relayTeamSize = C.sanitizeRelayTeamSize(C.num(App.settings.relayTeamSize, 5) + C.num(b.dataset.v, 0));
-      if (k === 'relayHits') App.settings.relayHits = C.sanitizeRelayHits(b.dataset.v);
-      if (k === 'relayHitsStep') App.settings.relayHits = C.sanitizeRelayHits(C.num(App.settings.relayHits, 10) + C.num(b.dataset.v, 0));
+      if (k === 'relayTeamSize') stepRelayTeam(C.num(b.dataset.v, 0));
+      if (k === 'relayTeamStep') stepRelayTeam(C.num(b.dataset.v, 0));
+      if (k === 'relayGoal') setRelayGoal(b.dataset.v);
+      if (k === 'relayGoalStep') stepRelayGoal(b.dataset.v);
+      if (k === 'relayAuto') switchRelayMode(false, true);
+      if (k === 'relayCoop') switchRelayMode(b.dataset.v === '1', false);
       if (k === 'blind') App.settings.blind = !App.settings.blind;
       if (k === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
       if (k === 'rankRecord') {
@@ -4250,7 +4597,11 @@
         }
         /* 반응속도·타임어택·이어발차기는 ▶ 시작을 누를 때 처음부터 시작합니다 */
         if (run.mode !== 'speed') {
-          startGame(run.mode, { immediate: true, targetTime: run.targetTime, blind: run.blind, tiebreaker: run.tiebreaker });
+          startGame(run.mode, {
+            immediate: true, targetTime: run.targetTime, blind: run.blind, tiebreaker: run.tiebreaker,
+            /* 이어발차기는 지금 화면의 방식(1팀 협동/2팀 대결)을 그대로 이어서 시작합니다 */
+            coop: run.mode === 'relay' ? !!run.relayCoop : undefined
+          });
           return;
         }
         ensureClock(function () {
@@ -4271,8 +4622,12 @@
     $('#btnHitRed').addEventListener('click', function () { testHit('red'); });
     $('#btnHitBlue').addEventListener('click', function () { testHit('blue'); });
     $('#rbAgain').addEventListener('click', function () {
-      var mode = App.run ? App.run.mode : 'speed';
-      startGame(mode, { targetTime: App.run && App.run.targetTime, immediate: true });
+      var run = App.run;
+      var mode = run ? run.mode : 'speed';
+      startGame(mode, {
+        targetTime: run && run.targetTime, immediate: true,
+        coop: run && run.mode === 'relay' ? !!run.relayCoop : undefined
+      });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
     $('#rbRankSave').addEventListener('click', function () { openRankNameModal(App.run); });
@@ -4549,6 +4904,28 @@
   window.SK = {
     App: App, startGame: startGame, testHit: testHit, stopGame: stopGame,
     resetGame: resetGame, startTiebreaker: startTiebreaker, now: now,
+    /* 팀 이어발차기 검증용: 1팀 협동으로 바로 시작 */
+    relay: {
+      mode: function () {
+        if (!App.run || App.run.mode !== 'relay') return '';
+        return App.run.relayCoop ? 'coop' : 'versus';
+      },
+      goal: function () { return C.sanitizeRelayHits(App.run ? App.run.relayHits : App.settings.relayHits); },
+      startCoop: function (goal) {
+        if (goal) App.settings.relayHits = C.sanitizeRelayHits(goal);
+        startGame('relay', { coop: true });
+      },
+      startVersus: function (goal) {
+        if (goal) App.settings.relayHits = C.sanitizeRelayHits(goal);
+        startGame('relay', { coop: false });
+      },
+      progress: function () {
+        if (!App.run || App.run.mode !== 'relay') return null;
+        if (App.run.relayCoop) return C.relayCoopProgress(App.run.coopTeam, App.run.relayHits);
+        var o = { teamSize: App.run.relayTeamSize, hitsPerRunner: App.run.relayHits };
+        return { red: C.relayProgress(App.run.relay.red, o), blue: C.relayProgress(App.run.relay.blue, o) };
+      }
+    },
     rank: {
       entries: rankingEntries, board: function (dur) { return C.computeLeaderboard(rankingEntries(dur)); },
       save: saveRankEntry, clear: clearRankings,

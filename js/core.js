@@ -23,10 +23,14 @@
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   var TARGET_TIMES = [3, 5, 7, 10];
   var BEST_OF = [1, 3, 5];
-  /* 팀 이어발차기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간 */
+  /* 팀 이어발차기: 팀 인원 / 1인당 목표 발차기 수 / 주자 교대 대기시간
+   * 인원을 1명으로 두면 '1팀 협동' — 센서 하나로 다 같이 목표 개수를 채웁니다.
+   * 그때는 교대가 없고 버튼 없이 총 개수만 올라갑니다. 목표는 1~1,000개. */
   var RELAY_TEAM_SIZES = [3, 5, 7, 10];
   var RELAY_HITS_PER_RUNNER = [5, 10, 15, 20];
   var RELAY_COOLDOWN_MS = 1500;
+  var RELAY_MAX_HITS = 1000;
+  var RELAY_GOAL_PRESETS = [10, 50, 100, 200, 500, 1000];
   /* 스피드 랭킹: 시간대마다 따로 매기는 순위표
    * 랭킹은 10초·30초·1분 세 가지만 씁니다. (⚡ 스피드 발차기의 시간 선택은 그대로)
    */
@@ -254,12 +258,37 @@
   function sanitizeRelayTeamSize(v) {
     if (v === undefined || v === null || v === '') return DEFAULTS.relayTeamSize;
     var n = Math.floor(num(v, DEFAULTS.relayTeamSize));
-    return clamp(n, 2, 30);
+    return clamp(n, 1, 30);
   }
   function sanitizeRelayHits(v) {
     if (v === undefined || v === null || v === '') return DEFAULTS.relayHits;
     var n = Math.floor(num(v, DEFAULTS.relayHits));
-    return clamp(n, 1, 100);
+    return clamp(n, 1, RELAY_MAX_HITS);
+  }
+  /* 인원 1명 = 1팀 협동 (센서 하나로 다 같이) */
+  function relayIsCoop(teamSize) { return sanitizeRelayTeamSize(teamSize) === 1; }
+  /* 목표 개수를 올리고 내릴 때의 걸음: 작을 땐 5, 100까지 10, 500까지 50, 그 위는 100 */
+  function relayGoalStep(v) {
+    var n = sanitizeRelayHits(v);
+    if (n < 20) return 5;
+    if (n < 100) return 10;
+    if (n < 500) return 50;
+    return 100;
+  }
+  /* 1팀 협동 이정표: 목표의 10% 단위 (작은 목표도 촘촘하게) */
+  function relayMileStep(goal) {
+    var g = sanitizeRelayHits(goal);
+    if (g <= 50) return Math.max(1, Math.round(g / 5));
+    if (g <= 200) return 25;
+    if (g <= 500) return 50;
+    return 100;
+  }
+  /* prev → cur 사이에 새로 넘은 이정표 값 (없으면 0) */
+  function relayMilestone(prev, cur, goal) {
+    var step = relayMileStep(goal);
+    var a = Math.floor(Math.max(0, num(prev, 0)) / step);
+    var b = Math.floor(Math.max(0, num(cur, 0)) / step);
+    return b > a ? b * step : 0;
   }
 
   function normalizeRelayTeam(t) {
@@ -363,6 +392,28 @@
     var who = r.winner === 'red' ? '🔴 홍코너' : '🔵 청코너';
     var el = finiteOrNull(r.elapsed);
     return who + ' 승리! ' + num(r.teamSize, DEFAULTS.relayTeamSize) + '명 완주 · ' + formatSeconds(el === null ? 0 : el) + '초';
+  }
+
+  /* ---------- 1팀 협동 (인원 1명 = 센서 하나로 다 같이) ----------
+   * 한 팀 상태를 그대로 쓰되 인원 1명이면 교대가 없어 총 개수만 올라갑니다.
+   * 홍·청 어느 센서로 차든 부르는 쪽이 한 줄로 모아 넘기면 됩니다.
+   */
+  function createRelayCoop(goal) { return createRelayTeam(1, goal); }
+  function relayCoopHit(team, nowT, goal) {
+    return relayHit(team, nowT, { teamSize: 1, hitsPerRunner: sanitizeRelayHits(goal), cooldownMs: 0 });
+  }
+  function relayCoopProgress(team, goal) {
+    var p = relayProgress(team, { teamSize: 1, hitsPerRunner: sanitizeRelayHits(goal) });
+    p.goal = p.maxHits;
+    p.remain = Math.max(0, p.maxHits - p.totalHits);
+    return p;
+  }
+  /* 결과 문구: "🎉 목표 500개 달성! · 47.85초" */
+  function describeRelayCoop(result) {
+    var r = result || {};
+    var goal = sanitizeRelayHits(r.goal);
+    var el = finiteOrNull(r.elapsed);
+    return '🎉 목표 ' + goal + '개 달성! · ' + formatSeconds(el === null ? 0 : el) + '초';
   }
 
   /* ---------- 스피드 랭킹 ----------
@@ -707,6 +758,7 @@
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
     RELAY_TEAM_SIZES: RELAY_TEAM_SIZES, RELAY_HITS_PER_RUNNER: RELAY_HITS_PER_RUNNER,
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
+    RELAY_MAX_HITS: RELAY_MAX_HITS, RELAY_GOAL_PRESETS: RELAY_GOAL_PRESETS,
     RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
@@ -717,9 +769,13 @@
     targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
     reactionWinner: reactionWinner, describeReaction: describeReaction,
     sanitizeRelayTeamSize: sanitizeRelayTeamSize, sanitizeRelayHits: sanitizeRelayHits,
+    relayIsCoop: relayIsCoop, relayGoalStep: relayGoalStep,
+    relayMileStep: relayMileStep, relayMilestone: relayMilestone,
     createRelayTeam: createRelayTeam, normalizeRelayTeam: normalizeRelayTeam,
     relayHit: relayHit, relayProgress: relayProgress, relayWinner: relayWinner,
     describeRelay: describeRelay,
+    createRelayCoop: createRelayCoop, relayCoopHit: relayCoopHit,
+    relayCoopProgress: relayCoopProgress, describeRelayCoop: describeRelayCoop,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
     sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,

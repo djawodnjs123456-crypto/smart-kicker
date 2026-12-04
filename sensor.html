@@ -264,9 +264,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=38"></script>
-<script src="js/sensor-core.js?v=38"></script>
-<script src="js/sfx.js?v=38"></script>
+<script src="js/core.js?v=39"></script>
+<script src="js/sensor-core.js?v=39"></script>
+<script src="js/sfx.js?v=39"></script>
 <script>
 (function () {
   'use strict';
@@ -617,7 +617,7 @@
     if (!m) return '전광판에서 모드를 시작하면 자동으로 켜집니다';
     if (m === 'speed') return '점수는 전광판에 표시됩니다';
     if (m === 'ranking') return '랭킹 도전! 순위는 전광판에서 확인하세요';
-    if (m === 'relay') return '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
+    if (m === 'relay') return num(App.state.relayCoop, 0) ? '1팀 협동 · 힘들면 다음 사람에게!' : '이어발차기 · 차례에 맞춰 차고 전광판을 보세요';
     if (m === 'target') return '목표 ' + C.fixed2(num(App.state.targetTime, 5)) + '초에 맞춰 차세요';
     return '신호가 켜지면 즉시 차세요';
   }
@@ -653,9 +653,10 @@
       var ranking = ph === 'ranking';
       var ends = num(st.endsAt, num(st.startAt) + num(st.duration, 30) * 1000);
       var left = Math.max(0, ends - t);
-      setText('phase', relay ? '🏃 이어발차기!' : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
+      var coop = relay && num(st.relayCoop, 0);
+      setText('phase', relay ? (coop ? '🤝 1팀 협동!' : '🏃 이어발차기!') : (ranking ? '🏆 스피드 랭킹!' : '🔥 발차기!'));
       setText('big', App.hits);
-      setText('sub', relay ? ('내 타격 ' + App.hits + '회 · 전광판을 보세요')
+      setText('sub', relay ? ('내 타격 ' + App.hits + '회 · ' + (coop ? '총 ' + num(st.relayNow, 0) + '/' + num(st.relayGoal, 0) + '개' : '전광판을 보세요'))
         : (Math.ceil(left / 1000) + '초 남음 · 내 타격 ' + App.hits + '회' + (ranking ? ' · 순위는 전광판' : '')));
     } else if (ph === 'reaction-wait') {
       if (App.myReaction) {
