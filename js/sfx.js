@@ -25,6 +25,11 @@
   var kickLoading = null;
   var kickVoices = [];            /* 지금 울리고 있는 타격음 보이스 */
   var KICK_MAX_VOICES = 3;        /* 연타 때 겹쳐 뭉개지지 않게 최근 3개만 */
+  /* 실패 효과음 (사용자가 고른 1번 브라스 fail.mp3) — 미리 디코딩해 즉시 재생 */
+  var FAIL_URL = 'audio/fail.mp3';
+  var failBuf = null;
+  var failLoading = null;
+  var failEl = null;
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -110,6 +115,34 @@
       fanfareEl.preload = 'auto';
     } catch (e) { fanfareEl = null; }
     return fanfareEl;
+  }
+  function loadFail() {
+    if (failBuf || failLoading) return failLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      failLoading = root.fetch(FAIL_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { failBuf = buf; failLoading = null; return buf; })
+        .catch(function () { failLoading = null; return null; });
+    } catch (e) { failLoading = null; }
+    return failLoading;
+  }
+  function failAudio() {
+    if (failEl) return failEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      failEl = new A(FAIL_URL);
+      failEl.preload = 'auto';
+    } catch (e) { failEl = null; }
+    return failEl;
   }
 
   /* kick.wav 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (첫 타격부터 0ms 재생) */
@@ -223,7 +256,7 @@
   }
 
   var Sfx = {
-    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); return ok; },
+    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); return ok; },
 
     unlock: function () {
       var c = ensure();
@@ -243,6 +276,7 @@
       }
       loadFanfare();          /* 잠금이 풀리면 팡파르 음원도 미리 디코딩 */
       loadKick();             /* 타격음도 미리 디코딩해 첫 타격부터 0ms */
+      loadFail();             /* 실패 효과음도 미리 디코딩 */
     },
 
     setEnabled: function (v) {
@@ -477,13 +511,41 @@
       if (!enabled) return;
       tone({ type: 'sawtooth', freq: 300, to: 120, dur: 0.22, gain: 0.18 });
     },
-    /* 실패(시간 초과) — 내려가는 아쉬운 소리 */
+    /* 실패(시간 초과) — 사용자가 고른 브라스 fail.mp3 재생 (폴백: 하강음) */
     fail: function () {
-      if (!enabled) return;
+      if (!enabled) return false;
+      var c = ensure();
+      if (c) {
+        if (failBuf) {
+          try {
+            var src = c.createBufferSource();
+            src.buffer = failBuf;
+            var g = c.createGain();
+            g.gain.value = 1;
+            src.connect(g);
+            g.connect(master);
+            src.start(0);
+            return true;
+          } catch (e) {}
+        } else {
+          loadFail();
+        }
+      }
+      var el = failAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
       tone({ type: 'triangle', freq: 392, to: 330, dur: 0.24, gain: 0.22 });
       tone({ type: 'triangle', freq: 311, to: 262, dur: 0.28, gain: 0.22, delay: 0.2 });
       tone({ type: 'sine', freq: 196, to: 147, dur: 0.6, gain: 0.18, delay: 0.46 });
       noise({ freq: 700, dur: 0.24, gain: 0.05, filter: 'lowpass', delay: 0.46 });
+      return true;
     },
 
     /* ---------- 음성 ---------- */
