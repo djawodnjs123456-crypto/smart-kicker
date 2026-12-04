@@ -1,6 +1,6 @@
 (function () {
-  var KEY = 'sk_owner_gate_v1';
-  var HASH = '0970e77d8367237ac7afb3467c3bb8b45cacd7646f4a167028ea1031fc41aa31';
+  var KEY = 'sk_owner_gate_v2';
+  var HASH = '082ece951b55b61f0b6be6f0a45195a5ec8dabd948ad05ce507daf8f80f24e78';
   var SALT = 'sk_jw_salt_2026:';
 
   try {
