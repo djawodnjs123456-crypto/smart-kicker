@@ -93,6 +93,26 @@
   .pill.live.red{background:rgba(255,46,85,.16); border-color:var(--red); box-shadow:0 0 18px rgba(255,46,85,.35)}
   .pill.live.blue{background:rgba(47,139,255,.16); border-color:var(--blue); box-shadow:0 0 18px rgba(47,139,255,.35)}
   .pill.live em{color:var(--txt)}
+  .pill{cursor:pointer}
+  .pill:hover{border-color:rgba(255,255,255,.34)}
+  /* 코너 버튼 안의 작은 감도 배지 (유치·초등·중·고) */
+  .sens-dot{font-style:normal; font-size:.86em; font-weight:900; padding:1px 6px; border-radius:999px;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.16); color:#dfe7ff; white-space:nowrap}
+  .pill.live .sens-dot{background:rgba(255,255,255,.16); color:#fff}
+  /* 코너 버튼 아래로 열리는 감도 팝오버 */
+  .sens-pop{position:fixed; z-index:120; display:none; min-width:196px; max-width:calc(100vw - 16px); padding:8px;
+    border-radius:14px; border:1px solid rgba(255,255,255,.18); background:rgba(14,20,34,.985);
+    box-shadow:0 20px 48px rgba(0,0,0,.6)}
+  .sens-pop.show{display:block}
+  .sens-pop b{display:block; padding:3px 9px 8px; font-size:clamp(10px,1.2vh,12px); color:#cdd7f2}
+  .sens-opt{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:9px 10px;
+    border-radius:10px; border:1px solid transparent; background:transparent; color:#e8eeff;
+    font-family:inherit; font-weight:900; font-size:clamp(11px,1.35vh,14px); text-align:left; transition:.13s}
+  .sens-opt em{font-style:normal; font-size:.85em; font-weight:700; color:var(--dim)}
+  .sens-opt:hover{background:rgba(255,255,255,.08)}
+  .sens-opt.on{background:rgba(94,242,168,.16); border-color:rgba(94,242,168,.55); color:#fff}
+  .sens-opt.on em{color:#8dffc6}
+  .sens-note{padding:7px 9px 2px; font-size:clamp(9px,1.05vh,11px); color:var(--dim)}
   .icon-btn{
     width:clamp(34px,3.6vh,42px); height:clamp(34px,3.6vh,42px); border-radius:12px;
     border:1px solid var(--line); background:rgba(255,255,255,.04);
@@ -557,11 +577,21 @@
   body.run-solo .run-char{left:20%; height:56%}
   .run-body{position:relative; height:100%; animation:runBob .44s ease-in-out infinite}
   .run-char img{position:absolute; left:0; bottom:0; height:100%; width:auto; filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
-  .run-char .pose-kick{opacity:0}
-  .run-char .pose-run{opacity:1}
-  .run-lane.kick .run-char .pose-kick{opacity:1}
-  .run-lane.kick .run-char .pose-run{opacity:0}
-  .run-lane.kick .run-char{transform:translateX(10px) scale(1.03)}
+  /* 달리기 2프레임: run-1(다리 벌린 질주) ↔ run-2(다리 모은 패싱) */
+  .run-char .pose-run2{opacity:0}
+  .run-lane{--stride:.34s}
+  .run-lane.speed1{--stride:.30s}
+  .run-lane.speed2{--stride:.245s}
+  .run-lane.speed3{--stride:.195s}
+  /* 달리는 동안 두 프레임을 빠르게 번갈아 — 연타할수록 더 빠르게 다다다 */
+  .run-lane.striding .run-char .pose-run{animation:runStrideA var(--stride) linear infinite}
+  .run-lane.striding .run-char .pose-run2{animation:runStrideB var(--stride) linear infinite}
+  /* 타격 직후 짧은 대시: 속도 단계와 상관없이 잠깐 전력 질주 */
+  .run-lane.dash .run-char .pose-run{animation:runStrideA .17s linear infinite}
+  .run-lane.dash .run-char .pose-run2{animation:runStrideB .17s linear infinite}
+  @keyframes runStrideA{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+  @keyframes runStrideB{0%,49.9%{opacity:0}50%,100%{opacity:1}}
+  .run-lane.striding .run-char{transform:translateX(6px)}
   .run-char{transition:transform .12s ease-out}
   @keyframes runBob{
     0%{transform:translateY(0) rotate(-2deg)}
@@ -580,6 +610,7 @@
   @keyframes runLine{0%{transform:translateX(34vw); opacity:0}25%{opacity:1}100%{transform:translateX(-8vw); opacity:0}}
   /* 먼지 */
   .run-dust{position:absolute; left:24%; bottom:calc(30% - 6px); width:16px; height:16px; border-radius:50%; z-index:3; pointer-events:none; background:rgba(255,255,255,.92); animation:runDust .62s ease-out forwards}
+  .run-dust.trail{width:12px; height:12px; opacity:.6; background:rgba(255,248,225,.85); animation-duration:.52s}
   @keyframes runDust{0%{opacity:.95; transform:scale(.35)}100%{opacity:0; transform:scale(2.4) translate(-46px,-30px)}}
   /* 결승선 */
   .run-finish{position:absolute; left:0; bottom:calc(30% - 6px); height:68%; z-index:2; opacity:0; transform-origin:50% 100%; pointer-events:none; transition:opacity .3s}
@@ -1512,8 +1543,16 @@
   </div>
   <div class="top-right">
     <div class="pills">
-      <button class="pill red" id="pillRed"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em></button>
-      <button class="pill blue" id="pillBlue"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em></button>
+      <button class="pill red" id="pillRed" title="홍코너 센서 감도 조절"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em><i class="sens-dot" id="pillRedSens">초등</i></button>
+      <button class="pill blue" id="pillBlue" title="청코너 센서 감도 조절"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em><i class="sens-dot" id="pillBlueSens">초등</i></button>
+      <!-- 코너 버튼을 누르면 바로 아래에 열리는 감도 선택 -->
+      <div class="sens-pop" id="sensPop" data-team="red">
+        <b id="sensPopTitle">🔴 홍코너 감도</b>
+        <button class="sens-opt" data-preset="kids"><span>유치부</span><em>고감도</em></button>
+        <button class="sens-opt" data-preset="elem"><span>초등부</span><em>중감도</em></button>
+        <button class="sens-opt" data-preset="teen"><span>중·고등</span><em>저감도</em></button>
+        <div class="sens-note">센서 폰에 바로 적용됩니다</div>
+      </div>
     </div>
     <button class="icon-btn" id="soundBtn" title="사운드 켜기/끄기 (T)">🔊</button>
     <button class="icon-btn" id="fullBtn" title="전체화면 (F)">⛶</button>
@@ -1728,7 +1767,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.44 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.45 🔄</span>
   </div>
 </main>
 
@@ -1791,8 +1830,8 @@
             <div class="run-finish" id="runFinishRed"><img src="art/run-finish.png" alt="결승선" /></div>
             <div class="run-char" id="runCharRed">
               <div class="run-body">
-                <img class="pose-run" src="art/run-red.png" alt="홍코너 달리기" />
-                <img class="pose-kick" src="art/run-red-kick.png" alt="홍코너 발차기" />
+                <img class="pose-run" src="art/run-red.png" alt="홍코너 달리기 1" />
+                <img class="pose-run2" src="art/run-red-2.png" alt="홍코너 달리기 2" />
               </div>
             </div>
             <div class="run-info">
@@ -1813,8 +1852,8 @@
             <div class="run-finish" id="runFinishBlue"><img src="art/run-finish.png" alt="결승선" /></div>
             <div class="run-char" id="runCharBlue">
               <div class="run-body">
-                <img class="pose-run" src="art/run-blue.png" alt="청코너 달리기" />
-                <img class="pose-kick" src="art/run-blue-kick.png" alt="청코너 발차기" />
+                <img class="pose-run" src="art/run-blue.png" alt="청코너 달리기 1" />
+                <img class="pose-run2" src="art/run-blue-2.png" alt="청코너 달리기 2" />
               </div>
             </div>
             <div class="run-info">
@@ -2062,7 +2101,7 @@
     <div class="rules">
       <p style="color:#c8d2ef;margin-top:10px"><b>1. 준비</b><br>스마트폰을 사각 미트 뒤 주머니나 복대로 고정합니다. 화면이 미트를 향하지 않아도 됩니다. (센서는 충격만 봅니다)</p>
       <p style="color:#c8d2ef"><b>2. 연결</b><br>오른쪽 위 📱 버튼 → 홍/청 QR을 각 폰으로 찍기 → 팀 선택 → <b>센서 시작</b>. 아이폰은 동작 센서 권한을 꼭 허용하세요.</p>
-      <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요.</p>
+      <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요. 전광판 오른쪽 위 <b>🔴 홍코너 / 🔵 청코너 버튼</b>을 누르면 그 자리에서 <b>유치부·초등부·중·고등</b>을 고를 수 있고, 고른 감도가 미트 폰에 바로 적용됩니다.</p>
       <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
       <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
       <p style="color:#c8d2ef"><b>🙋 1인 단독 (센서 1개)</b><br><b>⚡ 스피드 발차기 · 🎯 반응속도 · ⏱️ 타임어택</b>에서 센서 폰이 <b>1개만 연결</b>되면 홍·청 좌우 화면 대신 <b>가운데 큰 1인 화면</b>으로 자동으로 바뀝니다. 어느 코너 센서로 차든(키보드 <kbd>Space</kbd>/<kbd>R</kbd>/<kbd>B</kbd>·터치 버튼도) 그 한 사람 기록으로 들어가고, <b>2개가 다시 연결되면 2인 대결</b>로 돌아옵니다. 화면이 바뀌는 것은 <b>▶ 시작 전 대기 중</b>뿐이라 경기 중에 갑자기 바뀌지 않습니다. 아래 퀵바의 <b>자동 / 🙋 1인(단독) / 🔴🔵 2인(대결)</b>로 직접 고정할 수도 있습니다.<br>스피드는 <b>내 발차기 개수 + 남은 시간</b>(마지막 5초 빨간 펄스·카운트다운)과 연타 콤보, 끝나면 기록 요약·폭죽·팡파르. 반응속도는 <b>준비 → 초록불 → 내 반응속도</b>와 최고 기록, 타임어택은 <b>목표 시간·내 기록·오차·정밀도 평가</b>가 크게 나옵니다.</p>
@@ -2079,8 +2118,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=44"></script>
-<script src="js/sfx.js?v=44"></script>
+<script src="js/core.js?v=45"></script>
+<script src="js/sfx.js?v=45"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2104,6 +2143,8 @@
     data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
     local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {}, soloBest: {} },
     run: null,
+    presets: { red: null, blue: null },   /* 코너별 센서 감도 (방에 저장) */
+    sensOpen: '',                          /* 열려 있는 감도 팝오버 코너 */
     rankView: false,
     rankSig: '',
     lastDataAt: 0,
@@ -2218,6 +2259,29 @@
     }, function (err) {
       App.online = false;
       renderConn();
+    });
+    /* 코너 센서 감도: 폰에서 바꿔도, 여기서 바꿔도 서로 맞춰집니다 */
+    App.roomRef.child('presets').on('value', function (snap) {
+      var raw = snap.val() || {};
+      App.presets = App.presets || {};
+      ['red', 'blue'].forEach(function (t) {
+        var v = raw[t];
+        App.presets[t] = (v && (v.preset || v.threshold !== undefined))
+          ? { preset: v.preset || '', threshold: C.num(v.threshold, 0), from: v.from || '' } : null;
+      });
+      /* 폰에서 감도를 바꾸면 전광판에서도 살짝 알려 줍니다 */
+      ['red', 'blue'].forEach(function (t) {
+        var p = App.presets[t];
+        var sig = p ? p.preset + ':' + p.threshold : '';
+        App._sensSig = App._sensSig || {};
+        var before = App._sensSig[t];
+        App._sensSig[t] = sig;
+        if (before !== undefined && before !== sig && p && p.from === 'sensor') {
+          var k = sensKeyOf(p.preset, p.threshold);
+          toast((t === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 폰에서 감도를 바꿨어요 · ' + SENS_PRESETS[k].label);
+        }
+      });
+      renderPresets();
     });
     // 전광판 접속 표시
     try {
@@ -2754,6 +2818,93 @@
       }
       if (led) led.classList.toggle('on', alive);
     });
+    renderPresets();
+  }
+
+  /* ---------------- 센서 감도 (PC ↔ 미트 폰 실시간) ----------------
+   * 코너 버튼(🔴 홍코너 / 🔵 청코너)을 누르면 그 자리에 감도 팝오버가 열리고,
+   * 고른 값은 dojangs/kick_battle_{코드}/presets/{corner} 에 저장됩니다.
+   * 미트 폰(sensor.html)은 그 경로를 구독해 자기 임계값을 즉시 바꿉니다.
+   */
+  var SENS_PRESETS = {
+    kids: { key: 'kids', label: '유치부', tag: '고감도', short: '유치', threshold: 7 },
+    elem: { key: 'elem', label: '초등부', tag: '중감도', short: '초등', threshold: 11 },
+    teen: { key: 'teen', label: '중·고등', tag: '저감도', short: '중·고', threshold: 17 }
+  };
+  function sensKeyOf(preset, threshold) {
+    var k = String(preset || '').toLowerCase();
+    if (SENS_PRESETS[k]) return k;
+    var t = C.num(threshold, 11), best = 'elem', gap = 1e9;
+    ['kids', 'elem', 'teen'].forEach(function (key) {
+      var g = Math.abs(SENS_PRESETS[key].threshold - t);
+      if (g < gap) { gap = g; best = key; }
+    });
+    return best;
+  }
+  /* 그 코너의 지금 감도: 방에 저장된 값 → 없으면 폰이 알려준 threshold */
+  function sensState(team) {
+    var p = (App.presets || {})[team];
+    if (p && (p.preset || p.threshold > 0)) {
+      var key = sensKeyOf(p.preset, p.threshold);
+      return { key: key, threshold: C.num(p.threshold, SENS_PRESETS[key].threshold), from: p.from || '' };
+    }
+    var t = App.data && App.data[team] ? C.num(App.data[team].threshold, 0) : 0;
+    if (t > 0) return { key: sensKeyOf('', t), threshold: t, from: 'sensor' };
+    return null;
+  }
+  function renderPresets() {
+    ['red', 'blue'].forEach(function (team) {
+      var el = $('#pill' + (team === 'red' ? 'RedSens' : 'BlueSens'));
+      var st = sensState(team);
+      if (el) setText(el, st ? SENS_PRESETS[st.key].short : '감도');
+    });
+    if (App.sensOpen) renderSensPop();
+  }
+  function renderSensPop() {
+    var team = App.sensOpen;
+    if (!team) return;
+    var st = sensState(team);
+    $$('#sensPop .sens-opt').forEach(function (b) {
+      b.classList.toggle('on', !!st && b.dataset.preset === st.key);
+    });
+  }
+  function closeSensPop() {
+    App.sensOpen = '';
+    var pop = $('#sensPop');
+    if (pop) pop.classList.remove('show');
+  }
+  function placeSensPop(anchor) {
+    var pop = $('#sensPop');
+    if (!pop || !anchor) return;
+    var b = anchor.getBoundingClientRect();
+    var w = pop.offsetWidth || 200;
+    var left = Math.min(Math.max(8, b.left), Math.max(8, window.innerWidth - w - 8));
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(b.bottom + 8) + 'px';
+  }
+  function openSensPop(team, anchor) {
+    var pop = $('#sensPop');
+    if (!pop) return;
+    App.sensOpen = team;
+    pop.dataset.team = team;
+    setText($('#sensPopTitle'), (team === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 감도');
+    pop.classList.add('show');
+    renderSensPop();
+    placeSensPop(anchor);   /* 보인 뒤 크기를 재서 자리를 잡습니다 */
+  }
+  /* 고른 감도를 방에 저장 → 미트 폰이 즉시 따라 바뀝니다 */
+  function setSensPreset(team, key) {
+    var p = SENS_PRESETS[key] || SENS_PRESETS.elem;
+    var rec = { preset: p.key, threshold: p.threshold, at: now(), from: 'pc' };
+    App.presets = App.presets || {};
+    App.presets[team] = rec;
+    if (App.db && App.roomRef) {
+      try { App.roomRef.child('presets/' + team).set(rec); } catch (e) {}
+      toast((team === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 감도 → ' + p.label + ' (' + p.tag + ')');
+    } else {
+      toast('연결되면 미트 폰에 적용됩니다 · ' + p.label + ' (' + p.tag + ')');
+    }
+    renderPresets();
   }
 
   /* ---------------- 데이터 접근 (DB + 로컬) ---------------- */
@@ -4133,7 +4284,7 @@
       (run.runSolo ? ['red'] : ['red', 'blue']).forEach(function (team) {
         var sfx = runLanePrefix(team);
         var lane = runLane(team);
-        if (lane) lane.classList.remove('kick', 'done', 'lost', 'crossing');
+        if (lane) lane.classList.remove('dash', 'striding', 'done', 'lost', 'crossing');
         setText($('#runCount' + sfx), 0);
         setText($('#runGoal' + sfx), C.sanitizeRunGoal(run.runGoal));
         setText($('#runLeft' + sfx), '결승선까지 ' + C.sanitizeRunGoal(run.runGoal) + '개');
@@ -4620,7 +4771,7 @@
     ['red', 'blue'].forEach(function (team) {
       var lane = runLane(team);
       if (!lane) return;
-      lane.classList.remove('kick', 'done', 'lost', 'crossing', 'speed1', 'speed2', 'speed3', 'rest');
+      lane.classList.remove('dash', 'striding', 'done', 'lost', 'crossing', 'speed1', 'speed2', 'speed3', 'rest');
       var fin = $('#runFinish' + runLanePrefix(team));
       if (fin) { fin.classList.remove('on'); fin.style.transform = 'translateX(140%)'; }
     });
@@ -4721,16 +4872,16 @@
     var x = Math.round(startX + (endX - startX) * Math.min(1, frac));
     el.style.transform = 'translateX(' + x + 'px) scale(' + sc.toFixed(3) + ')';
   }
-  /* 발차기 순간: 발차기 자세로 잠깐 바꾸고 먼지를 터뜨립니다 */
-  function runKickFx(team) {
+  /* 타격 순간: 달리기 두 프레임을 빠르게 교차(짧은 대시) + 발밑 먼지 */
+  function runStepFx(team) {
     var lane = runLane(team);
     if (!lane) return;
-    App._runKick = App._runKick || {};
-    lane.classList.add('kick');
-    clearTimeout(App._runKick[team]);
-    App._runKick[team] = setTimeout(function () {
-      var el = runLane(team); if (el) el.classList.remove('kick');
-    }, 180);
+    App._runDash = App._runDash || {};
+    lane.classList.add('dash');
+    clearTimeout(App._runDash[team]);
+    App._runDash[team] = setTimeout(function () {
+      var el = runLane(team); if (el) el.classList.remove('dash');
+    }, 300);
     var dust = document.createElement('span');
     dust.className = 'run-dust';
     dust.style.left = (16 + Math.random() * 8) + '%';
@@ -4738,6 +4889,19 @@
     setTimeout(function () { if (dust.parentNode) dust.parentNode.removeChild(dust); }, 700);
     var ctr = $('.center');
     if (ctr) { ctr.classList.remove('run-hit'); void ctr.offsetWidth; ctr.classList.add('run-hit'); }
+  }
+  /* 달리는 동안 발밑에 옅은 먼지 자국 (속도가 높을 때만) */
+  function runDustTrail(run, team, t) {
+    run.runDustT = run.runDustT || {};
+    if (t - C.num(run.runDustT[team], 0) < 430) return;
+    run.runDustT[team] = t;
+    var lane = runLane(team);
+    if (!lane) return;
+    var dust = document.createElement('span');
+    dust.className = 'run-dust trail';
+    dust.style.left = (12 + Math.random() * 14) + '%';
+    lane.appendChild(dust);
+    setTimeout(function () { if (dust.parentNode) dust.parentNode.removeChild(dust); }, 600);
   }
 
   function renderRun(run, t) {
@@ -4791,7 +4955,7 @@
       if (gain > 0) {
         for (var g = 0; g < Math.min(gain, 6); g++) kicks.push(t - g * 60);
         if (run.phase === C.PHASE.RUNNING) {
-          runKickFx(team);
+          runStepFx(team);
           Sfx.hit(1);
           var label = C.comboLabel(hits % 1000);
         }
@@ -4800,6 +4964,9 @@
       var level = run.phase === C.PHASE.RUNNING ? C.runSpeedLevel(kps) : 0;
       lane.classList.toggle('rest', level === 0);
       for (var lv = 1; lv <= 3; lv++) lane.classList.toggle('speed' + lv, level === lv);
+      /* 달리기 모션: 달리는 동안 run-1 ↔ run-2 교차, 대기 중엔 기본 자세 */
+      lane.classList.toggle('striding', level > 0);
+      if (level >= 2) runDustTrail(run, team, t);
       var targetSpeed = level === 0 ? 26 : (level === 1 ? 240 : (level === 2 ? 380 : 520));
       var cur = C.num(run.runSpeed[team], 0);
       cur += (targetSpeed - cur) * Math.min(1, dt * 5.5);
@@ -6433,6 +6600,36 @@
     App.el.pillBlue = $('#pillBlue');
     App.el.pillRedState = $('#pillRedState');
     App.el.pillBlueState = $('#pillBlueState');
+    App.el.pillRedSens = $('#pillRedSens');
+    App.el.pillBlueSens = $('#pillBlueSens');
+
+    /* 코너 버튼 → 바로 아래 감도 팝오버 (바깥을 누르면 닫힘) */
+    [['red', App.el.pillRed], ['blue', App.el.pillBlue]].forEach(function (row) {
+      var team = row[0], btn = row[1];
+      if (!btn) return;
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (App.sensOpen === team) { closeSensPop(); return; }
+        openSensPop(team, btn);
+      });
+    });
+    $$('#sensPop .sens-opt').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var team = ($('#sensPop') || {}).dataset ? $('#sensPop').dataset.team : 'red';
+        setSensPreset(team, b.dataset.preset);
+        Sfx.beep(1250, 0.07, 0.25);
+        closeSensPop();
+      });
+    });
+    document.addEventListener('click', function (ev) {
+      if (!App.sensOpen) return;
+      var pop = $('#sensPop');
+      if (pop && pop.contains(ev.target)) return;
+      if (ev.target && ev.target.closest && ev.target.closest('.pill')) return;
+      closeSensPop();
+    });
+    window.addEventListener('resize', function () { if (App.sensOpen) closeSensPop(); });
     App.el.ledRed = $('#ledRed');
     App.el.ledBlue = $('#ledBlue');
 

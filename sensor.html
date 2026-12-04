@@ -264,9 +264,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=44"></script>
-<script src="js/sensor-core.js?v=44"></script>
-<script src="js/sfx.js?v=44"></script>
+<script src="js/core.js?v=45"></script>
+<script src="js/sensor-core.js?v=45"></script>
+<script src="js/sfx.js?v=45"></script>
 <script>
 (function () {
   'use strict';
@@ -396,6 +396,7 @@
     App.roomRef.child('result').on('value', function (snap) {
       App.result = snap.val() || {};
     });
+    bindPreset();
     /* 전광판에서 음소거를 누르면 미트 폰도 같이 조용해집니다. */
     App.roomRef.child('settings/sound').on('value', function (snap) {
       var v = snap.val();
@@ -406,6 +407,43 @@
       toast(next ? '전광판에서 소리를 켰어요' : '전광판에서 음소거했어요');
     });
   }
+  /* ---------------- 감도 (전광판 PC ↔ 이 폰) ----------------
+   * 전광판의 🔴 홍코너 / 🔵 청코너 버튼에서 고른 감도가
+   * dojangs/kick_battle_{코드}/presets/{corner} 에 저장되고,
+   * 이 폰은 그 경로를 구독해 임계값을 즉시 바꿉니다. 반대도 같습니다.
+   */
+  function bindPreset() {
+    if (!App.db || !App.roomRef) return;
+    if (App._presetRef) { try { App._presetRef.off(); } catch (e) {} }
+    App._presetRef = App.roomRef.child('presets/' + App.team);
+    App._presetRef.on('value', function (snap) {
+      var v = snap.val();
+      if (!v || (v.preset === undefined && v.threshold === undefined)) {
+        publishPreset();          /* 이 방에 아직 감도가 없으면 지금 값을 올립니다 */
+        return;
+      }
+      var p = S.PRESETS[String(v.preset || '').toLowerCase()] || S.presetForThreshold(v.threshold);
+      if (!p) return;
+      if (p.key === App.preset && num(App.threshold) === num(p.threshold)) return;
+      App.preset = p.key;
+      App.threshold = p.threshold;
+      applyThreshold();
+      savePrefs();
+      if (App.detector) App.detector.resetPeak();
+      Sfx.softHit();
+      toast('전광판에서 감도를 바꿨어요 · ' + p.label, 2200);
+    });
+  }
+  function publishPreset() {
+    if (!App.db) return;
+    try {
+      var ref = App.roomRef || App.db.ref(C.roomPath(App.room));
+      ref.child('presets/' + App.team).set({
+        preset: App.preset, threshold: App.threshold, at: now(), from: 'sensor'
+      });
+    } catch (e) {}
+  }
+
   function presence() {
     if (!App.db) return;
     var p = App.db.ref(C.roomPath(App.room) + '/' + App.team);
@@ -793,6 +831,7 @@
         App.team = b.dataset.team;
         applyTeam();
         savePrefs();
+        if (App.db) { try { bindPreset(); } catch (e) {} }
         if (App.started && App.db) { try { presence(); } catch (e) {} }
       });
     });
@@ -806,6 +845,7 @@
         savePrefs();
         Sfx.softHit();
         if (App.detector) App.detector.resetPeak();
+        publishPreset();          /* 전광판에도 같은 감도로 표시 */
       });
     });
     $('#thrRange').addEventListener('input', function () {
@@ -814,6 +854,8 @@
       applyThreshold();
       savePrefs();
     });
+    /* 슬라이더를 놓을 때만 전광판에 올립니다 (끄는 동안은 조용히) */
+    $('#thrRange').addEventListener('change', function () { publishPreset(); });
     $('#roomInput').addEventListener('input', function () {
       this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
     });

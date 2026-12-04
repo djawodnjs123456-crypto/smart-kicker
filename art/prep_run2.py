@@ -102,29 +102,41 @@ def scale_to_ref(ref, img):
 
 
 def place(ref, img):
-    """머리카락 중심 x 를 맞추고, 발바닥을 캔버스 아래에 붙입니다."""
+    """기준 프레임과 같은 비율의 캔버스에 올립니다.
+
+    게임은 img 를 height:100% 로 그리므로, 캔버스 높이 대비 위치가 화면 위치를 정합니다.
+    → 머리카락 중심 x / 캔버스 높이, 발바닥 / 캔버스 높이 를 기준 프레임과 똑같이 맞춥니다.
+    """
     rb = bbox_of_alpha(ref)
     rh = head_box(ref)
     nb = bbox_of_alpha(img)
     nh = head_box(img)
     if not (rb and rh and nb and nh):
         return img
-    pad = 20
-    W = ref.width + pad * 2
-    H = int(ref.height * 1.4) + pad * 2
+    fig_h = nb[3] - nb[1]
+    # 기준: 캔버스 400 중 그림 396, 발바닥 아래 2px
+    fig_ratio = (rb[3] - rb[1]) / float(ref.height)
+    H = int(round(fig_h / fig_ratio))
+    W = int(round(H * ref.width / float(ref.height)))
+    head_cx = H * ((rh["hair"][0] + rh["hair"][2]) / 2.0) / ref.height
+    pad_b = H - fig_h - int(round(H * (ref.height - rb[3]) / float(ref.height)))
+    head_cx_n = (nh["hair"][0] + nh["hair"][2]) / 2.0
+    dx = int(round(head_cx - head_cx_n))
+    dy = pad_b - nb[1]
+    # 캐릭터가 캔버스를 넘치면(좌우) 캔버스를 넓혀 잘리지 않게
+    left = min(0, dx)
+    right = max(W, dx + img.width)
+    if left or right != W:
+        W, dx = right - left, dx - left
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    dx = (rh["hair"][0] + rh["hair"][2]) / 2.0 - (nh["hair"][0] + nh["hair"][2]) / 2.0
-    dy = (H - pad) - nb[3]                      # 발바닥을 아래 여백에 맞춤
-    canvas.alpha_composite(img, (int(round(pad + dx)), int(round(dy))))
-    bb = bbox_of_alpha(canvas)
-    return canvas.crop((max(0, bb[0] - 4), max(0, bb[1] - 4),
-                        min(canvas.width, bb[2] + 4), min(canvas.height, bb[3] + 4)))
+    canvas.alpha_composite(img, (dx, dy))
+    return canvas
 
 
 def main():
     jobs = [
-        ("run-red.png", os.path.join(WS, "downloads/raw-red-run2d.png"), "run-red-2.png"),
-        ("run-blue.png", os.path.join(WS, "downloads/raw-blue-run2.png"), "run-blue-2.png"),
+        ("run-red.png", os.path.join(WS, "downloads/raw-red-run2e.png"), "run-red-2.png"),
+        ("run-blue.png", os.path.join(WS, "downloads/raw-blue-run2e.png"), "run-blue-2.png"),
     ]
     for ref_name, raw, out in jobs:
         ref = Image.open(os.path.join(HERE, ref_name)).convert("RGBA")

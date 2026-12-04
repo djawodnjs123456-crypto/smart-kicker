@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""스마트킥 v44 러닝 모드용 이미지 준비.
+"""스마트킥 러닝 모드용 이미지 준비.
 
 images CLI 로 만든 원본(흰 배경)을 게임에서 바로 쓸 수 있게 다듬습니다.
  - 캐릭터·결승선: 테두리에서 이어진 흰 배경만 투명하게 (눈·신발 안쪽 흰색은 유지)
@@ -110,10 +110,10 @@ def main():
     save_png(fin, "run-finish.png")
     print("finish aspect", fin.width / float(fin.height))
 
-    # 캐릭터 4장 (달리기·발차기 × 홍·청) — 같은 키 높이로
-    for name, out in (("raw-red-run.png", "run-red.png"), ("raw-blue-run.png", "run-blue.png"),
-                      ("raw-red-kick.png", "run-red-kick.png"), ("raw-blue-kick.png", "run-blue-kick.png")):
-        ch = fit_height(cutout(load(name)), 400 if "kick" not in name else 420)
+    # 캐릭터 2장 (달리기 × 홍·청) — 같은 키 높이로
+    # (v45 부터 달리기 2번째 프레임 run-*-2.png 는 prep_run2.py 에서 만듭니다)
+    for name, out in (("raw-red-run.png", "run-red.png"), ("raw-blue-run.png", "run-blue.png")):
+        ch = fit_height(cutout(load(name)), 400)
         save_png(ch, out)
         print("  ", out, "aspect", round(ch.width / float(ch.height), 3))
 

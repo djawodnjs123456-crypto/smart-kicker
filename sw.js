@@ -1,7 +1,7 @@
 /* SMART KICKER 서비스 워커 - 오프라인/설치용 캐시
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
  */
-const CACHE = 'smartkick-v44';
+const CACHE = 'smartkick-v45';
 /* 파일을 고칠 때는 CACHE 와 아래 ?v= 번호를 함께 올려 주세요.
  * (index.html/sensor.html 의 script 주소와 같은 번호여야 오프라인 캐시가 맞습니다) */
 const ASSETS = [
@@ -13,17 +13,17 @@ const ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './js/core.js?v=44',
-  './js/sensor-core.js?v=44',
-  './js/sfx.js?v=44',
+  './js/core.js?v=45',
+  './js/sensor-core.js?v=45',
+  './js/sfx.js?v=45',
   './vendor/qrcode.min.js',
   './art/run-bg-wide.jpg',
   './art/run-ground-wide.jpg',
   './art/run-finish.png',
   './art/run-red.png',
   './art/run-blue.png',
-  './art/run-red-kick.png',
-  './art/run-blue-kick.png',
+  './art/run-red-2.png',
+  './art/run-blue-2.png',
   './audio/fanfare.mp3',
   './audio/kick.wav',
   './vendor/fonts/NanumSquareRoundR.woff2',
