@@ -630,12 +630,20 @@
   /* 레인 정보(코너·개수·진행 바) */
   .run-info{position:absolute; left:clamp(10px,1.2vw,22px); top:clamp(6px,1.1vh,12px); z-index:6; display:flex; flex-direction:column; align-items:flex-start; gap:3px}
   body.run-solo .run-info{left:50%; transform:translateX(-50%); align-items:center}
-  /* ⏱ 발차기 러닝 상단 시간 표시 (1인/2인 모두 안 겹치는 오른쪽 위) */
-  .run-clock{position:absolute; top:clamp(8px,1.2vh,14px); right:clamp(12px,1.5vw,24px); z-index:8; display:flex; align-items:baseline; gap:10px; padding:clamp(6px,.9vh,10px) clamp(14px,1.6vw,22px); border-radius:999px; background:rgba(6,10,20,.68); border:1.5px solid rgba(255,255,255,.26); backdrop-filter:blur(6px); box-shadow:0 6px 20px rgba(0,0,0,.45); font-variant-numeric:tabular-nums; pointer-events:none}
-  .run-clock span{font-size:clamp(11px,1.6vh,16px); font-weight:800; color:#cdd8f8}
-  .run-clock b{font-size:clamp(22px,4.2vh,46px); font-weight:900; line-height:.95; color:#fff; letter-spacing:-.02em; text-shadow:0 2px 12px rgba(0,0,0,.5)}
-  .run-clock.warn{background:rgba(120,14,34,.84); border-color:rgba(255,95,120,.9); animation:pulseWarn .55s ease-in-out infinite alternate}
-  .run-clock.warn b{color:#ffe4e8}
+  /* ⏱ 발차기 러닝 상단 게임 HUD 타이머 (1인/2인 모두 안 겹치는 오른쪽 위) */
+  .run-clock{position:absolute; top:clamp(8px,1.2vh,14px); right:clamp(12px,1.5vw,24px); z-index:8; display:flex; flex-direction:column; gap:6px; min-width:clamp(165px,18vw,250px); padding:clamp(8px,1.1vh,12px) clamp(14px,1.5vw,20px); border-radius:18px; background:linear-gradient(180deg,rgba(18,28,58,.93),rgba(7,12,26,.96)); border:2.5px solid rgba(255,213,79,.85); box-shadow:0 8px 26px rgba(0,0,0,.55),0 0 18px rgba(255,213,79,.26),inset 0 1px 0 rgba(255,255,255,.22); font-variant-numeric:tabular-nums; pointer-events:none; transition:border-color .2s,box-shadow .2s}
+  .run-clock .rc-row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .run-clock .rc-tag{display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; font-size:clamp(10px,1.45vh,14px); font-weight:900; letter-spacing:.03em; background:rgba(255,213,79,.16); border:1px solid rgba(255,213,79,.4); color:#ffe082; white-space:nowrap}
+  .run-clock b{font-size:clamp(24px,4.5vh,50px); font-weight:900; line-height:.95; color:#fff; letter-spacing:-.02em; text-shadow:0 3px 0 rgba(10,16,38,.9),0 0 16px rgba(255,224,130,.38)}
+  .run-clock .rc-bar{width:100%; height:7px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+  .run-clock .rc-bar.hidden{display:none}
+  .run-clock .rc-bar i{display:block; height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#38ef7d,#ffe082); box-shadow:0 0 10px rgba(56,239,125,.55); transition:width .12s linear}
+  .run-clock.mid{border-color:rgba(255,167,38,.9); box-shadow:0 8px 26px rgba(0,0,0,.55),0 0 18px rgba(255,167,38,.3)}
+  .run-clock.mid .rc-bar i{background:linear-gradient(90deg,#ff9800,#ffd54f); box-shadow:0 0 10px rgba(255,167,38,.55)}
+  .run-clock.warn{background:linear-gradient(180deg,rgba(130,14,36,.95),rgba(70,6,20,.97)); border-color:#ff4d72; box-shadow:0 8px 28px rgba(0,0,0,.6),0 0 26px rgba(255,77,114,.65); animation:pulseWarn .48s ease-in-out infinite alternate}
+  .run-clock.warn .rc-tag{background:rgba(255,77,114,.25); border-color:rgba(255,140,165,.6); color:#ffd6df}
+  .run-clock.warn b{color:#fff0f3; text-shadow:0 3px 0 rgba(70,0,15,.9),0 0 18px rgba(255,95,125,.7)}
+  .run-clock.warn .rc-bar i{background:linear-gradient(90deg,#ff2e55,#ff8a65); box-shadow:0 0 12px rgba(255,46,85,.7)}
   .ri-top{display:flex; align-items:center; gap:clamp(6px,.8vw,12px)}
   .ri-bottom{display:flex; align-items:center; gap:clamp(6px,.8vw,10px)}
   .ri-name{display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px; font-size:clamp(10px,1.6vh,17px); font-weight:900; letter-spacing:.02em; background:rgba(6,10,20,.5); border:1px solid rgba(255,255,255,.25); color:#fff}
@@ -1794,7 +1802,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.56 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.57 🔄</span>
   </div>
 </main>
 
@@ -1895,7 +1903,7 @@
             </div>
           </div>
         </div>
-        <div class="run-clock" id="runClock"><span id="runClockLbl">경과 시간</span><b id="runClockNum">0:00.0</b></div>
+        <div class="run-clock" id="runClock"><div class="rc-row"><span class="rc-tag" id="runClockLbl">⏱️ 경과 시간</span><b id="runClockNum">0:00.0</b></div><div class="rc-bar hidden" id="runClockBar"><i id="runClockFill"></i></div></div>
         <div class="run-count"><b id="runCountNum">3</b></div>
         <div class="run-banner" id="runBanner"><b id="runBannerTitle">🏁 완주!</b><span id="runBannerSub"></span></div>
       </div>
@@ -4977,28 +4985,34 @@
     var lanes = runLaneList(run);
     var counting = run.phase === C.PHASE.COUNTDOWN;
     document.body.classList.toggle('run-counting', counting);
-    var rc = $('#runClock'), rcLbl = $('#runClockLbl'), rcNum = $('#runClockNum');
+    var rc = $('#runClock'), rcLbl = $('#runClockLbl'), rcNum = $('#runClockNum'), rcBar = $('#runClockBar'), rcFill = $('#runClockFill');
     if (rc && rcLbl && rcNum) {
       var hasLim = C.num(run.runTimeLimit, 0) > 0;
-      var warn = false;
+      var warn = false, mid = false, pct = 100;
       if (run.phase === C.PHASE.IDLE || counting) {
-        setText(rcLbl, hasLim ? '제한 시간' : '경과 시간');
+        setText(rcLbl, hasLim ? '⏱️ 제한 시간' : '⏱️ 경과 시간');
         setText(rcNum, hasLim ? C.formatClock(run.runTimeLimit * 1000) : '0:00.0');
+        pct = 100;
       } else if (hasLim) {
         var endAt = run.finishedAt ? Math.max(0, run.endsAt - run.finishedAt) : Math.max(0, run.endsAt - t);
         var remSec = Math.ceil(endAt / 1000);
-        setText(rcLbl, '남은 시간');
+        pct = Math.max(0, Math.min(100, (endAt / (run.runTimeLimit * 1000)) * 100));
+        setText(rcLbl, '⏱️ 남은 시간');
         setText(rcNum, C.formatClock(endAt));
         warn = (run.phase === C.PHASE.RUNNING && remSec > 0 && remSec <= 5);
+        mid = (!warn && run.phase === C.PHASE.RUNNING && pct <= 45);
       } else {
         var elSec = Math.max(0, ((run.finishedAt || t) - run.startAt) / 1000);
         var m = Math.floor(elSec / 60);
         var s = (elSec % 60).toFixed(1);
         if (Number(s) < 10) s = '0' + s;
-        setText(rcLbl, '경과 시간');
+        setText(rcLbl, '⏱️ 경과 시간');
         setText(rcNum, m + ':' + s);
       }
       rc.classList.toggle('warn', warn);
+      rc.classList.toggle('mid', mid);
+      if (rcBar) rcBar.classList.toggle('hidden', !hasLim);
+      if (rcFill) rcFill.style.width = pct.toFixed(1) + '%';
     }
     if (counting) {
       var n = Math.max(0, Math.ceil((run.startAt - t) / 1000));
