@@ -1951,7 +1951,6 @@
   function stepRelayGoal(d) {
     setRelayGoal(C.num(App.settings.relayHits, 10) + C.num(d, 0) * C.relayGoalStep(App.settings.relayHits));
   }
-  /* ⏱️ 1팀 협동 제한 시간: 무제한 · 30초 · 1분 · 1분30초 · 2분 · 3분 · 5분을 한 칸씩 */
   /* 제한 시간 적용. soft=true 는 입력 칸에 타자 중일 때 화면을 다시 그리지 않습니다. */
   function setCoopTimeLimit(v, opts) {
     var o = opts || {};
