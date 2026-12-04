@@ -298,9 +298,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=46"></script>
-<script src="js/sensor-core.js?v=46"></script>
-<script src="js/sfx.js?v=46"></script>
+<script src="js/core.js?v=47"></script>
+<script src="js/sensor-core.js?v=47"></script>
+<script src="js/sfx.js?v=47"></script>
 <script>
 (function () {
   'use strict';
@@ -598,7 +598,7 @@
     setText('ghits', '타격 ' + App.hits);
     hitPulse();
 
-    if (ph === 'speed' || ph === 'relay' || ph === 'ranking') {
+    if (ph === 'speed' || ph === 'relay' || ph === 'ranking' || ph === 'run') {
       if (App.db) App.roomRef.child(App.team + '/hits').push({ t: t });
     } else if (ph === 'reaction-wait' || ph === 'reaction-go') {
       var r = { round: num(App.state.round, 1), t: t };
