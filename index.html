@@ -99,13 +99,22 @@
   .sens-dot{font-style:normal; font-size:.86em; font-weight:900; padding:1px 6px; border-radius:999px;
     background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.16); color:#dfe7ff; white-space:nowrap}
   .pill.live .sens-dot{background:rgba(255,255,255,.16); color:#fff}
-  /* 코너 버튼 아래로 열리는 감도 팝오버 */
-  .sens-pop{position:fixed; z-index:120; display:none; min-width:196px; max-width:calc(100vw - 16px); padding:8px;
+  /* 코너 버튼 아래로 열리는 감도 팝오버 (v46: 숫자 + 슬라이더) */
+  .sens-pop{position:fixed; z-index:120; display:none; width:272px; max-width:calc(100vw - 16px); padding:8px;
     border-radius:14px; border:1px solid rgba(255,255,255,.18); background:rgba(14,20,34,.985);
     box-shadow:0 20px 48px rgba(0,0,0,.6)}
   .sens-pop.show{display:block}
-  .sens-pop b{display:block; padding:3px 9px 8px; font-size:clamp(10px,1.2vh,12px); color:#cdd7f2}
-  .sens-opt{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:9px 10px;
+  .sens-pop b{display:block; padding:3px 9px 6px; font-size:clamp(10px,1.2vh,12px); color:#cdd7f2}
+  /* 지금 감도 숫자 + 설명 (센서 폰 화면과 같은 '17.0' 표기) */
+  .sens-val{display:flex; align-items:center; gap:9px; padding:2px 9px 8px; min-height:40px}
+  .sens-num{font-size:clamp(22px,3.2vh,30px); font-weight:900; line-height:1; color:#fff;
+    font-variant-numeric:tabular-nums; letter-spacing:-.02em; flex:0 0 auto; min-width:58px}
+  .sens-desc{min-width:0; font-size:clamp(9px,1.1vh,11.5px); font-weight:800; line-height:1.32; color:#dbe4ff}
+  .sens-desc i{display:block; font-style:normal; font-weight:700; color:var(--dim); font-size:.94em}
+  .sens-range{display:block; width:calc(100% - 12px); margin:2px 6px 0; height:26px; accent-color:#5ef2a8; cursor:pointer}
+  .sens-scale{display:flex; justify-content:space-between; padding:0 10px 6px; font-size:9.5px; font-weight:800; color:var(--dim)}
+  .sens-pop .sens-sep{height:1px; margin:4px 6px 5px; background:rgba(255,255,255,.1)}
+  .sens-opt{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:7px 10px;
     border-radius:10px; border:1px solid transparent; background:transparent; color:#e8eeff;
     font-family:inherit; font-weight:900; font-size:clamp(11px,1.35vh,14px); text-align:left; transition:.13s}
   .sens-opt em{font-style:normal; font-size:.85em; font-weight:700; color:var(--dim)}
@@ -1547,15 +1556,23 @@
   </div>
   <div class="top-right">
     <div class="pills">
-      <button class="pill red" id="pillRed" title="홍코너 센서 감도 조절"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em><i class="sens-dot" id="pillRedSens">초등</i></button>
-      <button class="pill blue" id="pillBlue" title="청코너 센서 감도 조절"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em><i class="sens-dot" id="pillBlueSens">초등</i></button>
-      <!-- 코너 버튼을 누르면 바로 아래에 열리는 감도 선택 -->
+      <button class="pill red" id="pillRed" title="홍코너 센서 감도 조절"><span>🔴 홍코너</span><em id="pillRedState">⚪ 대기</em><i class="sens-dot" id="pillRedSens" title="지금 홍코너 감도">11.0</i></button>
+      <button class="pill blue" id="pillBlue" title="청코너 센서 감도 조절"><span>🔵 청코너</span><em id="pillBlueState">⚪ 대기</em><i class="sens-dot" id="pillBlueSens" title="지금 청코너 감도">11.0</i></button>
+      <!-- 코너 버튼을 누르면 바로 아래에 열리는 감도 조절 (숫자 + 슬라이더 + 프리셋) -->
       <div class="sens-pop" id="sensPop" data-team="red">
         <b id="sensPopTitle">🔴 홍코너 감도</b>
-        <button class="sens-opt" data-preset="kids"><span>유치부</span><em>고감도</em></button>
-        <button class="sens-opt" data-preset="elem"><span>초등부</span><em>중감도</em></button>
-        <button class="sens-opt" data-preset="teen"><span>중·고등</span><em>저감도</em></button>
-        <div class="sens-note">센서 폰에 바로 적용됩니다</div>
+        <div class="sens-val">
+          <span class="sens-num" id="sensPopNum">11.0</span>
+          <span class="sens-desc"><span id="sensPopDesc">초등부 · 보통 충격</span><i id="sensPopHint">숫자가 낮을수록 민감</i></span>
+        </div>
+        <input type="range" class="sens-range" id="sensRange" min="3" max="40" step="0.5" value="11"
+               aria-label="센서 감도" title="끌어서 감도를 맞추세요" />
+        <div class="sens-scale"><span>3 · 민감</span><span>40 · 둔감</span></div>
+        <div class="sens-sep"></div>
+        <button class="sens-opt" data-preset="kids"><span>유치부</span><em>고감도 · 7.0</em></button>
+        <button class="sens-opt" data-preset="elem"><span>초등부</span><em>중감도 · 11.0</em></button>
+        <button class="sens-opt" data-preset="teen"><span>중·고등</span><em>저감도 · 17.0</em></button>
+        <div class="sens-note">끌거나 눌러서 맞추면 센서 폰에 바로 적용됩니다</div>
       </div>
     </div>
     <button class="icon-btn" id="soundBtn" title="사운드 켜기/끄기 (T)">🔊</button>
@@ -1771,7 +1788,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.45 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.46 🔄</span>
   </div>
 </main>
 
@@ -2122,8 +2139,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=45"></script>
-<script src="js/sfx.js?v=45"></script>
+<script src="js/core.js?v=46"></script>
+<script src="js/sfx.js?v=46"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -2830,11 +2847,23 @@
    * 고른 값은 dojangs/kick_battle_{코드}/presets/{corner} 에 저장됩니다.
    * 미트 폰(sensor.html)은 그 경로를 구독해 자기 임계값을 즉시 바꿉니다.
    */
+  /* 감도 범위는 미트 폰(js/sensor-core.js THRESHOLD_MIN/MAX, sensor.html #thrRange)과 같아야 합니다 */
   var SENS_PRESETS = {
-    kids: { key: 'kids', label: '유치부', tag: '고감도', short: '유치', threshold: 7 },
-    elem: { key: 'elem', label: '초등부', tag: '중감도', short: '초등', threshold: 11 },
-    teen: { key: 'teen', label: '중·고등', tag: '저감도', short: '중·고', threshold: 17 }
+    kids: { key: 'kids', label: '유치부', long: '유치부', tag: '고감도', short: '유치', threshold: 7, hint: '가벼운 충격도 인정' },
+    elem: { key: 'elem', label: '초등부', long: '초등부', tag: '중감도', short: '초등', threshold: 11, hint: '보통 충격' },
+    teen: { key: 'teen', label: '중·고등', long: '중·고등부·성인', tag: '저감도', short: '중·고', threshold: 17, hint: '강한 충격만' }
   };
+  var SENS_MIN = 3, SENS_MAX = 40, SENS_STEP = 0.5;
+  /* 슬라이더 값 → 0.5 단위로 맞춘 3.0~40.0 */
+  function sensClampT(v) {
+    var t = Math.round(C.num(v, SENS_PRESETS.elem.threshold) / SENS_STEP) * SENS_STEP;
+    return Math.min(SENS_MAX, Math.max(SENS_MIN, Math.round(t * 10) / 10));
+  }
+  /* 숫자 옆 설명: 가까운 단계 이름 + 그 단계 설명 */
+  function sensDescOf(t) {
+    var p = SENS_PRESETS[sensKeyOf('', t)] || SENS_PRESETS.elem;
+    return p.long + ' · ' + p.hint;
+  }
   function sensKeyOf(preset, threshold) {
     var k = String(preset || '').toLowerCase();
     if (SENS_PRESETS[k]) return k;
@@ -2859,8 +2888,14 @@
   function renderPresets() {
     ['red', 'blue'].forEach(function (team) {
       var el = $('#pill' + (team === 'red' ? 'RedSens' : 'BlueSens'));
-      var st = sensState(team);
-      if (el) setText(el, SENS_PRESETS[(st && st.key) || 'elem'].short);   /* 아직 모르면 기본(초등부) */
+      /* 끌고 있는 중이면 그 값을 먼저 보여 줍니다 (팝오버·배지가 같이 움직임) */
+      var t;
+      if (App.sensOpen === team && App.sensDraft) t = sensClampT(App.sensDraft);
+      else {
+        var st = sensState(team);
+        t = sensClampT(st ? st.threshold : SENS_PRESETS.elem.threshold);   /* 아직 모르면 기본(초등부) */
+      }
+      if (el) setText(el, t.toFixed(1));
     });
     if (App.sensOpen) renderSensPop();
   }
@@ -2868,14 +2903,23 @@
     var team = App.sensOpen;
     if (!team) return;
     var st = sensState(team);
+    var t = sensClampT(App.sensDraft || (st ? st.threshold : SENS_PRESETS.elem.threshold));
+    var key = sensKeyOf('', t);
     $$('#sensPop .sens-opt').forEach(function (b) {
-      b.classList.toggle('on', !!st && b.dataset.preset === st.key);
+      b.classList.toggle('on', b.dataset.preset === key);
     });
+    setText($('#sensPopNum'), t.toFixed(1));
+    setText($('#sensPopDesc'), sensDescOf(t));
+    var r = $('#sensRange');
+    if (r && !App.sensDragging) r.value = String(t);
   }
   function closeSensPop() {
     App.sensOpen = '';
+    App.sensDraft = 0;
+    App.sensDragging = false;
     var pop = $('#sensPop');
     if (pop) pop.classList.remove('show');
+    renderPresets();
   }
   function placeSensPop(anchor) {
     var pop = $('#sensPop');
@@ -2892,23 +2936,32 @@
     App.sensOpen = team;
     pop.dataset.team = team;
     setText($('#sensPopTitle'), (team === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 감도');
+    App.sensDraft = 0;
     pop.classList.add('show');
     renderSensPop();
     placeSensPop(anchor);   /* 보인 뒤 크기를 재서 자리를 잡습니다 */
   }
-  /* 고른 감도를 방에 저장 → 미트 폰이 즉시 따라 바뀝니다 */
-  function setSensPreset(team, key) {
+  /* 고른 감도(프리셋·슬라이더)를 방에 저장 → 미트 폰이 즉시 따라 바뀝니다 */
+  function setSensThreshold(team, value, presetKey) {
+    var t = sensClampT(value);
+    var key = presetKey && SENS_PRESETS[presetKey] ? presetKey : sensKeyOf('', t);
     var p = SENS_PRESETS[key] || SENS_PRESETS.elem;
-    var rec = { preset: p.key, threshold: p.threshold, at: now(), from: 'pc' };
+    var rec = { preset: p.key, threshold: t, at: now(), from: 'board' };
     App.presets = App.presets || {};
     App.presets[team] = rec;
+    App.sensDraft = 0;
+    var who = (team === 'red' ? '🔴 홍코너' : '🔵 청코너');
     if (App.db && App.roomRef) {
       try { App.roomRef.child('presets/' + team).set(rec); } catch (e) {}
-      toast((team === 'red' ? '🔴 홍코너' : '🔵 청코너') + ' 감도 → ' + p.label + ' (' + p.tag + ')');
+      toast(who + ' 감도 ' + t.toFixed(1) + ' · ' + p.long + ' (' + p.hint + ')');
     } else {
-      toast('연결되면 미트 폰에 적용됩니다 · ' + p.label + ' (' + p.tag + ')');
+      toast('연결되면 미트 폰에 적용됩니다 · ' + t.toFixed(1) + ' (' + p.hint + ')');
     }
     renderPresets();
+  }
+  function setSensPreset(team, key) {
+    var p = SENS_PRESETS[key] || SENS_PRESETS.elem;
+    setSensThreshold(team, p.threshold, p.key);
   }
 
   /* ---------------- 데이터 접근 (DB + 로컬) ---------------- */
@@ -6625,6 +6678,42 @@
         Sfx.beep(1250, 0.07, 0.25);
         closeSensPop();
       });
+    });
+    /* 슬라이더: 끄는 동안 숫자·배지가 바로 바뀌고, 손을 떼면 방에 저장합니다 */
+    var sensRange = $('#sensRange');
+    if (sensRange) {
+      sensRange.addEventListener('pointerdown', function (ev) {
+        ev.stopPropagation();
+        App.sensDragging = true;
+      });
+      sensRange.addEventListener('input', function (ev) {
+        ev.stopPropagation();
+        var team = ($('#sensPop') || {}).dataset ? $('#sensPop').dataset.team : 'red';
+        var t = sensClampT(this.value);
+        App.sensDraft = t;
+        setText($('#sensPopNum'), t.toFixed(1));
+        setText($('#sensPopDesc'), sensDescOf(t));
+        var el = $('#pill' + (team === 'red' ? 'RedSens' : 'BlueSens'));
+        if (el) setText(el, t.toFixed(1));
+        $$('#sensPop .sens-opt').forEach(function (b) {
+          b.classList.toggle('on', b.dataset.preset === sensKeyOf('', t));
+        });
+      });
+      /* 손을 떼면(change) 그 값으로 저장 → 미트 폰 감도도 같이 바뀝니다 */
+      sensRange.addEventListener('change', function (ev) {
+        ev.stopPropagation();
+        var team = ($('#sensPop') || {}).dataset ? $('#sensPop').dataset.team : 'red';
+        App.sensDragging = false;
+        setSensThreshold(team, this.value);
+        Sfx.beep(1150, 0.06, 0.22);
+      });
+    }
+    document.addEventListener('pointerup', function () {
+      if (!App.sensDragging) return;
+      App.sensDragging = false;
+      /* 끌던 중에는 닫지 않고, change 가 안 온 경우(바깥에서 놓음)만 저장 */
+      var team = App.sensOpen;
+      if (team && App.sensDraft) setSensThreshold(team, App.sensDraft);
     });
     document.addEventListener('click', function (ev) {
       if (!App.sensOpen) return;

@@ -45,7 +45,12 @@
   .s-team{
     display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:11px;
     background:var(--team); color:#fff; font-size:14px; font-weight:900; letter-spacing:.02em;
-    box-shadow:0 0 22px var(--glow);
+    box-shadow:0 0 22px var(--glow); flex:0 0 auto; white-space:nowrap;
+  }
+  /* 좁은 화면에서 뒤로가기 버튼이 생겨도 팀 이름이 두 줄로 접히지 않게 */
+  @media screen and (max-width:430px){
+    .s-top{gap:6px; padding-left:9px; padding-right:9px}
+    .s-team{padding:6px 9px; font-size:13px; gap:4px}
   }
   .s-conn{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--dim); font-weight:700; min-width:0}
   .s-conn .dot{width:8px; height:8px; border-radius:50%; background:#5a6480; flex:0 0 auto}
@@ -58,6 +63,27 @@
   }
   .s-snd{margin-left:auto}
   .s-gear.off{color:var(--dim); border-color:rgba(255,255,255,.10); background:rgba(255,255,255,.03)}
+  /* 전광판으로 돌아가기 (v46) — 폰·PC 모두 누르기 쉬운 위치 */
+  .s-back{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:0 0 auto;
+    height:38px; padding:0 11px; border-radius:11px; border:1px solid var(--line);
+    background:rgba(255,255,255,.06); font-size:12px; font-weight:900; color:#e8eeff; letter-spacing:-.01em;
+  }
+  .s-back .ar{font-size:16px; line-height:1; font-weight:900}
+  .s-back:active{background:rgba(255,255,255,.18)}
+  .sheet-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .sheet-head h1{flex:1 1 auto; min-width:0}
+  .sheet-back{height:36px; font-size:12px}
+  @media screen and (max-width:380px){
+    .s-back{padding:0 8px; font-size:11px}
+    .s-back .tx{display:none}
+    .sheet-back .tx{display:inline}
+  }
+  @media screen and (max-height:540px){
+    .s-back{height:32px; padding:0 9px; font-size:11px}
+    .sheet-back{height:32px}
+    .sheet-head h1{font-size:19px}
+  }
   .s-warn{
     display:none; align-items:center; gap:8px; margin:0 12px 6px; padding:9px 12px; border-radius:11px;
     background:rgba(255,162,61,.16); border:1px solid rgba(255,162,61,.5); color:#ffd9a8;
@@ -143,11 +169,15 @@
   /* ---------- 설정 시트 ---------- */
   .sheet{
     position:fixed; inset:0; z-index:50; display:none; flex-direction:column;
-    background:linear-gradient(180deg, rgba(6,9,18,.97), rgba(6,9,18,.99));
+    background:linear-gradient(180deg, rgba(6,9,18,.995), #060912);
     padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     overflow:auto;
   }
   .sheet.show{display:flex}
+  /* PC(넓은 화면)에서 감도를 조절하러 왔을 때 — 설정 폼이 화면 끝까지 늘어나지 않게 가운데로 */
+  @media screen and (min-width:561px){
+    .sheet{padding-left:max(16px, calc((100% - 560px) / 2)); padding-right:max(16px, calc((100% - 560px) / 2))}
+  }
   .sheet h1{margin:0; font-size:22px; letter-spacing:-.01em}
   .sheet p{color:var(--dim); font-size:12.5px; line-height:1.55; margin:6px 0 0}
   .sheet .lbl{font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:800; margin:18px 0 7px}
@@ -197,6 +227,7 @@
 <body class="red">
 <div id="app">
   <header class="s-top">
+    <button class="s-back" id="backBtn" data-back="1" aria-label="전광판으로 돌아가기" title="전광판으로 돌아가기"><span class="ar">←</span><span class="tx">전광판</span></button>
     <div class="s-team" id="teamBadge">🔴 홍코너</div>
     <div class="s-conn" id="conn"><span class="dot"></span><span id="connText">연결 중…</span></div>
     <button class="s-gear s-snd" id="sndBtn" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
@@ -229,7 +260,10 @@
 
 <!-- 설정 시트 -->
 <div class="sheet show" id="sheet">
-  <h1>🥋 미트 폰 설정</h1>
+  <div class="sheet-head">
+    <h1>🥋 미트 폰 설정</h1>
+    <button class="s-back sheet-back" id="backBtnSheet" data-back="1" aria-label="전광판으로 돌아가기" title="전광판으로 돌아가기"><span class="ar">←</span><span class="tx">전광판으로</span></button>
+  </div>
   <p>폰을 미트 뒤 주머니에 넣고 아래에서 팀과 감도를 고르세요. 화면이 보이지 않아도 센서는 동작합니다.</p>
 
   <div class="lbl">내 코너</div>
@@ -264,9 +298,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=45"></script>
-<script src="js/sensor-core.js?v=45"></script>
-<script src="js/sfx.js?v=45"></script>
+<script src="js/core.js?v=46"></script>
+<script src="js/sensor-core.js?v=46"></script>
+<script src="js/sfx.js?v=46"></script>
 <script>
 (function () {
   'use strict';
@@ -310,6 +344,29 @@
     t._tm = setTimeout(function () { t.classList.remove('show'); }, ms || 2000);
   }
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d === undefined ? 0 : d); }
+  /* 3.0~40.0 · 0.1 단위로 맞춘 감도 값 (전광판 슬라이더와 같은 범위) */
+  function clampThreshold(v) {
+    var t = Math.round(num(v, App.threshold) * 10) / 10;
+    return Math.min(S.THRESHOLD_MAX, Math.max(S.THRESHOLD_MIN, t));
+  }
+  /* ---------------- 전광판으로 돌아가기 (v46) ----------------
+   * 같은 사이트 히스토리가 있으면 뒤로(도장 코드 그대로),
+   * 아니면 index.html 로 이동하며 현재 도장 코드를 ?room= 로 넘깁니다.
+   */
+  function backToBoard() {
+    var sameOrigin = false;
+    try {
+      if (document.referrer) sameOrigin = new URL(document.referrer).origin === location.origin;
+    } catch (e) {}
+    if (sameOrigin && history.length > 1) {
+      try { history.back(); return; } catch (e) {}
+    }
+    var url = './index.html';
+    if (App && App.room) url += '?room=' + encodeURIComponent(App.room);
+    var sheet = $('#sheet');
+    if (sheet) sheet.classList.remove('show');
+    location.href = url;
+  }
 
   /* ---------------- 초기 설정 ---------------- */
   function loadPrefs() {
@@ -424,14 +481,17 @@
       }
       var p = S.PRESETS[String(v.preset || '').toLowerCase()] || S.presetForThreshold(v.threshold);
       if (!p) return;
-      if (p.key === App.preset && num(App.threshold) === num(p.threshold)) return;
+      /* 전광판 슬라이더는 프리셋 사이 값(예: 13.5)도 보냅니다 — 숫자를 그대로 씁니다 */
+      var raw = num(v.threshold, NaN);
+      var nextT = isFinite(raw) && raw > 0 ? clampThreshold(raw) : p.threshold;
+      if (p.key === App.preset && num(App.threshold) === nextT) return;
       App.preset = p.key;
-      App.threshold = p.threshold;
+      App.threshold = nextT;
       applyThreshold();
       savePrefs();
       if (App.detector) App.detector.resetPeak();
       Sfx.softHit();
-      toast('전광판에서 감도를 바꿨어요 · ' + p.label, 2200);
+      toast('전광판에서 감도를 바꿨어요 · ' + nextT.toFixed(1), 2200);
     });
   }
   function publishPreset() {
@@ -849,7 +909,7 @@
       });
     });
     $('#thrRange').addEventListener('input', function () {
-      App.threshold = num(this.value, 11);
+      App.threshold = clampThreshold(this.value);
       App.preset = S.presetForThreshold(App.threshold).key;
       applyThreshold();
       savePrefs();
@@ -910,6 +970,9 @@
       $('#roomInput').value = App.room;
       $('#sheet').classList.add('show');
     });
+    document.querySelectorAll('[data-back]').forEach(function (b) {
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); backToBoard(); });
+    });
     $('#warnBtn').addEventListener('click', function () {
       setWarn('');
       App.permDenied = false;
@@ -942,7 +1005,8 @@
     App: App,
     hit: function () { onHit(App.threshold + 2); },
     start: startSensor,
-    setThreshold: function (v) { App.threshold = num(v); applyThreshold(); },
+    setThreshold: function (v) { App.threshold = clampThreshold(v); applyThreshold(); },
+    back: backToBoard,
     phase: currentPhase
   };
 
