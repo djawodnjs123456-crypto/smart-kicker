@@ -4691,6 +4691,11 @@
     if (App.el && App.el.quickSet && document.activeElement && App.el.quickSet.contains(document.activeElement)) {
       try { document.activeElement.blur(); } catch (e) {}
     }
+    /* ▶ 시작 버튼에 포커스가 남아 있으면 스페이스·엔터가 그 버튼을 다시 눌러 경기가 재시작됩니다.
+       (리듬 발차기는 스페이스가 "발차기"라서 특히 중요) 시작할 때 포커스를 풀어 둡니다. */
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
     renderQuickSet();
     $('#resultBar').classList.remove('show');
     $('#rbTiebreak').classList.add('hidden');
