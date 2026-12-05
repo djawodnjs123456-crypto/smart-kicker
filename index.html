@@ -236,10 +236,14 @@
   .mc-go.maker:hover{background:#d3b8ff; color:#180f28; border-color:transparent; box-shadow:0 10px 26px rgba(178,128,255,.3)}
   .mc-set.rhythm-tools{gap:6px}
   .mc-set.rhythm-tools .mc-go{flex:1 1 46%; min-width:0}
-  /* 🎵 난이도(노트 줄 수) 칩 — 카드 높이를 늘리지 않게 한 줄에 작게 */
+  /* 🎵 난이도(쉬움·중간·어려움) 칩 — 카드 높이를 늘리지 않게 한 줄에 작게 */
   .mc-set.rhythm-lanes{flex-wrap:nowrap; align-items:center; gap:5px}
   .mc-set.rhythm-lanes .st-label{flex:0 0 auto; font-size:clamp(9px,1.1vh,12px); color:var(--dim)}
   .mc-set.rhythm-lanes .opt{flex:1 1 0; min-width:0; text-align:center; padding:4px 3px; border-radius:9px; font-size:clamp(9px,1.12vh,12px)}
+  /* 고른 난이도는 곡 선택 화면과 같은 초록·파랑·빨강으로 */
+  .mc-set.rhythm-lanes .opt[data-v="1"].on{background:linear-gradient(180deg,#4ade80,#22c55e); color:#06210f; border-color:#fff; box-shadow:0 0 16px rgba(74,222,128,.5)}
+  .mc-set.rhythm-lanes .opt[data-v="2"].on{background:linear-gradient(180deg,#60a5fa,#3b82f6); color:#04101f; border-color:#fff; box-shadow:0 0 16px rgba(96,165,250,.5)}
+  .mc-set.rhythm-lanes .opt[data-v="3"].on{background:linear-gradient(180deg,#f87171,#ef4444); color:#2a0008; border-color:#fff; box-shadow:0 0 16px rgba(248,113,113,.5)}
   .mc-set.rhythm-sync-row{display:flex; align-items:center; gap:6px; flex-wrap:nowrap}
   .mc-set.rhythm-sync-row .st-label{flex:0 0 auto}
   .mc-set.rhythm-sync-row .st-btn{width:26px; height:26px; font-size:15px; padding:0}
@@ -778,6 +782,14 @@
   }
   .rhythm-top b{color:#fff; font-weight:900}
   .rhythm-top .rt-sync{color:var(--gold)}
+  /* 🎚 경기 중 난이도 칩 — 곡 이름 옆에 지금 난이도 색으로 */
+  .rhythm-top .rt-diff{
+    display:inline-flex; align-items:center; gap:4px; padding:1px clamp(6px,.8vw,10px); border-radius:999px;
+    font-size:clamp(8px,1.05vh,12px); font-weight:900; color:#06210f;
+    background:linear-gradient(180deg,#4ade80,#22c55e); box-shadow:0 0 12px rgba(74,222,128,.45)
+  }
+  .rhythm-top .rt-diff[data-diff="2"]{color:#04101f; background:linear-gradient(180deg,#60a5fa,#3b82f6); box-shadow:0 0 12px rgba(96,165,250,.45)}
+  .rhythm-top .rt-diff[data-diff="3"]{color:#2a0008; background:linear-gradient(180deg,#f87171,#ef4444); box-shadow:0 0 12px rgba(248,113,113,.45)}
 
   /* 캐비닛 줄 — 항상 세로로 긴 9:14 비율을 지킵니다 (JS가 px 로 정확히 잡아 줌) */
   .rhythm-cabs{
@@ -1287,6 +1299,18 @@
     padding:2px clamp(7px,1vw,12px); border-radius:999px; font-size:clamp(8px,1.15vh,12px); font-weight:900;
     color:#1a1200; background:linear-gradient(180deg,#ffe789,#ffc61a); box-shadow:0 6px 18px rgba(0,0,0,.5); white-space:nowrap
   }
+  /* ★☆☆☆☆ 난이도 별점 — 앨범 표지 위에 얹히는 어두운 반투명 배지 */
+  .rs-stars{
+    position:absolute; top:clamp(5px,.9vh,11px); left:50%; transform:translateX(-50%);
+    display:inline-flex; align-items:center; gap:0; padding:2px clamp(7px,1vw,12px); border-radius:999px;
+    background:rgba(6,8,16,.62); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(6px);
+    box-shadow:0 6px 20px rgba(0,0,0,.55); font-size:clamp(11px,1.95vh,20px); line-height:1.05;
+    letter-spacing:.10em; color:#ffd83d; text-shadow:0 0 12px rgba(255,200,40,.65); white-space:nowrap;
+    pointer-events:none; transition:transform .18s cubic-bezier(.2,1.5,.4,1)
+  }
+  .rs-stars i{font-style:normal; color:rgba(255,255,255,.26); text-shadow:none}
+  .rs-stars.pop{animation:rsStarPop .34s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes rsStarPop{0%{transform:translateX(-50%) scale(.78); opacity:.5}60%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1); opacity:1}}
   .rs-info{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:1px; min-height:0; text-align:center;
     margin-top:clamp(2px,.7vh,8px)}
   .rs-song{font-size:clamp(13px,2.3vh,26px); font-weight:900; color:#fff; line-height:1.15; white-space:nowrap;
@@ -2535,7 +2559,7 @@
       <div class="mc-body">
         <ul>
           <li>떨어지는 박자에 맞춰 미트를 차세요</li>
-          <li><b style="color:#ffe15c">PERFECT</b> ±0.18초 · <b style="color:#7dffba">GOOD</b> ±0.32초</li>
+          <li><b style="color:#4ade80">쉬움</b>은 노트 적게·느리게·판정 넓게, <b style="color:#f87171">어려움</b>은 칼같이!</li>
           <li class="star">1인 · 2인 홍청 대결 둘 다 가능</li>
         </ul>
       </div>
@@ -2550,11 +2574,11 @@
         <button class="opt" data-v="kpop" title="🔥 케이팝 전투력MAX 43초 — 실제 음원으로 박자 맞추기">🔥 케이팝 43초</button>
         <button class="opt" data-v="custom" id="rhythmCustomOpt" title="내 노래 + 가이드 박자 파일을 불러옵니다">🎵 내 노래</button>
       </div>
-      <div class="mc-set rhythm-lanes" data-set="rhythmLanes" title="화면에 보이는 노트 줄 수만 바뀝니다. 판정은 센서 미트 하나(발차기 시각)로 똑같아요">
+      <div class="mc-set rhythm-lanes" data-set="rhythmLanes" title="화면은 세 난이도 모두 2줄로 똑같습니다. 쉬움은 노트를 솎아 내고 느리게·판정 넓게, 어려움은 빠르게·판정 칼같이!">
         <span class="st-label">난이도</span>
-        <button class="opt" data-v="1" title="짧고 두툼한 막대 하나">초급 1줄</button>
-        <button class="opt" data-v="2" title="두 줄로 번갈아">중급 2줄</button>
-        <button class="opt" data-v="3" title="세 줄로 흐르게">상급 3줄</button>
+        <button class="opt" data-v="1" title="쉬움 — 노트 58%·2.4초 낙하·판정 ±0.22초">쉬움</button>
+        <button class="opt" data-v="2" title="중간 — 전체 노트·2.0초 낙하·판정 ±0.18초">중간</button>
+        <button class="opt" data-v="3" title="어려움 — 전체 노트·1.5초 낙하·판정 ±0.14초">어려움</button>
       </div>
       <div class="mc-set rhythm-tools">
         <button class="mc-go maker" id="btnRhythmMaker" title="노래를 들으며 박자를 찍어 .json 으로 저장합니다">🎙️ 가이드 박자 찍기</button>
@@ -2602,7 +2626,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.68 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.69 🔄</span>
   </div>
 </main>
 
@@ -2722,6 +2746,7 @@
               <button type="button" class="rs-peek" id="rselPeekPrev" aria-label="이전 곡 표지"><img id="rselPeekPrevImg" alt="" draggable="false"></button>
               <button type="button" class="rs-cover-wrap" id="rselCoverBtn" aria-label="곡 바꾸기">
                 <img class="rs-cover" id="rselCover" alt="앨범 표지" draggable="false">
+                <span class="rs-stars" id="rselStars" title="난이도 별점">★☆☆☆☆</span>
                 <span class="rs-badge" id="rselBadge">BPM 110</span>
               </button>
               <button type="button" class="rs-peek" id="rselPeekNext" aria-label="다음 곡 표지"><img id="rselPeekNextImg" alt="" draggable="false"></button>
@@ -2733,9 +2758,9 @@
             <div class="rs-meta" id="rselMeta">BPM 110 · 0:30 · 박자 44개</div>
           </div>
           <div class="rs-diff" id="rselDiff" role="group" aria-label="난이도">
-            <button type="button" class="rs-diff-btn" data-lanes="1" title="노트 한 줄 — 가장 쉬움">쉬움<em>1줄</em></button>
-            <button type="button" class="rs-diff-btn" data-lanes="2" title="노트 두 줄 — 기본">중간<em>2줄</em></button>
-            <button type="button" class="rs-diff-btn" data-lanes="3" title="노트 세 줄 — 가장 어려움">어려움<em>3줄</em></button>
+            <button type="button" class="rs-diff-btn" data-lanes="1" title="쉬움 — 노트 58%·2.4초 낙하·판정 ±0.22초">쉬움<em>여유</em></button>
+            <button type="button" class="rs-diff-btn" data-lanes="2" title="중간 — 전체 노트·2.0초 낙하·판정 ±0.18초">중간<em>기본</em></button>
+            <button type="button" class="rs-diff-btn" data-lanes="3" title="어려움 — 전체 노트·1.5초 낙하·판정 ±0.14초">어려움<em>고속</em></button>
           </div>
           <div class="rs-foot">
             <div class="rs-mode" id="rselMode" role="group" aria-label="화면">
@@ -2750,6 +2775,7 @@
         </div>
         <div class="rhythm-top">
           <span>🎵 <b id="rhythmTrackName">🥁 기본 비트 110</b></span>
+          <span class="rt-diff" id="rhythmDiffTag" data-diff="2">중간</span>
           <span id="rhythmTime">0:00.0 / 0:30</span>
           <span class="rt-sync" id="rhythmSyncTag">싱크 0ms</span>
         </div>
@@ -3131,7 +3157,7 @@
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다. 시작하면 다른 모드처럼 <b>3·2·1</b> 카운트다운 뒤 출발하고(그 전 타격은 세지 않습니다), 퀵바 <b>제한</b>이나 카드의 <b>제한 시간</b>(무제한·30초·1분·1분30초·2분·3분·5분)을 고르면 카드 가운데 <b>남은 시간</b>이 크게 뜨고 10초 이하에서는 빨갛게 맥동합니다. 제한 시간 안에 목표를 못 채우면 <b>😢 시간 초과! 실패...</b> 로 끝나고 <b>↻ 다시 하기</b>로 재도전합니다.</p>
       <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#c8d2ef"><b>9. 🏃 발차기 러닝</b><br>발차기 1번마다 캐릭터가 앞으로 한 걸음 달립니다. 정해 놓은 <b>목표 개수(1~1,000개)</b>를 채우면 결승선을 끊고 완주! 목표의 <b>80%</b>에 가까워지면 화면 오른쪽 멀리서 <b>체크무늬 결승선</b>이 나타나 발차기를 칠 때마다 점점 가까워지고, 통과하는 순간 팡파르·폭죽과 함께 <b>완주 배너</b>가 뜹니다. <b>센서 1개(또는 🙋 1인 선택)</b>면 넓은 한 트랙에서 혼자 달리고, <b>센서 2개(또는 🔴🔵 2인 선택)</b>면 홍·청이 위·아래 두 레인에서 동시에 달려 <b>먼저 결승선에 들어온 코너가 승리</b>합니다. 연타할수록 달리기 속도·먼지·속도선이 강해지고, 잠깐 멈추면 자연스럽게 감속합니다. 제한 시간(없음·분·초)을 정하면 그 안에 결승선을 못 끊었을 때 실패합니다.</p>
-      <p style="color:#c8d2ef"><b>10. 🎵 리듬 발차기</b><br>리듬스타 오락기처럼 <b>노래 박자가 위에서 아래로</b> 떨어집니다. 아래쪽 <b>히트 페달</b>에 닿는 순간 미트를 차면 판정! <b>PERFECT</b> ±0.18초(100점) · <b>GOOD</b> ±0.32초(50점) · 그 밖은 <b>MISS</b>로 콤보가 끊깁니다. 판정은 <b>발차기 시각</b>으로만 계산하니, 폰 신호가 늦게 도착해도 박자는 그대로예요. 한 번의 발차기는 <b>가장 가까운 노트 하나</b>만 맞추고, 빈 발차기(노트가 없는 순간)는 <b>벌점이 없습니다</b>.<br><b>🎚 난이도</b> — <b>초급 1줄</b>(짧고 두툼한 막대 하나) · <b>중급 2줄</b> · <b>상급 3줄</b>로 고를 수 있어요. 줄이 늘어도 <b>미트는 하나</b>라서, 어느 줄에서 떨어지든 <b>차는 순간</b> 가장 가까운 노트가 맞고 그 줄에서 빔이 솟습니다. (인식은 왼쪽·오른쪽 구분 없이 똑같아요) 캐비닛 위쪽에 <b>COMBO</b>·배수(x2~x5), 오른쪽 세로 <b>FEVER 게이지</b>, 아래 <b>7자리 LED 점수판</b>이 있어요.<br><b>센서 1개(또는 🙋 1인)</b>면 가운데 캐비닛 한 대, <b>센서 2개(또는 🔴🔵 2인)</b>면 홍·청 캐비닛 두 대로 <b>같은 박자를 동시에</b> 겨룹니다. 곡은 <b>🥁 기본 비트 110</b> · <b>⚡ 빠른 비트 130</b> 데모가 바로 나오고, <b>📂 불러오기</b>로 내 MP3 + 가이드 .json 을 넣을 수 있습니다. <b>🎙️ 가이드 박자 찍기</b>는 노래를 들으며 박자를 찍어 .json 으로 저장하는 페이지예요(노래 파일과 함께 보내 주시면 정식 곡으로 다듬어 드립니다).<br><b>⏱ 싱크</b> — 센서가 <b>늦게</b> 오면 <b>+50</b>, <b>빠르면 −50</b> 으로 맞추세요(±300ms). 한 번 맞추면 이 기기에 저장되어 다음에도 그대로 씁니다. 잘 찬 발차기가 MISS 나면 +쪽으로 50ms씩 올려 보세요. 결과 화면에는 점수·PERFECT/GOOD/MISS·최대 콤보·정확도가 나오고, 2인은 승자가 크게 뜹니다.</p>
+      <p style="color:#c8d2ef"><b>10. 🎵 리듬 발차기</b><br>리듬스타 오락기처럼 <b>노래 박자가 위에서 아래로</b> 떨어집니다. 아래쪽 <b>히트 페달</b>에 닿는 순간 미트를 차면 판정! <b>PERFECT</b> ±0.18초(100점) · <b>GOOD</b> ±0.32초(50점) · 그 밖은 <b>MISS</b>로 콤보가 끊깁니다. (판정 폭은 난이도마다 달라요 — 아래 🎚 난이도) 판정은 <b>발차기 시각</b>으로만 계산하니, 폰 신호가 늦게 도착해도 박자는 그대로예요. 한 번의 발차기는 <b>가장 가까운 노트 하나</b>만 맞추고, 빈 발차기(노트가 없는 순간)는 <b>벌점이 없습니다</b>.<br><b>🎚 난이도</b> — <b>쉬움</b>(노트 58%로 솎아 내고 2.4초에 천천히 내려오며 PERFECT ±0.22초·GOOD ±0.38초) · <b>중간</b>(전체 노트·2.0초·±0.18초/±0.32초) · <b>어려움</b>(전체 노트·1.5초로 빠르게·±0.14초/±0.25초) 세 가지예요. 화면의 노트 줄은 <b>세 난이도 모두 2줄</b>로 똑같고, <b>미트는 하나</b>라서 어느 줄에서 떨어지든 <b>차는 순간</b> 가장 가까운 노트가 맞습니다. 곡 선택 화면의 앨범 표지 위 <b>★☆☆☆☆</b> 별점은 그 곡·그 난이도의 실제 밀도·속도·판정 폭으로 매깁니다. 캐비닛 위쪽에 <b>COMBO</b>·배수(x2~x5), 오른쪽 세로 <b>FEVER 게이지</b>, 아래 <b>7자리 LED 점수판</b>이 있어요.<br><b>센서 1개(또는 🙋 1인)</b>면 가운데 캐비닛 한 대, <b>센서 2개(또는 🔴🔵 2인)</b>면 홍·청 캐비닛 두 대로 <b>같은 박자를 동시에</b> 겨룹니다. 곡은 <b>🥁 기본 비트 110</b> · <b>⚡ 빠른 비트 130</b> 데모가 바로 나오고, <b>📂 불러오기</b>로 내 MP3 + 가이드 .json 을 넣을 수 있습니다. <b>🎙️ 가이드 박자 찍기</b>는 노래를 들으며 박자를 찍어 .json 으로 저장하는 페이지예요(노래 파일과 함께 보내 주시면 정식 곡으로 다듬어 드립니다).<br><b>⏱ 싱크</b> — 센서가 <b>늦게</b> 오면 <b>+50</b>, <b>빠르면 −50</b> 으로 맞추세요(±300ms). 한 번 맞추면 이 기기에 저장되어 다음에도 그대로 씁니다. 잘 찬 발차기가 MISS 나면 +쪽으로 50ms씩 올려 보세요. 결과 화면에는 점수·PERFECT/GOOD/MISS·최대 콤보·정확도가 나오고, 2인은 승자가 크게 뜹니다.</p>
       <p style="color:#c8d2ef"><b>11. 시간 직접 입력</b><br><b>⚡ 스피드 발차기</b>는 아래 퀵바에서 <b>[ ]분 [ ]초</b>로 1초~10분(600초)까지 원하는 시간을 직접 넣을 수 있습니다. (🏆 랭킹전은 10초·30초·1분 고정) <b>⏱️ 타임어택</b>은 <b>[ ]초</b> 칸에 1.00~60.00초를 소수점까지 넣을 수 있습니다. 입력을 마치고 다른 곳을 누르거나 Enter를 누르면 적용되고, 경기 중에 바꾸면 다음 판부터 적용됩니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
     </div>
@@ -3149,9 +3175,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=68"></script>
-<script src="js/sfx.js?v=68"></script>
-<script src="js/owner-gate.js?v=68"></script>
+<script src="js/core.js?v=69"></script>
+<script src="js/sfx.js?v=69"></script>
+<script src="js/owner-gate.js?v=69"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3466,12 +3492,16 @@
       }
       html += '<button class="opt" data-quick="rhythmLoad" title="MP3 + 가이드 .json 불러오기">📂 불러오기</button>';
       html += '<button class="opt" data-quick="rhythmSyncTest" title="4번째 박자마다 차서 싱크를 자동으로 맞춥니다">🎯 싱크 테스트</button>';
-      /* 🎵 난이도 = 노트 줄 수 (1·2·3). 판정은 미트 하나로 똑같습니다 */
+      /* 🎚 난이도 = 쉬움·중간·어려움 — 화면은 늘 2줄, 노트 밀도·속도·판정 폭이 다릅니다 */
       var rlane = App.run && App.run.mode === 'rhythm'
         ? C.sanitizeRhythmLanes(App.run.rhythmLanes) : C.sanitizeRhythmLanes(App.settings.rhythmLanes);
       html += '<span class="ctl-label" style="margin-left:10px">난이도</span>';
       C.RHYTHM_LANES.forEach(function (ln) {
-        html += '<button class="opt' + (rlane === ln ? ' on' : '') + '" data-quick="rhythmLanes" data-v="' + ln + '" title="' + ln + '줄 — 화면만 나뉘고 판정은 발차기 하나로 똑같아요">' + C.rhythmLanesLabel(ln) + '</button>';
+        var dl = C.rhythmDiff(ln);
+        html += '<button class="opt' + (rlane === ln ? ' on' : '') + '" data-quick="rhythmLanes" data-v="' + ln + '" title="' +
+          dl.label + ' — ' + (ln === 1 ? '노트 58%로 숡아 냄 · 2.4초 낙하 · 판정 ±0.22초'
+            : (ln === 2 ? '전체 노트 · 2.0초 낙하 · 판정 ±0.18초' : '전체 노트 · 1.5초 낙하 · 판정 ±0.14초')) + '">' +
+          dl.label + '</button>';
       });
       html += '<span class="ctl-label" style="margin-left:10px">싱크</span>';
       html += '<button class="opt" data-quick="rhythmSyncStep" data-v="-1" title="센서가 빠를 때 (50ms 당김)">−50</button>';
@@ -5273,9 +5303,12 @@
     } else if (mode === 'rhythm') {
       /* 🎵 리듬 발차기: 고른 곡(또는 내 노래 차트) + 싱크 + 1인/2인 레인 */
       run.rhythmTrack = C.sanitizeRhythmTrack(opts.track || s.rhythmTrack);
-      run.rhythmChart = opts.chart || rhythmChartFor(run.rhythmTrack);
-      run.rhythmSync = C.sanitizeRhythmSync(opts.sync !== undefined ? opts.sync : s.rhythmSync);
       run.rhythmLanes = C.sanitizeRhythmLanes(opts.lanes !== undefined ? opts.lanes : s.rhythmLanes);
+      /* 고른 난이도의 노트로 차트를 만듭니다(쉬움은 숡아 낸 차트) — 난이도를 먼저 정하고 차트를 뽑습니다 */
+      run.rhythmChart = opts.chart
+        ? C.rhythmChartForDifficulty(opts.chart, run.rhythmLanes)
+        : rhythmChartFor(run.rhythmTrack, run.rhythmLanes);
+      run.rhythmSync = C.sanitizeRhythmSync(opts.sync !== undefined ? opts.sync : s.rhythmSync);
       run.rhythmMaxMiss = C.sanitizeRhythmMaxMiss(opts.maxMiss !== undefined ? opts.maxMiss : s.rhythmMaxMiss);
       run.rhythmSolo = (opts.rhythmSolo !== undefined) ? !!opts.rhythmSolo : rhythmSoloWanted();
       run.rhythmAuto = (opts.rhythmSolo === undefined);
@@ -6368,11 +6401,21 @@
    * 판정은 타격 시각(서버 시각)으로만 계산합니다. 그래서 폰이 늦게 도착해도 박자는 그대로예요.
    */
   var RHYTHM_BPM_FALLBACK = 120;
-  var RHYTHM_APPROACH_MS = 2000;     /* 노트가 위에서 히트라인까지 떨어지는 시간 */
-
-  function rhythmChartFor(track) {
-    if (track === 'custom' && App.customRhythm && App.customRhythm.chart) return App.customRhythm.chart;
-    return C.rhythmTrackChart(track === 'custom' ? 'basic' : track);
+  /* 노트가 위에서 히트라인까지 떨어지는 시간 — 난이도마다 다릅니다 (쉬움 2.4초 · 중간 2초 · 어려움 1.5초) */
+  function rhythmApproachMs(run) { return C.rhythmApproachMs(rhythmDiffLanes(run)); }
+  /* 지금 화면의 난이도(1·2·3) — 판이 돌고 있으면 그 판, 아니면 설정 */
+  function rhythmDiffLanes(run) {
+    if (run && run.mode === 'rhythm') return C.sanitizeRhythmLanes(run.rhythmLanes);
+    return C.sanitizeRhythmLanes(App.settings.rhythmLanes);
+  }
+  function rhythmDiffPreset(run) { return C.rhythmDiff(rhythmDiffLanes(run)); }
+  /* 곡 + 난이도 → 그 난이도에서 실제로 떨어지는 노트(쉬움은 숡아 낸 차트) */
+  function rhythmChartFor(track, lanes) {
+    var ln = (lanes === undefined || lanes === null) ? rhythmDiffLanes(App.run) : lanes;
+    if (track === 'custom' && App.customRhythm && App.customRhythm.chart) {
+      return C.rhythmChartForDifficulty(App.customRhythm.chart, ln);
+    }
+    return C.rhythmTrackChart(track === 'custom' ? 'basic' : track, ln);
   }
   function rhythmSoloWanted() {
     var lock = soloLock();
@@ -6613,10 +6656,9 @@
   })();
 
   /* 레인마다 노트 요소를 만들고, 지나가는 노트 위치를 매 프레임 갱신합니다 */
-  /* 🎵 지금 화면의 노트 줄 수 (1·2·3) — 난이도 */
+  /* 🎵 화면에 보이는 노트 줄 — 세 난이도 모두 깔끔한 2줄입니다 (판정은 발차기 시각 하나) */
   function rhythmLaneCount(run) {
-    if (run && run.mode === 'rhythm') return C.sanitizeRhythmLanes(run.rhythmLanes);
-    return C.sanitizeRhythmLanes(App.settings.rhythmLanes);
+    return C.rhythmVisualLanes();
   }
   /* 캐비닛마다 줄 구분선·히트 페달을 지금 줄 수에 맞춰 다시 그립니다 */
   function buildRhythmLaneUI(run, team) {
@@ -6963,8 +7005,10 @@
       ? rhythmSongAt(run, t) : -1;
     /* 타격 시각 → 곡 시각 (쉬었던 구간만큼 빼고) · 노트도 곡 시각이라 songStart 0 으로 판정 */
     var hits = rhythmHits(team, run).map(function (h) { return rhythmSongAt(run, h); });
+    var lanes = rhythmDiffLanes(run);
     var rows = C.judgeRhythm(chart.notes, hits, 0, {
-      sync: run.rhythmSync, now: songNow
+      sync: run.rhythmSync, now: songNow,
+      perfectMs: C.rhythmPerfectMs(lanes), goodMs: C.rhythmGoodMs(lanes)
     });
     return { rows: rows, stats: C.rhythmStats(rows), songNow: songNow };
   }
@@ -6993,6 +7037,13 @@
       layoutRhythmCabs();
     }
     setText($('#rhythmTrackName'), chart.title);
+    /* 🎚 지금 판의 난이도 칩 — 초록(쉬움)·파랑(중간)·빨강(어려움) */
+    var diffNow = rhythmDiffPreset(run);
+    var diffTag = $('#rhythmDiffTag');
+    if (diffTag) {
+      setText(diffTag, diffNow.label);
+      if (diffTag.getAttribute('data-diff') !== String(diffNow.lanes)) diffTag.setAttribute('data-diff', String(diffNow.lanes));
+    }
     setText($('#rhythmSyncTag'), '싱크 ' + C.rhythmSyncLabel(run.rhythmSync));
     var songMs = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED || run.paused)
       ? rhythmSongAt(run, rt) : 0;
@@ -7092,7 +7143,7 @@
       if (road && els.length) {
         var h = road.clientHeight || 1;
         var hitY = h * 0.86;
-        var pxPerMs = hitY / RHYTHM_APPROACH_MS;
+        var pxPerMs = hitY / rhythmApproachMs(run);
         var bpm = C.num(chart.bpm, RHYTHM_BPM_FALLBACK) || RHYTHM_BPM_FALLBACK;
         var beatMs = 60000 / bpm;
         var beatPx = Math.max(8, beatMs * pxPerMs);
@@ -7158,6 +7209,9 @@
       mode: 'rhythm', solo: !!run.rhythmSolo, winner: win.winner, tie: !!win.tie,
       red: red, blue: blue, trackTitle: chart.title, track: chart.track,
       sync: run.rhythmSync, durationMs: chart.durationMs, notes: chart.notes.length,
+      /* 🎚 어느 난이도로 했는지 · 그 난이도의 별점 — 결과 카드 한 줄에 같이 보입니다 */
+      lanes: rhythmDiffLanes(run), diffLabel: C.rhythmLanesLabel(rhythmDiffLanes(run)),
+      stars: chart.starInfo ? chart.starInfo.stars : C.rhythmStarInfo(chart, rhythmDiffLanes(run)).stars,
       maxMiss: rhythmMaxMissOf(run), redFailed: redFailed, blueFailed: blueFailed,
       anyFail: redFailed || blueFailed, bothFail: redFailed && blueFailed,
       at: tEnd, matchId: run.matchId
@@ -7416,6 +7470,7 @@
         : (result.tie ? '⚡ 동점! 둘 다 멋졌어요!'
           : (result.winner === 'red' ? '🔴 홍코너 승리!' : '🔵 청코너 승리!'))));
     setText($('#rrSub'), (result.trackTitle || '데모 비트') + ' · 박자 ' + C.num(result.notes) + '개 · 싱크 ' + C.rhythmSyncLabel(result.sync) +
+      ' · ' + (result.diffLabel || C.rhythmLanesLabel(result.lanes || 2)) + ' ' + C.rhythmStarText(result.stars || 1) +
       ' · ❤️ 생명 ' + (result.maxMiss ? result.maxMiss + '미스' : '무제한'));
     /* 💀 누가 아웃됐는지 한 줄로 (결과 카드 어느 배치에서나 보이게) */
     var noteEl = $('#rrFailNote');
@@ -7464,14 +7519,14 @@
     var run = App.run;
     if (run && run.mode === 'rhythm' && run.phase === C.PHASE.IDLE) {
       run.rhythmTrack = next;
-      run.rhythmChart = rhythmChartFor(next);
+      run.rhythmChart = rhythmChartFor(next, run.rhythmLanes);
       buildRhythmNotes(run);
       resetRhythmScores(run);
       renderRhythm(run, now());
     }
     syncSettingsUI();
   }
-  /* 🎵 난이도(노트 줄 수 1·2·3) — 화면 배치만 바뀌고 판정은 발차기 시각 하나로 똑같습니다 */
+  /* 🎚 난이도(쉬움 1 · 중간 2 · 어려움 3) — 화면은 늘 2줄, 노트 밀도·낙하 속도·판정 폭이 달라집니다 */
   function setRhythmLanes(v) {
     var next = C.sanitizeRhythmLanes(v);
     App.settings.rhythmLanes = next;
@@ -7479,14 +7534,17 @@
     var run = App.run;
     if (run && run.mode === 'rhythm') {
       run.rhythmLanes = next;
+      run.rhythmChart = rhythmChartFor(run.rhythmTrack, next);   /* 쉬움이면 노트를 숡아 낸 차트 */
       buildRhythmNotes(run);
       resetRhythmScores(run);
       renderRhythm(run, now());
     }
     syncSettingsUI();
     if (run && run.mode === 'rhythm') {
-      toast(next === 1 ? '초급 1줄 — 짧고 두툼한 막대 하나'
-        : (next === 2 ? '중급 2줄 — 두 줄로 번갈아' : '상급 3줄 — 세 줄로 흐르게'));
+      var d = C.rhythmDiff(next);
+      toast(d.label + ' — ' + (next === 1
+        ? '노트를 숡아 내고 · 2.4초 천천히 · 판정 ±0.22초'
+        : (next === 2 ? '전체 노트 · 2.0초 · 판정 ±0.18초' : '전체 노트 · 1.5초 빠르게 · 판정 ±0.14초')));
     }
   }
   /* ❤️ 생명(허용 미스) — 지금 화면에 보이는 값 (경기 중이면 그 판의 값) */
@@ -7587,7 +7645,11 @@
     var cur = list[i];
     var prev = list[(i - 1 + list.length) % list.length];
     var next = list[(i + 1) % list.length];
-    var chart = rhythmChartFor(cur.id);
+    var lanes = rhythmSelectLanes();
+    var diff = C.rhythmDiff(lanes);
+    /* 고른 난이도의 차트 — 쉬움이면 숡아 낸 노트라 박자 개수가 바로 줄어듭니다 */
+    var chart = rhythmChartFor(cur.id, lanes);
+    var starInfo = (chart && chart.starInfo) || C.rhythmStarInfo(chart, lanes);
     var coverEl = $('#rselCover');
     if (coverEl && coverEl.getAttribute('src') !== cur.cover) {
       coverEl.src = cur.cover;
@@ -7598,11 +7660,26 @@
     if (pkPrev) pkPrev.src = prev.cover;
     if (pkNext) pkNext.src = next.cover;
     setText($('#rselSong'), cur.label);
+    /* 앨범 표지 위 ★☆☆☆☆ — 곡이나 난이도를 바꾸면 바로 다시 매깁니다 */
+    var starsEl = $('#rselStars');
+    if (starsEl) {
+      var starTxt = C.rhythmStarText(starInfo.stars);
+      var starHtml = starTxt.split('☆').join('<i>☆</i>');
+      if (starsEl._stars !== starInfo.stars || starsEl._txt !== starTxt) {
+        starsEl._stars = starInfo.stars;
+        starsEl._txt = starTxt;
+        starsEl.innerHTML = starHtml;
+        starsEl.setAttribute('data-stars', String(starInfo.stars));
+        starsEl.classList.remove('pop'); void starsEl.offsetWidth; starsEl.classList.add('pop');
+      }
+      starsEl.setAttribute('title', starTxt + ' · ' + diff.label + ' — 초당 ' + C.fixed2(starInfo.nps) + '박 · ' +
+        C.fixed2(diff.approachMs / 1000) + '초 낙하 · 판정 ±' + C.fixed2(diff.perfectMs / 1000) + '초');
+      starsEl.setAttribute('aria-label', starTxt + ' (5점 만점) ' + diff.label);
+    }
     setText($('#rselMeta'), (cur.bpm > 0 ? 'BPM ' + C.round2(cur.bpm) : '내 노래') +
       ' · ' + rhythmClockLabel(chart.durationMs) +
       ' · 박자 ' + C.rhythmNoteCount(chart) + '개');
     setText($('#rselBadge'), cur.bpm > 0 ? 'BPM ' + Math.round(cur.bpm) : 'MY SONG');
-    var lanes = rhythmSelectLanes();
     $$('#rselDiff [data-lanes]').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.lanes, 0) === lanes);
     });
@@ -10436,10 +10513,21 @@
             id: list[i] ? list[i].id : '', cover: list[i] ? list[i].cover : '',
             prevCover: list[(i - 1 + list.length) % list.length] ? list[(i - 1 + list.length) % list.length].cover : '',
             nextCover: list[(i + 1) % list.length] ? list[(i + 1) % list.length].cover : '',
-            lanes: rhythmSelectLanes(), solo: rhythmSelectSolo(),
+            lanes: rhythmDiffLanes(App.run), solo: rhythmSelectSolo(), label: C.rhythmLanesLabel(rhythmDiffLanes(App.run)),
+            visualLanes: rhythmLaneCount(App.run), approachMs: rhythmApproachMs(App.run),
+            perfectMs: C.rhythmPerfectMs(rhythmDiffLanes(App.run)), goodMs: C.rhythmGoodMs(rhythmDiffLanes(App.run)),
+            stars: (function () {
+              var ch = rhythmChartFor(list[i] ? list[i].id : App.settings.rhythmTrack, rhythmDiffLanes(App.run));
+              return ch.starInfo ? ch.starInfo.stars : 0;
+            })(),
+            noteCount: (function () {
+              var ch = rhythmChartFor(list[i] ? list[i].id : App.settings.rhythmTrack, rhythmDiffLanes(App.run));
+              return C.rhythmNoteCount(ch);
+            })(),
             maxMiss: rhythmMaxMissValue(), life: C.rhythmMaxMissLabel(App.settings.rhythmMaxMiss),
             sync: App.settings.rhythmSync, phase: App.run ? App.run.phase : '',
             song: ($('#rselSong') || {}).textContent, meta: ($('#rselMeta') || {}).textContent,
+            starsText: ($('#rselStars') || {}).textContent,
             coverSrc: $('#rselCover') ? $('#rselCover').getAttribute('src') : '',
             startVisible: $('#rselStart') ? getComputedStyle($('#rselStart')).display !== 'none' : false
           };
@@ -10550,7 +10638,11 @@
           phase: run.phase, solo: !!run.rhythmSolo, track: run.rhythmTrack,
           title: (run.rhythmChart || {}).title, sync: run.rhythmSync,
           lanes: rhythmLaneCount(run),
+          diffLanes: rhythmDiffLanes(run), diffLabel: C.rhythmLanesLabel(rhythmDiffLanes(run)),
+          approachMs: rhythmApproachMs(run),
+          perfectMs: C.rhythmPerfectMs(rhythmDiffLanes(run)), goodMs: C.rhythmGoodMs(rhythmDiffLanes(run)),
           notes: ((run.rhythmChart || {}).notes || []).length,
+          stars: (run.rhythmChart && run.rhythmChart.starInfo) ? run.rhythmChart.starInfo.stars : 0,
           songMs: run.startAt ? rhythmSongAt(run, run.paused ? C.num(run.pausedAt, t) : t) : 0,
           red: red, blue: blue, done: !!run.flags.done,
           paused: !!run.paused, pausedAt: C.num(run.pausedAt, 0), startAt: run.startAt,
@@ -10611,10 +10703,53 @@
         }
       },
       layout: function () { layoutRhythmCabs(); },
-      /* 검증용: 난이도(줄 수) 읽기/바꾸기 */
+      /* 검증용: 난이도(1 쉬움 · 2 중간 · 3 어려움) 읽기/바꾸기 */
       lanes: function (v) {
         if (v !== undefined) setRhythmLanes(v);
-        return rhythmLaneCount(App.run);
+        return rhythmDiffLanes(App.run);
+      },
+      /* 🎚 난이도·별점 검증용 */
+      diff: {
+        preset: function (v) { return C.rhythmDiff(v === undefined ? rhythmDiffLanes(App.run) : v); },
+        lanes: function () { return rhythmDiffLanes(App.run); },
+        visualLanes: function () { return rhythmLaneCount(App.run); },
+        approachMs: function () { return rhythmApproachMs(App.run); },
+        perfectMs: function () { return C.rhythmPerfectMs(rhythmDiffLanes(App.run)); },
+        goodMs: function () { return C.rhythmGoodMs(rhythmDiffLanes(App.run)); },
+        /* 곡·난이도별 차트(노트 수·별점) */
+        chart: function (id, lanes) {
+          var ch = rhythmChartFor(id || (App.settings.rhythmTrack), lanes === undefined ? rhythmDiffLanes(App.run) : lanes);
+          return {
+            track: ch.track, notes: ch.notes.length, all: (ch.allNotes || ch.baseNotes || ch.notes).length,
+            durationMs: ch.durationMs, bpm: ch.bpm,
+            stars: ch.starInfo ? ch.starInfo.stars : 0, text: C.rhythmStarText(ch.starInfo ? ch.starInfo.stars : 0),
+            nps: ch.starInfo ? ch.starInfo.nps : 0, lanes: ch.diff ? ch.diff.lanes : 0, label: ch.diff ? ch.diff.label : '',
+            noteList: ch.notes.slice(0)
+          };
+        },
+        /* 알범 표지 위 별점 배지가 지금 어떻게 보이는지 */
+        badge: function () {
+          var el = $('#rselStars');
+          if (!el) return null;
+          var cs = getComputedStyle(el);
+          return {
+            text: (el.textContent || '').trim(), stars: C.num(el.getAttribute('data-stars'), 0),
+            title: el.getAttribute('title'), bg: cs.backgroundColor, color: cs.color,
+            top: Math.round(el.getBoundingClientRect().top - (($('#rselCoverBtn') || { getBoundingClientRect: function () { return { top: 0 }; } }).getBoundingClientRect().top))
+          };
+        },
+        /* 단위 함수 그대로 (검증용) */
+        stars: function (chart, lanes) { return C.rhythmStarInfo(chart, lanes); },
+        thin: function (notes, bpm, ratio) { return C.rhythmThinNotes(notes, bpm, ratio); },
+        chartFor: function (chart, lanes) { return C.rhythmChartForDifficulty(chart, lanes); },
+        /* 오차(ms) 하나를 그 난이도 판정 폭으로 재기 */
+        judge: function (deltaMs, lanes) {
+          var ln = (lanes === undefined || lanes === null) ? rhythmDiffLanes(App.run) : lanes;
+          var rows = C.judgeRhythm([1000], [{ t: 100000 + 1000 + C.num(deltaMs, 0) }], 100000, {
+            now: 5000, perfectMs: C.rhythmPerfectMs(ln), goodMs: C.rhythmGoodMs(ln)
+          });
+          return rows[0].grade;
+        }
       },
       /* ❤️ 생명(허용 미스)·💀 FAIL 검증용 */
       life: {

@@ -891,6 +891,121 @@
     eq('싱크 테스트: 음수 오차도 그대로', C.rhythmSyncFromSamples([-120, -130, -110, -125]).sync, -120);
   })();
 
+  /* ---------------- 🎚 난이도(쉬움·중간·어려움) · ★ 별점 · 🫧 노트 솎기 (v69) ---------------- */
+  (function () {
+    eq('난이도: 쉬움 표기', C.rhythmLanesLabel(1), '쉬움');
+    eq('난이도: 중간 표기', C.rhythmLanesLabel(2), '중간');
+    eq('난이도: 어려움 표기', C.rhythmLanesLabel(3), '어려움');
+    eq('난이도: 화면은 늘 2줄', C.rhythmVisualLanes(), 2);
+    eq('난이도: 쉬움 낙하 2400ms', C.rhythmApproachMs(1), 2400);
+    eq('난이도: 중간 낙하 2000ms', C.rhythmApproachMs(2), 2000);
+    eq('난이도: 어려움 낙하 1500ms', C.rhythmApproachMs(3), 1500);
+    eq('난이도: 쉬움 판정 ±220/±380', [C.rhythmPerfectMs(1), C.rhythmGoodMs(1)], [220, 380]);
+    eq('난이도: 중간 판정 ±180/±320', [C.rhythmPerfectMs(2), C.rhythmGoodMs(2)], [180, 320]);
+    eq('난이도: 어려움 판정 ±140/±250', [C.rhythmPerfectMs(3), C.rhythmGoodMs(3)], [140, 250]);
+    /* 같은 +200ms 차이도 난이도마다 판정이 달라집니다 */
+    var songStart = 100000;
+    function gradeAt(lanes, delta) {
+      var rows = C.judgeRhythm([1000], [{ t: songStart + 1000 + delta }], songStart, {
+        now: 5000, perfectMs: C.rhythmPerfectMs(lanes), goodMs: C.rhythmGoodMs(lanes)
+      });
+      return rows[0].grade;
+    }
+    eq('판정 폭: 쉬움 +200ms → PERFECT', gradeAt(1, 200), 'perfect');
+    eq('판정 폭: 중간 +200ms → GOOD', gradeAt(2, 200), 'good');
+    eq('판정 폭: 어려움 +200ms → GOOD', gradeAt(3, 200), 'good');
+    eq('판정 폭: 어려움 +260ms → MISS', gradeAt(3, 260), 'miss');
+    eq('판정 폭: 중간 +150ms → PERFECT', gradeAt(2, 150), 'perfect');
+    eq('판정 폭: 어려움 +150ms → GOOD', gradeAt(3, 150), 'good');
+    eq('판정 폭: 어려움 +270ms → MISS', gradeAt(3, 270), 'miss');
+    eq('난이도 설정: 모르는 값은 중간', C.rhythmDiff(9).lanes, 2);
+    eq('난이도 설정: 쉬움 열쇠', C.rhythmDiffKey(1), 'easy');
+  })();
+  (function () {
+    var all = C.rhythmTrackChart('basic').notes;
+    var easy = C.rhythmTrackChart('basic', 1);
+    var normal = C.rhythmTrackChart('basic', 2);
+    var hard = C.rhythmTrackChart('basic', 3);
+    ok('쉬움: 노트를 솎아 냄(중간보다 적음)', easy.notes.length < normal.notes.length,
+      easy.notes.length + ' vs ' + normal.notes.length);
+    var ratio = easy.notes.length / normal.notes.length;
+    ok('쉬움: 노트 50~68%', ratio >= 0.5 && ratio <= 0.68, String(ratio.toFixed(3)));
+    eq('중간: 전체 노트 그대로', normal.notes.length, all.length);
+    eq('어려움: 전체 노트 그대로', hard.notes.length, all.length);
+    ok('쉬움: 오름차순', easy.notes.every(function (v, i) { return i === 0 || v > easy.notes[i - 1]; }));
+    ok('쉬움: 남은 노트 간격 120ms 이상', easy.notes.every(function (v, i) { return i === 0 || v - easy.notes[i - 1] >= 120; }));
+    ok('쉬움: 첫 박·마지막 박은 살아 있음', easy.notes[0] === normal.notes[0] &&
+      easy.notes[easy.notes.length - 1] === normal.notes[normal.notes.length - 1]);
+    var beat = 60000 / normal.bpm;
+    var onBeat = easy.notes.filter(function (t) { return Math.abs(t - Math.round(t / beat) * beat) <= beat * 0.25; }).length;
+    ok('쉬움: 남은 노트의 90% 이상이 박 위', onBeat / easy.notes.length >= 0.9, onBeat + '/' + easy.notes.length);
+    ok('쉬움: 같은 곡이면 늘 같은 노트', JSON.stringify(C.rhythmTrackChart('basic', 1).notes) === JSON.stringify(easy.notes));
+    /* 같은 차트를 다시 난이도에 맞춰도 두 번 솎이지 않습니다 */
+    eq('쉬움: 다시 만들어도 노트 그대로', C.rhythmChartForDifficulty(easy, 1).notes.length, easy.notes.length);
+    eq('쉬움 차트 → 중간은 전체 노트로 복원', C.rhythmChartForDifficulty(easy, 2).notes.length, all.length);
+    eq('쉬움 차트 → 어려움은 전체 노트로 복원', C.rhythmChartForDifficulty(easy, 3).notes.length, all.length);
+    var fastN = C.rhythmTrackChart('fast').notes.length;
+    var fastEasy = C.rhythmTrackChart('fast', 1).notes.length;
+    ok('쉬움: 빠른 곡도 50~68%', fastEasy / fastN >= 0.5 && fastEasy / fastN <= 0.68, fastEasy + '/' + fastN);
+    var kpopN = C.rhythmTrackChart('kpop').notes.length;
+    var kpopEasy = C.rhythmTrackChart('kpop', 1).notes.length;
+    ok('쉬움: 케이팝도 50~68%', kpopEasy / kpopN >= 0.5 && kpopEasy / kpopN <= 0.68, kpopEasy + '/' + kpopN);
+    eq('차트 길이: 쉬움도 곡 길이 그대로', easy.durationMs, normal.durationMs);
+  })();
+  (function () {
+    /* 난이도별 차트가 있는 곡은 그 차트를 그대로 씁니다 */
+    var multi = {
+      title: '멀티', track: 'custom', bpm: 120, durationMs: 10000,
+      notes: [500, 1000, 1500, 2000],
+      charts: {
+        easy: [500, 2000],
+        normal: [500, 1000, 1500, 2000],
+        hard: [500, 750, 1000, 1250, 1500, 1750, 2000]
+      }
+    };
+    var mEasy = C.rhythmChartForDifficulty(multi, 1);
+    eq('멀티차트: 쉬움은 charts.easy 그대로', mEasy.notes, [500, 2000]);
+    eq('멀티차트: 중간은 charts.normal 그대로', C.rhythmChartForDifficulty(multi, 2).notes, [500, 1000, 1500, 2000]);
+    eq('멀티차트: 어려움은 charts.hard 그대로', C.rhythmChartForDifficulty(multi, 3).notes, [500, 750, 1000, 1250, 1500, 1750, 2000]);
+    eq('멀티차트: 쉬움 → 어려움도 charts.hard', C.rhythmChartForDifficulty(mEasy, 3).notes.length, 7);
+    eq('멀티차트: 객체형 차트의 길이·오프셋', (function () {
+      var ch = C.rhythmChartForDifficulty({ bpm: 120, notes: [100, 900], charts: { easy: { notes: [100], durationMs: 8000, offsetMs: 40 } } }, 1);
+      return [ch.notes, ch.durationMs, ch.offsetMs];
+    })(), [[100], 8000, 40]);
+    var nc = C.normalizeRhythmChart({ notes: [100, 200], charts: { easy: [100], hard: { notes: [100, 200, 300], stars: 5 } }, stars: 4 });
+    ok('멀티차트: 불러온 JSON 의 charts 를 살림', !!(nc.charts && nc.charts.easy && nc.charts.hard), JSON.stringify(nc.charts));
+    eq('멀티차트: charts 안의 수동 별점 유지', nc.charts.hard.stars, 5);
+    eq('멀티차트: 차트 전체 수동 별점 유지', nc.stars, 4);
+  })();
+  (function () {
+    var basic = C.rhythmTrackChart('basic');
+    var s1 = C.rhythmStarInfo(C.rhythmTrackChart('basic', 1), 1).stars;
+    var s2 = C.rhythmStarInfo(C.rhythmTrackChart('basic', 2), 2).stars;
+    var s3 = C.rhythmStarInfo(C.rhythmTrackChart('basic', 3), 3).stars;
+    ok('별점: 1~5 안', [s1, s2, s3].every(function (n) { return n >= 1 && n <= 5; }), [s1, s2, s3].join(','));
+    ok('별점: 쉬움 < 중간 <= 어려움', s1 < s2 && s2 <= s3, [s1, s2, s3].join(','));
+    ['basic', 'fast', 'kpop'].forEach(function (id) {
+      var a = C.rhythmStarInfo(C.rhythmTrackChart(id, 1), 1).stars;
+      var b = C.rhythmStarInfo(C.rhythmTrackChart(id, 2), 2).stars;
+      var c = C.rhythmStarInfo(C.rhythmTrackChart(id, 3), 3).stars;
+      ok('별점: ' + id + ' 난이도를 올리면 별도 오름차순', a <= b && b <= c, [a, b, c].join(','));
+    });
+    ok('별점: 빽빽한 곡이 성긴 곡보다 높음',
+      C.rhythmStarInfo(C.rhythmTrackChart('fast', 2), 2).stars >= C.rhythmStarInfo(C.rhythmTrackChart('kpop', 2), 2).stars);
+    eq('별점 글자 5칸', C.rhythmStarText(3), '★★★☆☆');
+    eq('별점 글자 1', C.rhythmStarText(1), '★☆☆☆☆');
+    eq('별점 글자 5', C.rhythmStarText(5), '★★★★★');
+    eq('별점 글자 범위 밖은 1~5 로', C.rhythmStarText(9), '★★★★★');
+    eq('별점 수동 지정(숫자)', C.rhythmStarInfo(basic, 2, 5).stars, 5);
+    eq('별점 수동 지정(난이도별)', C.rhythmStarInfo(basic, 2, { easy: 1, normal: 2, hard: 3 }).stars, 2);
+    eq('별점 차트의 stars 가 우선', C.rhythmStarInfo({ notes: basic.notes, durationMs: basic.durationMs, stars: 4 }, 1).stars, 4);
+    eq('별점: 노트가 없으면 가장 쉬움', C.rhythmStarInfo({ notes: [], durationMs: 30000 }, 1).stars, 1);
+    ok('별점: 계산 근거(밀도·속도·판정)를 함께 돌려줌', (function () {
+      var si = C.rhythmStarInfo(C.rhythmTrackChart('basic', 3), 3);
+      return si.density >= 0 && si.speed > 0 && si.tightness > 0 && si.nps > 0 && si.lanes === 3;
+    })());
+  })();
+
   /* ---------------- ❤️ 생명(허용 미스) · 💀 FAIL ---------------- */
   eq('생명: 기본 10미스', C.sanitizeRhythmMaxMiss(undefined), 10);
   eq('생명: 5미스 그대로', C.sanitizeRhythmMaxMiss(5), 5);

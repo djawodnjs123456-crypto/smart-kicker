@@ -1037,16 +1037,27 @@
   var RHYTHM_PERFECT_MS = 180;
   var RHYTHM_GOOD_MS = 320;
   var RHYTHM_SYNC_MAX = 300;
-  /* 🎵 난이도 = 화면에 보이는 노트 줄 수 (인식은 늘 미트 1개 박자)
-   * 초급 1줄 · 중급 2줄 · 상급 3줄 — 줄이 늘어도 판정은 타격 시각 하나로 똑같습니다. */
+  /* 🎚 난이도 — 화면은 세 난이도 모두 깔끔한 2줄입니다 (인식은 늘 미트 1개 박자).
+   * 실제로 달라지는 것은 세 가지: 노트 밀도(쉬움은 노트를 솎아 냄) · 떨어지는 속도 · 판정 폭.
+   * 저장 값(App.settings.rhythmLanes / rhythmDiff)은 그대로 1(쉬움)·2(중간)·3(어려움)을 씁니다. */
   var RHYTHM_LANES = [1, 2, 3];
   var RHYTHM_LANES_DEFAULT = 2;
+  /* 노트가 위에서 히트라인까지 떨어지는 시간 — 쉬움 2.4초 · 중간 2초 · 어려움 1.5초 */
+  /* 🎚 난이도별 설정 한 표 — 여기 값만 고치면 화면·판정·별점이 함께 따라갑니다 */
+  var RHYTHM_DIFFS = {
+    1: { lanes: 1, key: 'easy', label: '쉬움', sub: '여유', approachMs: 2400, perfectMs: 220, goodMs: 380, color: '#22c55e', color2: '#4ade80', noteRatio: 0.58 },
+    2: { lanes: 2, key: 'normal', label: '중간', sub: '기본', approachMs: 2000, perfectMs: 180, goodMs: 320, color: '#3b82f6', color2: '#60a5fa', noteRatio: 1 },
+    3: { lanes: 3, key: 'hard', label: '어려움', sub: '고속', approachMs: 1500, perfectMs: 140, goodMs: 250, color: '#ef4444', color2: '#f87171', noteRatio: 1 }
+  };
+  var RHYTHM_DIFF_KEYS = ['easy', 'normal', 'hard'];
+  /* 화면 노트 줄 수 — 난이도와 상관없이 늘 2줄 (어느 줄에서 떨어져도 미트 하나로 맞습니다) */
+  var RHYTHM_VISUAL_LANES = 2;
   /* ❤️ 생명(허용 미스) — MISS 가 이 개수에 닿으면 그 코너는 아웃(FAIL) 입니다.
    * 0 = 무제한(생명바가 가득 찬 채 ∞). 미스 1개마다 100/maxMiss % 씩 줄어듭니다.
    * 예) 5미스는 한 번에 20%씩, 10미스는 10%씩 — 5가 10보다 눈에 띄게 확확 닳습니다. */
   var RHYTHM_MAX_MISS_OPTIONS = [5, 10, 15, 20, 0];   /* 0 = 무제한 (누를 때 5→10→15→20→무제한 순서) */
   var RHYTHM_MAX_MISS_DEFAULT = 10;
-  var RHYTHM_LANE_LABEL = { 1: '초급 1줄', 2: '중급 2줄', 3: '상급 3줄' };
+  var RHYTHM_LANE_LABEL = { 1: '쉬움', 2: '중간', 3: '어려움' };
   /* 노트 줄 배치 무늬 — 손그림처럼 왼→가운데→오른→가운데로 흐르게 (규칙적, 무작위 아님) */
   var RHYTHM_LANE_PATTERN = { 1: [0], 2: [0, 1], 3: [0, 1, 2, 1] };
   /* 노트 폭(% of road) — 줄이 적을수록 조금 더 넓고 두툼하게 */
@@ -1105,17 +1116,182 @@
     for (var i = 0; i < RHYTHM_TRACKS.length; i++) if (RHYTHM_TRACKS[i].id === s) return s;
     return 'basic';
   }
-  /* 내장 곡의 차트 — 실음원 곡은 저장된 박자를, 데모는 그 자리에서 합성한 차트를 돌려줍니다 */
-  function rhythmTrackChart(id) {
+  /* 노트 배열 정리 — 0 이상·오름차순·40ms 안에 붙은 중복은 버림 */
+  function rhythmNormalizeNotes(raw) {
+    var list = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (v) {
+      var n = (v && typeof v === 'object') ? num(v.t !== undefined ? v.t : v.ms, NaN) : num(v, NaN);
+      if (isFinite(n) && n >= 0) list.push(Math.round(n));
+    });
+    list.sort(function (a, b) { return a - b; });
+    var notes = [];
+    list.forEach(function (n) {
+      if (!notes.length || n - notes[notes.length - 1] >= 40) notes.push(n);
+    });
+    return notes;
+  }
+  /* 난이도별 차트 묶음 { easy, normal, hard } 정리
+   * ▸ 각 값은 노트 배열([ms…]) 또는 차트({ notes, durationMs, offsetMs, audio, stars }) 둘 다 됩니다. */
+  function rhythmChartsMap(raw) {
+    var o = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    var out = {}, any = false;
+    RHYTHM_DIFF_KEYS.forEach(function (k) {
+      var v = o[k];
+      if (v === undefined || v === null) return;
+      var src = Array.isArray(v) ? { notes: v } : v;
+      var notes = rhythmNormalizeNotes(src.notes);
+      if (!notes.length) return;
+      var c = { notes: notes };
+      if (!Array.isArray(v)) {
+        if (src.durationMs !== undefined) c.durationMs = Math.max(notes[notes.length - 1] + 500, num(src.durationMs, 0));
+        if (src.offsetMs !== undefined) c.offsetMs = Math.round(num(src.offsetMs, 0));
+        if (src.audio) c.audio = String(src.audio);
+        if (src.stars !== undefined) c.stars = src.stars;
+        if (src.title) c.title = String(src.title).slice(0, 60);
+      }
+      out[k] = c; any = true;
+    });
+    return any ? out : null;
+  }
+  /* 🫧 쉬움 차트 — 노트를 솎아 냅니다(목표 약 58%).
+   * ▸ 곡 전체에서 목표 개수만큼 고르게 띄엄띄엄 집습니다(같은 곡이면 언제나 같은 결과).
+   * ▸ 집을 자리는 박(다운비트)에 붙은 노트를 먼저 고릅니다 — 박은 살아 있고 엇박만 빠집니다.
+   * ▸ 남은 노트 사이는 최소 120ms 이상 띄웁니다. */
+  function rhythmThinNotes(notes, bpm, ratio) {
+    var list = Array.isArray(notes) ? notes.slice(0) : [];
+    var r = num(ratio, RHYTHM_DIFFS[1].noteRatio);
+    if (!(r > 0)) r = RHYTHM_DIFFS[1].noteRatio;
+    if (r >= 1 || list.length < 4) return list;
+    var bpmN = num(bpm, 0) > 0 ? num(bpm, 0) : 120;
+    var beat = 60000 / bpmN;
+    var n = list.length;
+    var target = Math.max(2, Math.min(n, Math.round(n * r)));
+    var onBeat = list.map(function (t) {
+      var off = Math.abs(t - Math.round(t / beat) * beat);
+      return off <= beat * 0.22;
+    });
+    var picked = {};
+    var out = [];
+    var step = target > 1 ? (n - 1) / (target - 1) : 0;
+    var order = [0, -1, 1, -2, 2, -3, 3];
+    for (var k = 0; k < target; k++) {
+      var idx = Math.round(k * step);
+      var best = -1;
+      /* ① 그 자리 근처에서 박에 붙은 노트 먼저 */
+      for (var a = 0; a < order.length; a++) {
+        var j = idx + order[a];
+        if (j < 0 || j >= n || picked[j]) continue;
+        if (onBeat[j]) { best = j; break; }
+      }
+      /* ② 박에 붙은 노트가 없으면 가까운 아무 노트 */
+      if (best < 0) {
+        for (var b = 0; b < order.length; b++) {
+          var j2 = idx + order[b];
+          if (j2 >= 0 && j2 < n && !picked[j2]) { best = j2; break; }
+        }
+      }
+      if (best >= 0) { picked[best] = 1; out.push(list[best]); }
+    }
+    out.sort(function (x, y) { return x - y; });
+    var clean = [];
+    out.forEach(function (t) {
+      if (!clean.length || t - clean[clean.length - 1] >= 120) clean.push(t);
+    });
+    return clean;
+  }
+  /* ★ 난이도 별점(1~5) — 그 난이도에서 실제로 떨어지는 노트의 밀도(초당 개수) +
+   * 떨어지는 속도(approachMs) + 판정 폭(perfect+good)을 함께 봅니다.
+   * ▸ 초당 0.8개 이하면 가장 성기고, 4.0개면 가장 빽빽한 것으로 봅니다.
+   * ▸ 차트·난이도에 stars 를 직접 적어 두면 그 값을 씁니다(수동 지정). */
+  function rhythmManualStars(v, d) {
+    if (v === undefined || v === null || v === '') return 0;
+    var n = (v && typeof v === 'object')
+      ? num(v[d.key] !== undefined ? v[d.key] : v[d.lanes], NaN)
+      : num(v, NaN);
+    if (!isFinite(n)) return 0;
+    return Math.round(clamp(n, 1, 5));
+  }
+  function rhythmStarInfo(chart, lanes, trackStars) {
+    var d = rhythmDiff(lanes);
+    var c = (chart && typeof chart === 'object') ? chart : {};
+    var notes = Array.isArray(c.notes) ? c.notes.length : 0;
+    var durS = Math.max(1, num(c.durationMs, 30000) / 1000);
+    var nps = round2(notes / durS);
+    var dens = clamp((nps - 0.8) / (4.0 - 0.8), 0, 1);
+    var spd = clamp((2400 - d.approachMs) / 900, 0, 1);
+    var tght = clamp((600 - (d.perfectMs + d.goodMs)) / 210, 0, 1);
+    var score = clamp(dens * 0.5 + spd * 0.25 + tght * 0.25, 0, 1);
+    var stars = clamp(Math.round(1 + score * 4), 1, 5);
+    var manual = rhythmManualStars(c.stars !== undefined ? c.stars : trackStars, d);
+    if (manual) stars = manual;
+    return {
+      stars: stars, manual: !!manual, nps: nps,
+      density: round2(dens), speed: round2(spd), tightness: round2(tght), score: round2(score),
+      lanes: d.lanes, key: d.key, label: d.label
+    };
+  }
+  /* ★★★☆☆ 처럼 별 5칸 글자로 */
+  function rhythmStarText(stars) {
+    var n = clamp(Math.round(num(stars, 1)), 1, 5);
+    var s = '';
+    for (var i = 0; i < 5; i++) s += i < n ? '★' : '☆';
+    return s;
+  }
+  /* 차트 + 난이도 → 그 난이도에서 실제로 떨어지는 노트
+   * ▸ 난이도별 차트(charts.easy/normal/hard)가 있으면 그 차트를 그대로 씁니다.
+   * ▸ 한 장뿐인 차트는 쉬움에서만 노트를 솎아 내고(약 58%), 중간·어려움은 그대로입니다.
+   * ▸ baseNotes 를 들고 있어서 같은 차트로 몇 번을 다시 만들어도(난이도 변경·다시 하기)
+   *   이미 솎아 낸 노트를 또 솎아 내지 않습니다. */
+  function rhythmChartForDifficulty(chart, lanes) {
+    var src = (chart && typeof chart === 'object') ? chart : {};
+    var d = rhythmDiff(lanes);
+    var charts = src.charts ? rhythmChartsMap(src.charts) : null;
+    var pick = (charts && charts[d.key]) ? charts[d.key] : null;
+    /* allNotes = 이 곡의 전체 노트(낙이도와 상관없는 원본) — 낙이도를 오가도 기준이 흔들리지 않게 */
+    var allNotes = Array.isArray(src.allNotes) ? src.allNotes.slice(0)
+      : (Array.isArray(src.baseNotes) ? src.baseNotes.slice(0) : rhythmNormalizeNotes(src.notes));
+    var baseNotes = pick ? pick.notes.slice(0) : allNotes.slice(0);
+    var notes = (d.key === 'easy') ? rhythmThinNotes(baseNotes, num(src.bpm, 0), d.noteRatio) : baseNotes.slice(0);
+    var last = notes.length ? notes[notes.length - 1] : 0;
+    var dur = num((pick && pick.durationMs) || src.durationMs, last + 2000);
+    if (dur < last) dur = last + 1000;
+    var out = {
+      title: (pick && pick.title) || src.title || '내 노래',
+      track: src.track || 'custom',
+      bpm: num(src.bpm, 0),
+      durationMs: Math.round(dur),
+      offsetMs: Math.round(num(pick ? (pick.offsetMs !== undefined ? pick.offsetMs : src.offsetMs) : src.offsetMs, 0)),
+      notes: notes,
+      baseNotes: baseNotes,
+      allNotes: allNotes,
+      demo: !!src.demo,
+      builtin: !!src.builtin,
+      audio: (pick && pick.audio) || src.audio || '',
+      stars: (pick && pick.stars !== undefined) ? pick.stars : src.stars,
+      diff: { lanes: d.lanes, key: d.key, label: d.label, sub: d.sub, approachMs: d.approachMs, perfectMs: d.perfectMs, goodMs: d.goodMs }
+    };
+    if (charts) out.charts = charts;
+    out.starInfo = rhythmStarInfo(out, lanes);
+    return out;
+  }
+  /* 내장 곡의 차트 — 실음원 곡은 저장된 박자를, 데모는 그 자리에서 합성한 차트를 돌려줍니다
+   * lanes 를 주면 그 난이도의 노트로 맞춰 돌려줍니다(안 주면 중간 = 전체 노트).
+   * 곡에 charts:easy/normal/hard 가 있으면 그 차트를, 아니면 전체 노트를 씁니다. */
+  function rhythmTrackChart(id, lanes) {
     var t = rhythmTrack(id);
+    var base;
     if (t && t.notes && t.notes.length) {
-      return {
+      base = {
         title: t.desc, track: t.id, bpm: t.bpm, durationMs: num(t.durationMs, 45000),
         offsetMs: num(t.offsetMs, 0), notes: t.notes.slice(0), audio: t.audio || '',
         demo: false, builtin: true
       };
+    } else {
+      base = buildDemoChart(t ? t.id : 'basic');
     }
-    return buildDemoChart(t ? t.id : 'basic');
+    if (t && t.stars !== undefined) base.stars = t.stars;
+    if (t && t.charts) base.charts = rhythmChartsMap(t.charts) || undefined;
+    return rhythmChartForDifficulty(base, lanes);
   }
   /* 싱크 보정 — 센서·스피커 지연을 ±300ms 안에서 10ms 단위로 맞춥니다.
    * +값: 센서 신호가 늦게 올 때(늦은 타격을 박자 쪽으로 당겨 판정) */
@@ -1131,6 +1307,15 @@
   function rhythmLanesLabel(v) {
     return RHYTHM_LANE_LABEL[sanitizeRhythmLanes(v)];
   }
+  /* 난이도 한 벌 읽기 — 라벨·속도·판정 폭·색·노트 비율 */
+  function rhythmDiff(v) {
+    return RHYTHM_DIFFS[sanitizeRhythmLanes(v)] || RHYTHM_DIFFS[RHYTHM_LANES_DEFAULT];
+  }
+  function rhythmDiffKey(v) { return rhythmDiff(v).key; }
+  function rhythmApproachMs(v) { return rhythmDiff(v).approachMs; }
+  function rhythmPerfectMs(v) { return rhythmDiff(v).perfectMs; }
+  function rhythmGoodMs(v) { return rhythmDiff(v).goodMs; }
+  function rhythmVisualLanes() { return RHYTHM_VISUAL_LANES; }
   /* 허용 미스 0·5·10·15·20 만 허용 (기본 10 — 모르는 값은 기본으로) */
   function sanitizeRhythmMaxMiss(v) {
     var raw = String(v == null ? '' : v).trim();
@@ -1167,7 +1352,7 @@
   }
   /* 노트 한 칸의 폭(%) — 줄 수에 따라 46 / 38 / 28 */
   function rhythmNoteWidth(v) {
-    return RHYTHM_LANE_WIDTH[sanitizeRhythmLanes(v)] || RHYTHM_LANE_WIDTH[1];
+    return RHYTHM_LANE_WIDTH[sanitizeRhythmLanes(v)] || RHYTHM_LANE_WIDTH[RHYTHM_VISUAL_LANES] || RHYTHM_LANE_WIDTH[1];
   }
   /* 열 번호 → 노트 중심 위치(%) */
   function rhythmLaneCenter(lane, v) {
@@ -1244,29 +1429,25 @@
       durationMs: total, offsetMs: 0, notes: clean, demo: true
     };
   }
-  /* 불러온 차트 JSON 을 안전하게 정리합니다 */
+  /* 불러온 차트 JSON 을 안전하게 정리합니다
+   * ▸ charts:{easy,normal,hard} 가 들어 있으면 난이도별 차트로 함께 살립니다(v69).
+   * ▸ stars 는 1~5 수동 별점(숫자 또는 {easy,normal,hard})입니다. */
   function normalizeRhythmChart(obj, fallbackTitle) {
     var o = (obj && typeof obj === 'object') ? obj : {};
-    var raw = Array.isArray(o.notes) ? o.notes : [];
-    var list = [];
-    raw.forEach(function (v) {
-      var n = (v && typeof v === 'object') ? num(v.t !== undefined ? v.t : v.ms, NaN) : num(v, NaN);
-      if (isFinite(n) && n >= 0) list.push(Math.round(n));
-    });
-    list.sort(function (a, b) { return a - b; });
-    var notes = [];
-    list.forEach(function (n) {
-      if (!notes.length || n - notes[notes.length - 1] >= 40) notes.push(n);
-    });
+    var notes = rhythmNormalizeNotes(o.notes);
     var last = notes.length ? notes[notes.length - 1] : 0;
     var dur = Math.round(num(o.durationMs, last + 2000));
     if (dur < last) dur = last + 1000;
     var title = String(o.title || fallbackTitle || '내 노래').replace(/[<>]/g, '').trim().slice(0, 60) || '내 노래';
-    return {
+    var out = {
       title: title, track: 'custom', bpm: num(o.bpm, 0),
       durationMs: dur, offsetMs: Math.round(num(o.offsetMs, 0)),
       notes: notes, demo: false
     };
+    var charts = rhythmChartsMap(o.charts);
+    if (charts) out.charts = charts;
+    if (o.stars !== undefined) out.stars = o.stars;
+    return out;
   }
   function rhythmNoteCount(chart) {
     return (chart && Array.isArray(chart.notes)) ? chart.notes.length : 0;
@@ -1408,6 +1589,12 @@
     rhythmSyncFromSamples: rhythmSyncFromSamples, RHYTHM_SYNC_TEST_SPREAD: RHYTHM_SYNC_TEST_SPREAD,
     RHYTHM_LANES: RHYTHM_LANES, RHYTHM_LANES_DEFAULT: RHYTHM_LANES_DEFAULT,
     sanitizeRhythmLanes: sanitizeRhythmLanes, rhythmLanesLabel: rhythmLanesLabel,
+    RHYTHM_DIFFS: RHYTHM_DIFFS, RHYTHM_DIFF_KEYS: RHYTHM_DIFF_KEYS, RHYTHM_VISUAL_LANES: RHYTHM_VISUAL_LANES,
+    rhythmDiff: rhythmDiff, rhythmDiffKey: rhythmDiffKey, rhythmVisualLanes: rhythmVisualLanes,
+    rhythmApproachMs: rhythmApproachMs, rhythmPerfectMs: rhythmPerfectMs, rhythmGoodMs: rhythmGoodMs,
+    rhythmNormalizeNotes: rhythmNormalizeNotes, rhythmChartsMap: rhythmChartsMap,
+    rhythmThinNotes: rhythmThinNotes, rhythmChartForDifficulty: rhythmChartForDifficulty,
+    rhythmStarInfo: rhythmStarInfo, rhythmStarText: rhythmStarText, rhythmManualStars: rhythmManualStars,
     RHYTHM_MAX_MISS_OPTIONS: RHYTHM_MAX_MISS_OPTIONS, RHYTHM_MAX_MISS_DEFAULT: RHYTHM_MAX_MISS_DEFAULT,
     sanitizeRhythmMaxMiss: sanitizeRhythmMaxMiss, rhythmMaxMissLabel: rhythmMaxMissLabel,
     rhythmHp: rhythmHp, rhythmFailed: rhythmFailed,
