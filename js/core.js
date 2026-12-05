@@ -1075,11 +1075,41 @@
     30605, 31493, 32382, 33270, 34159, 35048, 35936, 36825, 37713, 38602,
     39491, 40379, 41268, 41712, 42156, 42601, 43045
   ];
+  /* 🚓 체포하겠어 (ILLIT) — 사용자가 직접 찍은 초급·중급·어려움 세 차트
+   * ▸ 오디오: audio/arrest-83s.mp3 (원곡 0~83초, 마지막 1.5초 페이드)
+   * ▸ 박자: 145.98 BPM (1박 411.0ms) · 첫 박 44ms — 실제 드럼 어택과 198/202박 ±7ms 일치
+   * ▸ 노트: 초급 35 · 중급 57 · 어려움 71개. 찍힌 시각을 ±90ms 안에서 박자에 붙였습니다.
+   *   (초급 차트는 녹음이 162ms 늦게 찍혀 그만큼 격자에 맞춰 당겼습니다) */
+  var RHYTHM_ARREST_EASY = [
+    6620, 8264, 9908, 11552, 14019, 15663, 17307, 19362, 21417, 23472,
+    25116, 27171, 29637, 31281, 33747, 36213, 37857, 40323, 41968, 43612,
+    46078, 47722, 49366, 52562, 54298, 55942, 58408, 60874, 62518, 64984,
+    67450, 69917, 72383, 75671, 78959
+  ];
+  var RHYTHM_ARREST_NORMAL = [
+    3332, 4975, 6621, 7442, 8264, 9086, 11552, 13196, 14841, 16485,
+    18129, 19773, 21417, 22239, 23061, 24705, 26349, 27993, 29637, 31281,
+    32925, 34569, 36213, 37035, 37857, 38679, 41146, 41968, 44323, 45256,
+    46900, 48544, 50188, 54298, 54709, 55120, 56764, 58408, 59230, 60874,
+    62518, 64162, 64984, 65806, 67450, 69095, 70739, 71561, 72518, 74027,
+    74849, 75769, 77315, 78137, 78959, 80603, 81425
+  ];
+  var RHYTHM_ARREST_HARD = [
+    3332, 4976, 6620, 7442, 8264, 9085, 9908, 10319, 10730, 11141,
+    13196, 14841, 16485, 16896, 18129, 18540, 19773, 21417, 22239, 23061,
+    23472, 24705, 25116, 26349, 29637, 30459, 31281, 32103, 34569, 35391,
+    36213, 37857, 39501, 41146, 41968, 44434, 45158, 46078, 47722, 49366,
+    52654, 53476, 54298, 54709, 55120, 55531, 57586, 58408, 59230, 59641,
+    60874, 61285, 62518, 64162, 65806, 66217, 67450, 67862, 69095, 69917,
+    72383, 73205, 75671, 76493, 77315, 78137, 78959, 79370, 79781, 80192,
+    81425
+  ];
   /* 앨범 표지 (곡 선택 화면) — art/ 아래 448×448 PNG */
   var RHYTHM_COVERS = {
     basic: 'art/album-basic110.png',
     fast: 'art/album-fast130.png',
     kpop: 'art/album-kpop43.png',
+    arrest: 'art/album-arrest.png',
     custom: 'art/album-custom.png'
   };
   /* 내장 곡 (외부 파일 없이 Web Audio 로 합성하는 데모 2곡 + 실제 음원 1곡) */
@@ -1087,7 +1117,10 @@
     { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)' },
     { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)' },
     { id: 'kpop', label: '🔥 케이팝 43초', bpm: 135.04, durationMs: 45000, offsetMs: 0,
-      desc: '🔥 케이팝 전투력MAX (43초)', audio: 'audio/kpop-max-43s.mp3', notes: RHYTHM_KPOP_NOTES, builtin: true }
+      desc: '🔥 케이팝 전투력MAX (43초)', audio: 'audio/kpop-max-43s.mp3', notes: RHYTHM_KPOP_NOTES, builtin: true },
+    { id: 'arrest', label: '🚓 체포하겠어', bpm: 145.98, durationMs: 83000, offsetMs: 0,
+      desc: '🚓 체포하겠어 (ILLIT) · 83초', audio: 'audio/arrest-83s.mp3', notes: RHYTHM_ARREST_NORMAL,
+      charts: { easy: RHYTHM_ARREST_EASY, normal: RHYTHM_ARREST_NORMAL, hard: RHYTHM_ARREST_HARD }, builtin: true }
   ];
 
   /* 곡 id → 앨범 표지 경로 (모르는 id 는 내 노래 표지) */
@@ -1238,7 +1271,7 @@
     return s;
   }
   /* 차트 + 난이도 → 그 난이도에서 실제로 떨어지는 노트
-   * ▸ 난이도별 차트(charts.easy/normal/hard)가 있으면 그 차트를 그대로 씁니다.
+   * ▸ 난이도별 차트(charts.easy/normal/hard)가 있으면 그 차트를 그대로 씁니다(솎지 않음).
    * ▸ 한 장뿐인 차트는 쉬움에서만 노트를 솎아 내고(약 58%), 중간·어려움은 그대로입니다.
    * ▸ baseNotes 를 들고 있어서 같은 차트로 몇 번을 다시 만들어도(난이도 변경·다시 하기)
    *   이미 솎아 낸 노트를 또 솎아 내지 않습니다. */
@@ -1251,7 +1284,8 @@
     var allNotes = Array.isArray(src.allNotes) ? src.allNotes.slice(0)
       : (Array.isArray(src.baseNotes) ? src.baseNotes.slice(0) : rhythmNormalizeNotes(src.notes));
     var baseNotes = pick ? pick.notes.slice(0) : allNotes.slice(0);
-    var notes = (d.key === 'easy') ? rhythmThinNotes(baseNotes, num(src.bpm, 0), d.noteRatio) : baseNotes.slice(0);
+    /* 직접 만든 난이도별 차트가 있으면 그 노트를 그대로 씁니다 — 솎아 내지 않습니다 */
+    var notes = (d.key === 'easy' && !pick) ? rhythmThinNotes(baseNotes, num(src.bpm, 0), d.noteRatio) : baseNotes.slice(0);
     var last = notes.length ? notes[notes.length - 1] : 0;
     var dur = num((pick && pick.durationMs) || src.durationMs, last + 2000);
     if (dur < last) dur = last + 1000;

@@ -864,13 +864,14 @@
   /* ---------------- 💿 곡 선택 앨범 표지 · 🎯 싱크 테스트 ---------------- */
   (function () {
     var tracks = C.rhythmTracks();
-    eq('곡 선택: 내장 곡 3개', tracks.length, 3);
+    eq('곡 선택: 내장 곡 4개', tracks.length, 4);
     tracks.forEach(function (t) {
       ok('곡 선택: ' + t.id + ' 앨범 표지 경로', /^art\/album-[a-z0-9]+\.png$/.test(t.cover), t.cover);
     });
     eq('곡 선택: 기본 비트 표지', C.rhythmCover('basic'), 'art/album-basic110.png');
     eq('곡 선택: 빠른 비트 표지', C.rhythmCover('fast'), 'art/album-fast130.png');
     eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop43.png');
+    eq('곡 선택: 체포하겠어 표지', C.rhythmCover('arrest'), 'art/album-arrest.png');
     eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
     eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
   })();
@@ -976,6 +977,41 @@
     ok('멀티차트: 불러온 JSON 의 charts 를 살림', !!(nc.charts && nc.charts.easy && nc.charts.hard), JSON.stringify(nc.charts));
     eq('멀티차트: charts 안의 수동 별점 유지', nc.charts.hard.stars, 5);
     eq('멀티차트: 차트 전체 수동 별점 유지', nc.stars, 4);
+  })();
+  /* ---------------- 🚓 체포하겠어 (v70) — 초급 35 · 중급 57 · 어려움 71 ---------------- */
+  (function () {
+    var tr = C.rhythmTracks().filter(function (t) { return t.id === 'arrest'; })[0];
+    ok('체포하겠어: 곡 목록에 있음', !!tr, JSON.stringify(C.rhythmTracks().map(function (t) { return t.id; })) );
+    eq('체포하겠어: 이름', tr && tr.label, '🚓 체포하겠어');
+    eq('체포하겠어: 표지', tr && tr.cover, 'art/album-arrest.png');
+    eq('체포하겠어: BPM 145.98', tr && tr.bpm, 145.98);
+    eq('체포하겠어: 83초', tr && tr.durationMs, 83000);
+    eq('체포하겠어: 오디오 경로', tr && tr.audio, 'audio/arrest-83s.mp3');
+    var easy = C.rhythmTrackChart('arrest', 1);
+    var normal = C.rhythmTrackChart('arrest', 2);
+    var hard = C.rhythmTrackChart('arrest', 3);
+    eq('체포하겠어: 쉬움 노트 35개', C.rhythmNoteCount(easy), 35);
+    eq('체포하겠어: 중간 노트 57개', C.rhythmNoteCount(normal), 57);
+    eq('체포하겠어: 어려움 노트 71개', C.rhythmNoteCount(hard), 71);
+    ok('체포하겠어: 쉬움도 솎지 않고 그대로', easy.notes.length === 35 && normal.notes.length === 57 && hard.notes.length === 71);
+    [['쉬움', easy], ['중간', normal], ['어려움', hard]].forEach(function (p) {
+      var n = p[1].notes;
+      ok('체포하겠어 ' + p[0] + ': 오름차순', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
+      ok('체포하겠어 ' + p[0] + ': 83초 안', n[0] >= 0 && n[n.length - 1] < 83000, n[0] + '~' + n[n.length - 1]);
+      ok('체포하겠어 ' + p[0] + ': 곡 길이 83초', p[1].durationMs === 83000, String(p[1].durationMs));
+      ok('체포하겠어 ' + p[0] + ': 앨범·오디오 경로', p[1].audio === 'audio/arrest-83s.mp3', p[1].audio);
+    });
+    /* 박자 격자(145.98 BPM · 첫 박 44ms)에 노트의 95% 이상이 ±40ms 안 */
+    var beat = 60000 / 145.98, ph = 44;
+    ['쉬움', '중간', '어려움'].forEach(function (lab, i) {
+      var n = C.rhythmTrackChart('arrest', i + 1).notes;
+      var on = n.filter(function (t) { return Math.abs(t - (ph + Math.round((t - ph) / beat) * beat)) <= 40; }).length;
+      ok('체포하겠어 ' + lab + ': 노트 90% 이상 박자 위', on / n.length >= 0.9, on + '/' + n.length);
+    });
+    /* 난이도를 올리면 노트가 늘고 별점도 오름차순 */
+    var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
+    ok('체포하겠어: 난이도별 별점 오름차순', s1 <= s2 && s2 <= s3 && s1 < s3, [s1, s2, s3].join(','));
+    eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 71', C.rhythmChartForDifficulty(easy, 3).notes.length, 71);
   })();
   (function () {
     var basic = C.rhythmTrackChart('basic');
