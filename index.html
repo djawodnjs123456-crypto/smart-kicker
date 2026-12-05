@@ -2571,7 +2571,7 @@
       <div class="mc-set" data-set="rhythmTrack">
         <button class="opt" data-v="basic">🥁 기본 110</button>
         <button class="opt" data-v="fast">⚡ 빠른 130</button>
-        <button class="opt" data-v="kpop" title="🔥 케이팝 전투력MAX 43초 — 실제 음원으로 박자 맞추기">🔥 케이팝 43초</button>
+        <button class="opt" data-v="kpop" title="🔥 케이팝 전투력MAX 60초 — 실제 음원으로 박자 맞추기 (초급 32·중급 63·어려움 105)">🔥 케이팝 60초</button>
         <button class="opt" data-v="arrest" title="🚓 체포하겠어 (ILLIT) · 83초 — 초급 35·중급 57·어려움 71 박자">🚓 체포하겠어</button>
         <button class="opt" data-v="custom" id="rhythmCustomOpt" title="내 노래 + 가이드 박자 파일을 불러옵니다">🎵 내 노래</button>
       </div>
@@ -2627,7 +2627,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.70 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.71 🔄</span>
   </div>
 </main>
 
@@ -3176,9 +3176,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=70"></script>
-<script src="js/sfx.js?v=70"></script>
-<script src="js/owner-gate.js?v=70"></script>
+<script src="js/core.js?v=71"></script>
+<script src="js/sfx.js?v=71"></script>
+<script src="js/owner-gate.js?v=71"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -6625,7 +6625,7 @@
         if (chart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
           playFile(App.customRhythm.url, delay, (chart.offsetMs || 0) / 1000);
         } else if (chart.audio) {
-          /* 🔥 내장 실음원 곡 (케이팝 전투력MAX 43초) */
+          /* 🔥 내장 실음원 곡 (케이팝 전투력MAX 60초) */
           playFile(chart.audio, delay, (chart.offsetMs || 0) / 1000);
         } else {
           playDemo(chart, delay);

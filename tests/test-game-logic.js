@@ -870,7 +870,7 @@
     });
     eq('곡 선택: 기본 비트 표지', C.rhythmCover('basic'), 'art/album-basic110.png');
     eq('곡 선택: 빠른 비트 표지', C.rhythmCover('fast'), 'art/album-fast130.png');
-    eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop43.png');
+    eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop60.png');
     eq('곡 선택: 체포하겠어 표지', C.rhythmCover('arrest'), 'art/album-arrest.png');
     eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
     eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
@@ -948,9 +948,11 @@
     var fastN = C.rhythmTrackChart('fast').notes.length;
     var fastEasy = C.rhythmTrackChart('fast', 1).notes.length;
     ok('쉬움: 빠른 곡도 50~68%', fastEasy / fastN >= 0.5 && fastEasy / fastN <= 0.68, fastEasy + '/' + fastN);
-    var kpopN = C.rhythmTrackChart('kpop').notes.length;
+    var kpopN = C.rhythmTrackChart('kpop', 2).notes.length;
     var kpopEasy = C.rhythmTrackChart('kpop', 1).notes.length;
-    ok('쉬움: 케이팝도 50~68%', kpopEasy / kpopN >= 0.5 && kpopEasy / kpopN <= 0.68, kpopEasy + '/' + kpopN);
+    var kpopHard = C.rhythmTrackChart('kpop', 3).notes.length;
+    ok('난이도별 차트: 케이팝 60초는 쉬움 < 중간 < 어려움', kpopEasy < kpopN && kpopN < kpopHard, [kpopEasy, kpopN, kpopHard].join(','));
+    ok('난이도별 차트: 케이팝 60초는 솎지 않고 그대로', kpopEasy === 32 && kpopN === 63 && kpopHard === 105, [kpopEasy, kpopN, kpopHard].join(','));
     eq('차트 길이: 쉬움도 곡 길이 그대로', easy.durationMs, normal.durationMs);
   })();
   (function () {
@@ -1012,6 +1014,51 @@
     var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
     ok('체포하겠어: 난이도별 별점 오름차순', s1 <= s2 && s2 <= s3 && s1 < s3, [s1, s2, s3].join(','));
     eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 71', C.rhythmChartForDifficulty(easy, 3).notes.length, 71);
+  })();
+  /* ---------------- 🔥 케이팝 60초 (v71) — 초급 32 · 중간 63 · 어려움 105 ---------------- */
+  (function () {
+    var tr = C.rhythmTracks().filter(function (t) { return t.id === 'kpop'; })[0];
+    ok('케이팝 60초: 곡 목록에 있음', !!tr, JSON.stringify(C.rhythmTracks().map(function (t) { return t.id; })));
+    eq('케이팝 60초: 이름', tr && tr.label, '🔥 케이팝 60초');
+    eq('케이팝 60초: 표지', tr && tr.cover, 'art/album-kpop60.png');
+    eq('케이팝 60초: BPM 135', tr && tr.bpm, 135);
+    eq('케이팝 60초: 60.44초', tr && tr.durationMs, 60444);
+    eq('케이팝 60초: 오디오 경로', tr && tr.audio, 'audio/kpop-max-60s.mp3');
+    eq('케이팝 60초: 옛 43초 곡은 사라짐', C.rhythmTracks().filter(function (t) { return t.durationMs === 45000; }).length, 0);
+    eq('케이팝 60초: 표지도 옛 43초 파일 아님', C.rhythmCover('kpop') === 'art/album-kpop43.png', false);
+    var easy = C.rhythmTrackChart('kpop', 1);
+    var normal = C.rhythmTrackChart('kpop', 2);
+    var hard = C.rhythmTrackChart('kpop', 3);
+    eq('케이팝 60초: 쉬움 32개', C.rhythmNoteCount(easy), 32);
+    eq('케이팝 60초: 중간 63개', C.rhythmNoteCount(normal), 63);
+    eq('케이팝 60초: 어려움 105개', C.rhythmNoteCount(hard), 105);
+    [['쉬움', easy], ['중간', normal], ['어려움', hard]].forEach(function (p) {
+      var n = p[1].notes;
+      ok('케이팝 60초 ' + p[0] + ': 오름차순', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
+      ok('케이팝 60초 ' + p[0] + ': 60.44초 안(마지막 400ms 전)', n[0] >= 0 && n[n.length - 1] <= 60444 - 400, n[0] + '~' + n[n.length - 1]);
+      ok('케이팝 60초 ' + p[0] + ': 곡 길이 60.44초', p[1].durationMs === 60444, String(p[1].durationMs));
+      ok('케이팝 60초 ' + p[0] + ': 앨범·오디오 경로', p[1].audio === 'audio/kpop-max-60s.mp3', p[1].audio);
+      ok('케이팝 60초 ' + p[0] + ': 노트 간격 200ms 이상(사람이 찰 수 있게)', n.every(function (v, i) { return i === 0 || v - n[i - 1] >= 200; }));
+    });
+    /* 135 BPM 8분음표 격자(1박 444.44ms · 16분 111.11ms)에 노트가 ±40ms 안으로 붙어 있음 */
+    var step = 60000 / 135 / 4;
+    ['쉬움', '중간', '어려움'].forEach(function (lab, i) {
+      var n = C.rhythmTrackChart('kpop', i + 1).notes;
+      var on = n.filter(function (t) { return Math.abs(t - Math.round(t / step) * step) <= 40; }).length;
+      ok('케이팝 60초 ' + lab + ': 노트 95% 이상 135 BPM 격자 위', on / n.length >= 0.95, on + '/' + n.length);
+    });
+    /* 첫 노트는 곡이 시작되고 약 0.9초(3박) 뒤 — 바로 칠 준비가 되도록 */
+    ok('케이팝 60초: 첫 노트는 0.8~1.0초', easy.notes[0] >= 800 && easy.notes[0] <= 1000, String(easy.notes[0]));
+    /* 34마디(60.444초) 기준 마디마다 노트가 한 개 이상 — 중간 난이도 */
+    var bars = 34, barMs = 60000 / 135 * 4, empty = 0;
+    for (var b = 1; b < bars - 1; b++) {
+      if (!normal.notes.some(function (t) { return t >= b * barMs && t < (b + 1) * barMs; })) empty++;
+    }
+    ok('케이팝 60초: 중간은 곡 중간에 빈 마디가 거의 없음(1개 이하)', empty <= 1, String(empty));
+    var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
+    ok('케이팝 60초: 난이도별 별점 오름차순', s1 < s2 && s2 < s3, [s1, s2, s3].join(','));
+    eq('케이팝 60초: 쉬움 → 어려움 다시 계산해도 105', C.rhythmChartForDifficulty(easy, 3).notes.length, 105);
+    eq('케이팝 60초: 중간 → 쉬움도 32', C.rhythmChartForDifficulty(normal, 1).notes.length, 32);
   })();
   (function () {
     var basic = C.rhythmTrackChart('basic');

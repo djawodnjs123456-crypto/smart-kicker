@@ -1,7 +1,7 @@
 /* SMART KICKER 서비스 워커 - 오프라인/설치용 캐시
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
  */
-const CACHE = 'smartkick-v70';
+const CACHE = 'smartkick-v71';
 /* 파일을 고칠 때는 CACHE 와 아래 ?v= 번호를 함께 올려 주세요.
  * (index.html/sensor.html 의 script 주소와 같은 번호여야 오프라인 캐시가 맞습니다) */
 const ASSETS = [
@@ -16,10 +16,10 @@ const ASSETS = [
   './icon-512.png',
   './icon-sensor-192.png',
   './icon-sensor-512.png',
-  './js/core.js?v=70',
-  './js/sensor-core.js?v=70',
-  './js/sfx.js?v=70',
-  './js/owner-gate.js?v=70',
+  './js/core.js?v=71',
+  './js/sensor-core.js?v=71',
+  './js/sfx.js?v=71',
+  './js/owner-gate.js?v=71',
   './vendor/qrcode.min.js',
   './art/run-bg-wide.jpg',
   './art/run-ground-wide.jpg',
@@ -30,7 +30,7 @@ const ASSETS = [
   './art/run-blue-2.png',
   './art/album-basic110.png',
   './art/album-fast130.png',
-  './art/album-kpop43.png',
+  './art/album-kpop60.png',
   './art/album-custom.png',
   './art/album-arrest.png',
   './audio/fanfare.mp3',
@@ -39,7 +39,7 @@ const ASSETS = [
   './audio/result-roll.mp3',
   './audio/fail.mp3',
   './audio/diff-select.mp3',
-  './audio/kpop-max-43s.mp3',
+  './audio/kpop-max-60s.mp3',
   './audio/arrest-83s.mp3',
   './vendor/fonts/NanumSquareRoundR.woff2',
   './vendor/fonts/NanumSquareRoundB.woff2',
