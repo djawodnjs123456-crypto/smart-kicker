@@ -50,6 +50,15 @@
   var rollEl = null;
   var rollSrc = null;
   var rollGain = null;            /* 지금 울리는 '또로로로롱~' 의 게인 (팡파르 직전 140ms 페이드아웃용) */
+  /* 등급 배지 '띠리링~' (사용자가 보낸 result_7560_clean.mp3 → audio/result-grade.mp3 · 1.77초)
+   * ▸ v79: '또로로로롱~' 은 **점수 합산** 소리, 이건 **S/A/B/C/D 등급이 박히는 순간** 소리입니다.
+   *   두 소리는 자리가 다릅니다 — 점수 롤이 끝나고 배지가 '쾅' 박힐 때 result-grade 가 울립니다. */
+  var GRADE_URL = 'audio/result-grade.mp3';
+  var gradeBuf = null;
+  var gradeLoading = null;
+  var gradeEl = null;
+  var gradeSrc = null;
+  var gradeGain = null;
   /* 난이도 선택 효과음 (사용자가 보낸 5번 사이버 사운드 diff_5_cyber.mp3 → audio/diff-select.mp3)
    * — 쉬움·중간·어려움 을 누를 때마다 미리 디코딩한 버퍼로 0ms 재생합니다. */
   var DIFF_URL = 'audio/diff-select.mp3';
@@ -196,6 +205,36 @@
       rollEl.preload = 'auto';
     } catch (e) { rollEl = null; }
     return rollEl;
+  }
+
+  /* result-grade.mp3 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (등급 배지 순간 0ms 재생) */
+  function loadGrade() {
+    if (gradeBuf || gradeLoading) return gradeLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      gradeLoading = root.fetch(GRADE_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { gradeBuf = buf; gradeLoading = null; return buf; })
+        .catch(function () { gradeLoading = null; return null; });
+    } catch (e) { gradeLoading = null; }
+    return gradeLoading;
+  }
+  function gradeAudio() {
+    if (gradeEl) return gradeEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      gradeEl = new A(GRADE_URL);
+      gradeEl.preload = 'auto';
+    } catch (e) { gradeEl = null; }
+    return gradeEl;
   }
 
   function loadFail() {
@@ -464,7 +503,7 @@
   }
 
   var Sfx = {
-    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); loadSwipe(); loadRoll(); loadDiff(); return ok; },
+    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); loadSwipe(); loadRoll(); loadGrade(); loadDiff(); return ok; },
 
     unlock: function () {
       var c = ensure();
@@ -487,6 +526,7 @@
       loadFail();             /* 실패 효과음도 미리 디코딩 */
       loadSwipe();            /* 곡 선택 스와이프음도 미리 디코딩(0ms) */
       loadRoll();             /* 결과 연출 '또로로로롱~' 도 미리 디코딩 */
+      loadGrade();            /* 등급 배지 '띠리링~' 도 미리 디코딩 */
       loadDiff();             /* 난이도 선택음도 미리 디코딩(0ms) */
     },
 
@@ -496,7 +536,7 @@
         try { master.gain.cancelScheduledValues(0); } catch (e) {}
         master.gain.value = enabled ? 1.15 : 0;
       }
-      if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); Sfx.stopResultRoll(); }
+      if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); Sfx.stopResultRoll(); Sfx.stopResultGrade(); }
     },
     isEnabled: function () { return enabled; },
     /* 진단용: 지금 울리고 있는 타격음 보이스 수 · 파일 준비 여부 */
@@ -625,6 +665,53 @@
     resultRollInfo: function () {
       return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc, gain: rollGain ? rollGain.gain.value : 0 };
     },
+
+    /* 🏅 등급 배지 '띠리링~' — S/A/B/C/D 가 '쾅' 박히는 순간 0ms로 재생합니다.
+     * ▸ 점수 합산은 resultRoll(또로로롱~), 등급은 resultGrade(띠리링~) 로 자리가 나뉩니다 (v79). */
+    resultGrade: function () {
+      if (!enabled) return false;                 /* 음소거면 무음 */
+      Sfx.stopResultGrade();
+      var c = ensure();
+      if (c && gradeBuf) {
+        try {
+          var src = c.createBufferSource();
+          src.buffer = gradeBuf;
+          var g = c.createGain();
+          g.gain.value = 1;
+          src.connect(g);
+          g.connect(master);
+          src.start(0);
+          gradeSrc = src;
+          gradeGain = g;
+          src.onended = function () {
+            if (gradeSrc === src) { gradeSrc = null; gradeGain = null; }
+          };
+          return true;
+        } catch (e) {}
+      } else if (c) { loadGrade(); }
+      var el = gradeAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+    stopResultGrade: function () {
+      if (gradeSrc) { try { gradeSrc.stop(0); } catch (e) {} gradeSrc = null; }
+      gradeGain = null;
+      if (gradeEl) { try { gradeEl.pause(); gradeEl.currentTime = 0; gradeEl.volume = 1; } catch (e) {} }
+    },
+    resultGradeInfo: function () {
+      return { ready: !!gradeBuf, dur: gradeBuf ? Math.round(gradeBuf.duration * 1000) : 0, playing: !!gradeSrc };
+    },
+    /* 검증·외부 호출용 이름 별칭 (v79 요구사항의 playResultRoll / playResultGrade) */
+    playResultRoll: function () { return Sfx.resultRoll(); },
+    playResultGrade: function () { return Sfx.resultGrade(); },
     setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
     isVoice: function () { return voiceOn; },
     get state() { return ctx ? ctx.state : 'none'; },

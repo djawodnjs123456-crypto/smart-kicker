@@ -2175,6 +2175,42 @@
   .close-x{position:absolute; top:14px; right:16px; font-size:22px; color:var(--dim)}
   .modal-card{position:relative}
 
+  /* 📁 곡 불러오기 — 1️⃣ 노래 · 2️⃣ 박자 .json 두 단계 (v79)
+     ▸ 버튼이 아니라 <label for=파일입력> 이라서 아이폰·안드로이드에서도
+       누른 그 손가락으로 파일 선택창이 열립니다(자동으로 띄우면 모바일이 막습니다). */
+  .rl-card{width:min(560px,94vw); text-align:left}
+  .rl-lead{color:var(--dim); font-size:clamp(11px,1.35vh,13px); margin:4px 0 12px; line-height:1.6}
+  .rl-lead b{color:#ffe789}
+  .rl-step{
+    display:flex; align-items:center; gap:clamp(8px,1.4vw,12px); width:100%; box-sizing:border-box;
+    padding:clamp(10px,1.6vh,14px) clamp(10px,1.6vw,16px); margin:0 0 10px;
+    border-radius:18px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05);
+    color:#fff; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    text-align:left; transition:background .15s, border-color .15s, transform .08s;
+  }
+  .rl-step:hover{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.3)}
+  .rl-step:active{transform:scale(.99)}
+  .rl-step.done{border-color:rgba(110,242,168,.5); background:rgba(30,180,110,.12)}
+  .rl-num{
+    flex:0 0 auto; width:clamp(30px,4.4vh,38px); height:clamp(30px,4.4vh,38px); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-weight:900;
+    font-size:clamp(15px,2.1vh,19px); background:linear-gradient(180deg,#ffd76a,#f0a800); color:#1a1200;
+    box-shadow:0 4px 14px rgba(240,168,0,.35)
+  }
+  .rl-step.done .rl-num{background:linear-gradient(180deg,#6ef2a8,#12b866); color:#03220f; box-shadow:0 4px 14px rgba(18,184,102,.35)}
+  .rl-body{flex:1 1 auto; min-width:0; display:block}
+  .rl-body b{display:block; font-size:clamp(13px,1.85vh,16px); font-weight:900; color:#fff; line-height:1.35}
+  .rl-body em{display:block; margin-top:3px; font-style:normal; font-size:clamp(9.5px,1.3vh,12px); color:#9aa6c8; line-height:1.45; overflow-wrap:anywhere}
+  .rl-step.done .rl-body em{color:#9df3c4}
+  .rl-check{flex:0 0 auto; color:#8e99bb; font-size:clamp(16px,2.2vh,20px); font-weight:900}
+  .rl-step.done .rl-check{color:#6ef2a8}
+  .rl-status{
+    margin:2px 0 0; padding:clamp(8px,1.3vh,11px) 12px; border-radius:12px; box-sizing:border-box;
+    border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#c8d2ef;
+    font-size:clamp(10.5px,1.4vh,13px); font-weight:800; line-height:1.5; text-align:center; word-break:keep-all
+  }
+  .rl-status.ready{border-color:rgba(110,242,168,.45); background:rgba(20,120,70,.22); color:#a8ffd0}
+
   .toast{
     position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); z-index:90;
     padding:10px 18px; border-radius:12px; background:rgba(20,26,46,.96); border:1px solid var(--line);
@@ -2579,7 +2615,7 @@
         <button class="opt" data-v="basic">🥁 기본 110</button>
         <button class="opt" data-v="fast">⚡ 빠른 130</button>
         <button class="opt" data-v="kpop" title="🔥 케이팝 전투력MAX 60초 — 실제 음원으로 박자 맞추기 (초급 32·중급 63·어려움 105)">🔥 케이팝 60초</button>
-        <button class="opt" data-v="arrest" title="🚓 체포하겠어 (ILLIT) · 83초 — 초급 50·중급 76·어려움 114 박자">🚓 체포하겠어</button>
+        <button class="opt" data-v="arrest" title="🚓 체포하겠어 (ILLIT) · 83초 — 초급 54·중급 76·어려움 114 박자">🚓 체포하겠어</button>
         <button class="opt" data-v="custom" id="rhythmCustomOpt" title="내 노래 + 가이드 박자 파일을 불러옵니다">🎵 내 노래</button>
       </div>
       <div class="mc-set rhythm-lanes" data-set="rhythmLanes" title="세 난이도 모두 노트가 2.0초에 똑같이 떨어집니다. 쉬움은 노트를 솎아 내고 판정 넓게, 어려움은 노트가 많고 판정 칼같이!">
@@ -2590,7 +2626,7 @@
       </div>
       <div class="mc-set rhythm-tools">
         <button class="mc-go maker" id="btnRhythmMaker" title="노래를 들으며 박자를 찍어 .json 으로 저장합니다">🎙️ 가이드 박자 찍기</button>
-        <button class="mc-go maker" id="btnRhythmLoad" title="MP3 + 가이드 .json 을 불러와 바로 테스트합니다">📂 불러오기</button>
+        <button class="mc-go maker" id="btnRhythmLoad" title="노래 파일(MP3)과 박자 파일(.json)을 하나씩 골라 내 노래로 칩니다">📂 불러오기</button>
       </div>
       <div class="mc-set rhythm-sync-row" title="센서가 늦게 오면 +, 빠르면 − 로 맞추면 잘 찬 발차기가 MISS 되지 않아요">
         <span class="st-label">싱크</span>
@@ -2634,7 +2670,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.78 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.79 🔄</span>
   </div>
 </main>
 
@@ -2777,7 +2813,7 @@
             </div>
             <button type="button" class="rs-chip rs-life" id="rselLife" title="미스가 이 개수만큼 나면 그 코너는 FAIL! (누르면 5 → 10 → 15 → 20 → 무제한 순서로 바뀝니다)">❤️ 생명 <b data-rhythm-life>10미스</b></button>
             <button type="button" class="rs-chip" id="rselSync" title="4번째 박자마다 차서 싱크를 자동으로 맞춥니다">🎯 싱크 <b data-rhythm-sync>0ms</b></button>
-            <button type="button" class="rs-chip" id="rselLoad" title="내 MP3 + 가이드 .json 불러오기">📁 곡 불러오기</button>
+            <button type="button" class="rs-chip" id="rselLoad" title="내 노래 파일(MP3) + 박자 파일(.json) 불러오기">📁 곡 불러오기</button>
             <button type="button" class="rs-start" id="rselStart">▶ 게임 시작</button>
           </div>
         </div>
@@ -3165,9 +3201,45 @@
       <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다. 시작하면 다른 모드처럼 <b>3·2·1</b> 카운트다운 뒤 출발하고(그 전 타격은 세지 않습니다), 퀵바 <b>제한</b>이나 카드의 <b>제한 시간</b>(무제한·30초·1분·1분30초·2분·3분·5분)을 고르면 카드 가운데 <b>남은 시간</b>이 크게 뜨고 10초 이하에서는 빨갛게 맥동합니다. 제한 시간 안에 목표를 못 채우면 <b>😢 시간 초과! 실패...</b> 로 끝나고 <b>↻ 다시 하기</b>로 재도전합니다.</p>
       <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
       <p style="color:#c8d2ef"><b>9. 🏃 발차기 러닝</b><br>발차기 1번마다 캐릭터가 앞으로 한 걸음 달립니다. 정해 놓은 <b>목표 개수(1~1,000개)</b>를 채우면 결승선을 끊고 완주! 목표의 <b>80%</b>에 가까워지면 화면 오른쪽 멀리서 <b>체크무늬 결승선</b>이 나타나 발차기를 칠 때마다 점점 가까워지고, 통과하는 순간 팡파르·폭죽과 함께 <b>완주 배너</b>가 뜹니다. <b>센서 1개(또는 🙋 1인 선택)</b>면 넓은 한 트랙에서 혼자 달리고, <b>센서 2개(또는 🔴🔵 2인 선택)</b>면 홍·청이 위·아래 두 레인에서 동시에 달려 <b>먼저 결승선에 들어온 코너가 승리</b>합니다. 연타할수록 달리기 속도·먼지·속도선이 강해지고, 잠깐 멈추면 자연스럽게 감속합니다. 제한 시간(없음·분·초)을 정하면 그 안에 결승선을 못 끊었을 때 실패합니다.</p>
-      <p style="color:#c8d2ef"><b>10. 🎵 리듬 발차기</b><br>리듬스타 오락기처럼 <b>노래 박자가 위에서 아래로</b> 떨어집니다. 아래쪽 <b>히트 페달</b>에 닿는 순간 미트를 차면 판정! <b>PERFECT</b> ±0.18초(100점) · <b>GOOD</b> ±0.32초(50점) · 그 밖은 <b>MISS</b>로 콤보가 끊깁니다. (판정 폭은 난이도마다 달라요 — 아래 🎚 난이도) 판정은 <b>발차기 시각</b>으로만 계산하니, 폰 신호가 늦게 도착해도 박자는 그대로예요. 한 번의 발차기는 <b>가장 가까운 노트 하나</b>만 맞추고, 빈 발차기(노트가 없는 순간)는 <b>벌점이 없습니다</b>.<br><b>🎚 난이도</b> — 노트가 떨어지는 속도는 <b>세 난이도 모두 2.0초로 똑같고</b>, 어려움은 <b>노트 개수</b>와 판정 폭으로만 어려워집니다: <b>쉬움</b>(노트 58%로 솎아 내고 PERFECT ±0.22초·GOOD ±0.38초) · <b>중간</b>(전체 노트·±0.18초/±0.32초) · <b>어려움</b>(전체 노트·±0.14초/±0.25초) 세 가지예요. 곡에 난이도별 차트가 따로 있으면(<b>🚓 체포하겠어</b> — 초급 50·중급 76·어려움 114박) 솎지 않고 그 차트를 그대로 씁니다. 화면의 노트 줄은 <b>세 난이도 모두 2줄</b>로 똑같고, <b>미트는 하나</b>라서 어느 줄에서 떨어지든 <b>차는 순간</b> 가장 가까운 노트가 맞습니다. 곡 선택 화면의 앨범 표지 위 <b>★☆☆☆☆</b> 별점은 그 곡·그 난이도의 실제 밀도·판정 폭으로 매깁니다. 캐비닛 위쪽에 <b>COMBO</b>·배수(x2~x5), 오른쪽 세로 <b>FEVER 게이지</b>, 아래 <b>7자리 LED 점수판</b>이 있어요.<br><b>센서 1개(또는 🙋 1인)</b>면 가운데 캐비닛 한 대, <b>센서 2개(또는 🔴🔵 2인)</b>면 홍·청 캐비닛 두 대로 <b>같은 박자를 동시에</b> 겨룹니다. 곡은 <b>🥁 기본 비트 110</b> · <b>⚡ 빠른 비트 130</b> 데모가 바로 나오고, <b>📂 불러오기</b>로 내 MP3 + 가이드 .json 을 넣을 수 있습니다. <b>🎙️ 가이드 박자 찍기</b>는 노래를 들으며 박자를 찍어 .json 으로 저장하는 페이지예요(노래 파일과 함께 보내 주시면 정식 곡으로 다듬어 드립니다).<br><b>⏱ 싱크</b> — 센서가 <b>늦게</b> 오면 <b>+50</b>, <b>빠르면 −50</b> 으로 맞추세요(±300ms). 한 번 맞추면 이 기기에 저장되어 다음에도 그대로 씁니다. 잘 찬 발차기가 MISS 나면 +쪽으로 50ms씩 올려 보세요. 결과 화면에는 점수·PERFECT/GOOD/MISS·최대 콤보·정확도가 나오고, 2인은 승자가 크게 뜹니다.</p>
+      <p style="color:#c8d2ef"><b>10. 🎵 리듬 발차기</b><br>리듬스타 오락기처럼 <b>노래 박자가 위에서 아래로</b> 떨어집니다. 아래쪽 <b>히트 페달</b>에 닿는 순간 미트를 차면 판정! <b>PERFECT</b> ±0.18초(100점) · <b>GOOD</b> ±0.32초(50점) · 그 밖은 <b>MISS</b>로 콤보가 끊깁니다. (판정 폭은 난이도마다 달라요 — 아래 🎚 난이도) 판정은 <b>발차기 시각</b>으로만 계산하니, 폰 신호가 늦게 도착해도 박자는 그대로예요. 한 번의 발차기는 <b>가장 가까운 노트 하나</b>만 맞추고, 빈 발차기(노트가 없는 순간)는 <b>벌점이 없습니다</b>.<br><b>🎚 난이도</b> — 노트가 떨어지는 속도는 <b>세 난이도 모두 2.0초로 똑같고</b>, 어려움은 <b>노트 개수</b>와 판정 폭으로만 어려워집니다: <b>쉬움</b>(노트 58%로 솎아 내고 PERFECT ±0.22초·GOOD ±0.38초) · <b>중간</b>(전체 노트·±0.18초/±0.32초) · <b>어려움</b>(전체 노트·±0.14초/±0.25초) 세 가지예요. 곡에 난이도별 차트가 따로 있으면(<b>🚓 체포하겠어</b> — 초급 54·중급 76·어려움 114박) 솎지 않고 그 차트를 그대로 씁니다. 화면의 노트 줄은 <b>세 난이도 모두 2줄</b>로 똑같고, <b>미트는 하나</b>라서 어느 줄에서 떨어지든 <b>차는 순간</b> 가장 가까운 노트가 맞습니다. 곡 선택 화면의 앨범 표지 위 <b>★☆☆☆☆</b> 별점은 그 곡·그 난이도의 실제 밀도·판정 폭으로 매깁니다. 캐비닛 위쪽에 <b>COMBO</b>·배수(x2~x5), 오른쪽 세로 <b>FEVER 게이지</b>, 아래 <b>7자리 LED 점수판</b>이 있어요.<br><b>센서 1개(또는 🙋 1인)</b>면 가운데 캐비닛 한 대, <b>센서 2개(또는 🔴🔵 2인)</b>면 홍·청 캐비닛 두 대로 <b>같은 박자를 동시에</b> 겨룹니다. 곡은 <b>🥁 기본 비트 110</b> · <b>⚡ 빠른 비트 130</b> 데모가 바로 나오고, <b>📁 곡 불러오기</b>를 누르면 <b>1️⃣ 노래 파일(MP3 등)</b> 과 <b>2️⃣ 박자 파일(.json)</b> 을 하나씩 고르는 창이 뜹니다(아이폰·안드로이드 모두). 둘 다 고르면 곡 목록에 <b>🎵 내 노래</b>로 바로 들어가고 <b>▶ 바로 시작</b>으로 칩니다. <b>🎙️ 가이드 박자 찍기</b>는 노래를 들으며 박자를 찍어 .json 으로 저장하는 페이지예요(노래 파일과 함께 보내 주시면 정식 곡으로 다듬어 드립니다).<br><b>⏱ 싱크</b> — 센서가 <b>늦게</b> 오면 <b>+50</b>, <b>빠르면 −50</b> 으로 맞추세요(±300ms). 한 번 맞추면 이 기기에 저장되어 다음에도 그대로 씁니다. 잘 찬 발차기가 MISS 나면 +쪽으로 50ms씩 올려 보세요. 결과 화면에는 점수·PERFECT/GOOD/MISS·최대 콤보·정확도가 나오고, 2인은 승자가 크게 뜹니다.</p>
       <p style="color:#c8d2ef"><b>11. 시간 직접 입력</b><br><b>⚡ 스피드 발차기</b>는 아래 퀵바에서 <b>[ ]분 [ ]초</b>로 1초~10분(600초)까지 원하는 시간을 직접 넣을 수 있습니다. (🏆 랭킹전은 10초·30초·1분 고정) <b>⏱️ 타임어택</b>은 <b>[ ]초</b> 칸에 1.00~60.00초를 소수점까지 넣을 수 있습니다. 입력을 마치고 다른 곳을 누르거나 Enter를 누르면 적용되고, 경기 중에 바꾸면 다음 판부터 적용됩니다.</p>
       <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 📁 곡 불러오기 — 1단계 노래 파일 · 2단계 박자 .json (v79)
+     ▸ 예전에는 노래를 고르면 박자 파일 선택창이 저절로 떴는데, 모바일 브라우저는
+       사용자가 누르지 않은 파일 선택창을 막아서 폰에서는 박자 파일을 고를 수 없었습니다.
+     ▸ 그래서 두 단계를 각각 <label for=파일입력> 으로 만들어, 누른 그 손가락으로
+       파일 선택창이 열리게 했습니다. 박자 파일은 accept 를 넓혀(*/*) 아이폰·안드로이드
+       선택창에서 .json 이 회색으로 막히지 않고, 고른 파일이 진짜 .json 인지는
+       JSON.parse 로 검사합니다. -->
+<div class="modal" id="rhythmLoadModal">
+  <div class="modal-card rl-card">
+    <button class="close-x" data-close>✕</button>
+    <h3>📁 곡 불러오기</h3>
+    <p class="rl-lead">노래 파일과 박자 파일을 <b>하나씩</b> 골라 주세요. 둘 다 고르면 곡 목록에 <b>🎵 내 노래</b>로 들어갑니다.</p>
+    <label class="rl-step" id="rlAudioBtn" for="rhythmAudioInput">
+      <span class="rl-num" id="rlAudioNum">1</span>
+      <span class="rl-body">
+        <b>노래 파일(MP3 등) 고르기</b>
+        <em id="rlAudioInfo">아직 고르지 않았어요 · MP3 · M4A · WAV</em>
+      </span>
+      <span class="rl-check" id="rlAudioCheck">›</span>
+    </label>
+    <label class="rl-step" id="rlChartBtn" for="rhythmChartInput">
+      <span class="rl-num" id="rlChartNum">2</span>
+      <span class="rl-body">
+        <b>박자 파일(.json) 고르기</b>
+        <em id="rlChartInfo">아직 고르지 않았어요 · 박자 찍기 .json</em>
+      </span>
+      <span class="rl-check" id="rlChartCheck">›</span>
+    </label>
+    <div class="rl-status" id="rlStatus">1단계 — 노래 파일부터 골라 주세요</div>
+    <div class="modal-row" style="justify-content:flex-end">
+      <button type="button" class="btn primary hidden" id="rlStart">▶ 바로 시작</button>
+      <button type="button" class="btn ghost" data-close>닫기</button>
     </div>
   </div>
 </div>
@@ -3175,17 +3247,22 @@
 <div class="toast" id="toast"></div>
 
 <!-- 🎵 리듬 발차기: 내 노래·가이드 불러오기 · 재생기 -->
-<input type="file" id="rhythmAudioInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="노래 파일"
-       style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px" />
-<input type="file" id="rhythmChartInput" accept=".json,application/json" aria-label="가이드 박자 JSON"
-       style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px" />
+<!-- 🎵 리듬 발차기: 내 노래·가이드 불러오기 · 재생기
+     ▸ 화면 밖(-9999px)·display:none 이면 모바일에서 선택창이 안 열리는 기기가 있어
+       화면 안 1px 로 두고 투명하게 감춥니다. (label for= 로 직접 누를 수 있습니다)
+     ▸ 박자 파일 accept 는 */* 까지 넓혔습니다 — 아이폰·안드로이드 선택창이
+       .json 을 회색으로 막는 경우가 있어서, 고른 파일은 JSON.parse 로 검사합니다. -->
+<input type="file" id="rhythmAudioInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.mp4" aria-label="노래 파일"
+       style="position:fixed; left:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none" />
+<input type="file" id="rhythmChartInput" accept=".json,application/json,text/plain,*/*" aria-label="가이드 박자 JSON"
+       style="position:fixed; left:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none" />
 <audio id="rhythmAudioEl" preload="auto"></audio>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=78"></script>
-<script src="js/sfx.js?v=78"></script>
-<script src="js/owner-gate.js?v=78"></script>
+<script src="js/core.js?v=79"></script>
+<script src="js/sfx.js?v=79"></script>
+<script src="js/owner-gate.js?v=79"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3498,7 +3575,7 @@
         var cname = String(App.customRhythm.chart.title || '내 노래');
         html += '<button class="opt' + (rt === 'custom' ? ' on' : '') + '" data-quick="rhythmTrack" data-v="custom" title="' + cname.replace(/"/g, '') + '">🎵 ' + (cname.length > 10 ? cname.slice(0, 10) + '…' : cname) + '</button>';
       }
-      html += '<button class="opt" data-quick="rhythmLoad" title="MP3 + 가이드 .json 불러오기">📂 불러오기</button>';
+      html += '<button class="opt" data-quick="rhythmLoad" title="노래 파일(MP3) + 박자 파일(.json) 불러오기">📂 불러오기</button>';
       html += '<button class="opt" data-quick="rhythmSyncTest" title="4번째 박자마다 차서 싱크를 자동으로 맞춥니다">🎯 싱크 테스트</button>';
       /* 🎚 난이도 = 쉬움·중간·어려움 — 화면은 늘 2줄, 노트 밀도·속도·판정 폭이 다릅니다 */
       var rlane = App.run && App.run.mode === 'rhythm'
@@ -7254,6 +7331,7 @@
    * 등급 배지(S~D) 순서로 '탁!' 소리와 함께 한 줄씩 튀어나옵니다. 홍·청 두 코너는 같은 박자로 함께 열립니다.
    * 도중에 ↻ 다시 하기 · 🎵 곡 선택 · ← 메인으로 나가기를 누르면 예약된 타이머를 모두 지웁니다.
    * ▸ v67: '또로로로롱~'(audio/result-roll.mp3) 실길이에 맞춰 타이밍을 자동으로 맞춥니다.
+   * ▸ v79: 점수 합산 = '또로로로롱~'(result-roll) · 등급 배지 = '띠리링~'(result-grade) 로 소리를 나눴습니다.
    *   5줄 → 점수 롤이 클립의 앞·중간에 끝나고, 등급 '쾅!'이 클립 절정(끝자락)에 박힙니다.
    *   S 등급이면 랭킹 1등처럼 팡파르 + 금빛 폭죽이 등급 카드 위에서 터집니다. */
   var RhythmReveal = {
@@ -7351,6 +7429,7 @@
     R.step = 0;
     R.result = null;
     try { Sfx.stopResultRoll(); } catch (e) {}       /* '또로로로롱~' 도 바로 멈춥니다 */
+    try { Sfx.stopResultGrade(); } catch (e) {}      /* 등급 '띠리링~' 도 바로 멈춥니다 */
     var res = $('#rhythmResult');
     if (res) res.classList.remove('revealing');
     $$('#rhythmResult [data-rrow], #rhythmResult .rr-final, #rhythmResult .rr-rank').forEach(function (el) {
@@ -7447,6 +7526,10 @@
        * ▸ v71까지는 stopResultRoll() 로 파형을 뚝 끊어 '팟' 하는 잡음이 날 수 있었습니다.
        * ▸ 이제 gain 을 램프로 내려 팡파르가 올라오는 동안 자연스럽게 비켜 줍니다(딸깍·끊김 없음). */
       try { Sfx.duckResultRoll(0.14); } catch (e) {}
+      /* 🏅 v79 — 점수 합산은 '또로로로롱~'(result-roll), 등급은 '띠리링~'(result-grade).
+       *   사용자: "점수 합산할때는 또로로롱나와야지" / "이건 그 등급나올때고"
+       *   → 점수 롤이 끝나고 S/A/B/C/D 배지가 '쾅' 박히는 바로 이 순간에 등급음을 깝니다. */
+      try { Sfx.resultGrade(); } catch (e) {}
       /* 🏆 S 등급은 랭킹 1등처럼 팡파르 + 금빛 폭죽.
        * 💀 아웃(FAIL)된 코너는 축하하지 않지만, 살아남은 코너가 S 를 냈으면
        *   다른 코너가 FAIL 이어도 반드시 팡파르·금빛 폭죽이 터집니다 (v68). */
@@ -7984,37 +8067,116 @@
     closeModals();
   }
 
-  /* 내 노래(오디오) + 가이드 .json 불러오기 */
+  /* 내 노래(오디오) + 가이드 .json 불러오기 — v79: 📁 곡 불러오기 2단계 모달
+   * ▸ 예전에는 노래를 고르면 readRhythmAudioFile 이 박자 파일 선택창을 '저절로' 띄웠는데,
+   *   모바일 브라우저는 사용자가 누르지 않은 파일 선택창을 막습니다(제스처 없음).
+   * ▸ 그래서 1️⃣ 노래 · 2️⃣ 박자 를 각각 사용자가 직접 누르게 나눴고,
+   *   박자 파일 accept 도 넓혀서(모든 파일 허용) 아이폰·안드로이드 선택창에서 .json 이 회색으로 막히지 않게 했습니다.
+   *   (고른 파일이 진짜 .json 인지는 아래에서 JSON.parse 로 검사) */
+  var RhythmLoad = { err: '' };
+
+  function rhythmLoadName(txt, max) {
+    var s = String(txt || '');
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+  /* 이미 고른 노래·박자에 맞춰 곡 길이를 다시 맞춥니다 */
+  function rhythmLoadRefitChart() {
+    var cr = App.customRhythm || {};
+    var ch = cr.chart;
+    if (!ch || !ch.notes || !ch.notes.length) return;
+    var last = ch.notes[ch.notes.length - 1];
+    var dur = C.num(cr.durationMs, 0);
+    if (!ch.durationMs || ch.durationMs < last + 500) {
+      ch.durationMs = (dur && dur > last) ? dur + 500 : last + 2000;
+    } else if (dur && dur > ch.durationMs) {
+      ch.durationMs = dur + 500;
+    }
+  }
+  /* 노래 + 박자가 둘 다 준비되면 곡 목록의 '🎵 내 노래'로 바로 넣습니다 */
+  function rhythmLoadApplyIfReady() {
+    var cr = App.customRhythm || {};
+    if (!cr.url || !cr.chart || !cr.chart.notes || !cr.chart.notes.length) return false;
+    rhythmLoadRefitChart();
+    App.settings.rhythmTrack = 'custom';
+    saveSettings();
+    /* 💿 곡 선택 화면이 이미 열려 있으면 경기 준비(run)도 내 노래로 바꿉니다.
+     *   (rhythmSelectIndex 가 run.rhythmTrack 을 보기 때문에, settings 만 바꾸면
+     *    화면은 예전 곡을 그대로 보여 줍니다.) 경기 중(running)에는 건드리지 않습니다. */
+    if (App.run && App.run.mode === 'rhythm' && App.run.phase === C.PHASE.IDLE) {
+      App.run.rhythmTrack = 'custom';
+      App.run.rhythmChart = rhythmChartFor('custom', rhythmDiffLanes(App.run));
+      buildRhythmNotes(App.run);
+      resetRhythmScores(App.run);
+      renderRhythm(App.run, now());
+    }
+    renderRhythmSelect();     /* 💿 곡 선택 화면이 바로 '🎵 내 노래'로 바뀝니다 */
+    renderQuickSet();         /* 경기장 퀵바에도 🎵 내 노래 칸이 생깁니다 */
+    return true;
+  }
+  function renderRhythmLoad() {
+    var cr = App.customRhythm || {};
+    var hasAudio = !!(cr.url && cr.audioName);
+    var hasChart = !!(cr.chart && cr.chart.notes && cr.chart.notes.length);
+    var dur = C.num(cr.durationMs, 0);
+    setText($('#rlAudioInfo'), hasAudio
+      ? ('🎵 ' + rhythmLoadName(cr.audioName, 32) + (dur > 0 ? ' · ' + rhythmClockLabel(dur) : ' · 길이 확인 안 됨') +
+         ' · 바꾸려면 누르세요')
+      : '아직 고르지 않았어요 · MP3 · M4A · WAV');
+    setText($('#rlChartInfo'), hasChart
+      ? ('📄 ' + rhythmLoadName(cr.chartName || '가이드.json', 32) + ' · 박자 ' + cr.chart.notes.length + '개 · ' +
+         rhythmClockLabel(cr.chart.durationMs) + ' · 바꾸려면 누르세요')
+      : '아직 고르지 않았어요 · 박자 찍기 .json');
+    var aBtn = $('#rlAudioBtn'), cBtn = $('#rlChartBtn');
+    if (aBtn) aBtn.classList.toggle('done', hasAudio);
+    if (cBtn) cBtn.classList.toggle('done', hasChart);
+    setText($('#rlAudioNum'), hasAudio ? '✓' : '1');
+    setText($('#rlChartNum'), hasChart ? '✓' : '2');
+    var ready = hasAudio && hasChart;
+    var msg;
+    if (RhythmLoad.err) msg = '⚠ ' + RhythmLoad.err;
+    else if (ready) msg = '✅ 준비 완료 — 곡 목록에 내 노래로 들어갔어요. ▶ 바로 시작을 눌러 주세요';
+    else if (hasAudio) msg = '이제 2단계 — 박자 파일(.json)을 골라 주세요';
+    else if (hasChart) msg = '이제 1단계 — 노래 파일(MP3 등)을 골라 주세요';
+    else msg = '1단계 — 노래 파일부터 골라 주세요';
+    var status = $('#rlStatus');
+    if (status) {
+      status.textContent = msg;
+      status.classList.toggle('ready', ready && !RhythmLoad.err);
+    }
+    var start = $('#rlStart');
+    if (start) start.classList.toggle('hidden', !ready);
+  }
   function openRhythmLoad() {
-    var a = $('#rhythmAudioInput');
-    if (!a) return;
-    App._rhythmLoading = true;
-    a.value = '';
-    a.click();
+    RhythmLoad.err = '';
+    renderRhythmLoad();
+    openModal('#rhythmLoadModal');
   }
   function readRhythmAudioFile(file) {
     if (!file) return;
     var url = URL.createObjectURL(file);
     var probe = new Audio();
     var done = false;
-    var finish = function (durMs) {
+    var finish = function (durMs, failed) {
       if (done) return;
       done = true;
+      RhythmLoad.err = '';
       App.customRhythm = App.customRhythm || {};
       App.customRhythm.audioName = file.name;
       App.customRhythm.url = url;
       App.customRhythm.durationMs = durMs;
-      toast('🎵 ' + file.name + ' 불러옴 · 이제 가이드 .json 을 골라 주세요');
-      var c = $('#rhythmChartInput');
-      if (c) { c.value = ''; c.click(); }
+      rhythmLoadRefitChart();
+      var ready = rhythmLoadApplyIfReady();
+      renderRhythmLoad();
+      if (failed) toast('🎵 ' + rhythmLoadName(file.name, 22) + ' — 이 기기에서 재생이 안 될 수 있어요');
+      else if (ready) toast('🎵 ' + rhythmLoadName(file.name, 22) + ' 불러옴 · 박자까지 준비 완료!');
+      else toast('🎵 ' + rhythmLoadName(file.name, 22) + ' 불러옴 · 이제 2단계, 박자 파일(.json)을 골라 주세요');
     };
     probe.addEventListener('loadedmetadata', function () {
-      var d = isFinite(probe.duration) ? Math.round(probe.duration * 1000) : 0;
-      finish(d);
+      finish(isFinite(probe.duration) ? Math.round(probe.duration * 1000) : 0, false);
     });
-    probe.addEventListener('error', function () { finish(0); });
+    probe.addEventListener('error', function () { finish(0, true); });
     probe.src = url;
-    setTimeout(function () { if (!done) finish(0); }, 2500);
+    setTimeout(function () { if (!done) finish(0, false); }, 2500);
   }
   function readRhythmChartFile(file) {
     if (!file) return;
@@ -8022,24 +8184,30 @@
     reader.onload = function () {
       var obj = null;
       try { obj = JSON.parse(String(reader.result || '{}')); } catch (e) { obj = null; }
-      if (!obj) { toast('가이드 .json 을 읽지 못했어요'); return; }
+      if (!obj || typeof obj !== 'object') {
+        RhythmLoad.err = '박자 파일이 아니에요 — 🎙️ 박자 찍기에서 저장한 .json 을 골라 주세요';
+        renderRhythmLoad();
+        toast('박자 파일(.json)을 읽지 못했어요');
+        return;
+      }
       var custom = App.customRhythm || {};
       var fallback = String(file.name || '내 노래').replace(/\.json$/i, '');
       var chart = C.normalizeRhythmChart(obj, custom.audioName || fallback);
-      if (!chart.notes.length) { toast('가이드 파일에 박자가 없어요'); return; }
-      if (!chart.durationMs || chart.durationMs < chart.notes[chart.notes.length - 1] + 500) {
-        chart.durationMs = (custom.durationMs && custom.durationMs > chart.notes[chart.notes.length - 1])
-          ? custom.durationMs + 500 : chart.notes[chart.notes.length - 1] + 2000;
-      } else if (custom.durationMs && custom.durationMs > chart.durationMs) {
-        chart.durationMs = custom.durationMs + 500;
+      if (!chart.notes.length) {
+        RhythmLoad.err = '이 .json 에는 박자가 없어요 — 박자를 찍어 저장한 파일인지 확인해 주세요';
+        renderRhythmLoad();
+        toast('가이드 파일에 박자가 없어요');
+        return;
       }
+      RhythmLoad.err = '';
       App.customRhythm = custom;
       App.customRhythm.chart = chart;
       App.customRhythm.chartName = file.name;
-      App.settings.rhythmTrack = 'custom';
-      saveSettings();
-      toast('🎵 ' + chart.title + ' · 박자 ' + chart.notes.length + '개 준비 완료!');
-      startGame('rhythm', { track: 'custom', chart: chart, immediate: true });
+      rhythmLoadRefitChart();
+      var ready = rhythmLoadApplyIfReady();
+      renderRhythmLoad();
+      toast('🎵 ' + rhythmLoadName(chart.title, 20) + ' · 박자 ' + chart.notes.length + '개' +
+        (ready ? ' 준비 완료!' : ' · 이제 1단계, 노래 파일을 골라 주세요'));
     };
     reader.readAsText(file, 'utf-8');
   }
@@ -10123,6 +10291,32 @@
       ev.stopPropagation(); ev.preventDefault();
       openRhythmLoad();
     });
+    /* 📁 곡 불러오기 모달 — 두 단계를 각각 <label for=파일입력> 으로 열어
+       모바일에서도 누른 그 손가락으로 파일 선택창이 뜨게 합니다.
+       같은 파일을 다시 골라도 change 가 오도록, 누르는 순간 입력값만 비워 둡니다. */
+    ['rlAudioBtn', 'rlChartBtn'].forEach(function (id) {
+      var lab = $('#' + id);
+      if (!lab) return;
+      lab.addEventListener('click', function () {
+        var inp = $('#' + (id === 'rlAudioBtn' ? 'rhythmAudioInput' : 'rhythmChartInput'));
+        if (inp) inp.value = '';
+        RhythmLoad.err = '';
+      });
+    });
+    if ($('#rlStart')) $('#rlStart').addEventListener('click', function () {
+      var cr = App.customRhythm || {};
+      if (!cr.url || !cr.chart) {
+        RhythmLoad.err = '노래 파일과 박자 파일을 둘 다 골라 주세요';
+        renderRhythmLoad();
+        return;
+      }
+      var lanes = rhythmSelectLanes(), solo = rhythmSelectSolo();
+      closeModals();
+      startGame('rhythm', {
+        immediate: true, select: false, track: 'custom', chart: cr.chart,
+        lanes: lanes, rhythmSolo: solo
+      });
+    });
     var rAudioIn = $('#rhythmAudioInput');
     if (rAudioIn) rAudioIn.addEventListener('change', function () {
       readRhythmAudioFile(this.files && this.files[0]);
@@ -10315,6 +10509,11 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.target && /input|textarea/i.test(ev.target.tagName)) return;
       var k = ev.key;
+      /* 📁 곡 불러오기 모달이 열려 있으면 Esc=닫기, 다른 키는 뒤 화면(곡 선택·경기)으로 새지 않게 */
+      if (document.querySelector('#rhythmLoadModal.show')) {
+        if (k === 'Escape') { ev.preventDefault(); closeModals(); }
+        return;
+      }
       /* 🎯 싱크 테스트: 안내 중 Space·Enter = 측정 시작 · 측정 중 = 박자 맞춰 치기 */
       if (document.querySelector('#syncTestModal.show')) {
         if (k === ' ' || k === 'Enter') {
@@ -10701,7 +10900,10 @@
             blueScoreFinal: R.scoreTo ? R.scoreTo.Blue : null,
             grade: grade ? grade.textContent : '',
             rowOpacity: firstRow ? parseFloat(getComputedStyle(firstRow).opacity) : -1,
-            rollPlaying: (function () { try { return !!Sfx.resultRollInfo().playing; } catch (e) { return false; } })()
+            rollPlaying: (function () { try { return !!Sfx.resultRollInfo().playing; } catch (e) { return false; } })(),
+            gradePlaying: (function () { try { return !!Sfx.resultGradeInfo().playing; } catch (e) { return false; } })(),
+            rollInfo: (function () { try { return Sfx.resultRollInfo(); } catch (e) { return null; } })(),
+            gradeInfo: (function () { try { return Sfx.resultGradeInfo(); } catch (e) { return null; } })()
           };
         }
       },
