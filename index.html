@@ -798,7 +798,9 @@
   body.rhythm-running .rhythm-cab:active .rc-led{box-shadow:inset 0 0 16px rgba(0,0,0,.95), 0 0 18px rgba(255,200,40,.5)}
   .rhythm-cab.blue{--rl:#2f8bff; --rl2:#a6d4ff; --rl-glow:rgba(47,139,255,.55); --beam:#9fe0ff}
   body.rhythm-solo .rhythm-cab.blue{display:none}
-  body.rhythm-solo .rhythm-cab{max-width:min(400px,94%)}
+  /* 🙋 1인 단독은 모니터·TV에서 화면을 꽉 채우도록 더 넓고 크게 (11:14) */
+  body.rhythm-solo .rhythm-cab{max-width:min(760px,94%); aspect-ratio:11 / 14}
+  body.rhythm-solo .rhythm-cabs{gap:0}
   body.rhythm-solo .rhythm-cab.red{--beam:#8ff6ff}
   .rc-name{
     flex:0 0 auto; text-align:center; font-size:clamp(10px,1.45vh,15px); font-weight:900; letter-spacing:.08em;
@@ -1223,6 +1225,29 @@
   .st-dots i.on{background:radial-gradient(circle at 40% 32%,#fff,#8ff6ff 45%,#2f8bff); color:#05121f; border-color:#fff; box-shadow:0 0 24px rgba(110,240,255,.7)}
   .st-dots i.four{border-color:rgba(255,216,61,.55); color:#ffe789}
   .st-dots i.four.on{background:radial-gradient(circle at 40% 32%,#fff,#ffe789 40%,#ffb400); color:#1a1200; box-shadow:0 0 30px rgba(255,200,40,.85)}
+  /* 처음 열었을 때의 안내 화면 — 4박자 점은 그대로 두고 시작 버튼만 크게 */
+  .st-guide{display:none; flex-direction:column; align-items:center; gap:clamp(10px,2vh,18px); margin:clamp(10px,2.2vh,22px) 0 clamp(4px,1vh,10px)}
+  .sync-card.guide .st-guide{display:flex}
+  .st-guide-text{font-size:clamp(15px,2.7vh,25px); font-weight:900; line-height:1.42; color:#eef2ff; text-shadow:0 0 26px rgba(120,220,255,.28)}
+  .st-guide-text b{color:#ffe789}
+  .st-start-btn{
+    font:inherit; cursor:pointer; min-width:min(300px,86vw); padding:clamp(11px,2vh,18px) clamp(20px,3vw,34px);
+    border:0; border-radius:18px; color:#05121f; font-weight:900; font-size:clamp(15px,2.5vh,23px); letter-spacing:.01em;
+    background:linear-gradient(180deg,#8ff6ff,#37b6ff 62%,#1f8bff);
+    box-shadow:0 14px 44px rgba(60,190,255,.45), inset 0 0 0 2px rgba(255,255,255,.55);
+    animation:stStartPulse 1.7s ease-in-out infinite
+  }
+  .st-start-btn:active{transform:translateY(1px) scale(.99)}
+  @keyframes stStartPulse{
+    0%,100%{box-shadow:0 14px 44px rgba(60,190,255,.42), inset 0 0 0 2px rgba(255,255,255,.5)}
+    50%{box-shadow:0 18px 64px rgba(90,215,255,.72), inset 0 0 0 3px rgba(255,255,255,.75)}
+  }
+  /* 안내 중에는 측정용 요소(큰 타격 버튼·회차·다시 측정)를 숨겨 화면을 깔끔하게 */
+  .sync-card.guide #stIntro,
+  .sync-card.guide .st-round,
+  .sync-card.guide .st-big,
+  .sync-card.guide .st-rows,
+  .sync-card.guide #stRetry{display:none}
   .st-round{font-size:clamp(11px,1.5vh,14px); font-weight:900; color:#a9b4d6; letter-spacing:.06em; min-height:18px}
   .st-big{
     margin:8px auto 4px; width:100%; max-width:360px; height:clamp(52px,9.6vh,84px); border-radius:18px; cursor:pointer;
@@ -2398,7 +2423,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.64 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.65 🔄</span>
   </div>
 </main>
 
@@ -2817,10 +2842,14 @@
   <div class="modal-card sync-card">
     <button class="close-x" data-close>✕</button>
     <h3>🎯 싱크 테스트</h3>
-    <p>4번째 박자마다 <b style="color:#ffe789">팅!</b> 소리가 나요. 그 순간 <b>미트를 차거나</b> 아래 큰 버튼(<b>Space</b>)을 누르세요. 4번 재면 센서·스피커 지연에 맞는 싱크를 알려 줍니다.</p>
+    <p id="stIntro">4번째 박자마다 <b style="color:#ffe789">팅!</b> 소리가 나요. 그 순간 <b>미트를 차거나</b> 아래 큰 버튼(<b>Space</b>)을 누르세요. 4번 재면 센서·스피커 지연에 맞는 싱크를 알려 줍니다.</p>
     <div class="st-dots" id="stDots"><i data-b="1">1</i><i data-b="2">2</i><i data-b="3">3</i><i class="four" data-b="4">4!</i></div>
+    <div class="st-guide" id="stGuide">
+      <div class="st-guide-text" id="stGuideText">4번째 박자(<b>팅!</b>)에 맞춰<br>화면을 터치하거나 미트를 타격하세요!</div>
+      <button class="st-start-btn" id="stStartGo" type="button">▶ 측정 시작</button>
+    </div>
     <div class="st-round" id="stRound">준비…</div>
-    <div class="st-big" id="stBig" role="button" tabindex="0">👊 여기를 누르든지 미트를 차세요</div>
+    <div class="st-big" id="stBig" role="button" tabindex="0">👊 이곳을 터치 or 미트를 차세요</div>
     <div class="st-rows" id="stRows"></div>
     <div class="st-result" id="stResult"></div>
     <div class="st-actions">
@@ -2926,9 +2955,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=64"></script>
-<script src="js/sfx.js?v=64"></script>
-<script src="js/owner-gate.js?v=64"></script>
+<script src="js/core.js?v=65"></script>
+<script src="js/sfx.js?v=65"></script>
+<script src="js/owner-gate.js?v=65"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -6300,6 +6329,8 @@
       var a = audioEl();
       if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
     }
+    /* 예약해 둔 짧은 소리(톡/팅 등)만 즉시 끕니다 — 음악은 그대로 (싱크 테스트 겹침 방지) */
+    function silence() { clearSources(); }
     /* 시작 버튼을 누른 순간(사용자 제스처)에 미리 풀어 둡니다 — 아이폰 자동재생 차단 대비 */
     function unlock() {
       var c = ensureCtx();
@@ -6340,6 +6371,8 @@
         }
       },
       stop: stop,
+      silence: silence,
+      sourcesCount: function () { return sources.length; },
       unlock: unlock,
       warm: warm,
       beep: beep,
@@ -6495,7 +6528,7 @@
     }
   }
 
-  /* 캐비닛을 항상 9:14 세로 비율로, 화면 높이에 맞춰 정확히 배치 */
+  /* 캐비닛을 항상 세로 비율(9:14, 1인은 11:14)로, 화면 높이에 맞춰 정확히 배치 */
   function layoutRhythmCabs() {
     var wrap = $('#rhythmCabs');
     if (!wrap) return;
@@ -6511,11 +6544,13 @@
     var padB = parseFloat(st.paddingBottom || '0') || 0;
     var availW = Math.max(80, cs - padL - padR - gap * (n - 1));
     var availH = Math.max(80, chh - padT - padB);
-    var w = Math.min(400, availW / n, availH * 9 / 14);
-    if (solo) w = Math.min(w, 400);
+    /* 🙋 1인은 11:14로 더 넓게 — 모니터·TV에서도 화면을 꽉 채우게 */
+    var ratio = solo ? 11 / 14 : 9 / 14;
+    var cap = solo ? 760 : 640;
+    var w = Math.min(cap, availW / n, availH * ratio);
     w = Math.max(120, Math.floor(w));
-    var h = Math.floor(w * 14 / 9);
-    if (h > availH) { h = Math.floor(availH); w = Math.floor(h * 9 / 14); }
+    var h = Math.floor(w / ratio);
+    if (h > availH) { h = Math.floor(availH); w = Math.floor(h * ratio); }
     ['red', 'blue'].forEach(function (team) {
       var cab = $('#rhythmCab' + rhythmSfx(team));
       if (!cab) return;
@@ -6601,7 +6636,7 @@
 
   function rhythmJudgement(run, team, t) {
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
-    var songNow = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED)
+    var songNow = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED || run.paused)
       ? (t - run.startAt) : -1;
     var rows = C.judgeRhythm(chart.notes, rhythmHits(team, run), run.startAt, {
       sync: run.rhythmSync, now: songNow
@@ -6609,11 +6644,20 @@
     return { rows: rows, stats: C.rhythmStats(rows), songNow: songNow };
   }
 
+  /* 화면에 그릴 시각 — 멈춤·결과에서는 그 순간에 얼려 노트가 계속 내려오지 않게 합니다 */
+  function rhythmRenderTime(run, t) {
+    if (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.COUNTDOWN) return t;
+    if (run.phase === C.PHASE.ENDED) return C.num(run.finishedAt, t);
+    if (run.paused) return C.num(run.pausedAt, t);
+    return C.num(run.startAt, t);   /* ▶ 시작 전: 노트는 아직 화면 밖(히트선 아래)에 있습니다 */
+  }
   function renderRhythm(run, t) {
     if (!run || run.mode !== 'rhythm') return;
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
     var counting = run.phase === C.PHASE.COUNTDOWN;
     var running = run.phase === C.PHASE.RUNNING;
+    /* 노트 낙하·판정·시계는 모두 이 시각을 씁니다 (멈추면 그 자리에 고정) */
+    var rt = rhythmRenderTime(run, t);
     document.body.classList.toggle('rhythm-counting', counting);
     /* 경기 중에는 몰입 화면(컨트롤 바 숨김 + 구석의 정지·리셋)으로 바꿉니다 */
     document.body.classList.toggle('rhythm-running', running);
@@ -6624,7 +6668,8 @@
     }
     setText($('#rhythmTrackName'), chart.title);
     setText($('#rhythmSyncTag'), '싱크 ' + C.rhythmSyncLabel(run.rhythmSync));
-    var songMs = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED) ? Math.max(0, t - run.startAt) : 0;
+    var songMs = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED || run.paused)
+      ? Math.max(0, rt - run.startAt) : 0;
     var fmt = function (ms) {
       var sec = Math.max(0, ms / 1000);
       var m = Math.floor(sec / 60);
@@ -6645,7 +6690,7 @@
     rhythmLaneList(run).forEach(function (team) {
       var sfx = rhythmSfx(team);
       var road = $('#rhythmRoad' + sfx);
-      var judge = rhythmJudgement(run, team, t);
+      var judge = rhythmJudgement(run, team, rt);
       var stats = judge.stats;
 
       /* LED 점수판 · COMBO · 배수 배지 · 게이지 */
@@ -6735,7 +6780,7 @@
           /* 화면의 노트는 곡 박자 그대로 떨어지고, 싱크는 판정 시각에만 적용합니다.
              (센서가 늦게 오면 +로 보정 → 늦게 도착한 타격도 PERFECT) */
           var noteAt = run.startAt + chart.notes[k];
-          var y = hitY - (noteAt - t) * pxPerMs;
+          var y = hitY - (noteAt - rt) * pxPerMs;
           var el = els[k];
           if (!el) continue;
           if (y < -40 || y > h + 20) {
@@ -7023,15 +7068,27 @@
   var SYNC_TEST_BEAT = 500;
   var SyncTest = {
     active: false, done: false, t0: 0, roundMs: 2000, beatMs: SYNC_TEST_BEAT,
-    samples: [], seen: {}, raf: 0, result: null, endedAt: 0
+    samples: [], seen: {}, raf: 0, result: null, endedAt: 0,
+    /* session: 다시 측정/닫기 때마다 올라가며, 예전에 예약된 콜백·소리를 무효로 만듭니다 */
+    session: 0, scheduled: false, guide: true
   };
+  function syncTestClearFlash() {
+    var big = $('#stBig');
+    if (big && big._t) { clearTimeout(big._t); big._t = 0; }
+  }
+  function syncTestSilence() {
+    SyncTest.scheduled = false;
+    try { RhythmAudio.silence(); } catch (e) {}
+  }
   function syncTestReset() {
     SyncTest.active = false;
     SyncTest.done = false;
     SyncTest.result = null;
+    SyncTest.session++;
     SyncTest.samples = [null, null, null, null];
     SyncTest.seen = valKeyMap(syncTestHitMap());
     if (SyncTest.raf) { cancelAnimationFrame(SyncTest.raf); SyncTest.raf = 0; }
+    syncTestClearFlash();
     $$('#stDots i').forEach(function (d) { d.classList.remove('on'); });
     setText($('#stRound'), '준비…');
     if ($('#stRows')) $('#stRows').innerHTML = '';
@@ -7079,14 +7136,28 @@
       pauseInPlace();
     }
     openModal('#syncTestModal');
-    syncTestStart();
+    syncTestIdle();   /* 바로 박자를 쏘지 않고 안내 화면부터 */
+  }
+  /* 처음 열었을 때의 안내 상태 — 4박자 점만 idle 로 보이고 소리는 나지 않습니다 */
+  function syncTestGuide(on) {
+    SyncTest.guide = !!on;
+    var card = document.querySelector('#syncTestModal .sync-card');
+    if (card) card.classList.toggle('guide', !!on);
+  }
+  function syncTestIdle() {
+    syncTestStop();
+    syncTestReset();
+    syncTestGuide(true);
   }
   function syncTestStart() {
+    /* ↻ 다시 측정: 이전 회차에 예약해 둔 톡/팅·rAF·타이머를 먼저 모두 끊어 겹침을 막습니다 */
+    syncTestStop();
     syncTestReset();
+    syncTestGuide(false);
     RhythmAudio.unlock();
     SyncTest.beatMs = SYNC_TEST_BEAT;
     SyncTest.roundMs = SyncTest.beatMs * 4;
-    SyncTest.t0 = now() + 900;
+    SyncTest.t0 = now() + 1200;   /* 첫 박자까지 여유 — 미트 폰이 syncTest 표시를 받을 시간 */
     SyncTest.active = true;
     SyncTest.done = false;
     SyncTest.endedAt = SyncTest.t0 + SyncTest.roundMs * SYNC_TEST_ROUNDS + 350;
@@ -7100,6 +7171,7 @@
         } catch (e) {}
       }
     }
+    SyncTest.scheduled = true;
     setText($('#stRound'), '곧 시작합니다 — 4번째 박자에 차세요!');
     syncTestRenderRows();
     syncTestPublish(true);
@@ -7143,8 +7215,14 @@
     SyncTest.samples[pick] = off;
     var big = $('#stBig');
     if (big) {
+      if (big._t) clearTimeout(big._t);
       big.classList.add('hit');
-      setTimeout(function () { big.classList.remove('hit'); }, 160);
+      var gen = SyncTest.session;
+      big._t = setTimeout(function () {
+        big._t = 0;
+        if (gen !== SyncTest.session) return;   /* 다시 측정으로 판이 바뀌었으면 건드리지 않음 */
+        big.classList.remove('hit');
+      }, 160);
     }
     syncTestRenderRows();
     return off;
@@ -7183,8 +7261,10 @@
   function syncTestStop() {
     var was = SyncTest.active;
     SyncTest.active = false;
+    SyncTest.session++;                       /* 예약된 콜백은 이 번호가 달라져 무효가 됩니다 */
     if (SyncTest.raf) { cancelAnimationFrame(SyncTest.raf); SyncTest.raf = 0; }
-    if (was) { try { RhythmAudio.stop(); } catch (e) {} }
+    syncTestClearFlash();
+    if (SyncTest.scheduled) syncTestSilence();   /* 아직 울리지 않은 톡/팅도 즉시 끕니다 */
     if (was) syncTestPublish(false);
   }
   function syncTestApply() {
@@ -8501,7 +8581,12 @@
       }
       run.paused = true;
       run.phase = C.PHASE.IDLE;
-      if (run.mode === 'rhythm') { try { RhythmAudio.stop(); } catch (e) {} document.body.classList.remove('rhythm-running'); }
+      if (run.mode === 'rhythm') {
+        /* 정지한 그 시각에 화면을 얼려 둡니다 — 노래만 멈추고 노트가 계속 떨어지면 안 됩니다 */
+        run.pausedAt = t;
+        try { RhythmAudio.stop(); } catch (e) {}
+        document.body.classList.remove('rhythm-running');
+      }
       pushState();
       toast('멈췄습니다 · ▶ 시작을 누르면 이어서 진행합니다');
     } else {
@@ -8554,6 +8639,7 @@
       if (wasIdle) {
         /* 아직 ▶ 시작 전이면 리셋해도 대기 상태 그대로 */
         App.run.paused = false;
+        App.run.pausedAt = 0;
         App.run.startAt = 0;
         App.run.endsAt = 0;
         App.run.signalAt = 0;
@@ -9245,7 +9331,12 @@
     if ($('#btnRhythmSelect')) $('#btnRhythmSelect').addEventListener('click', function () { openRhythmSelect(); });
     if ($('#stBig')) $('#stBig').addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
+      if (SyncTest.guide) return;
       syncTestInput(now());
+    });
+    if ($('#stStartGo')) $('#stStartGo').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      syncTestStart();
     });
     if ($('#stRetry')) $('#stRetry').addEventListener('click', function () { syncTestStart(); });
     if ($('#stApply')) $('#stApply').addEventListener('click', function () { syncTestApply(); });
@@ -9451,9 +9542,14 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.target && /input|textarea/i.test(ev.target.tagName)) return;
       var k = ev.key;
-      /* 🎯 싱크 테스트 중: Space·Enter = 박자 맞춰 치기 */
+      /* 🎯 싱크 테스트: 안내 중 Space·Enter = 측정 시작 · 측정 중 = 박자 맞춰 치기 */
       if (document.querySelector('#syncTestModal.show')) {
-        if (k === ' ' || k === 'Enter') { ev.preventDefault(); syncTestInput(now()); return; }
+        if (k === ' ' || k === 'Enter') {
+          ev.preventDefault();
+          if (SyncTest.guide) { if (!ev.repeat) syncTestStart(); }
+          else syncTestInput(now());
+          return;
+        }
         if (k === 'Escape') { ev.preventDefault(); closeModals(); return; }
         return;
       }
@@ -9658,20 +9754,35 @@
       },
       /* 🎯 싱크 테스트 검증용 */
       syncTest: {
-        open: function () { syncTestOpen(); },
-        start: function () { syncTestOpen(); },
+        open: function () { syncTestOpen(); },              /* 처음 열 때: 안내 화면(자동 시작 없음) */
+        start: function () { syncTestOpen(); syncTestStart(); },  /* 바로 측정 시작 */
+        begin: function () { if ($('#stStartGo')) $('#stStartGo').click(); else syncTestStart(); },
+        guide: function () { return !!SyncTest.guide; },
+        sources: function () { try { return RhythmAudio.sourcesCount(); } catch (e) { return -1; } },
         plan: function () {
           var beats = [];
           for (var r = 0; r < SYNC_TEST_ROUNDS; r++) beats.push(syncTestBeatAt(r));
           return { t0: SyncTest.t0, beatMs: SyncTest.beatMs, roundMs: SyncTest.roundMs, beats: beats, rounds: SYNC_TEST_ROUNDS };
         },
         state: function () {
+          var startBtn = $('#stStartGo');
+          var big = $('#stBig');
           return {
-            active: SyncTest.active, done: SyncTest.done,
+            active: SyncTest.active, done: SyncTest.done, guide: !!SyncTest.guide,
             samples: SyncTest.samples.slice(0), result: SyncTest.result,
             modal: !!document.querySelector('#syncTestModal.show'),
+            cardGuide: !!document.querySelector('#syncTestModal .sync-card.guide'),
+            guideText: ($('#stGuideText') || {}).textContent,
+            startBtnText: startBtn ? startBtn.textContent : '',
+            startBtnVisible: startBtn ? getComputedStyle(startBtn).display !== 'none' : false,
+            bigText: big ? big.textContent : '',
+            bigVisible: big ? getComputedStyle(big).display !== 'none' : false,
+            dots: $$('#stDots i').length,
+            dotsOn: $$('#stDots i.on').length,
+            retryVisible: $('#stRetry') ? getComputedStyle($('#stRetry')).display !== 'none' : false,
             round: ($('#stRound') || {}).textContent, rows: ($('#stRows') || {}).textContent,
             sync: App.settings.rhythmSync,
+            sources: (function () { try { return RhythmAudio.sourcesCount(); } catch (e) { return -1; } })(),
             applyVisible: $('#stApply') ? !$('#stApply').classList.contains('hidden') : false
           };
         },
@@ -9696,6 +9807,16 @@
       },
       /* 곡 선택 화면 열기/닫기 (내부용) */
       openSelect: function () { openRhythmSelect(); },
+      /* 💿 리듬 검증용 — 정지/캐비닛 크기 확인 */
+      notes: function (team) {
+        var els = (App.run && App.run._rhythmEls && App.run._rhythmEls[team || 'red']) || [];
+        return els.map(function (el) {
+          var m = /translateY\(([-\d.]+)px\)/.exec(el.style.transform || '');
+          return { y: m ? parseFloat(m[1]) : null, display: el.style.display };
+        });
+      },
+      pause: function () { pauseInPlace(); },
+      hardStop: function () { stopGame(); },
       start: function (opts) { startGame('rhythm', Object.assign({}, opts || {})); },
       startSolo: function (opts) {
         startGame('rhythm', Object.assign({ rhythmSolo: true }, opts || {}));
@@ -9724,6 +9845,7 @@
         var t = now();
         var red = rhythmJudgement(run, 'red', t).stats;
         var blue = rhythmJudgement(run, 'blue', t).stats;
+        var cab = $('#rhythmCabRed'), stage = $('#rhythmStage');
         return {
           phase: run.phase, solo: !!run.rhythmSolo, track: run.rhythmTrack,
           title: (run.rhythmChart || {}).title, sync: run.rhythmSync,
@@ -9731,6 +9853,11 @@
           notes: ((run.rhythmChart || {}).notes || []).length,
           songMs: (run.startAt && run.phase !== C.PHASE.IDLE) ? (t - run.startAt) : 0,
           red: red, blue: blue, done: !!run.flags.done,
+          paused: !!run.paused, pausedAt: C.num(run.pausedAt, 0), startAt: run.startAt,
+          cabW: cab ? cab.offsetWidth : 0, cabH: cab ? cab.offsetHeight : 0,
+          cabRatio: cab && cab.offsetHeight ? cab.offsetWidth / cab.offsetHeight : 0,
+          stageW: stage ? stage.clientWidth : 0, stageH: stage ? stage.clientHeight : 0,
+          running: document.body.classList.contains('rhythm-running'),
           cab: (function () {
             var el = $('#rhythmCabRed');
             if (!el) return null;
