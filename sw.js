@@ -1,8 +1,8 @@
 /* SMART KICKER 서비스 워커 - 오프라인/설치용 캐시
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
- * ▸ v75 뒤에 문구·차트만 고친 업데이트도 기기에 내려가도록, 설치는 cache:'reload' 로 새로 받습니다.
+ * ▸ v76 뒤에 문구·차트만 고친 업데이트도 기기에 내려가도록, 설치는 cache:'reload' 로 새로 받습니다.
  */
-const CACHE = 'smartkick-v75';
+const CACHE = 'smartkick-v76';
 /* 파일을 고칠 때는 CACHE 와 아래 ?v= 번호를 함께 올려 주세요.
  * (index.html/sensor.html 의 script 주소와 같은 번호여야 오프라인 캐시가 맞습니다) */
 const ASSETS = [
@@ -17,10 +17,10 @@ const ASSETS = [
   './icon-512.png',
   './icon-sensor-192.png',
   './icon-sensor-512.png',
-  './js/core.js?v=75',
-  './js/sensor-core.js?v=75',
-  './js/sfx.js?v=75',
-  './js/owner-gate.js?v=75',
+  './js/core.js?v=76',
+  './js/sensor-core.js?v=76',
+  './js/sfx.js?v=76',
+  './js/owner-gate.js?v=76',
   './vendor/qrcode.min.js',
   './art/run-bg-wide.jpg',
   './art/run-ground-wide.jpg',
@@ -52,7 +52,7 @@ self.addEventListener('install', function (e) {
     caches.open(CACHE)
       .then(function (c) {
         /* addAll 은 브라우저 HTTP 캐시에 이미 받아 둔 사본을 다시 쓸 수 있어서,
-         * 캐시 이름을 그대로 둔 업데이트(예: v75 안에서 차트·문구만 고친 경우)가
+         * 캐시 이름을 그대로 둔 업데이트(예: v76 안에서 차트·문구만 고친 경우)가
          * 기기에 안 내려갈 수 있습니다. 그래서 cache:'reload' 로 하나씩 새로 받아 덮어씁니다.
          * (하나라도 실패해도 설치는 끝나게 .catch 로 감쌈) */
         return Promise.all(ASSETS.map(function (u) {

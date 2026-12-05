@@ -898,9 +898,15 @@
     eq('난이도: 중간 표기', C.rhythmLanesLabel(2), '중간');
     eq('난이도: 어려움 표기', C.rhythmLanesLabel(3), '어려움');
     eq('난이도: 화면은 늘 2줄', C.rhythmVisualLanes(), 2);
-    eq('난이도: 쉬움 낙하 2400ms', C.rhythmApproachMs(1), 2400);
+    /* 🔁 v76 — 떨어지는 속도는 세 난이도 모두 2.0초 ("속도는 그대로 두고 개수만 많이 하는 거지") */
+    eq('난이도: 쉬움 낙하 2000ms', C.rhythmApproachMs(1), 2000);
     eq('난이도: 중간 낙하 2000ms', C.rhythmApproachMs(2), 2000);
-    eq('난이도: 어려움 낙하 1500ms', C.rhythmApproachMs(3), 1500);
+    eq('난이도: 어려움 낙하 2000ms', C.rhythmApproachMs(3), 2000);
+    eq('난이도: 세 난이도 낙하 속도가 모두 같음',
+      [C.rhythmApproachMs(1), C.rhythmApproachMs(2), C.rhythmApproachMs(3)], [2000, 2000, 2000]);
+    eq('난이도: 어려움 표기 부제도 고속 표현 없음', C.rhythmDiff(3).sub, '도전');
+    eq('난이도: 난이도별 설정의 approachMs 도 모두 2000',
+      [C.rhythmDiff(1).approachMs, C.rhythmDiff(2).approachMs, C.rhythmDiff(3).approachMs], [2000, 2000, 2000]);
     eq('난이도: 쉬움 판정 ±220/±380', [C.rhythmPerfectMs(1), C.rhythmGoodMs(1)], [220, 380]);
     eq('난이도: 중간 판정 ±180/±320', [C.rhythmPerfectMs(2), C.rhythmGoodMs(2)], [180, 320]);
     eq('난이도: 어려움 판정 ±140/±250', [C.rhythmPerfectMs(3), C.rhythmGoodMs(3)], [140, 250]);
@@ -995,78 +1001,53 @@
     eq('멀티차트: charts 안의 수동 별점 유지', nc.charts.hard.stars, 5);
     eq('멀티차트: 차트 전체 수동 별점 유지', nc.stars, 4);
   })();
-  /* ---------------- 🚓 체포하겠어 (v75) — 초급 55 · 중급 73 · 어려움 104 (새로 찍은 원본 그대로) ---------------- */
+  /* ---------------- 🚓 체포하겠어 (v76) — 우리가 직접 작곡한 초급 49 · 중급 76 · 어려움 114 ---------------- */
   (function () {
+    var BEAT = 60000 / 145.98, PHASE = 42, BAR = BEAT * 4;
     var tr = C.rhythmTracks().filter(function (t) { return t.id === 'arrest'; })[0];
     ok('체포하겠어: 곡 목록에 있음', !!tr, JSON.stringify(C.rhythmTracks().map(function (t) { return t.id; })) );
     eq('체포하겠어: 이름', tr && tr.label, '🚓 체포하겠어');
     eq('체포하겠어: 표지', tr && tr.cover, 'art/album-arrest.png');
     eq('체포하겠어: BPM 145.98', tr && tr.bpm, 145.98);
-    eq('체포하겠어: 곡 길이 83.1초(마지막 노트 83017ms 가 잘리지 않게)', tr && tr.durationMs, 83100);
+    eq('체포하겠어: 곡 길이 83.1초', tr && tr.durationMs, 83100);
     eq('체포하겠어: 오디오 경로', tr && tr.audio, 'audio/arrest-83s.mp3');
     var easy = C.rhythmTrackChart('arrest', 1);
     var normal = C.rhythmTrackChart('arrest', 2);
     var hard = C.rhythmTrackChart('arrest', 3);
-    eq('체포하겠어: 쉬움 노트 55개', C.rhythmNoteCount(easy), 55);
-    eq('체포하겠어: 중간 노트 73개', C.rhythmNoteCount(normal), 73);
-    eq('체포하겠어: 어려움 노트 104개', C.rhythmNoteCount(hard), 104);
-    ok('체포하겠어: 쉬움도 솎지 않고 그대로', easy.notes.length === 55 && normal.notes.length === 73 && hard.notes.length === 104);
+    eq('체포하겠어: 쉬움 노트 50개', C.rhythmNoteCount(easy), 50);
+    eq('체포하겠어: 중간 노트 76개', C.rhythmNoteCount(normal), 76);
+    eq('체포하겠어: 어려움 노트 114개', C.rhythmNoteCount(hard), 114);
+    ok('체포하겠어: 세 난이도 모두 솎지 않고 그 차트 그대로',
+      easy.notes.length === 50 && normal.notes.length === 76 && hard.notes.length === 114);
     [['쉬움', easy], ['중간', normal], ['어려움', hard]].forEach(function (p) {
-      var n = p[1].notes;
-      ok('체포하겠어 ' + p[0] + ': 오름차순', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
-      ok('체포하겠어 ' + p[0] + ': 곡 길이 안', n[0] >= 0 && n[n.length - 1] < p[1].durationMs, n[0] + '~' + n[n.length - 1]);
-      ok('체포하겠어 ' + p[0] + ': 곡 길이 83.1초', p[1].durationMs === 83100, String(p[1].durationMs));
-      ok('체포하겠어 ' + p[0] + ': 앨범·오디오 경로', p[1].audio === 'audio/arrest-83s.mp3', p[1].audio);
+      var n = p[1].notes, g = [];
+      for (var i = 1; i < n.length; i++) g.push(n[i] - n[i - 1]);
+      var minGap = Math.min.apply(null, g), maxGap = Math.max.apply(null, g);
+      ok('체포하겠어 ' + p[0] + ': 오름차순·중복 없음', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
+      ok('체포하겠어 ' + p[0] + ': 첫 노트가 3.5초 이후(겨루기 자세 잡을 텀) — ' + n[0] + 'ms',
+        n[0] >= 3500 && n[0] <= 6500, String(n[0]));
+      ok('체포하겠어 ' + p[0] + ': 처음부터 나오지 않음(3마디째 다운비트 4975ms)', n[0] === 4975, String(n[0]));
+      ok('체포하겠어 ' + p[0] + ': 마지막 노트가 곡 길이 − 400ms 안 (' + n[n.length - 1] + 'ms)',
+        n[n.length - 1] <= p[1].durationMs - 400, String(n[n.length - 1]));
+      ok('체포하겠어 ' + p[0] + ': 노트마다 8분음표 격자 65ms 안(실제 타격 위)',
+        n.every(function (t) {
+          var step = BEAT / 2;
+          return Math.abs(t - (PHASE + Math.round((t - PHASE) / step) * step)) <= 65;
+        }));
+      ok('체포하겠어 ' + p[0] + ': 한 마디 반(2.6초)보다 짧은 간격', maxGap < BAR + 1200, String(Math.round(maxGap)));
+      p[1]._minGap = minGap;
     });
-    /* 🔒 v72 — 사용자가 올린 .json 의 notes 를 **한 값도 바꾸지 않고** 그대로 쓰는지 확인합니다.
-     * 예전에는 145.98 BPM 격자에 ±90ms 로 붙였는데, 그 스냅 때문에 "조금 빨라지네" 라는
-     * 제보가 있었습니다. 이제 박자 격자 검사 대신 **원본 값과 완전히 같은지**를 봅니다. */
-    var ARREST_RAW_EASY = [
-    6244, 7879, 9619, 11194, 14052, 15679, 16962, 17361, 18619, 19019,
-    20656, 22298, 23510, 23945, 25187, 25620, 27197, 28837, 29729, 31362,
-    32971, 34622, 36274, 37900, 39562, 41159, 42840, 44472, 46116, 46947,
-    48582, 50207, 52699, 54355, 56018, 57618, 59225, 59675, 60099, 61325,
-    61721, 62936, 64567, 66226, 66668, 67917, 68324, 69935, 71570, 73237,
-    74883, 76533, 78136, 79770, 81435
-    ];
-    var ARREST_RAW_NORMAL = [
-    2978, 4618, 6239, 7896, 9593, 10407, 11222, 12022, 14081, 15674,
-    16939, 17397, 18610, 19043, 20668, 22242, 23508, 23927, 25158, 25570,
-    27233, 28090, 28883, 30892, 32642, 34177, 35066, 35909, 37554, 39137,
-    41570, 42405, 44841, 45678, 46519, 48131, 49769, 50595, 51481, 52288,
-    54346, 54795, 55192, 56856, 58438, 59673, 60094, 61332, 61771, 62963,
-    63839, 64637, 65431, 66279, 66681, 67889, 68307, 69539, 70366, 71223,
-    72121, 72922, 73672, 74481, 75331, 76141, 76988, 77797, 78607, 79474,
-    80249, 81055, 81853
-    ];
-    var ARREST_RAW_HARD = [
-    2986, 5847, 6280, 7096, 7915, 8721, 9174, 9616, 10399, 11232,
-    11700, 12079, 12500, 12896, 13679, 15301, 16934, 17329, 18141, 18590,
-    19013, 20233, 21102, 21899, 22623, 23499, 23909, 25174, 25593, 26786,
-    27611, 28475, 29225, 30098, 30289, 31681, 31905, 33314, 34200, 35020,
-    35836, 36684, 36915, 38318, 38573, 39976, 40793, 41627, 42452, 43248,
-    44119, 44884, 45659, 46497, 48113, 48586, 49786, 50270, 51502, 52285,
-    52762, 53577, 54369, 54828, 55219, 55653, 56419, 57212, 58053, 58778,
-    59684, 60114, 61322, 61748, 62981, 63813, 64638, 65421, 66297, 66704,
-    67916, 68294, 69565, 69972, 71172, 71623, 72433, 73031, 73255, 73746,
-    74529, 75296, 75721, 76313, 76520, 77013, 77728, 78548, 79390, 79846,
-    80255, 81079, 81832, 83017
-    ];
-    [['쉬움', easy, ARREST_RAW_EASY], ['중간', normal, ARREST_RAW_NORMAL], ['어려움', hard, ARREST_RAW_HARD]].forEach(function (p) {
-      var n = p[1].notes, raw = p[2];
-      ok('체포하겠어 ' + p[0] + ': 원본 .json 노트와 완전히 일치(' + raw.length + '개)', JSON.stringify(n) === JSON.stringify(raw),
-        JSON.stringify(n.slice(0, 6)) + ' vs ' + JSON.stringify(raw.slice(0, 6)));
-      ok('체포하겠어 ' + p[0] + ': 오프셋 이동 없음(첫 노트 ' + raw[0] + 'ms 그대로)', n[0] === raw[0], String(n[0]));
-      /* 격자(145.98 BPM·첫 박 44ms)에 다시 붙이지 않았는지 — 원본은 상당수가 격자에서 떨어져 있습니다 */
-      var beat = 60000 / 145.98, ph = 44;
-      var on = n.filter(function (t) { return Math.abs(t - (ph + Math.round((t - ph) / beat) * beat)) <= 40; }).length;
-      ok('체포하겠어 ' + p[0] + ': 박자 격자로 다시 당기지 않음(격자 위 ' + on + '/' + n.length + ')',
-        on / n.length < 0.9, on + '/' + n.length);
-    });
+    ok('체포하겠어: 초급 최소 간격 750ms 이상', easy._minGap >= 750, String(easy._minGap));
+    ok('체포하겠어: 중간 최소 간격 400ms 이상', normal._minGap >= 400, String(normal._minGap));
+    ok('체포하겠어: 어려움 최소 간격 200ms 이상(사람이 차기 충분)', hard._minGap >= 200, String(hard._minGap));
+    ok('체포하겠어: 어려움이 초급보다 촘촘함(초당 박자)',
+      C.rhythmStarInfo(hard, 3).nps > C.rhythmStarInfo(easy, 1).nps * 1.8,
+      [C.rhythmStarInfo(easy, 1).nps, C.rhythmStarInfo(hard, 3).nps].join(' vs '));
     /* 난이도를 올리면 노트가 늘고 별점도 오름차순 */
     var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
-    ok('체포하겠어: 난이도별 별점 오름차순', s1 <= s2 && s2 <= s3 && s1 < s3, [s1, s2, s3].join(','));
-    eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 104', C.rhythmChartForDifficulty(easy, 3).notes.length, 104);
+    ok('체포하겠어: 난이도별 별점 오름차순', s1 < s2 && s2 <= s3, [s1, s2, s3].join(','));
+    eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 114', C.rhythmChartForDifficulty(easy, 3).notes.length, 114);
+    eq('체포하겠어: 어려움 → 쉬움도 50', C.rhythmChartForDifficulty(hard, 1).notes.length, 50);
   })();
   /* ---------------- 🔥 케이팝 60초 (v71) — 초급 32 · 중간 63 · 어려움 105 ---------------- */
   (function () {
