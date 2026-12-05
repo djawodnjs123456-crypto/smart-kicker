@@ -40,7 +40,10 @@
   eq('프리셋 이름으로 찾기', S.presetOf('kids').key, 'kids');
   eq('모르는 프리셋은 초등부', S.presetOf('???').key, 'elem');
   eq('임계값으로 프리셋 찾기(7)', S.presetForThreshold(7).key, 'kids');
-  eq('임계값으로 프리셋 찾기(18)', S.presetForThreshold(18).key, 'teen');
+  /* v60: 프리셋을 유치부 18 · 초등부 30 · 중·고등 40 으로 상향 */
+  eq('임계값으로 프리셋 찾기(18)', S.presetForThreshold(18).key, 'kids');
+  eq('임계값으로 프리셋 찾기(30)', S.presetForThreshold(30).key, 'elem');
+  eq('임계값으로 프리셋 찾기(40)', S.presetForThreshold(40).key, 'teen');
 
   /* ---------- 감지기 기본 동작 ---------- */
   (function () {

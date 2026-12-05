@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RUN: 'run', RANKING: 'ranking' };
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RUN: 'run', RHYTHM: 'rhythm', RANKING: 'ranking' };  
   var PHASE = {
     IDLE: 'idle',
     COUNTDOWN: 'countdown',
@@ -18,7 +18,7 @@
     RUNNING: 'running',
     ENDED: 'ended'
   };
-  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RUN, MODE.RANKING];
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RUN, MODE.RHYTHM, MODE.RANKING];
 
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   /* ⚡ 스피드 발차기 시간은 프리셋(10~90초) 말고도 [ ]분 [ ]초 로 직접 넣을 수 있습니다.
@@ -56,6 +56,7 @@
     target: '⏱️ 타임어택',
     relay: '🏃 팀 이어발차기',
     run: '🏃 발차기 러닝',
+    rhythm: '🎵 리듬 발차기',
     ranking: '🏆 스피드 랭킹'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
@@ -65,6 +66,8 @@
     speedDuration: 30,
     runGoal: 50,
     runTimeLimit: 0,
+    rhythmTrack: 'basic',
+    rhythmSync: 0,
     targetTime: 5,
     blind: true,
     bestOf: 1,
@@ -974,12 +977,15 @@
     var relayTimeLimit = sanitizeCoopTimeLimit(s.relayTimeLimit);
     var runGoal = sanitizeRunGoal(s.runGoal);
     var runTimeLimit = sanitizeCoopTimeLimit(s.runTimeLimit);
+    var rhythmSync = sanitizeRhythmSync(s.rhythmSync);
+    var rhythmDurationMs = Math.max(0, Math.round(num(s.rhythmDurationMs, RHYTHM_DEMO_MS)));
     var startAt = num(s.startAt, 0);
     var endsAt = num(s.endsAt, 0);
     if (!endsAt && startAt > 0) {
       if (mode === MODE.SPEED) endsAt = startAt + duration * 1000;
       else if (mode === MODE.RANKING) endsAt = startAt + rankingDuration * 1000;
       else if (mode === MODE.RUN && runTimeLimit > 0) endsAt = startAt + runTimeLimit * 1000;
+      else if (mode === MODE.RHYTHM) endsAt = startAt + rhythmDurationMs;
     }
     return {
       mode: mode,
@@ -995,6 +1001,8 @@
       runGoal: runGoal,
       runTimeLimit: runTimeLimit,
       runSolo: !!s.runSolo,
+      rhythmSync: rhythmSync,
+      rhythmDurationMs: rhythmDurationMs,
       rankingDuration: rankingDuration,
       rankingCorner: rankingCorner,
       startAt: startAt,
@@ -1011,12 +1019,224 @@
     var t = num(now);
     if (s.phase === PHASE.ENDED) return PHASE.ENDED;
     if (s.phase === PHASE.IDLE) return PHASE.IDLE;
-    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY || s.mode === MODE.RUN || s.mode === MODE.RANKING) {
+    if (s.mode === MODE.TARGET || s.mode === MODE.SPEED || s.mode === MODE.RELAY || s.mode === MODE.RUN || s.mode === MODE.RHYTHM || s.mode === MODE.RANKING) {
       if (!s.startAt) return s.phase;
       if (t < s.startAt) return PHASE.COUNTDOWN;
       return PHASE.RUNNING;
     }
     return s.phase;
+  }
+
+  /* ---------- 🎵 리듬 발차기 ----------
+   * 노래(또는 내장 데모 비트)의 박자에 맞춰 미트를 차는 모드입니다.
+   * 차트는 { title, durationMs, offsetMs, notes:[ms...] } 형태의 JSON 한 장입니다.
+   * 판정: PERFECT ±180ms(+100점) · GOOD ±320ms(+50점) · 그 밖은 MISS(콤보 초기화)
+   */
+  var RHYTHM_PERFECT_MS = 180;
+  var RHYTHM_GOOD_MS = 320;
+  var RHYTHM_SYNC_MAX = 300;
+  var RHYTHM_SCORE_PERFECT = 100;
+  var RHYTHM_SCORE_GOOD = 50;
+  var RHYTHM_DEMO_MS = 30000;
+  /* 내장 데모 비트 2곡 (외부 파일 없이 Web Audio 로 합성) */
+  var RHYTHM_TRACKS = [
+    { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)' },
+    { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)' }
+  ];
+
+  function rhythmTracks() {
+    return RHYTHM_TRACKS.map(function (t) {
+      return { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc };
+    });
+  }
+  function rhythmTrack(id) {
+    var key = String(id || '');
+    for (var i = 0; i < RHYTHM_TRACKS.length; i++) {
+      if (RHYTHM_TRACKS[i].id === key) return RHYTHM_TRACKS[i];
+    }
+    return RHYTHM_TRACKS[0];
+  }
+  /* 곡 고르기: 기본·빠른 비트 또는 직접 불러온 'custom' */
+  function sanitizeRhythmTrack(v) {
+    var s = String(v == null ? '' : v);
+    if (s === 'fast' || s === 'basic' || s === 'custom') return s;
+    return 'basic';
+  }
+  /* 싱크 보정 — 센서·스피커 지연을 ±300ms 안에서 10ms 단위로 맞춥니다.
+   * +값: 센서 신호가 늦게 올 때(늦은 타격을 박자 쪽으로 당겨 판정) */
+  function sanitizeRhythmSync(v) {
+    var n = Math.round(num(v, 0) / 10) * 10;
+    return Math.round(clamp(n, -RHYTHM_SYNC_MAX, RHYTHM_SYNC_MAX));
+  }
+  function rhythmSyncLabel(v) {
+    var n = sanitizeRhythmSync(v);
+    return (n > 0 ? '+' : '') + n + 'ms';
+  }
+  /* 한 타격의 오차(ms)로 판정 */
+  function rhythmJudge(deltaMs, perfectMs, goodMs) {
+    var d = Math.abs(num(deltaMs, 1e9));
+    var p = Math.max(1, num(perfectMs, RHYTHM_PERFECT_MS));
+    var g = Math.max(p, num(goodMs, RHYTHM_GOOD_MS));
+    if (d <= p) return 'perfect';
+    if (d <= g) return 'good';
+    return 'miss';
+  }
+  /* 내장 데모 비트의 차트를 만듭니다 (같은 곡이면 언제나 같은 박자) */
+  function buildDemoChart(id, durationMs) {
+    var track = rhythmTrack(id);
+    var beat = 60000 / track.bpm;
+    var total = Math.round(num(durationMs, track.durationMs));
+    if (!(total > 0)) total = track.durationMs;
+    /* 마디마다 쓰는 박자 모양 (박 단위) — 1/2박(엇박)까지 섞어 리듬을 만듭니다 */
+    var patterns = track.id === 'fast'
+      ? [[0, 1, 2, 3], [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], [0, 1, 1.5, 2, 3], [0, 0.5, 1, 2, 2.5, 3]]
+      : [[0, 1, 2, 3], [0, 1, 2, 2.5, 3], [0, 0.5, 1, 2, 3], [0, 1, 1.5, 2, 3, 3.5]];
+    var bar = beat * 4;
+    var start = beat * 2;                     /* 2박 쉬고 시작 */
+    var notes = [];
+    var i = 0;
+    while (start + (i + 1) * bar <= total - beat * 0.5) {
+      var pat = patterns[i % patterns.length];
+      for (var k = 0; k < pat.length; k++) {
+        notes.push(Math.round(start + i * bar + pat[k] * beat));
+      }
+      i++;
+    }
+    notes.sort(function (a, b) { return a - b; });
+    var clean = [];
+    notes.forEach(function (n) {
+      if (!clean.length || n - clean[clean.length - 1] >= 120) clean.push(n);
+    });
+    return {
+      title: track.desc, track: track.id, bpm: track.bpm,
+      durationMs: total, offsetMs: 0, notes: clean, demo: true
+    };
+  }
+  /* 불러온 차트 JSON 을 안전하게 정리합니다 */
+  function normalizeRhythmChart(obj, fallbackTitle) {
+    var o = (obj && typeof obj === 'object') ? obj : {};
+    var raw = Array.isArray(o.notes) ? o.notes : [];
+    var list = [];
+    raw.forEach(function (v) {
+      var n = (v && typeof v === 'object') ? num(v.t !== undefined ? v.t : v.ms, NaN) : num(v, NaN);
+      if (isFinite(n) && n >= 0) list.push(Math.round(n));
+    });
+    list.sort(function (a, b) { return a - b; });
+    var notes = [];
+    list.forEach(function (n) {
+      if (!notes.length || n - notes[notes.length - 1] >= 40) notes.push(n);
+    });
+    var last = notes.length ? notes[notes.length - 1] : 0;
+    var dur = Math.round(num(o.durationMs, last + 2000));
+    if (dur < last) dur = last + 1000;
+    var title = String(o.title || fallbackTitle || '내 노래').replace(/[<>]/g, '').trim().slice(0, 60) || '내 노래';
+    return {
+      title: title, track: 'custom', bpm: num(o.bpm, 0),
+      durationMs: dur, offsetMs: Math.round(num(o.offsetMs, 0)),
+      notes: notes, demo: false
+    };
+  }
+  function rhythmNoteCount(chart) {
+    return (chart && Array.isArray(chart.notes)) ? chart.notes.length : 0;
+  }
+  /* 노트와 타격을 짝지어 판정합니다.
+   * notes   : 차트의 노트 시각(ms, 곡 시작 기준)
+   * hits    : 타격 [{ t }] 또는 [t] (절대 시각 ms — 전광판/폰이 쓰는 서버 시각)
+   * songStart : 곡 시작 절대 시각(ms)
+   * opts.sync : 싱크 보정(ms), opts.now : 지금 곡 시각(ms) — 이 시각을 지난 노트만 MISS 로 확정
+   */
+  function judgeRhythm(notes, hits, songStart, opts) {
+    var o = opts || {};
+    var sync = sanitizeRhythmSync(o.sync);
+    var perfect = Math.max(1, num(o.perfectMs, RHYTHM_PERFECT_MS));
+    var good = Math.max(perfect, num(o.goodMs, RHYTHM_GOOD_MS));
+    var songAt = num(songStart, 0);
+    var nowSong = (o.now === undefined || o.now === null) ? Infinity : num(o.now);
+    var times = [];
+    (hits || []).forEach(function (h) {
+      var t = (h && typeof h === 'object') ? num(h.t, NaN) : num(h, NaN);
+      if (isFinite(t)) times.push(t);
+    });
+    times.sort(function (a, b) { return a - b; });
+    var list = Array.isArray(notes) ? notes : [];
+    var used = {};
+    var rows = [];
+    var cursor = 0;
+    for (var i = 0; i < list.length; i++) {
+      var noteMs = num(list[i], 0);
+      var noteAt = songAt + noteMs + sync;
+      var lo = noteAt - good;
+      while (cursor < times.length && times[cursor] < lo) cursor++;
+      var best = -1, bestAbs = Infinity;
+      for (var j = cursor; j < times.length; j++) {
+        if (times[j] > noteAt + good) break;
+        if (used[j]) continue;
+        var d = Math.abs(times[j] - noteAt);
+        if (d < bestAbs) { bestAbs = d; best = j; }
+      }
+      if (best >= 0) {
+        used[best] = 1;
+        rows.push({
+          index: i, note: noteMs, noteAt: noteAt, hitT: times[best],
+          delta: times[best] - noteAt,
+          grade: bestAbs <= perfect ? 'perfect' : 'good'
+        });
+      } else if (noteAt + good <= songAt + nowSong) {
+        rows.push({ index: i, note: noteMs, noteAt: noteAt, hitT: null, delta: null, grade: 'miss' });
+      } else {
+        rows.push({ index: i, note: noteMs, noteAt: noteAt, hitT: null, delta: null, grade: 'pending' });
+      }
+    }
+    return rows;
+  }
+  /* 판정 줄들을 점수·콤보·정확도로 모읍니다 */
+  function rhythmStats(rows) {
+    var list = Array.isArray(rows) ? rows : [];
+    var perfect = 0, good = 0, miss = 0, pending = 0, combo = 0, maxCombo = 0;
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i] && list[i].grade;
+      if (g === 'perfect') { perfect++; combo++; }
+      else if (g === 'good') { good++; combo++; }
+      else if (g === 'miss') { miss++; combo = 0; }
+      else pending++;
+      if (combo > maxCombo) maxCombo = combo;
+    }
+    var total = list.length;
+    var judged = perfect + good + miss;
+    var score = perfect * RHYTHM_SCORE_PERFECT + good * RHYTHM_SCORE_GOOD;
+    var accuracy = judged ? round2(((perfect + good * 0.5) / judged) * 100) : 100;
+    return {
+      notes: total, perfect: perfect, good: good, miss: miss, pending: pending,
+      judged: judged, score: score, combo: combo, maxCombo: maxCombo,
+      accuracy: accuracy, perfectRate: judged ? round2((perfect / judged) * 100) : 0
+    };
+  }
+  /* 점수 → 등급 (결과 화면 문구) */
+  function rhythmRank(accuracy) {
+    var a = num(accuracy, 0);
+    if (a >= 98) return { code: 'S', text: 'S · 완벽한 박자!', emoji: '🏆' };
+    if (a >= 92) return { code: 'A', text: 'A · 박자가 살아 있어요', emoji: '🎵' };
+    if (a >= 80) return { code: 'B', text: 'B · 좋아요!', emoji: '👏' };
+    if (a >= 60) return { code: 'C', text: 'C · 조금 더 박자에 맞춰', emoji: '💪' };
+    return { code: 'D', text: 'D · 다시 도전!', emoji: '🔁' };
+  }
+  /* 두 코너 점수 비교 — 점수 → PERFECT → GOOD → MISS 적은 쪽 */
+  function rhythmWinner(red, blue) {
+    var r = red || {}, b = blue || {};
+    var rs = num(r.score), bs = num(b.score);
+    if (rs !== bs) return { winner: rs > bs ? 'red' : 'blue', tie: false, margin: Math.abs(rs - bs) };
+    if (num(r.perfect) !== num(b.perfect)) return { winner: num(r.perfect) > num(b.perfect) ? 'red' : 'blue', tie: false, margin: 0 };
+    if (num(r.good) !== num(b.good)) return { winner: num(r.good) > num(b.good) ? 'red' : 'blue', tie: false, margin: 0 };
+    if (num(r.miss) !== num(b.miss)) return { winner: num(r.miss) < num(b.miss) ? 'red' : 'blue', tie: false, margin: 0 };
+    return { winner: 'tie', tie: true, margin: 0 };
+  }
+  function describeRhythm(result) {
+    var r = result || {};
+    if (r.tie) return '두 코너가 똑같아요! ' + num(r.red && r.red.score) + '점 동점';
+    var who = r.winner === 'red' ? '🔴 홍코너' : (r.winner === 'blue' ? '🔵 청코너' : '결과 없음');
+    var win = r.winner === 'red' ? r.red : r.blue;
+    if (!win) return who;
+    return who + ' 승리! ' + num(win.score) + '점 · PERFECT ' + num(win.perfect) + ' · 최대 콤보 ' + num(win.maxCombo);
   }
 
   /* ---------- 문자열/표시 도우미 ---------- */
@@ -1038,6 +1258,14 @@
 
   return {
     MODE: MODE, PHASE: PHASE, MODE_LIST: MODE_LIST,
+    RHYTHM_PERFECT_MS: RHYTHM_PERFECT_MS, RHYTHM_GOOD_MS: RHYTHM_GOOD_MS,
+    RHYTHM_SYNC_MAX: RHYTHM_SYNC_MAX, RHYTHM_SCORE_PERFECT: RHYTHM_SCORE_PERFECT,
+    RHYTHM_SCORE_GOOD: RHYTHM_SCORE_GOOD, RHYTHM_TRACKS: RHYTHM_TRACKS,
+    rhythmTracks: rhythmTracks, rhythmTrack: rhythmTrack, sanitizeRhythmTrack: sanitizeRhythmTrack,
+    sanitizeRhythmSync: sanitizeRhythmSync, rhythmSyncLabel: rhythmSyncLabel, rhythmJudge: rhythmJudge,
+    buildDemoChart: buildDemoChart, normalizeRhythmChart: normalizeRhythmChart, rhythmNoteCount: rhythmNoteCount,
+    judgeRhythm: judgeRhythm, rhythmStats: rhythmStats, rhythmRank: rhythmRank,
+    rhythmWinner: rhythmWinner, describeRhythm: describeRhythm,
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
     SPEED_MIN_SEC: SPEED_MIN_SEC, SPEED_MAX_SEC: SPEED_MAX_SEC,
     TARGET_MIN_SEC: TARGET_MIN_SEC, TARGET_MAX_SEC: TARGET_MAX_SEC,

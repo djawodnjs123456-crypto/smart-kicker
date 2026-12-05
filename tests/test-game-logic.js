@@ -152,7 +152,7 @@
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
   /* ---------------- 팀 이어발차기 ---------------- */
-  eq('모드 목록 6종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,run,ranking');
+  eq('모드 목록 7종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,run,rhythm,ranking');
   eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
   ok('relay 모드 이름', /이어발차기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
   eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
@@ -759,6 +759,100 @@
     eq('러닝 상태: 제한 시간이 있으면 endsAt 계산', st.endsAt, 91000);
     var st2 = C.buildState({ mode: 'run', runGoal: 30, startAt: 1000 });
     eq('러닝 상태: 무제한이면 endsAt 0', st2.endsAt, 0);
+  })();
+
+  /* ---------------- 🎵 리듬 발차기 ---------------- */
+  ok('리듬: MODE_LIST 에 rhythm', C.MODE_LIST.indexOf('rhythm') >= 0, C.MODE_LIST.join(','));
+  ok('리듬: 모드 이름', C.modeLabel('rhythm').indexOf('리듬 발차기') >= 0, C.modeLabel('rhythm'));
+  eq('리듬: 싱크 기본 0', C.sanitizeRhythmSync(undefined), 0);
+  eq('리듬: 싱크 10ms 단위 반올림', C.sanitizeRhythmSync(37), 40);
+  eq('리듬: 싱크 +300 상한', C.sanitizeRhythmSync(999), 300);
+  eq('리듬: 싱크 -300 하한', C.sanitizeRhythmSync(-999), -300);
+  eq('리듬: 싱크 표기 +40ms', C.rhythmSyncLabel(40), '+40ms');
+  eq('리듬: 싱크 표기 0ms', C.rhythmSyncLabel(0), '0ms');
+  eq('리듬: 싱크 표기 -100ms', C.rhythmSyncLabel(-100), '-100ms');
+  eq('리듬: 늦은 타격 +100 보정 → PERFECT', (function () {
+    var rows = C.judgeRhythm([2000], [{ t: 102200 }], 100000, { sync: 100, now: 5000 });
+    return rows[0].grade;
+  })(), 'perfect');
+  eq('리듬: 늦은 타격 보정 없으면 GOOD', (function () {
+    var rows = C.judgeRhythm([2000], [{ t: 102200 }], 100000, { sync: 0, now: 5000 });
+    return rows[0].grade;
+  })(), 'good');
+  eq('리듬: 빠른 타격 -100 보정 → PERFECT', (function () {
+    var rows = C.judgeRhythm([2000], [{ t: 101800 }], 100000, { sync: -100, now: 5000 });
+    return rows[0].grade;
+  })(), 'perfect');
+  eq('리듬: 판정 ±180 PERFECT', C.rhythmJudge(-180), 'perfect');
+  eq('리듬: 판정 181 GOOD', C.rhythmJudge(181), 'good');
+  eq('리듬: 판정 ±320 GOOD', C.rhythmJudge(320), 'good');
+  eq('리듬: 판정 321 MISS', C.rhythmJudge(321), 'miss');
+  (function () {
+    var a = C.buildDemoChart('basic'), b = C.buildDemoChart('basic'), f = C.buildDemoChart('fast');
+    ok('데모 차트: 기본 비트 40개 이상', a.notes.length >= 40, String(a.notes.length));
+    ok('데모 차트: 빠른 비트 60개 이상', f.notes.length >= 60, String(f.notes.length));
+    ok('데모 차트: 언제나 같은 박자', JSON.stringify(a.notes) === JSON.stringify(b.notes));
+    ok('데모 차트: 오름차순', a.notes.every(function (v, i) { return i === 0 || v >= a.notes[i - 1]; }));
+    ok('데모 차트: 30초 안', a.notes[a.notes.length - 1] <= 30000 && a.durationMs === 30000, String(a.notes[a.notes.length - 1]));
+    ok('데모 차트: 2박 쉬고 시작', a.notes[0] >= 900, String(a.notes[0]));
+    ok('데모 차트: 노트 간격 120ms 이상', a.notes.every(function (v, i) { return i === 0 || v - a.notes[i - 1] >= 120; }));
+    eq('데모 차트: 110 BPM', a.bpm, 110);
+    eq('데모 차트: 130 BPM', f.bpm, 130);
+  })();
+  (function () {
+    var ch = C.normalizeRhythmChart({ title: ' <내 노래> ', notes: [1200, 500, 505, 0, -3, 'x', 2400], durationMs: 3000 });
+    eq('차트 정리: 0 이상만·정렬·중복 제거', ch.notes, [0, 500, 1200, 2400]);
+    eq('차트 정리: 제목 정리', ch.title, '내 노래');
+    eq('차트 정리: 길이 유지', ch.durationMs, 3000);
+    var ch2 = C.normalizeRhythmChart({ notes: [1000, 2000] });
+    eq('차트 정리: 길이 없으면 마지막+2초', ch2.durationMs, 4000);
+    var ch3 = C.normalizeRhythmChart({ notes: [1000], durationMs: 200 });
+    eq('차트 정리: 길이가 노트보다 짧으면 늘림', ch3.durationMs, 2000);
+    eq('차트 정리: custom 표시', ch3.track, 'custom');
+  })();
+  (function () {
+    var notes = [1000, 2000, 3000, 4000];
+    var start = 100000;
+    var hits = [{ t: start + 1005 }, { t: start + 2250 }, { t: start + 3900 }];
+    var rows = C.judgeRhythm(notes, hits, start, { now: 3000 });
+    eq('판정: PERFECT', rows[0].grade, 'perfect');
+    eq('판정: GOOD(+250ms)', rows[1].grade, 'good');
+    eq('판정: 아직 안 지난 노트는 pending', rows[2].grade, 'pending');
+    eq('판정: 가까운 노트에 붙음(+3900 → 4000)', rows[3].grade, 'perfect');
+    var rows2 = C.judgeRhythm(notes, hits, start, { now: 99999 });
+    eq('판정: 지나면 MISS', rows2[2].grade, 'miss');
+    eq('판정: 네 번째는 PERFECT 유지', rows2[3].grade, 'perfect');
+    var rows3 = C.judgeRhythm(notes, [{ t: start + 1000 + 250 }], start, { now: 5000, sync: 150 });
+    eq('판정: 싱크 +150 보정하면 PERFECT', rows3[0].grade, 'perfect');
+    var rows4 = C.judgeRhythm(notes, [{ t: start + 1000 + 250 }], start, { now: 5000 });
+    eq('판정: 싱크 0 이면 GOOD', rows4[0].grade, 'good');
+    var one = C.judgeRhythm([5000], [{ t: start + 4000 }, { t: start + 5050 }], start, { now: 9000 });
+    eq('판정: 가까운 타격을 고름', one[0].delta, 50);
+    var s = C.rhythmStats(rows2);
+    eq('집계: PERFECT 2', s.perfect, 2);
+    eq('집계: GOOD 1', s.good, 1);
+    eq('집계: MISS 1', s.miss, 1);
+    eq('집계: 점수 250', s.score, 250);
+    eq('집계: 최대 콤보 2', s.maxCombo, 2);
+    eq('집계: 정확도 (2 + 0.5) / 4 = 62.5%', s.accuracy, 62.5);
+    eq('집계: 남은 노트 없음', s.pending, 0);
+    var pend = C.rhythmStats(C.judgeRhythm([1000, 2000], [], 100000, { now: 0 }));
+    eq('집계: 아직 안 찍었으면 정확도 100%', pend.accuracy, 100);
+  })();
+  (function () {
+    var a = C.rhythmStats([{ grade: 'perfect' }, { grade: 'perfect' }, { grade: 'miss' }, { grade: 'perfect' }]);
+    var b = C.rhythmStats([{ grade: 'good' }, { grade: 'good' }, { grade: 'good' }]);
+    eq('리듬 승자: 점수 높은 쪽', C.rhythmWinner(a, b).winner, 'red');
+    var c = C.rhythmStats([{ grade: 'perfect' }, { grade: 'miss' }]);
+    eq('리듬 승자: 동점이면 PERFECT 많은 쪽', C.rhythmWinner(a, c).winner, 'red');
+    eq('리듬 승자: 완전 동점', C.rhythmWinner(a, a).winner, 'tie');
+    ok('리듬 결과 문구', C.describeRhythm({ winner: 'blue', blue: b }).indexOf('🔵 청코너 승리') >= 0,
+      C.describeRhythm({ winner: 'blue', blue: b }));
+    eq('리듬 등급 S', C.rhythmRank(98).code, 'S');
+    eq('리듬 등급 D', C.rhythmRank(10).code, 'D');
+    var st = C.buildState({ mode: 'rhythm', startAt: 1000, rhythmDurationMs: 30000 });
+    eq('리듬 상태: endsAt = 시작 + 30초', st.endsAt, 31000);
+    eq('리듬 상태: 모드 유지', st.mode, 'rhythm');
   })();
 
   /* ---------------- 집계 ---------------- */
