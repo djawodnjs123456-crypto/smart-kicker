@@ -921,9 +921,12 @@
   }
   .rc-beats{position:absolute; inset:0; background-repeat:repeat-y; opacity:.6; pointer-events:none}
   .rc-notes{position:absolute; inset:0; pointer-events:none; z-index:3}
-  /* 짧고 두툼한 블록 노트 — 폭·left 는 화면 줄 수에 맞춰 JS가 넣습니다 (v69 는 세 난이도 모두 2줄 = 38%) */
+  /* 짧고 두툼한 블록 노트 — 폭·left 는 화면 줄 수에 맞춰 JS가 넣습니다 (v69 는 세 난이도 모두 2줄 = 38%)
+     v78: 히트바가 두꺼워진 만큼 노트도 두툼하게 — 노트 '가운데'가 판정선(히트바 가운데)에 오도록 margin 으로 반만큼 올립니다 */
   .rc-note{
-    position:absolute; top:0; left:0; width:28%; height:clamp(11px,1.9vh,22px); border-radius:999px; box-sizing:border-box;
+    --nh:clamp(22px,2.4vh,26px);
+    position:absolute; top:0; left:0; width:28%; height:var(--nh); margin-top:calc(var(--nh) * -.5);
+    border-radius:999px; box-sizing:border-box;
     background:linear-gradient(180deg,#ffffff 0%, var(--rl2) 20%, var(--rl) 62%, #6d0a20 100%);
     border:1px solid rgba(255,255,255,.85);
     box-shadow:0 0 14px var(--rl-glow), 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 7px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.95);
@@ -983,21 +986,23 @@
     55%{height:64%; opacity:.55}
     100%{height:76%; opacity:0}
   }
-  /* 줄마다 나뉜 히트 페달 (1 | 2 | 3) */
+  /* 줄마다 나뉜 히트 페달 (1 | 2 | 3) — v78: 더 두껍고 또렷하게 (26~30px)
+     top 을 히트바 '가운데' = hitY(road 높이의 86%) 에 맞춰 두어 판정선과 정확히 일치합니다. */
   .rc-hitbar{
-    position:absolute; left:5%; right:5%; bottom:12.5%; height:clamp(9px,1.75vh,19px); z-index:4;
-    display:flex; gap:clamp(2px,.6vw,5px); border-radius:9px; background:rgba(4,9,22,.5);
-    box-shadow:0 0 16px rgba(0,0,0,.55)
+    --hb:clamp(26px,3.2vh,30px);
+    position:absolute; left:5%; right:5%; top:calc(86% - var(--hb) * .5); height:var(--hb); z-index:4;
+    display:flex; gap:clamp(2px,.6vw,5px); border-radius:10px; background:rgba(4,9,22,.5);
+    box-shadow:0 0 16px rgba(0,0,0,.55), 0 0 22px rgba(90,150,255,.10)
   }
   .rc-hitbar i{
-    position:relative; flex:1 1 0; min-width:0; border-radius:7px;
+    position:relative; flex:1 1 0; min-width:0; border-radius:8px;
     background:linear-gradient(180deg,#ffffff 0%, var(--beam) 38%, var(--rl) 100%);
-    border:1px solid rgba(255,255,255,.8);
-    box-shadow:0 0 16px var(--beam), 0 0 34px var(--rl-glow), inset 0 2px 0 rgba(255,255,255,.9);
+    border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 0 18px var(--beam), 0 0 38px var(--rl-glow), inset 0 3px 0 rgba(255,255,255,.92), inset 0 -4px 9px rgba(0,0,0,.32);
     transition:transform .1s ease-out, filter .12s ease-out
   }
   .rc-hitbar i::after{
-    content:''; position:absolute; left:10%; right:10%; top:2px; height:2px; border-radius:2px;
+    content:''; position:absolute; left:10%; right:10%; top:3px; height:3px; border-radius:3px;
     background:rgba(255,255,255,.9); pointer-events:none
   }
   .rc-hitbar i.on{filter:brightness(1.5); transform:scaleY(1.2)}
@@ -1215,7 +1220,9 @@
   @media (max-width:700px){
     .rhythm-cabs{gap:clamp(12px,3.4vw,24px); padding:2px 4px}
     .rhythm-cab{max-width:47%}
-    .rc-note{height:clamp(10px,2.2vh,18px)}
+    /* 세로 폰은 캐비닛이 작아서 히트바·노트를 살짝만 줄입니다 (TV·PC·가로 화면은 26~30px 그대로) */
+    .rc-note{--nh:16px}
+    .rc-hitbar{--hb:20px}
     .rr-cols{align-content:flex-start; gap:clamp(16px,4.6vw,26px); padding-bottom:clamp(20px,4vh,36px)}
     .rr-col{flex:1 1 100%; min-width:0; min-height:clamp(240px,38vh,420px)}
     /* 세로 폰은 카드가 위아래로 쌓이므로 등급 글자를 눌러 다음 카드를 침범하지 않게 */
@@ -2627,7 +2634,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.77 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.78 🔄</span>
   </div>
 </main>
 
@@ -3176,9 +3183,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=77"></script>
-<script src="js/sfx.js?v=77"></script>
-<script src="js/owner-gate.js?v=77"></script>
+<script src="js/core.js?v=78"></script>
+<script src="js/sfx.js?v=78"></script>
+<script src="js/owner-gate.js?v=78"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {

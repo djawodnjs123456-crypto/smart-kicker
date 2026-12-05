@@ -90,6 +90,14 @@
   .stamps{display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; min-height:22px}
   .stamp{font-family:'Courier New',monospace; font-size:11px; font-weight:800; color:#ffe789;
     padding:3px 7px; border-radius:7px; background:rgba(255,216,61,.12); border:1px solid rgba(255,216,61,.35)}
+  /* 💾 임시 저장 — 찍은 박자가 브라우저에 계속 남아 있다는 작은 표시 */
+  .draftnote{display:none; align-items:center; gap:6px; margin-top:10px; font-size:11.5px;
+    font-weight:800; color:#8fe3b4; letter-spacing:-.01em}
+  .draftnote.show{display:flex}
+  .draftnote i{width:6px; height:6px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 8px rgba(53,224,138,.85); flex:0 0 auto}
+  .draftnote.off{color:#ffcf7a}
+  .draftnote.off i{background:#ffcf7a; box-shadow:0 0 8px rgba(255,207,122,.8)}
   .hint{font-size:11.5px; line-height:1.65; color:var(--dim); margin:10px 0 0}
   .hint b{color:#cdd7f2}
   .toast{position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); opacity:0; z-index:90;
@@ -139,7 +147,9 @@
     background:linear-gradient(180deg, rgba(30,60,160,.12), rgba(40,90,255,.30) 55%, rgba(90,160,255,.46));
     box-shadow:0 0 30px rgba(50,110,255,.30)}
   .pv-notes{position:absolute; inset:0; z-index:3; pointer-events:none}
-  .pv-note{position:absolute; left:0; top:0; width:38%; height:clamp(10px,1.9vh,20px); border-radius:999px; box-sizing:border-box;
+  .pv-note{position:absolute; left:0; top:0; width:38%; --nh:clamp(22px,2.8vh,26px); height:var(--nh);
+    margin-top:calc(var(--nh) * -.5);   /* 노트 가운데가 판정선(히트바 가운데)에 오게 */
+    border-radius:999px; box-sizing:border-box;
     background:linear-gradient(180deg,#ffffff 0%, var(--c2) 20%, var(--c) 62%, var(--c3) 100%);
     border:1px solid rgba(255,255,255,.85); will-change:transform; z-index:3;
     box-shadow:0 0 14px var(--g), 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 7px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.95)}
@@ -147,13 +157,16 @@
     background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0))}
   .pv-note.hit{opacity:0}
   .pv-note.past{opacity:.2; filter:grayscale(.6)}
-  .pv-hitbar{position:absolute; left:5%; right:5%; bottom:12.5%; height:clamp(10px,1.9vh,18px); z-index:4;
-    display:flex; gap:4px; border-radius:9px; background:rgba(4,9,22,.5); box-shadow:0 0 16px rgba(0,0,0,.55)}
-  .pv-hitbar i{position:relative; flex:1 1 0; min-width:0; border-radius:7px; border:1px solid rgba(255,255,255,.8);
+  /* v78: 더 두껍고 또렷한 히트바 (26~30px) — 가운데가 판정선 hitY(road 높이의 87.5%) */
+  .pv-hitbar{position:absolute; left:5%; right:5%; --hb:clamp(26px,3.4vh,30px);
+    top:calc(87.5% - var(--hb) * .5); height:var(--hb); z-index:4;
+    display:flex; gap:4px; border-radius:10px; background:rgba(4,9,22,.5);
+    box-shadow:0 0 16px rgba(0,0,0,.55), 0 0 22px rgba(90,150,255,.10)}
+  .pv-hitbar i{position:relative; flex:1 1 0; min-width:0; border-radius:8px; border:2px solid rgba(255,255,255,.9);
     transition:transform .1s ease-out, filter .12s ease-out;
     background:linear-gradient(180deg,#ffffff 0%, var(--c2) 38%, var(--c) 100%);
-    box-shadow:0 0 16px var(--c2), 0 0 30px var(--g), inset 0 2px 0 rgba(255,255,255,.9)}
-  .pv-hitbar i::after{content:''; position:absolute; left:10%; right:10%; top:2px; height:2px; border-radius:2px; background:rgba(255,255,255,.9)}
+    box-shadow:0 0 18px var(--c2), 0 0 36px var(--g), inset 0 3px 0 rgba(255,255,255,.92), inset 0 -4px 9px rgba(0,0,0,.3)}
+  .pv-hitbar i::after{content:''; position:absolute; left:10%; right:10%; top:3px; height:3px; border-radius:3px; background:rgba(255,255,255,.9)}
   .pv-hitbar i.red{--c:#ff2e55; --c2:#ff9db0; --g:rgba(255,46,85,.55)}
   .pv-hitbar i.blue{--c:#2f8bff; --c2:#9dd0ff; --g:rgba(47,139,255,.55)}
   .pv-hitbar i.on{filter:brightness(1.55); transform:scaleY(1.25)}
@@ -254,6 +267,7 @@
       <div class="lab" id="timeLab" style="left:8px">0:00.00</div>
     </div>
     <div class="stamps" id="stamps"></div>
+    <div class="draftnote" id="draftNote"><i></i><span id="draftNoteTxt"></span></div>
     <div class="btns">
       <button class="btn dark" id="undoBtn" disabled>↩ 마지막 취소</button>
       <button class="btn dark" id="resetBtn" disabled>🗑 전체 지우기</button>
@@ -320,7 +334,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=77"></script>
+<script src="js/owner-gate.js?v=78"></script>
 <script>
 (function () {
   'use strict';
@@ -329,6 +343,13 @@
   var notes = [];
   var objectUrl = '';
   var titleTouched = false;
+
+  /* 💾 임시 저장 — 노래를 다시 고르지 않아도 찍은 박자가 사라지지 않게 브라우저에 남깁니다.
+     지우는 곳은 🗑 전체 지우기 하나뿐입니다. */
+  var DRAFT_KEY = 'sk_rhythm_maker_draft_v1';
+  var draftDurationMs = 0;      /* 노래 파일을 아직 안 골랐을 때 쓰는 저장된 길이 */
+  var draftOffsetMs = 0;
+  var draftSavedSig = '';
 
   function toast(msg, ms) {
     var t = $('#toast');
@@ -347,7 +368,8 @@
     return m + ':' + ss;
   }
   function durationMs() {
-    return isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.duration * 1000) : 0;
+    if (isFinite(audio.duration) && audio.duration > 0) return Math.round(audio.duration * 1000);
+    return draftDurationMs > 0 ? draftDurationMs : 0;      /* 노래를 안 골라도 저장된 길이로 눈금을 그립니다 */
   }
   function currentMs() {
     return Math.max(0, Math.round(audio.currentTime * 1000));
@@ -380,7 +402,9 @@
       refresh();
     });
     refresh();
-    toast('노래를 불러왔어요. 재생을 누르고 박자를 찍어 보세요!');
+    toast(notes.length
+      ? '노래를 불러왔어요 · 찍어 둔 박자 ' + notes.length + '개는 그대로 있습니다'
+      : '노래를 불러왔어요. 재생을 누르고 박자를 찍어 보세요!');
   }
 
   /* ---------------- 박자 추가 ---------------- */
@@ -402,9 +426,109 @@
   }
   function reset() {
     if (!notes.length) return;
-    if (!window.confirm('찍은 박자 ' + notes.length + '개를 모두 지울까요?')) return;
+    if (!window.confirm('찍은 박자 ' + notes.length + '개를 모두 지울까요?\n(임시 저장된 내용도 함께 지워집니다)')) return;
     notes = [];
+    $('#title').value = '';     /* 🗑 전체 지우기 = 제목까지 빈 상태로 */
+    titleTouched = false;
+    clearDraft();               /* 🗑 를 누른 때만 저장된 초안까지 지웁니다 */
     refresh();
+  }
+
+  /* ---------------- 💾 임시 저장 (localStorage) ---------------- */
+  function draftState() {
+    return {
+      title: String($('#title').value || '').trim(),
+      durationMs: durationMs(),
+      offsetMs: draftOffsetMs || 0,
+      notes: notes.slice(0),
+      updatedAt: Date.now()
+    };
+  }
+  function draftSig(d) {
+    return JSON.stringify([d.title, d.durationMs, d.offsetMs, d.notes]);
+  }
+  function stampLabel(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    var p = function (n) { return ('0' + n).slice(-2); };
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  /* 화면 아래 작은 상태줄 — 저장 중이라는 것만 조용히 알립니다 */
+  function setDraftNote(d) {
+    var el = $('#draftNote'), tx = $('#draftNoteTxt');
+    if (!el || !tx) return;
+    if (!d) { el.classList.remove('show', 'off'); tx.textContent = ''; return; }
+    var n = d.notes ? d.notes.length : 0;
+    el.classList.add('show');
+    el.classList.remove('off');
+    tx.textContent = n
+      ? '자동 저장됨 · 박자 ' + n + '개' + (d.updatedAt ? ' · ' + stampLabel(d.updatedAt) : '')
+      : '자동 저장됨 · 제목만';
+  }
+  function saveDraft() {
+    var d = draftState();
+    var sig = draftSig(d);
+    if (sig === draftSavedSig) return false;          /* 바뀐 게 없으면 그대로 둡니다 */
+    draftSavedSig = sig;
+    try {
+      if (d.notes.length || d.title) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+        setDraftNote(d);
+      } else {
+        localStorage.removeItem(DRAFT_KEY);
+        setDraftNote(null);
+      }
+      return true;
+    } catch (e) {
+      /* 저장 공간이 막힌 브라우저에서도 찍기는 계속됩니다 */
+      var el = $('#draftNote'), tx = $('#draftNoteTxt');
+      if (el && tx) { el.classList.add('show', 'off'); tx.textContent = '이 브라우저는 임시 저장을 막고 있어요'; }
+      return false;
+    }
+  }
+  function clearDraft() {
+    draftDurationMs = 0;
+    draftOffsetMs = 0;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    draftSavedSig = draftSig(draftState());           /* 방금 지운 상태를 기준으로 삼아 다시 저장되지 않게 */
+    setDraftNote(null);
+  }
+  function readDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return null;
+      var ns = [];
+      if (Object.prototype.toString.call(d.notes) === '[object Array]') {
+        d.notes.forEach(function (v) {
+          var n = Number(v);
+          if (isFinite(n) && n > 0) ns.push(Math.round(n));
+        });
+      }
+      ns.sort(function (a, b) { return a - b; });
+      var out = {
+        title: typeof d.title === 'string' ? d.title.slice(0, 60) : '',
+        durationMs: Number(d.durationMs) > 0 ? Math.round(Number(d.durationMs)) : 0,
+        offsetMs: Math.round(Number(d.offsetMs) || 0),
+        notes: ns,
+        updatedAt: Number(d.updatedAt) || 0
+      };
+      if (!out.notes.length && !out.title) return null;
+      return out;
+    } catch (e) { return null; }
+  }
+  /* 페이지를 열 때 저장된 초안을 그대로 되살립니다 (노래 파일은 되살리지 않습니다) */
+  function restoreDraft() {
+    var d = readDraft();
+    if (!d) return null;
+    if (d.title) { $('#title').value = d.title; titleTouched = true; }
+    draftDurationMs = d.durationMs;
+    draftOffsetMs = d.offsetMs;
+    notes = d.notes.slice(0);
+    draftSavedSig = draftSig(draftState());
+    setDraftNote(d);
+    return d;
   }
 
   /* ---------------- 화면 갱신 ---------------- */
@@ -443,6 +567,7 @@
       st.appendChild(more);
     }
     if (!notes.length) $('#preview').classList.add('hidden');
+    saveDraft();                 /* 박자가 바뀔 때마다 자동 저장 */
   }
   function refreshHead() {
     var dur = durationMs();
@@ -740,6 +865,7 @@
       PV.open = true;
       pvEl('pv').classList.add('open');
       document.body.style.overflow = 'hidden';
+      pvPushHistory();               /* 폰 뒤로가기 = 캐비닛만 닫기 */
     }
     pvEl('pv').classList.toggle('rec', m === 'record');
     PV.recStack = [];
@@ -773,8 +899,20 @@
       audio.pause();
     }
   }
-  function pvClose() {
-    if (!PV.open) return;
+  /* ---------------- 폰 뒤로가기 — 캐비닛이 열려 있으면 페이지를 떠나지 않고 캐비닛만 닫습니다 ---------------- */
+  var pvHist = false;
+  function pvPushHistory() {
+    if (pvHist) return;
+    try { history.pushState({ skRhythmCabinet: 1 }, ''); pvHist = true; } catch (e) { pvHist = false; }
+  }
+  function pvDropHistory(fromPop) {
+    if (!pvHist) return;
+    pvHist = false;
+    if (fromPop) return;                  /* 이미 뒤로 간 상태 — 또 back 하지 않습니다 */
+    try { history.back(); } catch (e) {}
+  }
+  function pvClose(fromPop) {
+    if (!PV.open) { pvDropHistory(true); return; }
     var rec = PV.mode === 'record';
     var added = PV.recStack.length;
     PV.open = false;
@@ -785,6 +923,7 @@
     pvEl('pv').classList.remove('rec');
     document.body.style.overflow = '';
     try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    pvDropHistory(fromPop === true);
     refreshHead();
     refresh();                            /* 녹음으로 더한 박자까지 바로 목록·타임라인에 반영 */
     toast(rec
@@ -914,8 +1053,8 @@
     var last = notes.length ? notes[notes.length - 1] : 0;
     return {
       title: songTitle(),
-      durationMs: dur || (last + 2000),
-      offsetMs: 0,
+      durationMs: (dur && dur >= last) ? dur : (last + 2000),   /* 다른 노래를 골라도 박자가 잘리지 않게 */
+      offsetMs: draftOffsetMs || 0,
       notes: notes.slice(0)
     };
   }
@@ -952,7 +1091,12 @@
     loadFile(this.files && this.files[0]);
     this.value = '';
   });
-  $('#title').addEventListener('input', function () { titleTouched = true; });
+  var titleSaveTimer = 0;
+  $('#title').addEventListener('input', function () {
+    titleTouched = true;
+    clearTimeout(titleSaveTimer);
+    titleSaveTimer = setTimeout(saveDraft, 350);      /* 제목을 고쳐도 임시 저장 */
+  });
 
   var tapBtn = $('#tapBtn');
   function tapFx() {
@@ -985,9 +1129,12 @@
   $('#pvModeTest').addEventListener('click', function () { if (PV.mode !== 'test') pvSetMode('test'); });
   $('#pvUndo').addEventListener('click', pvUndoRec);
   $('#pvPlay').addEventListener('click', pvTogglePlay);
-  $('#pvClose').addEventListener('click', pvClose);
+  $('#pvClose').addEventListener('click', function () { pvClose(false); });
   $('#pvRestart').addEventListener('click', pvRestart);
   $('#pvTick').addEventListener('change', function () { PV.tick = !!this.checked; });
+  window.addEventListener('popstate', function () {
+    if (PV.open) { pvHist = false; pvClose(true); }   /* 폰 뒤로가기 → 캐비닛만 닫힘 */
+  });
   $('#pvRoad').addEventListener('pointerdown', function (e) {
     if (!PV.open) return;
     e.preventDefault();
@@ -1036,7 +1183,16 @@
 
   audio.addEventListener('loadedmetadata', refresh);
   audio.addEventListener('durationchange', refresh);
+
+  /* 저장된 초안 되살리기 — 복원 뒤에 화면을 그려야 눈금·도장·저장 버튼이 함께 살아납니다 */
+  var restoredDraft = restoreDraft();
   refresh();
+  if (restoredDraft && restoredDraft.notes.length) {
+    $('#fileInfo').textContent = '아직 노래를 고르지 않았어요 · 찍어 둔 박자 '
+      + restoredDraft.notes.length + '개는 그대로 있어요';
+    toast('💾 임시 저장된 박자 ' + restoredDraft.notes.length + '개를 불러왔어요'
+      + (restoredDraft.title ? ' — ' + restoredDraft.title : ''), 4200);
+  }
 
   /* 검증·자동화용 (이 페이지 안에서만 쓰는 읽기/쓰기 도우미) */
   window.RM = {
@@ -1044,7 +1200,13 @@
     count: function () { return notes.length; },
     addNote: function (ms) { return addNote(ms); },
     undo: undo,
-    reset: function () { notes = []; refresh(); },
+    reset: function () { notes = []; clearDraft(); refresh(); },
+    draftKey: DRAFT_KEY,
+    draft: function () {
+      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return null; }
+    },
+    clearDraft: function () { notes = []; clearDraft(); refresh(); },
+    offsetMs: function () { return draftOffsetMs || 0; },
     chart: buildChart,
     json: function () { return JSON.stringify(buildChart(), null, 2); },
     save: save,
