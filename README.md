@@ -321,7 +321,7 @@ tests/verify-v71-kpop60.py        🔥 케이팝 60초 — 새 컷·3난이도 �
 tests/verify-v72-quiet-fanfare.py 🔇 리듬 끝 나레이션 제거 · 🎺 팡파르·점수 효과음 또렷하게 검증
 tests/verify-v73-rhythm-preview.py 🎮 박자 찍기 게임 화면 미리보기(2줄 낙하·PERFECT/GOOD/MISS·닫으면 박자 그대로) 검증
 tests/verify-v74-right-first.py  🦶 리듬 노트 오른발(오른쪽 줄) 먼저 — 오른→왼 번갈아 · 게임·미리보기 검증
-tests/verify-v75-arrest-raw.py   🚓 체포하겠어 새로 찍은 원본 3개 교체(55·73·104) — 올린 .json 과 한 값도 다름없음 검증
+tests/verify-v75-arrest-raw.py   🚓 체포하겠어 새로 찍은 원본 3개 교체(55·73·104) — 올린 .json 과 한 값도 다름없음 검증 (v76에서 차트를 새로 작곡해 지금은 역사 기록)
 tests/verify-v76-speed-unified.py ⏱️ 리듬 낙하 세 난이도 2.0초 통일 + 🚓 체포하겠어 3차트 직접 작곡(음원 재디코딩 타격 정렬) 검증
   audio/kpop-max-60s.mp3  🔥 케이팝 전투력MAX (원곡 1:38.15~2:38.59 · 60.44초, 마지막 1.5초 페이드)
   audio/swipe.mp3         💿 곡 넘김 '위잉-칙!' (펌프 잇 업식, 0.19초)
