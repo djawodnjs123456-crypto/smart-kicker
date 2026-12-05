@@ -1067,11 +1067,11 @@
     box-shadow:0 0 18px rgba(239,68,68,.28)}
   .rr-fail-note.show{display:inline-block}
   .rr-cols{display:flex; gap:clamp(10px,1.8vw,34px); flex-wrap:wrap; justify-content:center; align-items:stretch; width:100%;
-    flex:1 1 auto; min-height:0; padding-bottom:clamp(22px,3.6vh,54px)}
+    flex:1 1 auto; min-height:0; padding-bottom:clamp(30px,5.4vh,76px)}
   /* 🃏 결과 카드는 세로로 길게 — 화면을 넓게 쓰고, 등급 글자가 아래 테두리에 걸칩니다 */
   .rr-col{position:relative; overflow:visible; display:flex; flex-direction:column;
     min-width:min(260px,42vw); flex:0 1 clamp(250px,31%,440px);
-    padding:clamp(10px,1.7vh,20px) clamp(14px,1.6vw,26px) clamp(34px,5vh,64px);
+    padding:clamp(10px,1.7vh,20px) clamp(14px,1.6vw,26px) clamp(40px,6.8vh,88px);
     border-radius:22px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.045)}
   .rr-col.red{border-color:rgba(255,46,85,.45); background:linear-gradient(180deg, rgba(255,46,85,.14), rgba(255,255,255,.03))}
   .rr-col.blue{border-color:rgba(47,139,255,.45); background:linear-gradient(180deg, rgba(47,139,255,.14), rgba(255,255,255,.03))}
@@ -1105,19 +1105,41 @@
   .rr-rank{position:absolute; left:0; right:0; bottom:0; transform:translateY(50%);
     display:flex; align-items:center; justify-content:center; gap:8px; font-weight:900; color:var(--gold);
     white-space:nowrap; pointer-events:none; z-index:4}
+  /* ▸ v68: 네모 칸을 없애고 등급 영어 글자만 큼직하게 (리듬세상식) · 등급별 색 + 잔상 */
   .rr-grade{
-    display:grid; place-items:center; font-style:normal; font-weight:900;
-    width:clamp(58px,11vh,124px); height:clamp(58px,11vh,124px); border-radius:clamp(14px,2.2vh,28px);
-    border:4px solid rgba(255,255,255,.72);
-    font-size:clamp(38px,8vh,92px); line-height:1; letter-spacing:-.02em;
-    background:linear-gradient(180deg,#ffe789,#ffb400); color:#1a1200;
-    box-shadow:0 0 30px rgba(255,198,26,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)
+    --gc:#fde047; --g1:rgba(253,224,71,.95); --g2:rgba(255,180,0,.55);
+    position:relative; display:grid; place-items:center;
+    width:auto; height:auto; border-radius:0;
+    background:transparent !important; border:0 !important; box-shadow:none !important;
+    font-style:italic; font-weight:900; font-family:inherit;
+    font-size:clamp(72px,8.2vw,120px); line-height:.86; letter-spacing:-.05em;
+    color:var(--gc);
+    -webkit-text-stroke:4px rgba(7,8,14,.95); paint-order:stroke fill;
+    text-shadow:0 5px 0 rgba(0,0,0,.5), 0 0 20px var(--g1), 0 0 58px var(--g2)
   }
-  .rr-grade.g-S{background:linear-gradient(180deg,#fff7c2,#ffb400); box-shadow:0 0 34px rgba(255,198,26,.8), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.85)}
-  .rr-grade.g-A{background:linear-gradient(180deg,#b6ffd9,#21d97a); color:#04150c; box-shadow:0 0 28px rgba(53,224,138,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)}
-  .rr-grade.g-B{background:linear-gradient(180deg,#cfe6ff,#2f8bff); color:#04101f; box-shadow:0 0 28px rgba(47,139,255,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)}
-  .rr-grade.g-C{background:linear-gradient(180deg,#ffe2b0,#ff9f43); color:#241000; box-shadow:0 0 26px rgba(255,159,67,.5), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.65)}
-  .rr-grade.g-D{background:linear-gradient(180deg,#ffd0d8,#ff4d6a); color:#2a0008; box-shadow:0 0 26px rgba(255,77,106,.5), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.55)}
+  .rr-grade.g-S{--gc:#fde047; --g1:rgba(253,224,71,.95); --g2:rgba(255,180,0,.55)}
+  .rr-grade.g-A{--gc:#4ade80; --g1:rgba(74,222,128,.92); --g2:rgba(34,197,94,.5)}
+  .rr-grade.g-B{--gc:#60a5fa; --g1:rgba(96,165,250,.92); --g2:rgba(59,130,246,.5)}
+  .rr-grade.g-C{--gc:#fb923c; --g1:rgba(251,146,60,.92); --g2:rgba(234,88,12,.5)}
+  .rr-grade.g-D{--gc:#f87171; --g1:rgba(248,113,113,.92); --g2:rgba(220,38,38,.5)}
+  /* 잔상 메아리 — 박히는 순간 같은 글자가 바깥으로 번지며 사라집니다 (2겹) */
+  .rr-grade::before,.rr-grade::after{
+    content:attr(data-g); position:absolute; inset:0; display:grid; place-items:center;
+    color:var(--gc); opacity:0; pointer-events:none; font:inherit; letter-spacing:inherit;
+    -webkit-text-stroke:inherit; paint-order:stroke fill; text-shadow:0 0 18px var(--g1);
+    transform:scale(1); z-index:-1
+  }
+  .rr-grade.slam::after{animation:rrGradeGhost .55s cubic-bezier(.16,.72,.24,1) both}
+  .rr-grade.slam::before{animation:rrGradeGhost2 .46s cubic-bezier(.16,.72,.24,1) .07s both}
+  @keyframes rrGradeGhost{
+    0%{opacity:.75; transform:scale(1)}
+    55%{opacity:.3}
+    100%{opacity:0; transform:scale(2.1)}
+  }
+  @keyframes rrGradeGhost2{
+    0%{opacity:.42; transform:scale(1.05)}
+    100%{opacity:0; transform:scale(1.62)}
+  }
   .rr-rank span{display:none}
   /* ✨ S 등급 축하 폭죽 — 등급 글자 자리에서 금빛이 사방으로 터집니다 */
   .rr-burst{position:absolute; left:50%; bottom:0; width:0; height:0; z-index:6; pointer-events:none}
@@ -1132,10 +1154,11 @@
     65%{opacity:1}
     100%{opacity:0; transform:translate(var(--dx,60px), var(--dy,40px)) scale(1) rotate(var(--rot,180deg))}
   }
-  .rr-col.s-burst .rr-grade{box-shadow:0 0 64px rgba(255,214,60,.95), 0 0 140px rgba(255,180,0,.6), inset 0 3px 0 rgba(255,255,255,.9)}
+  .rr-col.s-burst .rr-grade{filter:drop-shadow(0 0 30px rgba(255,214,60,.95)) drop-shadow(0 0 70px rgba(255,180,0,.6))}
   .rr-col.s-burst{box-shadow:0 0 0 3px rgba(255,216,61,.55), 0 0 70px rgba(255,198,26,.45)}
   @media (prefers-reduced-motion:reduce){
     .rr-col.s-burst .rr-burst i{animation:none; opacity:0}
+    .rr-grade.slam::before,.rr-grade.slam::after{animation:none; opacity:0}
   }
   /* 🎵 결과 연출(v66) — 펌프 잇 업식 순차 공개: 한 줄씩 '탁!' 하고 튀어나옵니다 */
   .rhythm-result.revealing [data-rrow]{
@@ -1162,7 +1185,7 @@
     72%{transform:scale(.96) rotate(.6deg); filter:brightness(1.05)}
     100%{transform:scale(1) rotate(0); filter:none}
   }
-  .rr-col.grade-on .rr-grade{box-shadow:0 0 42px rgba(255,216,61,.85), 0 0 96px rgba(255,180,0,.4), inset 0 2px 0 rgba(255,255,255,.85)}
+  .rr-col.grade-on .rr-grade{filter:drop-shadow(0 0 22px var(--g1)) drop-shadow(0 0 56px var(--g2))}
   .rr-col.grade-on{animation:rrColShake .44s ease-out}
   @keyframes rrColShake{
     0%,100%{transform:translate(0,0)}
@@ -1181,8 +1204,10 @@
     .rhythm-cabs{gap:clamp(12px,3.4vw,24px); padding:2px 4px}
     .rhythm-cab{max-width:47%}
     .rc-note{height:clamp(10px,2.2vh,18px)}
-    .rr-cols{align-content:flex-start; padding-bottom:clamp(20px,4vh,36px)}
+    .rr-cols{align-content:flex-start; gap:clamp(16px,4.6vw,26px); padding-bottom:clamp(20px,4vh,36px)}
     .rr-col{flex:1 1 100%; min-width:0; min-height:clamp(240px,38vh,420px)}
+    /* 세로 폰은 카드가 위아래로 쌓이므로 등급 글자를 눌러 다음 카드를 침범하지 않게 */
+    .rr-grade{font-size:clamp(34px,9vw,58px); -webkit-text-stroke-width:2px}
     .rhythm-top{gap:6px; padding:2px 8px}
   }
   @media (max-height:620px){
@@ -1364,7 +1389,7 @@
     .rr-final .rr-score em{font-size:8px}
     .rr-final .rr-score em.unit{font-size:9px}
     .rr-final .rr-score b{font-size:clamp(17px,4.4vh,30px)}
-    .rr-grade{width:clamp(32px,8.6vh,58px); height:clamp(32px,8.6vh,58px); border-radius:clamp(8px,2vh,14px); font-size:clamp(19px,5.4vh,36px); border-width:2px}
+    .rr-grade{width:auto; height:auto; font-size:clamp(38px,11vh,64px); -webkit-text-stroke-width:2px}
     .rr-rank span{display:none}
   }
 
@@ -2577,7 +2602,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.67 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.68 🔄</span>
   </div>
 </main>
 
@@ -3124,9 +3149,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=67"></script>
-<script src="js/sfx.js?v=67"></script>
-<script src="js/owner-gate.js?v=67"></script>
+<script src="js/core.js?v=68"></script>
+<script src="js/sfx.js?v=68"></script>
+<script src="js/owner-gate.js?v=68"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -7148,8 +7173,9 @@
     /* 🎵 v66 결과 연출: 위에서부터 한 줄씩 '탁!' → 점수 '또로로로롱~' → 등급 '쾅!+팡파르'.
      * 팡파르는 연출이 절정을 이루는 등급 배지 순간에 startRhythmReveal 이 울립니다. */
     var revealed = startRhythmReveal(result);
-    if (!revealed && !result.anyFail) {
-      try { Sfx.fanfare(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner)); } catch (e) {}
+    if (!revealed) {
+      /* 연출 화면이 없을 때의 대비 — 살아남은 코너가 S 를 냈으면 팡파르는 그대로 울립니다 */
+      if (rhythmSCols(result).length) { try { Sfx.fanfare(); } catch (e) {} }
     }
     /* 💥 승리 폭죽은 결과 카드 위에서 터지는 연출(S 등급 금빛 폭죽)이 맡습니다 — 무대 뒤쪽 캔버스는 쓰지 않습니다 */
     var speak;
@@ -7236,6 +7262,22 @@
     ['Red', 'Blue'].forEach(function (s) {
       var col = $('#rrCol' + s);
       if (col && col.style.display !== 'none') out.push({ key: s, col: col });
+    });
+    return out;
+  }
+  /* 🏆 S 등급 축하 대상 — 화면에 보이는 코너 중 '아웃(FAIL)되지 않았고' 정확도가 S 인 코너.
+   * ▸ v68: 예전에는 한 코너라도 FAIL 이면(anyFail) 팡파르·금빛 폭죽을 통째로 껐습니다.
+   *   그래서 홍코너가 S(98.65%)로 살아남고 청코너만 FAIL 이어도 빵빠레가 안 났습니다.
+   *   이제는 코너마다 따로 봅니다 — 살아남은 코너가 S 를 냈으면 반드시 축하합니다. */
+  function rhythmSCols(result, cols) {
+    var out = [];
+    if (!result) return out;
+    var list = (cols && cols.length) ? cols : rhythmRevealCols();
+    list.forEach(function (c) {
+      var key = String(c.key || '').toLowerCase();
+      if (!key || result[key + 'Failed']) return;
+      var st = result[key] || {};
+      if (C.rhythmRank(st.accuracy).code === 'S') out.push(c);
     });
     return out;
   }
@@ -7338,19 +7380,22 @@
       cols.forEach(function (c) {
         var grade = c.col.querySelector('.rr-grade');
         c.col.classList.remove('grade-on');
-        if (grade) { grade.classList.remove('slam'); void grade.offsetWidth; grade.classList.add('slam'); }
+        if (grade) {
+          grade.classList.remove('slam'); void grade.offsetWidth; grade.classList.add('slam');
+          /* 잔상 메아리가 끝나면 slam 을 떼어 스크롤 영역을 원래대로 돌립니다 */
+          rhythmRevealLater(function () { grade.classList.remove('slam'); }, 640);
+        }
         void c.col.offsetWidth;
         c.col.classList.add('grade-on');
       });
       try { Sfx.revealSlam(best || 'A'); } catch (e) {}
       try { Sfx.stopResultRoll(); } catch (e) {}
-      /* 🏆 S 등급은 랭킹 1등처럼 팡파르 + 금빛 폭죽 (아웃 결과에는 울리지 않음) */
-      var sRank = best === 'S' && !(R.result && R.result.anyFail);
-      if (sRank) {
-        cols.forEach(function (c) {
-          var st = result[c.key.toLowerCase()] || {};
-          if (C.rhythmRank(st.accuracy).code === 'S') rhythmCelebrateS(c.col);
-        });
+      /* 🏆 S 등급은 랭킹 1등처럼 팡파르 + 금빛 폭죽.
+       * 💀 아웃(FAIL)된 코너는 축하하지 않지만, 살아남은 코너가 S 를 냈으면
+       *   다른 코너가 FAIL 이어도 반드시 팡파르·금빛 폭죽이 터집니다 (v68). */
+      var sCols = rhythmSCols(R.result || result, cols);
+      if (sCols.length) {
+        sCols.forEach(function (c) { rhythmCelebrateS(c.col); });
         try { Sfx.fanfare(); } catch (e) {}
       }
       R.step = 7;
@@ -7400,7 +7445,7 @@
       var rank = C.rhythmRank(st.accuracy);
       var grade = $('#rrRank' + s);
       if (grade) {
-        grade.innerHTML = '<i class="rr-grade g-' + rank.code + '">' + rank.code + '</i><span>' +
+        grade.innerHTML = '<i class="rr-grade g-' + rank.code + '" data-g="' + rank.code + '">' + rank.code + '</i><span>' +
           String(rank.text).replace(/^[A-D] · /, '') + '</span>';
       }
     });
