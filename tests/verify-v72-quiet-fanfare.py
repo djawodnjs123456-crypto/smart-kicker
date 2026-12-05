@@ -42,6 +42,17 @@ SHOT_GRADE = os.path.join(SHOTS, "smart-kicker-v72-grade-fanfare.png")
 SHOT_PROJ = os.path.join(SHOTS, "smart-kicker-v72-result-1280x720.png")
 GATE_HASH = "082ece951b55b61f0b6be6f0a45195a5ec8dabd948ad05ce507daf8f80f24e78"
 
+# 🚓 체포하겠어 — 사용자가 올린 원본 .json 의 notes (한 값도 바꾸지 않고 쓰는지 대조)
+ARREST_SRC = {
+    "easy": "체포하겠어 초급-fec13c63322b44f191148b8fb40d4273.json",
+    "normal": "체포하겠어 중급-0ddc75c45d7d4e5dae84aa157a189464.json",
+    "hard": "체포하겠어 어려움-7ab947242e1d4f1e83cb261ad51dd986.json",
+}
+ARREST_RAW = {}
+for _k, _f in ARREST_SRC.items():
+    _p = os.path.join(WS, "attachments", "2026-12-05", _f)
+    ARREST_RAW[_k] = json.load(open(_p, encoding="utf-8"))["notes"]
+
 results = []
 
 
@@ -118,6 +129,8 @@ def syntax_check():
           and "?v=71" not in idx and "?v=71" not in sen and "?v=71" not in sw and "?v=71" not in mk)
     check("sw.js 에 팡파르·결과 연출 음원이 캐시됨",
           "'./audio/fanfare.mp3'" in sw and "'./audio/result-roll.mp3'" in sw)
+    check("sw.js 설치가 cache:'reload' 로 새로 받음(같은 캐시 이름 업데이트도 내려감)",
+          "fetch(new Request(u, { cache: 'reload' }))" in sw and "c.addAll(ASSETS)" not in sw)
 
     # 🔇 리듬 결과에는 음성 없음
     body = idx[idx.index("function finishRhythm()"):idx.index("/* ---------------- 🎵 결과 연출")]
@@ -507,8 +520,46 @@ def main():
               any("완주" in t for t in run_tts), json.dumps(run_tts, ensure_ascii=False))
         check("리듬에서만 음성을 뺐음(음성 기능 자체는 살아 있음)", len(run_tts) > 0)
 
-        # ------------------------------------- 8. 1280x720 + 마무리
-        section("8. 1280x720(빔프로젝터) · JS 오류 · 테스트 방 정리")
+        # ------------------------------------- 8. 🚓 체포하겠어 — 원본 그대로
+        section("8. 🚓 체포하겠어 — 올린 .json 노트를 한 값도 바꾸지 않고 그대로 사용")
+        reset_round(page)
+        arrest = page.evaluate("""() => ({
+          easy: SK.rhythm.diff.chart('arrest', 1).noteList,
+          normal: SK.rhythm.diff.chart('arrest', 2).noteList,
+          hard: SK.rhythm.diff.chart('arrest', 3).noteList,
+          audio: (GameCore.rhythmTracks().filter(function (t) { return t.id === 'arrest'; })[0] || {}).audio || '',
+          title: SK.rhythm.diff.chart('arrest', 2).track
+        })""")
+        for lab, key in (("쉬움", "easy"), ("중간", "normal"), ("어려움", "hard")):
+            raw = ARREST_RAW[key]
+            got = arrest[key]
+            same = got == raw
+            print(f"   · {lab}: {len(got)}/{len(raw)}개 · 일치 {same} · 첫 {got[:3]}")
+            check(f"체포하겠어 {lab} — 원본 .json 값과 완전히 일치({len(raw)}개)", same,
+                  f"{got[:6]} vs {raw[:6]}")
+            check(f"체포하겠어 {lab} — 오프셋 이동 없음(첫 {raw[0]}ms)", got and got[0] == raw[0], str(got[:1]))
+        check("체포하겠어 — 노트가 83초 안", all(0 <= v < 83000 for v in arrest["hard"]), str(arrest["hard"][-1:]))
+        check("체포하겠어 — 오디오는 audio/arrest-83s.mp3", arrest["audio"] == "audio/arrest-83s.mp3", str(arrest["audio"]))
+        # 기기에 내려가는 캐시에도 새 차트가 들어갔는지 (서비스 워커 캐시 실측)
+        # ▸ 앱은 https 에서만 SW 를 등록하므로, 로컬(http://127.0.0.1 = secure context)에서는 직접 등록해 확인합니다.
+        page.evaluate("() => { try { navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {} }")
+        swc = None
+        for _ in range(40):
+            swc = page.evaluate("""async () => {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              let hit = '';
+              try { const c = await caches.open('smartkick-v72'); const r = await c.match('js/core.js?v=72'); hit = r ? await r.text() : ''; } catch (e) {}
+              return { regs: regs.length, hasRaw: hit.indexOf('6781, 8437, 10077') >= 0, len: hit.length };
+            }""")
+            if swc and swc["hasRaw"]:
+                break
+            page.wait_for_timeout(500)
+        print("   · 서비스 워커 캐시: " + json.dumps(swc, ensure_ascii=False))
+        check("서비스 워커 등록됨", swc and swc["regs"] >= 1, json.dumps(swc))
+        check("기기 캐시(v72)의 core.js 도 원본 차트로 갱신됨", swc and swc["hasRaw"], json.dumps(swc))
+
+        # ------------------------------------- 9. 1280x720 + 마무리
+        section("9. 1280x720(빔프로젝터) · JS 오류 · 테스트 방 정리")
         page.set_viewport_size({"width": 1280, "height": 720})
         page.wait_for_timeout(400)
         reset_round(page)

@@ -1,5 +1,6 @@
 /* SMART KICKER 서비스 워커 - 오프라인/설치용 캐시
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
+ * ▸ v72 뒤에 차트만 고친 업데이트도 기기에 내려가도록, 설치는 cache:'reload' 로 새로 받습니다.
  */
 const CACHE = 'smartkick-v72';
 /* 파일을 고칠 때는 CACHE 와 아래 ?v= 번호를 함께 올려 주세요.
@@ -49,7 +50,17 @@ const ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(ASSETS); })
+      .then(function (c) {
+        /* addAll 은 브라우저 HTTP 캐시에 이미 받아 둔 사본을 다시 쓸 수 있어서,
+         * 캐시 이름을 그대로 둔 업데이트(예: v72 안에서 차트·연출만 고친 경우)가
+         * 기기에 안 내려갈 수 있습니다. 그래서 cache:'reload' 로 하나씩 새로 받아 덮어씁니다.
+         * (하나라도 실패해도 설치는 끝나게 .catch 로 감쌈) */
+        return Promise.all(ASSETS.map(function (u) {
+          return fetch(new Request(u, { cache: 'reload' }))
+            .then(function (res) { if (res && res.ok) return c.put(u, res); })
+            .catch(function () {});
+        }));
+      })
       .catch(function () {})
       .then(function () { return self.skipWaiting(); })
   );
