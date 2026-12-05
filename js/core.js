@@ -1058,8 +1058,9 @@
   var RHYTHM_MAX_MISS_OPTIONS = [5, 10, 15, 20, 0];   /* 0 = 무제한 (누를 때 5→10→15→20→무제한 순서) */
   var RHYTHM_MAX_MISS_DEFAULT = 10;
   var RHYTHM_LANE_LABEL = { 1: '쉬움', 2: '중간', 3: '어려움' };
-  /* 노트 줄 배치 무늬 — 손그림처럼 왼→가운데→오른→가운데로 흐르게 (규칙적, 무작위 아님) */
-  var RHYTHM_LANE_PATTERN = { 1: [0], 2: [0, 1], 3: [0, 1, 2, 1] };
+  /* 노트 줄 배치 무늬 — 규칙적(무작위 아님).
+   * ▸ 화면 2줄은 오른발(오른쪽 줄) 먼저 — 오른→왼→오른→왼 (v74) */
+  var RHYTHM_LANE_PATTERN = { 1: [0], 2: [1, 0], 3: [0, 1, 2, 1] };
   /* 노트 폭(% of road) — 줄이 적을수록 조금 더 넓고 두툼하게 */
   var RHYTHM_LANE_WIDTH = { 1: 46, 2: 38, 3: 28 };
   var RHYTHM_SCORE_PERFECT = 100;

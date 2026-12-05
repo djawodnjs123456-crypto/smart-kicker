@@ -921,6 +921,21 @@
     eq('판정 폭: 어려움 +270ms → MISS', gradeAt(3, 270), 'miss');
     eq('난이도 설정: 모르는 값은 중간', C.rhythmDiff(9).lanes, 2);
     eq('난이도 설정: 쉬움 열쇠', C.rhythmDiffKey(1), 'easy');
+    /* v74 — 노트 줄은 오른발(오른쪽 줄) 먼저: 오른→왼→오른→왼 (규칙적) */
+    eq('줄 배치: 1번 노트는 오른쪽 줄(1)', C.rhythmLaneAt(0, 2), 1);
+    eq('줄 배치: 2번 노트는 왼쪽 줄(0)', C.rhythmLaneAt(1, 2), 0);
+    eq('줄 배치: 6개 노트가 오른→왼 번갈아',
+      [0, 1, 2, 3, 4, 5].map(function (i) { return C.rhythmLaneAt(i, 2); }), [1, 0, 1, 0, 1, 0]);
+    eq('줄 배치: 노트 20개까지 오른→왼 번갈아',
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        .map(function (i) { return C.rhythmLaneAt(i, 2); }),
+      [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
+    eq('줄 배치: 20번 노트도 다시 오른쪽(주기 2)', C.rhythmLaneAt(20, 2), C.rhythmLaneAt(0, 2));
+    eq('줄 배치: 오른쪽 줄 중심 75% · 왼쪽 줄 중심 25%',
+      [C.rhythmLaneCenter(C.rhythmLaneAt(0, 2), 2), C.rhythmLaneCenter(C.rhythmLaneAt(1, 2), 2)], [75, 25]);
+    eq('줄 배치: 노트 폭 38% 이면 left 56% · 6%',
+      [C.rhythmLaneCenter(C.rhythmLaneAt(0, 2), 2) - C.rhythmNoteWidth(2) / 2,
+       C.rhythmLaneCenter(C.rhythmLaneAt(1, 2), 2) - C.rhythmNoteWidth(2) / 2], [56, 6]);
   })();
   (function () {
     var all = C.rhythmTrackChart('basic').notes;

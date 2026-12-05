@@ -275,7 +275,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=73"></script>
+<script src="js/owner-gate.js?v=74"></script>
 <script>
 (function () {
   'use strict';
@@ -469,7 +469,7 @@
   /* ---------------- 🎮 게임 화면 미리보기 (2줄 노트 낙하 · 실제 게임과 같은 판정) ----------------
    * ▸ 찍은 notes 를 읽기만 합니다(고치지 않음) — 닫으면 그대로 남아 이어서 편집·저장할 수 있어요.
    * ▸ 실제 리듬 발차기 '중간' 난이도와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.18초 · GOOD ±0.32초.
-   * ▸ 줄은 노트 순서대로 홍(🔴) → 청(🔵) 번갈아, 게임과 같이 배열됩니다.
+   * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 오른→왼(🔴)→오른… 으로 게임과 같이 배열됩니다.
    * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 화면 시계로 대신합니다.
    */
   var PV = {
@@ -478,7 +478,8 @@
     perfect: 0, good: 0, miss: 0, score: 0, combo: 0, maxCombo: 0, lastMissPaint: -1e9, ended: false
   };
   function pvEl(id) { return document.getElementById(id); }
-  function pvLane(i) { return i % PV.lanes; }
+  /* 줄은 오른발(오른쪽 줄) 먼저 — 오른→왼→오른→왼 (실제 게임과 같음, v74) */
+  function pvLane(i) { return (PV.lanes - 1) - (i % PV.lanes); }
   function pvDuration() {
     var d = durationMs();
     if (d) return d;
