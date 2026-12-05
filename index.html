@@ -86,7 +86,10 @@
     display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:12px;
     border:1px solid var(--line); font-size:clamp(10px,1.2vh,13px); font-weight:800;
     background:rgba(255,255,255,.03); transition:.18s;
+    /* 가로가 좁아도 '홍코 / 너', '대 / 기' 처럼 두 줄로 접히지 않게 */
+    white-space:nowrap; flex:0 0 auto;
   }
+  .pill > *{white-space:nowrap}
   .pill em{font-style:normal; font-weight:700; color:var(--dim); font-size:.92em}
   .pill.red{border-color:rgba(255,46,85,.4); box-shadow:inset 0 0 18px rgba(255,46,85,.13)}
   .pill.blue{border-color:rgba(47,139,255,.4); box-shadow:inset 0 0 18px rgba(47,139,255,.13)}
@@ -294,7 +297,12 @@
     border-radius:28px; border:2px solid var(--c-line); overflow:hidden;
     background:radial-gradient(120% 90% at 50% 0%, var(--c-glow), rgba(8,10,20,.9) 70%);
     transition:box-shadow .2s, transform .08s;
+    /* 경기 중에는 이 코너를 직접 눌러(터치) 찰 수 있습니다 */
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
   }
+  body.focus-play .side{cursor:pointer}
+  body.focus-play .side:active{box-shadow:0 0 60px var(--c-glow), inset 0 0 80px var(--c-glow)}
   .side.red{--c:var(--red); --c-soft:var(--red-2); --c-line:rgba(255,46,85,.45); --c-glow:rgba(255,46,85,.28)}
   .side.blue{--c:var(--blue); --c-soft:var(--blue-2); --c-line:rgba(47,139,255,.45); --c-glow:rgba(47,139,255,.28)}
   .side.hit{transform:scale(1.012); box-shadow:0 0 70px var(--c-glow), inset 0 0 90px var(--c-glow)}
@@ -605,7 +613,11 @@
   .run-stage{display:none; position:absolute; inset:0; overflow:hidden; border-radius:24px; background:linear-gradient(180deg,#7cc9ff,#c8ecff)}
   body.mode-run .run-stage{display:block}
   .run-lanes{position:absolute; inset:0; display:flex; flex-direction:column}
-  .run-lane{position:relative; flex:1 1 0; min-height:0; overflow:hidden}
+  .run-lane{position:relative; flex:1 1 0; min-height:0; overflow:hidden;
+    /* 경기 중에는 레인을 직접 눌러 달리게 할 수 있습니다 */
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}
+  body.focus-play .run-lane{cursor:pointer}
   .run-lane + .run-lane{border-top:3px solid rgba(6,10,20,.55)}
   body.run-solo .run-lane + .run-lane{display:none}
   /* 배경·트랙 (오른쪽→왼쪽으로 흐르는 스크롤) */
@@ -775,8 +787,15 @@
   .rhythm-cab{
     position:relative; height:100%; aspect-ratio:9 / 14; width:auto; max-width:46%; flex:0 1 auto; min-width:0;
     display:flex; flex-direction:column; gap:2px;
+    /* 경기 중에는 캐비닛을 직접 눌러 찰 수 있습니다 — 더블탭 확대·글자 선택·300ms 지연을 막습니다 */
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
     --rl:#ff2e55; --rl2:#ffa9b8; --rl-glow:rgba(255,46,85,.55); --beam:#8ff6ff; --gold1:#ffe680; --gold2:#f7b500;
   }
+  body.rhythm-running .rhythm-cab{cursor:pointer}
+  /* 직접 타격 순간 반짝 (손가락/마우스를 대고 있는 동안) */
+  body.rhythm-running .rhythm-cab:active .rc-frame{filter:brightness(1.16) saturate(1.05)}
+  body.rhythm-running .rhythm-cab:active .rc-led{box-shadow:inset 0 0 16px rgba(0,0,0,.95), 0 0 18px rgba(255,200,40,.5)}
   .rhythm-cab.blue{--rl:#2f8bff; --rl2:#a6d4ff; --rl-glow:rgba(47,139,255,.55); --beam:#9fe0ff}
   body.rhythm-solo .rhythm-cab.blue{display:none}
   body.rhythm-solo .rhythm-cab{max-width:min(400px,94%)}
@@ -914,22 +933,52 @@
     box-shadow:inset 0 0 10px rgba(0,0,0,.9)
   }
   .rc-gauge i{flex:1 1 0; border-radius:1.5px; background:rgba(255,255,255,.07); transition:background .12s, box-shadow .12s}
-  /* LED 7자리 점수판 */
+  /* LED 7자리 점수판 — 폭이 좁은 가로 화면에서도 숫자가 잘리지 않게 테두리 안에 딱 맞춥니다
+     (글자 크기는 layoutRhythmCabs() 가 캐비닛 폭에 맞춰 px 로 정확히 줄여 줍니다) */
   .rc-led{
-    flex:0 0 auto; margin:4px auto 1px; width:88%; padding:1px 8px 2px; border-radius:9px;
+    flex:0 0 auto; margin:4px auto 1px; width:88%; max-width:100%; box-sizing:border-box;
+    padding:1px 7px 2px; border-radius:9px; overflow:hidden;
     border:2px solid #f0b400; text-align:center;
     background:radial-gradient(120% 110% at 50% 0%, #172410, #04060a 72%);
     box-shadow:inset 0 0 16px rgba(0,0,0,.95), 0 0 10px rgba(255,200,40,.25)
   }
   .rc-led span{
-    font-family:'Courier New',monospace; font-weight:900; letter-spacing:.12em;
-    font-size:clamp(15px,3vh,30px); color:#6dff9a; text-shadow:0 0 10px rgba(60,255,140,.8)
+    display:block; white-space:nowrap; overflow:hidden; line-height:1.14;
+    font-family:'Courier New',monospace; font-weight:900; letter-spacing:.1em;
+    font-size:clamp(11px,3vh,30px); color:#6dff9a; text-shadow:0 0 10px rgba(60,255,140,.8)
   }
   .rc-stats{
     flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:4px; padding:1px 3px 0;
     font-size:clamp(10px,1.25vh,12px); line-height:1.35; font-weight:800; color:#95a0c0; white-space:nowrap; overflow:hidden
   }
   .rc-stats .acc{color:var(--rl2)}
+
+  /* ---------- 🎮 경기 중 몰입 모드 (모든 모드 공통: 컨트롤 바 숨김 + 떠 있는 정지·리셋) ---------- */
+  body.focus-play .ctlbar{display:none}
+  #rhythmFloatBar{
+    display:none; position:fixed; bottom:14px; right:18px; z-index:70;
+    align-items:center; gap:8px; padding:7px 9px; border-radius:999px;
+    background:rgba(8,12,24,.88); border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 14px 38px rgba(0,0,0,.6), inset 0 0 18px rgba(255,255,255,.04);
+    backdrop-filter:blur(7px)
+  }
+  body.focus-play #rhythmFloatBar{display:flex}
+  #rhythmFloatBar .ctl{
+    padding:7px 13px; border-radius:999px; font-size:clamp(10px,1.5vh,14px);
+    background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.24)
+  }
+  #rhythmFloatBar .ctl.danger{background:rgba(255,46,85,.2); border-color:rgba(255,46,85,.5); color:#ffb4c0}
+  #rhythmFloatBar .ctl:hover{background:rgba(255,255,255,.16)}
+  @media (max-height:560px){
+    #rhythmFloatBar{bottom:8px; right:10px; gap:5px; padding:5px 7px}
+    #rhythmFloatBar .ctl{padding:5px 10px; font-size:clamp(9px,2.2vh,12px); gap:4px}
+  }
+  /* 1인 단독·1팀 협동은 가운데 큰 화면이 타격 판이 됩니다 */
+  body.focus-play.mode-solo .center,
+  body.focus-play.mode-relay-coop .center{
+    cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent
+  }
 
   .rhythm-count{position:absolute; inset:0; z-index:9; display:none; align-items:center; justify-content:center;
     background:radial-gradient(circle at 50% 45%, rgba(20,14,40,.35), rgba(4,6,14,.8) 76%)}
@@ -1756,6 +1805,14 @@
   @media (max-width:400px){
     .sens-dot{display:none}
   }
+  /* 좁거나 낮은 화면(폰·태블릿 가로): 상단 코너 알약이 두 줄로 접히지 않게 조입니다 */
+  @media (max-width:960px), (max-height:600px){
+    .pills{gap:4px; min-width:0}
+    .pill{padding:4px 8px; font-size:clamp(9px,1.9vh,11px); gap:4px; white-space:nowrap; flex:0 0 auto}
+    .pill em{font-size:.9em}
+    .pill .sens-dot{padding:1px 5px; font-size:.82em}
+    .top-mid{min-width:0; flex-wrap:nowrap}
+  }
   @media (max-width:920px){
     .score-row{grid-template-columns:1fr 1fr; grid-template-areas:"red blue" "center center"; grid-template-rows:1fr auto}
     .side.red{grid-area:red} .side.blue{grid-area:blue} .center{grid-area:center}
@@ -1786,7 +1843,9 @@
     .chip{padding:4px 8px; font-size:10px; gap:4px}
     .top-right{gap:4px; flex-wrap:nowrap}
     .pills{gap:4px}
-    .pill{padding:4px 8px; font-size:10px; gap:4px}
+    .pill{padding:4px 7px; font-size:10px; gap:3px; white-space:nowrap; flex:0 0 auto}
+    .pill em{font-size:.9em}
+    .pill .sens-dot{padding:1px 4px; font-size:.8em}
     .icon-btn{width:30px; height:30px; font-size:12px; border-radius:9px}
     .rkv-head{gap:8px}
     .rkv-title h2{font-size:14px}
@@ -2117,7 +2176,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.62 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.63 🔄</span>
   </div>
 </main>
 
@@ -2252,7 +2311,7 @@
                 </div>
                 <div class="rc-gauge" id="rhythmGaugeRed" aria-hidden="true"></div>
               </div>
-              <div class="rc-led"><span id="rhythmScoreRed">0000000</span></div>
+              <div class="rc-led" id="rhythmLedRed"><span id="rhythmScoreRed">0000000</span></div>
             </div>
             <div class="rc-stats">
               <span id="rhythmStatRed">P 0 · G 0 · M 0</span>
@@ -2281,7 +2340,7 @@
                 </div>
                 <div class="rc-gauge" id="rhythmGaugeBlue" aria-hidden="true"></div>
               </div>
-              <div class="rc-led"><span id="rhythmScoreBlue">0000000</span></div>
+              <div class="rc-led" id="rhythmLedBlue"><span id="rhythmScoreBlue">0000000</span></div>
             </div>
             <div class="rc-stats">
               <span id="rhythmStatBlue">P 0 · G 0 · M 0</span>
@@ -2449,6 +2508,12 @@
   </div>
 </main>
 
+<!-- 🎮 경기 중 몰입 모드: 컨트롤 바 대신 화면 구석에 뜨는 정지·리셋 (모든 모드) -->
+<div id="rhythmFloatBar" aria-label="경기 중 조작">
+  <button class="ctl danger" id="btnRhythmFloatStop" title="경기 정지">■ 정지</button>
+  <button class="ctl" id="btnRhythmFloatReset" title="처음부터 다시">↺ 리셋</button>
+</div>
+
 <!-- ================= 모달 ================= -->
 <div class="modal" id="qrModal">
   <div class="modal-card">
@@ -2576,9 +2641,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=62"></script>
-<script src="js/sfx.js?v=62"></script>
-<script src="js/owner-gate.js?v=62"></script>
+<script src="js/core.js?v=63"></script>
+<script src="js/sfx.js?v=63"></script>
+<script src="js/owner-gate.js?v=63"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3279,7 +3344,9 @@
     document.body.classList.remove('mode-relay');
     document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('mode-run', 'run-solo', 'run-done', 'run-counting');
-    document.body.classList.remove('mode-rhythm', 'rhythm-solo', 'rhythm-done', 'rhythm-counting');
+    document.body.classList.remove('mode-rhythm', 'rhythm-solo', 'rhythm-done', 'rhythm-counting', 'rhythm-running');
+    document.body.classList.remove('focus-play');
+    App._playFocus = false;
     try { RhythmAudio.stop(); } catch (e) {}
     document.body.classList.remove('rank-view');
     document.body.classList.remove('mode-solo', 'solo-speed', 'solo-reaction', 'solo-target');
@@ -4720,7 +4787,10 @@
     document.body.classList.toggle('mode-rhythm', mode === 'rhythm');
     document.body.classList.toggle('rhythm-solo', mode === 'rhythm' && !!run.rhythmSolo);
     document.body.classList.toggle('rhythm-counting', false);
+    document.body.classList.toggle('rhythm-running', false);
     document.body.classList.toggle('rhythm-done', false);
+    document.body.classList.toggle('focus-play', false);
+    App._playFocus = false;
     if (mode !== 'rhythm') { try { RhythmAudio.stop(); } catch (e) {} }
     document.body.classList.toggle('mode-solo', !!run.solo);
     document.body.classList.toggle('solo-speed', !!run.solo && mode === 'speed');
@@ -4924,6 +4994,8 @@
       if (!App.run) return;
       var t = now();
       App.raf = requestAnimationFrame(step);
+      /* 경기 중에는 모든 모드에서 컨트롤 바를 숨기고 구석의 정지·리셋만 남깁니다 */
+      syncPlayFocus(App.run);
       tick(t);
     };
     App.raf = requestAnimationFrame(step);
@@ -6138,6 +6210,64 @@
       cab.style.width = w + 'px';
       cab.style.height = h + 'px';
     });
+    fitRhythmLed();
+  }
+
+  /* LED 점수판의 7자리 숫자가 베젤 밖으로 잘리지 않게, 캐비닛 폭에 맞춰 글자 크기를 정합니다.
+     (가로 폰처럼 캐비닛이 좁아지면 글자·자간이 em 이라 함께 줄어듭니다) */
+  function fitRhythmLed() {
+    ['Red', 'Blue'].forEach(function (sfx) {
+      var led = $('#rhythmLed' + sfx);
+      if (!led) return;
+      var span = led.firstElementChild;
+      if (!span) return;
+      var cs = window.getComputedStyle(led);
+      var inner = led.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      if (!(inner > 8)) return;
+      /* 폭을 잴 때만 inline-block (block 이면 글자가 아니라 칸 전체 폭이 재집니다) */
+      span.style.display = 'inline-block';
+      span.style.fontSize = '30px';
+      var wide = span.getBoundingClientRect().width;
+      span.style.display = '';
+      if (!(wide > 0)) return;
+      var fs = 30 * inner / wide;
+      fs = Math.max(8, Math.min(30, Math.floor(fs * 10) / 10));
+      span.style.fontSize = fs + 'px';
+    });
+  }
+
+  /* 경기 중 몰입 모드: .ctlbar 가 숨어 화면이 커지면 캐비닛과 효과 캔버스를 다시 맞춥니다.
+     대기(idle)·종료(ended) 일 때만 컨트롤 바가 돌아옵니다 — 모든 모드 공통 */
+  function playFocusActive(run) {
+    if (!run) return false;
+    var ph = run.phase;
+    return !!ph && ph !== C.PHASE.IDLE && ph !== C.PHASE.ENDED;
+  }
+  function syncPlayFocus(run) {
+    var on = playFocusActive(run);
+    if (on === App._playFocus) return;
+    App._playFocus = on;
+    document.body.classList.toggle('focus-play', on);
+    requestAnimationFrame(function () {
+      try { Effects.resize(); } catch (e) {}
+      if (App.run && App.run.mode === 'rhythm') layoutRhythmCabs();
+    });
+  }
+
+  /* #btnHitRed / #btnHitBlue 와 똑같은 조건에서만 화면 터치가 타격으로 들어갑니다 */
+  function tapHitAllowed(run) {
+    if (!run) return false;
+    if (run.mode === 'reaction') return run.phase === C.PHASE.WAITING || run.phase === C.PHASE.SIGNAL;
+    return run.phase === C.PHASE.RUNNING;
+  }
+  /* 터치한 판에서 어느 코너 타격인지 — 누를 수 없는 판이면 null */
+  function tapHitTeam(surface, run) {
+    if (!run || !tapHitAllowed(run)) return null;
+    if (surface === 'red' || surface === 'blue') return surface;
+    /* 가운데 큰 화면: 1인 단독(스피드·반응속도·타임어택)과 1팀 협동(이어발차기)에서만 */
+    if (run.mode === 'relay' && run.relayCoop) return 'red';
+    if (run.solo && (run.mode === 'speed' || run.mode === 'reaction' || run.mode === 'target')) return 'red';
+    return null;
   }
 
   function rhythmHits(team, run) {
@@ -6169,7 +6299,10 @@
     if (!run || run.mode !== 'rhythm') return;
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
     var counting = run.phase === C.PHASE.COUNTDOWN;
+    var running = run.phase === C.PHASE.RUNNING;
     document.body.classList.toggle('rhythm-counting', counting);
+    /* 경기 중에는 몰입 화면(컨트롤 바 숨김 + 구석의 정지·리셋)으로 바꿉니다 */
+    document.body.classList.toggle('rhythm-running', running);
     var wrap = $('#rhythmCabs');
     if (wrap && (run._cabW !== wrap.clientWidth || run._cabH !== wrap.clientHeight)) {
       run._cabW = wrap.clientWidth; run._cabH = wrap.clientHeight;
@@ -7731,7 +7864,7 @@
       }
       run.paused = true;
       run.phase = C.PHASE.IDLE;
-      if (run.mode === 'rhythm') { try { RhythmAudio.stop(); } catch (e) {} }
+      if (run.mode === 'rhythm') { try { RhythmAudio.stop(); } catch (e) {} document.body.classList.remove('rhythm-running'); }
       pushState();
       toast('멈췄습니다 · ▶ 시작을 누르면 이어서 진행합니다');
     } else {
@@ -8382,6 +8515,31 @@
     $('#btnHome').addEventListener('click', function () { stopGame(); });
     $('#btnHitRed').addEventListener('click', function () { testHit('red'); });
     $('#btnHitBlue').addEventListener('click', function () { testHit('blue'); });
+    /* 🎮 몰입 모드: 구석에 뜨는 정지·리셋도 컨트롤 바와 똑같은 동작을 부릅니다 */
+    if ($('#btnRhythmFloatStop')) $('#btnRhythmFloatStop').addEventListener('click', pauseInPlace);
+    if ($('#btnRhythmFloatReset')) $('#btnRhythmFloatReset').addEventListener('click', resetGame);
+    /* 🎮 경기 중에는 화면을 직접 손가락·마우스로 눌러 그 코너를 찰 수 있습니다.
+       홍 화면을 누르면 홍 점수, 청 화면을 누르면 청 점수 (리듬은 캐비닛)
+       pointerdown 이라 모바일에서 300ms 지연이 없고, click 으로 또 들어가지 않습니다. */
+    var TAP_SURFACES = [
+      ['red', '#sideRed'], ['blue', '#sideBlue'],            /* 스피드·반응속도·타임어택·랭킹 */
+      ['red', '#runLaneRed'], ['blue', '#runLaneBlue'],      /* 발차기 러닝 */
+      ['center', '.center'],                                 /* 1인 단독 · 1팀 협동 */
+      ['red', '#rhythmCabRed'], ['blue', '#rhythmCabBlue']   /* 리듬 발차기 캐비닛 */
+    ];
+    var TAP_SKIP = 'button, a, input, select, textarea, label, .modal, .sens-pop';
+    TAP_SURFACES.forEach(function (row) {
+      var surfaceEl = $(row[1]);
+      if (!surfaceEl) return;
+      surfaceEl.addEventListener('pointerdown', function (ev) {
+        var team = tapHitTeam(row[0], App.run);
+        if (!team) return;
+        if (ev.button !== undefined && ev.button > 0) return;   /* 오른쪽·가운데 버튼은 무시 */
+        if (ev.target && ev.target.closest && ev.target.closest(TAP_SKIP)) return;
+        ev.preventDefault();
+        testHit(team);
+      });
+    });
     $('#rbAgain').addEventListener('click', function () {
       var run = App.run;
       var mode = run ? run.mode : 'speed';
