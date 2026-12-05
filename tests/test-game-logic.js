@@ -1001,7 +1001,7 @@
     eq('멀티차트: charts 안의 수동 별점 유지', nc.charts.hard.stars, 5);
     eq('멀티차트: 차트 전체 수동 별점 유지', nc.stars, 4);
   })();
-  /* ---------------- 🚓 체포하겠어 (v76 · v79) — 초급 54(사용자가 찍어 올린 .json 그대로) · 중급 76 · 어려움 114 ---------------- */
+  /* ---------------- 🚓 체포하겠어 (v76 · v79 · v80) — 초급 54(사용자가 찍어 올린 .json 그대로) · 중급 80 · 어려움 112 ---------------- */
   (function () {
     var BEAT = 60000 / 145.98, PHASE = 42, BAR = BEAT * 4;
     /* v79: '체포하겠어_초급_다듬음.json' 의 notes 54개 — 타임라인을 옮기지 않고 한 값도 바꾸지 않음 */
@@ -1023,16 +1023,42 @@
     var normal = C.rhythmTrackChart('arrest', 2);
     var hard = C.rhythmTrackChart('arrest', 3);
     eq('체포하겠어: 쉬움 노트 54개', C.rhythmNoteCount(easy), 54);
-    eq('체포하겠어: 중간 노트 76개', C.rhythmNoteCount(normal), 76);
-    eq('체포하겠어: 어려움 노트 114개', C.rhythmNoteCount(hard), 114);
+    eq('체포하겠어: 중간 노트 80개', C.rhythmNoteCount(normal), 80);
+    eq('체포하겠어: 어려움 노트 112개', C.rhythmNoteCount(hard), 112);
     ok('체포하겠어: 세 난이도 모두 솎지 않고 그 차트 그대로',
-      easy.notes.length === 54 && normal.notes.length === 76 && hard.notes.length === 114);
+      easy.notes.length === 54 && normal.notes.length === 80 && hard.notes.length === 112);
+    /* v80 — 중급은 초급 54개를 모두 품고 26개를 더, 어려움은 중급 80개를 모두 품고 32개를 더 */
+    (function () {
+      function setDiff(a, b) {
+        var seen = {};
+        var out = [];
+        for (var i = 0; i < b.length; i++) seen[b[i]] = 1;
+        for (var j = 0; j < a.length; j++) if (!seen[a[j]]) out.push(a[j]);
+        return out;
+      }
+      var addN = setDiff(normal.notes, easy.notes);
+      var addH = setDiff(hard.notes, normal.notes);
+      eq('체포하겠어 v80: 중급 = 초급 54 + 26', addN.length, 26);
+      eq('체포하겠어 v80: 어려움 = 중급 80 + 32', addH.length, 32);
+      ok('체포하겠어 v80: 쉬움 노트가 중급에 한 개도 빠짐없이 들어 있음', addN.length + easy.notes.length === normal.notes.length,
+        [easy.notes.length, addN.length, normal.notes.length].join('+'));
+      ok('체포하겠어 v80: 중급 노트가 어려움에 한 개도 빠짐없이 들어 있음', addH.length + normal.notes.length === hard.notes.length,
+        [normal.notes.length, addH.length, hard.notes.length].join('+'));
+      /* 더한 노트는 실제 타격 위 — 8분음표 격자에서 65ms 안 */
+      [['중급', addN], ['어려움', addH]].forEach(function (p) {
+        ok('체포하겠어 v80: ' + p[0] + '에 더한 ' + p[1].length + '개가 모두 8분음표 격자 65ms 안',
+          p[1].every(function (t) {
+            var step = BEAT / 2;
+            return Math.abs(t - (PHASE + Math.round((t - PHASE) / step) * step)) <= 65;
+          }));
+      });
+    })();
     /* v79 — 쉬움은 사용자가 올린 .json 과 '한 값도' 다르지 않아야 합니다 */
     eq('체포하겠어: 쉬움 = 올린 .json 54개 그대로', JSON.stringify(easy.notes), JSON.stringify(EASY_SRC));
     eq('체포하겠어: 쉬움 첫 노트 6276ms', easy.notes[0], 6276);
     eq('체포하겠어: 쉬움 마지막 노트 81465ms', easy.notes[easy.notes.length - 1], 81465);
-    /* [이름, 차트, 첫 노트(ms), 우리가 작곡한 차트인가(박자 격자 검사)] */
-    [['쉬움', easy, 6276, false], ['중간', normal, 4975, true], ['어려움', hard, 4975, true]].forEach(function (p) {
+    /* [이름, 차트, 첫 노트(ms), 격자 검사에 넣을 '추가한 노트'인가] */
+    [['쉬움', easy, 6276, false], ['중간', normal, 6276, false], ['어려움', hard, 6276, false]].forEach(function (p) {
       var n = p[1].notes, g = [];
       for (var i = 1; i < n.length; i++) g.push(n[i] - n[i - 1]);
       var minGap = Math.min.apply(null, g), maxGap = Math.max.apply(null, g);
@@ -1042,7 +1068,7 @@
       ok('체포하겠어 ' + p[0] + ': 처음부터 나오지 않음(' + p[2] + 'ms)', n[0] === p[2], String(n[0]));
       ok('체포하겠어 ' + p[0] + ': 마지막 노트가 곡 길이 − 400ms 안 (' + n[n.length - 1] + 'ms)',
         n[n.length - 1] <= p[1].durationMs - 400, String(n[n.length - 1]));
-      /* 작곡한 중급·어려움만 8분음표 격자에 붙어 있습니다. 쉬움은 사용자가 직접 찍은 값 그대로입니다. */
+      /* 작곡한 중급·어려움의 '추가한 노트'만 8분음표 격자에 붙어 있습니다 — 쉬움은 사용자가 직접 찍은 값 그대로입니다. */
       if (p[3]) {
         ok('체포하겠어 ' + p[0] + ': 노트마다 8분음표 격자 65ms 안(실제 타격 위)',
           n.every(function (t) {
@@ -1054,15 +1080,15 @@
       p[1]._minGap = minGap;
     });
     ok('체포하겠어: 초급 최소 간격 300ms 이상(사람이 차기 충분)', easy._minGap >= 300, String(easy._minGap));
-    ok('체포하겠어: 중간 최소 간격 400ms 이상', normal._minGap >= 400, String(normal._minGap));
-    ok('체포하겠어: 어려움 최소 간격 200ms 이상(사람이 차기 충분)', hard._minGap >= 200, String(hard._minGap));
+    ok('체포하겠어: 중간·어려움 최소 간격 300ms 이상(사람이 차기 충분)', normal._minGap >= 300 && hard._minGap >= 300,
+      [normal._minGap, hard._minGap].join(' / '));
     ok('체포하겠어: 어려움이 초급보다 촘촘함(초당 박자)',
       C.rhythmStarInfo(hard, 3).nps > C.rhythmStarInfo(easy, 1).nps * 1.8,
       [C.rhythmStarInfo(easy, 1).nps, C.rhythmStarInfo(hard, 3).nps].join(' vs '));
     /* 난이도를 올리면 노트가 늘고 별점도 오름차순 */
     var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
     ok('체포하겠어: 난이도별 별점 오름차순', s1 < s2 && s2 <= s3, [s1, s2, s3].join(','));
-    eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 114', C.rhythmChartForDifficulty(easy, 3).notes.length, 114);
+    eq('체포하겠어: 쉬움 → 어려움 다시 계산해도 112', C.rhythmChartForDifficulty(easy, 3).notes.length, 112);
     eq('체포하겠어: 어려움 → 쉬움도 54', C.rhythmChartForDifficulty(hard, 1).notes.length, 54);
   })();
   /* ---------------- 🔥 케이팝 60초 (v71) — 초급 32 · 중간 63 · 어려움 105 ---------------- */

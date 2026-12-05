@@ -154,6 +154,28 @@ def implementation_check():
           'id="rselDiff"' in idx and 'id="rselLoad"' in idx and idx.count('data-lanes="1"') >= 1)
     check("가이드 버튼이 도구 줄을 꽉 채우는 CSS(:only-child)", ".mc-set.rhythm-tools .mc-go:only-child{flex:1 1 100%}" in idx)
 
+    # 🚓 체포하겠어 — v80 에서 초급 54 를 바탕으로 중급 80 · 어려움 112 생성
+    core = open(os.path.join(ROOT, "js/core.js"), encoding="utf-8").read()
+    def arr(name):
+        m = re.search(r"var RHYTHM_ARREST_" + name + r" = \[(.*?)\];", core, re.S)
+        return [int(x) for x in re.findall(r"\d+", m.group(1))] if m else []
+    e, n, h = arr("EASY"), arr("NORMAL"), arr("HARD")
+    check("core.js 체포하겠어 초급 54개", len(e) == 54, str(len(e)))
+    check("core.js 체포하겠어 중급 80개 (v80 생성)", len(n) == 80, str(len(n)))
+    check("core.js 체포하겠어 어려움 112개 (v80 생성)", len(h) == 112, str(len(h)))
+    check("v80: 초급 ⊂ 중급 ⊂ 어려움 (한 값도 바꾸지 않고 품음)", set(e) <= set(n) <= set(h)
+          and len(n) - len(e) == 26 and len(h) - len(n) == 32,
+          f"{len(e)}/{len(n)}/{len(h)}")
+    check("v80: 첫 노트 6276ms · 마지막 81465ms (세 난이도)",
+          all(a[0] == 6276 and a[-1] == 81465 for a in (e, n, h)),
+          str([(a[0], a[-1]) for a in (e, n, h)]))
+    check("index.html 툴팁·도움말 = 초급 54·중급 80·어려움 112",
+          idx.count("초급 54·중급 80·어려움 112") >= 2 and "중급 76" not in idx and "어려움 114" not in idx,
+          str(idx.count("초급 54·중급 80·어려움 112")))
+    tjs = open(os.path.join(ROOT, "tests/test-game-logic.js"), encoding="utf-8").read()
+    check("단위 테스트도 54/80/112 기대", "중간 노트 80개" in tjs and "어려움 노트 112개" in tjs
+          and "중간 노트 76개" not in tjs and "어려움 노트 114개" not in tjs)
+
 
 def open_page(browser, w=1366, h=768, mobile=False):
     ctx = browser.new_context(viewport={"width": w, "height": h}, is_mobile=mobile, has_touch=mobile,
@@ -600,6 +622,54 @@ def main():
             check(f"{tag} 곡 선택 화면 캡처 저장", os.path.exists(shot_sel), shot_sel)
             check(f"{tag} 홈/곡 선택 JS 오류 0건", not herrs, "; ".join(herrs[:3]))
             hctx.close()
+
+        # ---------------------------------------------------------- 🚓 체포하겠어 3차트
+        section("9. 🚓 체포하겠어 — 초급 54 · 중급 80 · 어려움 112 (v80 생성 차트)")
+        actx, ap, aerrs = open_page(browser)
+        ap.evaluate("() => SK.rhythm.select.open()")
+        ap.wait_for_timeout(400)
+        ap.evaluate("() => SK.rhythm.select.pick('arrest')")
+        ap.wait_for_timeout(250)
+        counts, stars, meta = {}, {}, {}
+        for lanes, key in ((1, "easy"), (2, "normal"), (3, "hard")):
+            ap.evaluate(f"() => SK.rhythm.select.lanes({lanes})")
+            ap.wait_for_timeout(200)
+            st = ap.evaluate("() => SK.rhythm.select.state()")
+            counts[key], stars[key], meta[key] = st["noteCount"], st["stars"], st["meta"]
+            print(f"   · {st['label']}: {st['noteCount']}개 · ★{st['stars']} · {st['meta']}")
+        check("곡 선택 쉬움 54개", counts["easy"] == 54, json.dumps(counts))
+        check("곡 선택 중간 80개", counts["normal"] == 80, json.dumps(counts))
+        check("곡 선택 어려움 112개", counts["hard"] == 112, json.dumps(counts))
+        check("곡 선택 안내문도 박자 54·80·112개",
+              "박자 54개" in meta["easy"] and "박자 80개" in meta["normal"] and "박자 112개" in meta["hard"],
+              json.dumps(meta, ensure_ascii=False))
+        check("난이도별 별점 오름차순", stars["easy"] < stars["normal"] <= stars["hard"],
+              json.dumps(stars))
+        ap.screenshot(path=os.path.join(SHOTS, "smart-kicker-v80-arrest-112.png"))
+        check("🚓 곡 선택 캡처 저장", os.path.exists(os.path.join(SHOTS, "smart-kicker-v80-arrest-112.png")))
+
+        ap.evaluate("() => SK.rhythm.select.lanes(3)")
+        ap.wait_for_timeout(150)
+        ap.click("#rselStart")
+        ap.wait_for_function("() => window.SK.App.run && window.SK.App.run.phase === 'running'", timeout=15000)
+        ap.wait_for_timeout(1200)
+        run3 = ap.evaluate("""() => ({
+          notes: SK.App.run.rhythmChart ? SK.App.run.rhythmChart.notes.length : 0,
+          first: SK.App.run.rhythmChart ? SK.App.run.rhythmChart.notes[0] : 0,
+          last: SK.App.run.rhythmChart ? SK.App.run.rhythmChart.notes.slice(-1)[0] : 0,
+          falling: document.querySelectorAll('#rhythmNotesRed .rc-note').length,
+          over: document.documentElement.scrollWidth - innerWidth
+        })""")
+        print("   · 어려움 실제 경기: " + json.dumps(run3, ensure_ascii=False))
+        check("어려움으로 시작하면 실제 차트도 112개", run3["notes"] == 112, str(run3["notes"]))
+        check("어려움 차트 첫·끝 노트 6276 / 81465ms", run3["first"] == 6276 and run3["last"] == 81465,
+              json.dumps([run3["first"], run3["last"]]))
+        check("노트가 실제로 떨어지는 중", run3["falling"] > 0, str(run3["falling"]))
+        check("경기 화면 가로 넘침 0", run3["over"] <= 0, str(run3["over"]))
+        check("🚓 단계 JS 오류 0건", not aerrs, "; ".join(aerrs[:3]))
+        ap.evaluate("() => { try { SK.stopGame(); } catch (e) {} }")
+        ap.wait_for_timeout(300)
+        actx.close()
         browser.close()
 
     # ---------------------------------------------------------- 요약
