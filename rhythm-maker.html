@@ -92,11 +92,93 @@
     padding:3px 7px; border-radius:7px; background:rgba(255,216,61,.12); border:1px solid rgba(255,216,61,.35)}
   .hint{font-size:11.5px; line-height:1.65; color:var(--dim); margin:10px 0 0}
   .hint b{color:#cdd7f2}
-  .toast{position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); opacity:0; z-index:50;
+  .toast{position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); opacity:0; z-index:90;
     padding:10px 16px; border-radius:12px; background:rgba(20,26,46,.97); border:1px solid var(--line);
     font-size:12.5px; font-weight:800; transition:.22s; pointer-events:none; max-width:90vw}
   .toast.show{opacity:1; transform:translate(-50%,0)}
   .hidden{display:none !important}
+
+  /* ---------- 🎮 게임 화면 미리보기 — 리듬 발차기 캐비닛 그대로 ---------- */
+  .pv{position:fixed; inset:0; z-index:80; display:none; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    padding:10px 10px 14px; -webkit-overflow-scrolling:touch;
+    background:radial-gradient(700px 460px at 50% -8%, rgba(255,46,85,.20), transparent 62%),
+      radial-gradient(700px 460px at 50% 112%, rgba(47,139,255,.22), transparent 62%), rgba(3,5,12,.975)}
+  .pv.open{display:flex}
+  .pv-inner{width:100%; max-width:474px; margin:auto; padding:0 7px; display:flex; flex-direction:column; align-items:center; gap:8px}
+  .pv-top{width:100%; display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+  .pv-top .ttl{font-size:13px; font-weight:900; letter-spacing:.01em}
+  .pv-chip{font-size:10px; font-weight:800; color:#ffd88a; padding:3px 7px; border-radius:7px; white-space:nowrap;
+    border:1px solid rgba(255,216,61,.35); background:rgba(255,216,61,.10)}
+  .pv-top .gap{flex:1 1 auto}
+  .pv-tick{display:flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:#cdd7f2; cursor:pointer;
+    padding:6px 8px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.05); white-space:nowrap}
+  .pv-tick input{width:14px; height:14px; margin:0; accent-color:#ffd83d}
+  .pv-ico{padding:6px 10px; border-radius:9px; font:inherit; font-size:11.5px; font-weight:900; cursor:pointer;
+    border:1px solid var(--line); background:rgba(255,255,255,.05); color:#e6ecff}
+  .pv-close{margin-left:auto; padding:6px 11px; border-radius:9px; font:inherit; font-size:11.5px; font-weight:900; cursor:pointer;
+    border:1px solid rgba(255,46,85,.55); background:rgba(255,46,85,.18); color:#ffd7de; white-space:nowrap}
+  .pv-cab{position:relative; width:min(100%, 420px); width:min(100%, 420px, calc((100vh - 172px) * 9 / 14));
+    width:min(100%, 420px, calc((100dvh - 172px) * 9 / 14));
+    padding:7px 7px 6px; border-radius:16px;
+    background:linear-gradient(160deg,#fff3a8 0%,#ffd83d 18%,#f2a900 46%,#ffe066 70%,#e89b00 100%);
+    box-shadow:0 0 26px rgba(255,196,40,.32), inset 0 0 0 2px rgba(255,255,255,.55), 0 16px 44px rgba(0,0,0,.6)}
+  .pv-spk{position:absolute; z-index:4; width:15px; height:15px; border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #fffbe0, #ffd21f 45%, #c98b00 76%, #6d4600 100%);
+    box-shadow:0 0 12px rgba(255,200,40,.75), inset 0 0 4px rgba(0,0,0,.4)}
+  .pv-spk.tl{left:-6px; top:-4px} .pv-spk.tr{right:-6px; top:-4px}
+  .pv-road{position:relative; width:100%; aspect-ratio:9 / 14; border-radius:9px; overflow:hidden;
+    user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer;
+    background:linear-gradient(180deg,#050a1e 0%,#071226 55%,#04060f 100%); box-shadow:inset 0 0 26px rgba(0,0,0,.85)}
+  .pv-road::after{content:''; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.3;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3px)}
+  .pv-lanes{position:absolute; inset:0; z-index:1; display:flex; pointer-events:none}
+  .pv-lane{position:relative; flex:1 1 0; min-width:0}
+  .pv-lane + .pv-lane{border-left:1px dashed rgba(150,200,255,.28)}
+  .pv-lane.hit{background:linear-gradient(180deg, rgba(140,246,255,.18), rgba(140,246,255,.02))}
+  .pv-energy{position:absolute; left:20%; right:20%; top:0; bottom:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(30,60,160,.12), rgba(40,90,255,.30) 55%, rgba(90,160,255,.46));
+    box-shadow:0 0 30px rgba(50,110,255,.30)}
+  .pv-notes{position:absolute; inset:0; z-index:3; pointer-events:none}
+  .pv-note{position:absolute; left:0; top:0; width:38%; height:clamp(10px,1.9vh,20px); border-radius:999px; box-sizing:border-box;
+    background:linear-gradient(180deg,#ffffff 0%, var(--c2) 20%, var(--c) 62%, var(--c3) 100%);
+    border:1px solid rgba(255,255,255,.85); will-change:transform; z-index:3;
+    box-shadow:0 0 14px var(--g), 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 7px rgba(0,0,0,.3), inset 0 2px 2px rgba(255,255,255,.95)}
+  .pv-note::after{content:''; position:absolute; left:12%; right:12%; top:2px; height:36%; border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0))}
+  .pv-note.hit{opacity:0}
+  .pv-note.past{opacity:.2; filter:grayscale(.6)}
+  .pv-hitbar{position:absolute; left:5%; right:5%; bottom:12.5%; height:clamp(10px,1.9vh,18px); z-index:4;
+    display:flex; gap:4px; border-radius:9px; background:rgba(4,9,22,.5); box-shadow:0 0 16px rgba(0,0,0,.55)}
+  .pv-hitbar i{position:relative; flex:1 1 0; min-width:0; border-radius:7px; border:1px solid rgba(255,255,255,.8);
+    transition:transform .1s ease-out, filter .12s ease-out;
+    background:linear-gradient(180deg,#ffffff 0%, var(--c2) 38%, var(--c) 100%);
+    box-shadow:0 0 16px var(--c2), 0 0 30px var(--g), inset 0 2px 0 rgba(255,255,255,.9)}
+  .pv-hitbar i::after{content:''; position:absolute; left:10%; right:10%; top:2px; height:2px; border-radius:2px; background:rgba(255,255,255,.9)}
+  .pv-hitbar i.red{--c:#ff2e55; --c2:#ff9db0; --g:rgba(255,46,85,.55)}
+  .pv-hitbar i.blue{--c:#2f8bff; --c2:#9dd0ff; --g:rgba(47,139,255,.55)}
+  .pv-hitbar i.on{filter:brightness(1.55); transform:scaleY(1.25)}
+  .pv-judge{position:absolute; left:0; right:0; top:40%; z-index:5; text-align:center; pointer-events:none;
+    font-family:'Courier New',monospace; font-weight:900; letter-spacing:.02em; white-space:nowrap;
+    font-size:clamp(17px,4vh,38px); opacity:0}
+  .pv-judge.show{animation:pvJudgePop .6s ease-out forwards}
+  .pv-judge.perfect{color:#8ff6ff; text-shadow:0 0 16px rgba(110,240,255,.95), 0 0 36px rgba(60,200,255,.65)}
+  .pv-judge.good{color:#7dffba; text-shadow:0 0 14px rgba(94,242,168,.9)}
+  .pv-judge.miss{color:#ff8ea1; text-shadow:0 0 12px rgba(255,46,85,.8)}
+  @keyframes pvJudgePop{
+    0%{opacity:0; transform:scale(.6)}
+    26%{opacity:1; transform:scale(1.12)}
+    66%{opacity:1; transform:scale(1)}
+    100%{opacity:0; transform:translateY(-14px) scale(.98)}
+  }
+  .pv-hudbar{width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+    font-size:11px; font-weight:800; color:#b9c4e4}
+  .pv-hudbar .sc b{font-family:'Courier New',monospace; font-size:15px; color:#ffd83d}
+  .pv-hudbar .sc em{font-style:normal; font-size:10.5px; color:#e6b96a; font-weight:800}
+  .pv-hudbar #pvStats{font-family:'Courier New',monospace; font-size:10.5px; color:#cdd7f2}
+  .pv-hudbar #pvTime{font-family:'Courier New',monospace; font-size:10.5px; color:var(--dim)}
+  .pv-tip{margin:0; width:100%; text-align:center; font-size:10.5px; line-height:1.5; color:var(--dim)}
+  .pv-tip b{color:#cdd7f2}
+  @media (max-width:400px){ .pv-top .ttl{font-size:12px} .pv-tick{font-size:10px; padding:5px 6px} .pv-close{font-size:10.5px; padding:5px 8px} }
   @media (max-width:480px){ body{padding:12px 10px 32px} .step{padding:12px} }
 </style>
 </head>
@@ -144,8 +226,10 @@
       <button class="btn dark" id="undoBtn" disabled>↩ 마지막 취소</button>
       <button class="btn dark" id="resetBtn" disabled>🗑 전체 지우기</button>
       <button class="btn" id="testBtn" disabled>▶ 테스트 재생</button>
+      <button class="btn" id="gameBtn" disabled>🎮 게임 화면 미리보기</button>
     </div>
-    <p class="hint">노래를 <b>재생</b>한 뒤 미트를 찰 타이밍마다 버튼을 누르세요. 너무 가까운 두 번(0.06초 안)은 한 번으로 칩니다.</p>
+    <p class="hint">노래를 <b>재생</b>한 뒤 미트를 찰 타이밍마다 버튼을 누르세요. 너무 가까운 두 번(0.06초 안)은 한 번으로 칩니다.<br>
+      🎮 <b>게임 화면 미리보기</b>를 누르면 찍은 박자가 실제 리듬 발차기처럼 <b>2줄</b>로 떨어지고, 화면을 눌러 판정까지 볼 수 있어요. 찍은 박자는 그대로 남습니다.</p>
   </section>
 
   <!-- 3) 저장 -->
@@ -160,9 +244,38 @@
   </section>
 </div>
 
+<div class="pv" id="pv">
+  <div class="pv-inner">
+    <div class="pv-top">
+      <span class="ttl">🎮 게임 화면 미리보기</span>
+      <span class="pv-chip" id="pvChip">2줄 · 2.0초 낙하</span>
+      <span class="gap"></span>
+      <label class="pv-tick" title="노트가 판정선을 지날 때 작게 틱 소리"><input type="checkbox" id="pvTick" checked /> 🔔 박자 틱</label>
+      <button type="button" class="pv-ico" id="pvRestart" title="처음부터 다시">↻</button>
+      <button type="button" class="pv-close" id="pvClose">■ 그만 보기</button>
+    </div>
+    <div class="pv-cab">
+      <div class="pv-spk tl"></div><div class="pv-spk tr"></div>
+      <div class="pv-road" id="pvRoad">
+        <div class="pv-lanes" id="pvLanes"></div>
+        <div class="pv-energy"></div>
+        <div class="pv-notes" id="pvNotes"></div>
+        <div class="pv-hitbar" id="pvHitbar"><i class="red"></i><i class="blue"></i></div>
+        <div class="pv-judge" id="pvJudge"></div>
+      </div>
+    </div>
+    <div class="pv-hudbar">
+      <span class="sc">점수 <b id="pvScore">0</b><em>· 콤보 <b id="pvCombo">0</b></em></span>
+      <span id="pvStats">PERFECT 0 · GOOD 0 · MISS 0</span>
+      <span id="pvTime">0:00.00</span>
+    </div>
+    <p class="pv-tip">노래에 맞춰 <b>화면 왼쪽(🔴)</b> · <b>오른쪽(🔵)</b>을 누르거나 <b>←</b> <b>→</b> · <b>스페이스</b>로 가장 가까운 줄을 쳐 보세요 · <b>Esc</b> 그만 보기</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=72"></script>
+<script src="js/owner-gate.js?v=73"></script>
 <script>
 (function () {
   'use strict';
@@ -258,6 +371,7 @@
     $('#resetBtn').disabled = !notes.length;
     $('#saveBtn').disabled = !notes.length;
     $('#testBtn').disabled = !notes.length || !audio.src;
+    $('#gameBtn').disabled = !notes.length || !audio.src;
     var tl = $('#timeline');
     Array.prototype.slice.call(tl.querySelectorAll('.tick')).forEach(function (n) { n.remove(); });
     if (dur > 0) {
@@ -294,6 +408,30 @@
 
   /* ---------------- 테스트 재생 (찍은 박자에 비프) ---------------- */
   var testTimers = [], audioCtx = null;
+  function ensureAudioCtx() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+    } catch (e) {}
+    return audioCtx;
+  }
+  function beep(freq, vol, dur) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq || 1320;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(vol || 0.25, ctx.currentTime + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.09));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + (dur || 0.09) + 0.03);
+    } catch (e) {}
+  }
   function stopTest() {
     testTimers.forEach(function (t) { clearTimeout(t); });
     testTimers = [];
@@ -302,13 +440,7 @@
   function testPlay() {
     if (!notes.length) return;
     stopTest();
-    try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
-    } catch (e) {}
+    ensureAudioCtx();
     audio.currentTime = 0;
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
@@ -333,6 +465,239 @@
     toast('찍은 박자에 맞춰 비프가 울립니다');
   }
   function testTimersPush(id) { testTimers.push(id); }
+
+  /* ---------------- 🎮 게임 화면 미리보기 (2줄 노트 낙하 · 실제 게임과 같은 판정) ----------------
+   * ▸ 찍은 notes 를 읽기만 합니다(고치지 않음) — 닫으면 그대로 남아 이어서 편집·저장할 수 있어요.
+   * ▸ 실제 리듬 발차기 '중간' 난이도와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.18초 · GOOD ±0.32초.
+   * ▸ 줄은 노트 순서대로 홍(🔴) → 청(🔵) 번갈아, 게임과 같이 배열됩니다.
+   * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 화면 시계로 대신합니다.
+   */
+  var PV = {
+    open: false, raf: 0, lanes: 2, approachMs: 2000, perfectMs: 180, goodMs: 320,
+    notes: [], els: [], state: [], ticked: [], clock: 0, lastTs: 0, startMs: 0, tick: true,
+    perfect: 0, good: 0, miss: 0, score: 0, combo: 0, maxCombo: 0, lastMissPaint: -1e9, ended: false
+  };
+  function pvEl(id) { return document.getElementById(id); }
+  function pvLane(i) { return i % PV.lanes; }
+  function pvDuration() {
+    var d = durationMs();
+    if (d) return d;
+    return PV.notes.length ? PV.notes[PV.notes.length - 1] + 1500 : 0;
+  }
+  function pvNow() {
+    if (audio.ended) return pvDuration();
+    if (audio.paused) return PV.clock;
+    return audio.currentTime * 1000;
+  }
+  function pvHud() {
+    pvEl('pvScore').textContent = String(PV.score);
+    pvEl('pvStats').textContent = 'PERFECT ' + PV.perfect + ' · GOOD ' + PV.good + ' · MISS ' + PV.miss;
+    pvEl('pvCombo').textContent = String(PV.combo);
+  }
+  var pvJudgeTimer = 0;
+  function pvJudge(grade, text) {
+    var j = pvEl('pvJudge');
+    if (!j) return;
+    j.className = 'pv-judge';
+    j.textContent = text;
+    void j.offsetWidth;                 /* 같은 판정이 연속으로 와도 애니메이션이 다시 돌게 */
+    j.classList.add('show', grade);
+    clearTimeout(pvJudgeTimer);
+    pvJudgeTimer = setTimeout(function () { j.className = 'pv-judge'; }, 700);
+  }
+  function pvFlashLane(lane) {
+    var bar = pvEl('pvHitbar');
+    var laneEl = pvEl('pvLanes') && pvEl('pvLanes').children[lane];
+    if (bar && bar.children[lane]) {
+      var b = bar.children[lane];
+      b.classList.add('on');
+      clearTimeout(b._t);
+      b._t = setTimeout(function () { b.classList.remove('on'); }, 170);
+    }
+    if (laneEl) {
+      laneEl.classList.add('hit');
+      clearTimeout(laneEl._t);
+      laneEl._t = setTimeout(function () { laneEl.classList.remove('hit'); }, 220);
+    }
+  }
+  function pvBuild() {
+    PV.notes = notes.slice(0);
+    PV.els = [];
+    PV.state = [];
+    PV.ticked = [];
+    PV.perfect = 0; PV.good = 0; PV.miss = 0;
+    PV.score = 0; PV.combo = 0; PV.maxCombo = 0;
+    PV.ended = false; PV.lastTs = 0; PV.lastMissPaint = -1e9;
+    /* 첫 박자가 아주 늦으면, 기다리지 않게 첫 박자 2초 전부터 보여 줍니다 */
+    PV.startMs = (PV.notes.length && PV.notes[0] > 8000) ? Math.max(0, PV.notes[0] - PV.approachMs) : 0;
+    PV.clock = PV.startMs;
+    var lg = pvEl('pvLanes'), host = pvEl('pvNotes');
+    lg.innerHTML = '';
+    host.innerHTML = '';
+    for (var l = 0; l < PV.lanes; l++) {
+      var d = document.createElement('div');
+      d.className = 'pv-lane';
+      d.setAttribute('data-lane', String(l));
+      lg.appendChild(d);
+    }
+    for (var i = 0; i < PV.notes.length; i++) {
+      var lane = pvLane(i), nt = PV.notes[i];
+      var n = document.createElement('i');
+      n.className = 'pv-note';
+      n.style.width = '38%';
+      n.style.left = ((lane + 0.5) * 100 / PV.lanes - 19) + '%';
+      n.style.setProperty('--c', lane === 0 ? '#ff2e55' : '#2f8bff');
+      n.style.setProperty('--c2', lane === 0 ? '#ff9db0' : '#9dd0ff');
+      n.style.setProperty('--c3', lane === 0 ? '#6d0a20' : '#062a52');
+      n.style.setProperty('--g', lane === 0 ? 'rgba(255,46,85,.55)' : 'rgba(47,139,255,.55)');
+      n.style.display = 'none';
+      host.appendChild(n);
+      PV.els.push(n);
+      PV.state.push('');
+      PV.ticked.push(nt < PV.startMs ? 1 : 0);
+    }
+    var jd = pvEl('pvJudge');
+    if (jd) { jd.className = 'pv-judge'; jd.textContent = ''; }
+    clearTimeout(pvJudgeTimer);
+    pvHud();
+    pvEl('pvTime').textContent = fmt(PV.startMs) + (pvDuration() ? ' / ' + fmt(pvDuration()) : '');
+  }
+  function pvRender(ms) {
+    var road = pvEl('pvRoad');
+    if (!road) return;
+    var h = road.clientHeight || 1;
+    var hitY = h * 0.875;
+    var pxPerMs = hitY / PV.approachMs;
+    for (var i = 0; i < PV.notes.length; i++) {
+      var el = PV.els[i];
+      if (!el) continue;
+      var nt = PV.notes[i];
+      var st = PV.state[i];
+      var y = hitY - (nt - ms) * pxPerMs;
+      if (y < -40 || y > h + 24) {
+        if (el.style.display !== 'none') el.style.display = 'none';
+      } else {
+        if (el.style.display === 'none') el.style.display = '';
+        el.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+        var cls = 'pv-note' + (st === 'hit' ? ' hit' : (st === 'miss' ? ' past' : ''));
+        if (el.className !== cls) el.className = cls;
+      }
+      /* 놓친 노트 → MISS (실제 게임과 같이 콤보만 끊고 벌점 점수는 없음) */
+      if (!st && ms > nt + PV.goodMs) {
+        PV.state[i] = 'miss';
+        PV.miss++;
+        PV.combo = 0;
+        if (ms - PV.lastMissPaint > 200) {
+          PV.lastMissPaint = ms;
+          pvJudge('miss', 'MISS');
+        }
+        pvHud();
+      }
+      /* 🔔 박자 틱 — 노트가 판정선을 지나는 순간 */
+      if (PV.tick && !PV.ticked[i] && nt <= ms && nt > ms - 250) {
+        PV.ticked[i] = 1;
+        beep(1560, 0.10, 0.045);
+      }
+    }
+    pvEl('pvTime').textContent = fmt(ms) + (pvDuration() ? ' / ' + fmt(pvDuration()) : '');
+  }
+  function pvLoop(ts) {
+    if (!PV.open) return;
+    var dt = PV.lastTs ? Math.min(120, ts - PV.lastTs) : 0;
+    PV.lastTs = ts;
+    var dur = pvDuration();
+    var ms;
+    if (audio.ended) {
+      ms = dur;
+      PV.ended = true;
+    } else if (!audio.paused) {
+      ms = audio.currentTime * 1000;
+      PV.clock = ms;
+    } else {
+      PV.clock += dt;                    /* 자동재생이 막힌 브라우저에서도 화면은 흘러가게 */
+      if (dur && PV.clock >= dur) { PV.clock = dur; PV.ended = true; }
+      ms = PV.clock;
+    }
+    pvRender(ms);
+    if (PV.ended) {
+      pvJudge('perfect', '끝!');
+      toast('노래가 끝났어요 — ↻ 처음부터 다시 보거나 ■ 그만 보기로 기록 화면에 돌아가요');
+      return;
+    }
+    PV.raf = requestAnimationFrame(pvLoop);
+  }
+  function pvStartClock() {
+    cancelAnimationFrame(PV.raf);
+    PV.raf = 0;
+    PV.lastTs = 0;
+    try { audio.pause(); audio.currentTime = PV.startMs / 1000; } catch (e) {}
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+    PV.raf = requestAnimationFrame(pvLoop);
+  }
+  function pvOpen() {
+    if (!notes.length) { toast('먼저 박자를 찍어 주세요'); return; }
+    if (!audio.src) { toast('먼저 노래를 불러와 주세요'); return; }
+    stopTest();
+    ensureAudioCtx();
+    PV.open = true;
+    pvEl('pv').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    pvBuild();
+    pvStartClock();
+    if (PV.startMs > 0) toast('첫 박자 ' + (PV.approachMs / 1000).toFixed(1) + '초 전부터 미리 재생해요');
+  }
+  function pvRestart() {
+    if (!PV.open) return;
+    pvBuild();
+    pvStartClock();
+  }
+  function pvClose() {
+    if (!PV.open) return;
+    PV.open = false;
+    cancelAnimationFrame(PV.raf);
+    PV.raf = 0;
+    clearTimeout(pvJudgeTimer);
+    pvEl('pv').classList.remove('open');
+    document.body.style.overflow = '';
+    try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    refreshHead();
+    refresh();                            /* 찍은 박자는 그대로 — 미리보기는 읽기만 했어요 */
+    toast('미리보기를 닫았어요 · 찍은 박자 ' + notes.length + '개는 그대로 있습니다');
+  }
+  /* 판정 — ms 를 넘기면 그 시각 기준(자동 테스트용), 없으면 지금 노래 시각 */
+  function pvTap(lane, msOverride) {
+    if (!PV.open) return null;
+    var ln = (Number(lane) === 1) ? 1 : 0;
+    var ms = (msOverride === undefined || msOverride === null) ? pvNow() : Number(msOverride);
+    pvFlashLane(ln);
+    var best = -1, bestAbs = 1e9;
+    for (var i = 0; i < PV.notes.length; i++) {
+      if (PV.state[i] || pvLane(i) !== ln) continue;
+      var d = Math.abs(ms - PV.notes[i]);
+      if (d <= PV.goodMs && d < bestAbs) { bestAbs = d; best = i; }
+    }
+    if (best < 0) return null;            /* 빈 타격은 벌점 없음 (게임과 같음) */
+    var grade = bestAbs <= PV.perfectMs ? 'perfect' : 'good';
+    PV.state[best] = 'hit';
+    if (grade === 'perfect') { PV.perfect++; PV.score += 100; }
+    else { PV.good++; PV.score += 50; }
+    PV.combo++;
+    if (PV.combo > PV.maxCombo) PV.maxCombo = PV.combo;
+    pvJudge(grade, grade === 'perfect' ? 'PERFECT' : 'GOOD');
+    beep(grade === 'perfect' ? 1240 : 880, 0.18, 0.07);
+    pvHud();
+    return grade;
+  }
+  function pvAutoLane(ms) {
+    var best = -1, bestAbs = 1e9;
+    for (var i = 0; i < PV.notes.length; i++) {
+      if (PV.state[i]) continue;
+      var d = Math.abs(ms - PV.notes[i]);
+      if (d < bestAbs) { bestAbs = d; best = i; }
+    }
+    return best >= 0 ? pvLane(best) : 0;
+  }
 
   /* ---------------- 저장 ---------------- */
   function buildChart() {
@@ -393,6 +758,7 @@
     if (t === null) return;
   });
   document.addEventListener('keydown', function (e) {
+    if (PV.open) return;                 /* 미리보기 중에는 박자를 찍지 않습니다 */
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
@@ -404,6 +770,35 @@
   $('#undoBtn').addEventListener('click', undo);
   $('#resetBtn').addEventListener('click', reset);
   $('#testBtn').addEventListener('click', testPlay);
+  $('#gameBtn').addEventListener('click', pvOpen);
+  $('#pvClose').addEventListener('click', pvClose);
+  $('#pvRestart').addEventListener('click', pvRestart);
+  $('#pvTick').addEventListener('change', function () { PV.tick = !!this.checked; });
+  $('#pvRoad').addEventListener('pointerdown', function (e) {
+    if (!PV.open) return;
+    e.preventDefault();
+    var r = this.getBoundingClientRect();
+    var x = (e.clientX - r.left) / (r.width || 1);
+    pvTap(x < 0.5 ? 0 : 1);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!PV.open) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); pvClose(); return; }
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      if (e.repeat) return;
+      pvTap(pvAutoLane(pvNow()));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (e.repeat) return;
+      pvTap(0);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (e.repeat) return;
+      pvTap(1);
+    }
+  });
   audio.addEventListener('pause', function () {
     testTimers.forEach(function (t) { clearTimeout(t); });
     testTimers = [];
@@ -439,7 +834,22 @@
     durationMs: durationMs,
     loadFile: loadFile,
     setTitle: function (v) { $('#title').value = v; titleTouched = true; },
-    ready: function () { return !$('#tapBtn').disabled; }
+    ready: function () { return !$('#tapBtn').disabled; },
+    pv: {
+      open: pvOpen, close: pvClose, restart: pvRestart, tap: pvTap,
+      state: function () {
+        return {
+          open: PV.open, lanes: PV.lanes, approachMs: PV.approachMs,
+          perfectMs: PV.perfectMs, goodMs: PV.goodMs, tick: PV.tick,
+          notes: PV.notes.length, perfect: PV.perfect, good: PV.good, miss: PV.miss,
+          score: PV.score, combo: PV.combo, maxCombo: PV.maxCombo,
+          startMs: Math.round(PV.startMs), ended: PV.ended
+        };
+      },
+      lane: function (i) { return pvLane(i); },
+      startMs: function () { return PV.startMs; },
+      songMs: function () { return pvNow(); }
+    }
   };
 })();
 </script>
