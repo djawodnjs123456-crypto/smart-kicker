@@ -215,8 +215,9 @@ def rv(page):
 def finish_and_sample(page, wait_ms=2700):
     """연출 사운드 호출을 기록하고, 결과가 뜨는 순간부터 25ms 간격으로 상태를 모읍니다."""
     page.evaluate("""() => {
-      window.__sfx = { tick: [], roll: [], slam: [], fanfare: [] };
-      var t = Sfx.revealTick, s = Sfx.revealSlam, f = Sfx.fanfare, rr = Sfx.resultRoll;
+      window.__sfx = { tick: [], roll: [], slam: [], fanfare: [], speak: [] };
+      var t = Sfx.revealTick, s = Sfx.revealSlam, f = Sfx.fanfare, rr = Sfx.resultRoll, sp = Sfx.speak;
+      Sfx.speak = function (text) { window.__sfx.speak.push({ t: Math.round(performance.now() - window.__rvT0), text: String(text || '').slice(0, 40) }); return sp.apply(Sfx, arguments); };
       Sfx.revealTick = function (k) { window.__sfx.tick.push(k); return t.apply(Sfx, arguments); };
       Sfx.resultRoll = function () { window.__sfx.roll.push(Math.round(performance.now() - window.__rvT0)); return rr.apply(Sfx, arguments); };
       Sfx.revealSlam = function (g) { window.__sfx.slam = window.__sfx.slam || []; window.__sfx.slam.push(g); return s.apply(Sfx, arguments); };
@@ -463,6 +464,11 @@ def main():
         check("등급 '쾅!+팡파르' 1회", len(sfx["slam"]) == 1, str(sfx["slam"]))
         check("등급 슬램음이 화면 등급과 같음", sfx["slam"] and sfx["slam"][0] == col_grade, f"{sfx['slam']} / {col_grade}")
         print("   · 팡파르 호출 시각(ms): " + json.dumps(sfx["fanfare"]))
+        print("   · 안내 음성: " + json.dumps(sfx["speak"], ensure_ascii=False))
+        check("안내 음성은 '또로로로롱~' 뒤(등급 직후)에 나옴",
+              bool(sfx["speak"]) and 1550 <= sfx["speak"][0]["t"] <= 2150, str(sfx["speak"]))
+        check("안내 음성이 점수/승리를 읽어 줌", bool(sfx["speak"]) and ("점" in sfx["speak"][0]["text"] or "승리" in sfx["speak"][0]["text"]),
+              str(sfx["speak"]))
         check("팡파르는 등급이 박히는 순간(≈1680ms)에 터짐",
               bool(sfx["fanfare"]) and 1450 <= sfx["fanfare"][0] <= 1950, str(sfx["fanfare"]))
 

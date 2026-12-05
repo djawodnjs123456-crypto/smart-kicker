@@ -6879,7 +6879,13 @@
       ? (red.score + '점! PERFECT ' + red.perfect + '개!')
       : (win.winner === 'tie' ? '동점입니다! 둘 다 잘했어요!'
         : ((win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!'));
-    Sfx.speak(speak, { rate: 1.02 });
+    /* '또로로로롱~' 소리가 끝난 뒤(등급이 박힌 직후)에 안내 음성이 나오도록 순서를 맞춥니다.
+     * 연출 도중에 나가면 예약된 음성은 clearRhythmReveal 이 지웁니다. */
+    if (revealed) {
+      rhythmRevealLater(function () { try { Sfx.speak(speak, { rate: 1.02 }); } catch (e) {} }, RhythmReveal.GRADE_AT + 140);
+    } else {
+      Sfx.speak(speak, { rate: 1.02 });
+    }
   }
 
   /* ---------------- 🎵 결과 연출 — 펌프 잇 업식 순차 공개 (v66) ----------------
