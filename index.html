@@ -921,7 +921,7 @@
   }
   .rc-beats{position:absolute; inset:0; background-repeat:repeat-y; opacity:.6; pointer-events:none}
   .rc-notes{position:absolute; inset:0; pointer-events:none; z-index:3}
-  /* 짧고 두툼한 블록 노트 — 폭·left 는 줄 수에 맞춰 JS가 넣습니다 (3줄 28% · 2줄 38% · 1줄 46%) */
+  /* 짧고 두툼한 블록 노트 — 폭·left 는 화면 줄 수에 맞춰 JS가 넣습니다 (v69 는 세 난이도 모두 2줄 = 38%) */
   .rc-note{
     position:absolute; top:0; left:0; width:28%; height:clamp(11px,1.9vh,22px); border-radius:999px; box-sizing:border-box;
     background:linear-gradient(180deg,#ffffff 0%, var(--rl2) 20%, var(--rl) 62%, #6d0a20 100%);
@@ -3401,7 +3401,7 @@
       if (b.dataset.v === 'custom') b.classList.toggle('hidden', !(App.customRhythm && App.customRhythm.chart));
       b.classList.toggle('on', C.sanitizeRhythmTrack(s.rhythmTrack) === b.dataset.v);
     });
-    /* 🎵 난이도(1·2·3줄) 칩 */
+    /* 🎚 난이도(쉬움·중간·어려움) 칩 */
     $$('[data-set="rhythmLanes"] .opt').forEach(function (b) {
       b.classList.toggle('on', String(C.sanitizeRhythmLanes(s.rhythmLanes)) === b.dataset.v);
     });
