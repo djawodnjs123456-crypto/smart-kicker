@@ -1058,6 +1058,13 @@
     30605, 31493, 32382, 33270, 34159, 35048, 35936, 36825, 37713, 38602,
     39491, 40379, 41268, 41712, 42156, 42601, 43045
   ];
+  /* 앨범 표지 (곡 선택 화면) — art/ 아래 448×448 PNG */
+  var RHYTHM_COVERS = {
+    basic: 'art/album-basic110.png',
+    fast: 'art/album-fast130.png',
+    kpop: 'art/album-kpop43.png',
+    custom: 'art/album-custom.png'
+  };
   /* 내장 곡 (외부 파일 없이 Web Audio 로 합성하는 데모 2곡 + 실제 음원 1곡) */
   var RHYTHM_TRACKS = [
     { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)' },
@@ -1066,9 +1073,13 @@
       desc: '🔥 케이팝 전투력MAX (43초)', audio: 'audio/kpop-max-43s.mp3', notes: RHYTHM_KPOP_NOTES, builtin: true }
   ];
 
+  /* 곡 id → 앨범 표지 경로 (모르는 id 는 내 노래 표지) */
+  function rhythmCover(id) {
+    return RHYTHM_COVERS[sanitizeRhythmTrack(id)] || RHYTHM_COVERS.basic;
+  }
   function rhythmTracks() {
     return RHYTHM_TRACKS.map(function (t) {
-      var o = { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc };
+      var o = { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc, cover: rhythmCover(t.id) };
       if (t.builtin) o.builtin = true;
       if (t.audio) o.audio = t.audio;
       return o;
@@ -1137,6 +1148,31 @@
   function rhythmSyncLabel(v) {
     var n = sanitizeRhythmSync(v);
     return (n > 0 ? '+' : '') + n + 'ms';
+  }
+  /* 🎯 싱크 테스트 — 4번째 박자에 찬 시각의 오차(ms) 여러 개 → 추천 싱크(ms)
+   * ▸ 빈 회차(null/NaN)와 한 박자 이상 어긋난 값(±450ms 밖)은 버립니다
+   * ▸ 남은 값의 가운데값(짝수면 가운데 둘의 평균)을 씁니다 — 한 번 크게 틀려도 흔들리지 않게
+   * ▸ 결과는 실제 저장 값과 같은 10ms 단위 · ±300ms 안으로 맞춥니다 */
+  var RHYTHM_SYNC_TEST_SPREAD = 450;
+  function rhythmSyncFromSamples(list) {
+    var vals = [];
+    (Array.isArray(list) ? list : []).forEach(function (v) {
+      if (v === null || v === undefined || v === '') return;
+      var n = num(v, NaN);
+      if (!isFinite(n)) return;
+      if (Math.abs(n) > RHYTHM_SYNC_TEST_SPREAD) return;
+      vals.push(Math.round(n));
+    });
+    if (!vals.length) return { sync: 0, median: 0, used: 0, dropped: (Array.isArray(list) ? list.length : 0) };
+    vals.sort(function (a, b) { return a - b; });
+    var mid = Math.floor(vals.length / 2);
+    var med = vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+    return {
+      sync: sanitizeRhythmSync(med),
+      median: Math.round(med),
+      used: vals.length,
+      dropped: (Array.isArray(list) ? list.length : 0) - vals.length
+    };
   }
   /* 한 타격의 오차(ms)로 판정 */
   function rhythmJudge(deltaMs, perfectMs, goodMs) {
@@ -1328,8 +1364,9 @@
     RHYTHM_SYNC_MAX: RHYTHM_SYNC_MAX, RHYTHM_SCORE_PERFECT: RHYTHM_SCORE_PERFECT,
     RHYTHM_SCORE_GOOD: RHYTHM_SCORE_GOOD, RHYTHM_TRACKS: RHYTHM_TRACKS,
     rhythmTracks: rhythmTracks, rhythmTrack: rhythmTrack, sanitizeRhythmTrack: sanitizeRhythmTrack,
-    rhythmTrackChart: rhythmTrackChart,
+    rhythmTrackChart: rhythmTrackChart, rhythmCover: rhythmCover, RHYTHM_COVERS: RHYTHM_COVERS,
     sanitizeRhythmSync: sanitizeRhythmSync, rhythmSyncLabel: rhythmSyncLabel, rhythmJudge: rhythmJudge,
+    rhythmSyncFromSamples: rhythmSyncFromSamples, RHYTHM_SYNC_TEST_SPREAD: RHYTHM_SYNC_TEST_SPREAD,
     RHYTHM_LANES: RHYTHM_LANES, RHYTHM_LANES_DEFAULT: RHYTHM_LANES_DEFAULT,
     sanitizeRhythmLanes: sanitizeRhythmLanes, rhythmLanesLabel: rhythmLanesLabel,
     rhythmLanePattern: rhythmLanePattern, rhythmLaneAt: rhythmLaneAt,

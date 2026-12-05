@@ -293,17 +293,17 @@
     · 화면이 꺼지지 않도록 자동 잠금을 유지합니다.
   </div>
   <div class="badge-ios hidden" id="iosNote">아이폰: 시작 버튼에서 권한을 꼭 허용해 주세요</div>
-  <div class="s-ver" id="patchTag">SMART KICKER · Patch 1.0.63</div>
+  <div class="s-ver" id="patchTag">SMART KICKER · Patch 1.0.64</div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=63"></script>
-<script src="js/sensor-core.js?v=63"></script>
-<script src="js/sfx.js?v=63"></script>
-<script src="js/owner-gate.js?v=63"></script>
+<script src="js/core.js?v=64"></script>
+<script src="js/sensor-core.js?v=64"></script>
+<script src="js/sfx.js?v=64"></script>
+<script src="js/owner-gate.js?v=64"></script>
 <script>
 (function () {
   'use strict';
@@ -456,6 +456,10 @@
     App.roomRef.child('result').on('value', function (snap) {
       App.result = snap.val() || {};
     });
+    /* 🎯 싱크 테스트: 전광판이 테스트 중이라고 알리면 시작 전이어도 타격을 보냅니다 */
+    App.roomRef.child('syncTest').on('value', function (snap) {
+      App.syncTest = snap.val() || null;
+    });
     bindPreset();
     /* 전광판에서 음소거를 누르면 미트 폰도 같이 조용해집니다. */
     App.roomRef.child('settings/sound').on('value', function (snap) {
@@ -584,9 +588,26 @@
     if (res.fired && App.started) onHit(res.score);
   }
 
+  /* 🎯 싱크 테스트 중인가 (전광판이 syncTest/active 를 켜 둔 동안 · 60초 안전장치) */
+  function syncTestLive() {
+    var s = App.syncTest || {};
+    if (!s.active) return false;
+    var at = num(s.at, 0);
+    return !at || (now() - at) < 60000;
+  }
   function onHit(score) {
     var ph = currentPhase();
     var t = now();
+    /* 🎯 싱크 테스트 중에는 '시작 전'이어도 타격 시각을 그대로 보냅니다 (점수에는 안 들어감) */
+    if (syncTestLive()) {
+      Sfx.hit(1);
+      flashHit();
+      vibrate(55);
+      App.hits++;
+      setText('ghits', '타격 ' + App.hits);
+      if (App.db) App.roomRef.child(App.team + '/hits').push({ t: t });
+      return;
+    }
     /* 시작 전(준비·3·2·1 카운트다운)과 끝난 뒤 타격은 점수에 넣지 않습니다.
        (예전엔 시작 전에 차도 '타격 N'이 올라가 전광판 점수까지 눌렸습니다) */
     if (ph === 'idle' || ph === 'countdown' || ph === 'ended') {

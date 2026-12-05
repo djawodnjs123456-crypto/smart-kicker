@@ -855,6 +855,36 @@
     eq('리듬 상태: 모드 유지', st.mode, 'rhythm');
   })();
 
+  /* ---------------- 💿 곡 선택 앨범 표지 · 🎯 싱크 테스트 ---------------- */
+  (function () {
+    var tracks = C.rhythmTracks();
+    eq('곡 선택: 내장 곡 3개', tracks.length, 3);
+    tracks.forEach(function (t) {
+      ok('곡 선택: ' + t.id + ' 앨범 표지 경로', /^art\/album-[a-z0-9]+\.png$/.test(t.cover), t.cover);
+    });
+    eq('곡 선택: 기본 비트 표지', C.rhythmCover('basic'), 'art/album-basic110.png');
+    eq('곡 선택: 빠른 비트 표지', C.rhythmCover('fast'), 'art/album-fast130.png');
+    eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop43.png');
+    eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
+    eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
+  })();
+  (function () {
+    var r = C.rhythmSyncFromSamples([60, 70, 40, 80]);
+    eq('싱크 테스트: 4회 +60/+70/+40/+80 → 가운데 65 → +70', r.sync, 70);
+    eq('싱크 테스트: 가운데값 65', r.median, 65);
+    eq('싱크 테스트: 쓴 값 4개', r.used, 4);
+    eq('싱크 테스트: 빈 회차는 버림', C.rhythmSyncFromSamples([60, null, undefined, 70]).used, 2);
+    eq('싱크 테스트: 한 박자 어긋난 값(-500)은 버림', C.rhythmSyncFromSamples([60, -500, 70, 50]).used, 3);
+    eq('싱크 테스트: 버린 뒤 가운데값 +60', C.rhythmSyncFromSamples([60, -500, 70, 50]).sync, 60);
+    eq('싱크 테스트: 10ms 단위 반올림 (64 → 60)', C.rhythmSyncFromSamples([64, 64, 64, 64]).sync, 60);
+    eq('싱크 테스트: 10ms 단위 반올림 (65 → 70)', C.rhythmSyncFromSamples([65, 65]).sync, 70);
+    eq('싱크 테스트: +300 위는 +300', C.rhythmSyncFromSamples([380, 400]).sync, 300);
+    eq('싱크 테스트: -300 아래는 -300', C.rhythmSyncFromSamples([-380, -400]).sync, -300);
+    eq('싱크 테스트: 모두 버리면 0', C.rhythmSyncFromSamples([null, -900, 900]).sync, 0);
+    eq('싱크 테스트: 값 없으면 0', C.rhythmSyncFromSamples([]).sync, 0);
+    eq('싱크 테스트: 음수 오차도 그대로', C.rhythmSyncFromSamples([-120, -130, -110, -125]).sync, -120);
+  })();
+
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
   results.forEach(function (r) {
