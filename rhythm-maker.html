@@ -164,6 +164,17 @@
   .pv-judge.perfect{color:#8ff6ff; text-shadow:0 0 16px rgba(110,240,255,.95), 0 0 36px rgba(60,200,255,.65)}
   .pv-judge.good{color:#7dffba; text-shadow:0 0 14px rgba(94,242,168,.9)}
   .pv-judge.miss{color:#ff8ea1; text-shadow:0 0 12px rgba(255,46,85,.8)}
+  .pv-judge.rec{color:#ffe27a; font-family:'NanumSquareRound','Malgun Gothic',sans-serif; letter-spacing:-.01em;
+    font-size:clamp(15px,3.4vh,30px);
+    text-shadow:0 0 16px rgba(255,216,61,.95), 0 0 34px rgba(255,150,0,.6)}
+  /* 찍힘 피드백은 판 밖으로 넘치지 않게 — 커지는 대신 밝아지는 애니메이션 */
+  .pv-judge.rec.show{animation:pvRecPop .55s ease-out forwards}
+  @keyframes pvRecPop{
+    0%{opacity:0; transform:scale(.9)}
+    30%{opacity:1; transform:scale(1)}
+    80%{opacity:1; transform:scale(1)}
+    100%{opacity:0; transform:translateY(-10px) scale(.99)}
+  }
   @keyframes pvJudgePop{
     0%{opacity:0; transform:scale(.6)}
     26%{opacity:1; transform:scale(1.12)}
@@ -176,9 +187,30 @@
   .pv-hudbar .sc em{font-style:normal; font-size:10.5px; color:#e6b96a; font-weight:800}
   .pv-hudbar #pvStats{font-family:'Courier New',monospace; font-size:10.5px; color:#cdd7f2}
   .pv-hudbar #pvTime{font-family:'Courier New',monospace; font-size:10.5px; color:var(--dim)}
-  .pv-tip{margin:0; width:100%; text-align:center; font-size:10.5px; line-height:1.5; color:var(--dim)}
+  .pv-tip{margin:0; width:100%; text-align:center; font-size:10.5px; line-height:1.5; color:var(--dim); word-break:keep-all}
+  .pv-hudbar .sc{white-space:nowrap}
+  .pv-hudbar #pvTime{white-space:nowrap}
   .pv-tip b{color:#cdd7f2}
-  @media (max-width:400px){ .pv-top .ttl{font-size:12px} .pv-tick{font-size:10px; padding:5px 6px} .pv-close{font-size:10.5px; padding:5px 8px} }
+  /* 🔴 녹음(찍기) 모드 — 캐비닛 안에서 바로 박자를 찍습니다 */
+  .pv-modes{display:flex; gap:3px; padding:2px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.04)}
+  .pv-mode{position:relative; padding:5px 9px; border-radius:8px; border:0; font:inherit; font-size:10.5px; font-weight:900;
+    cursor:pointer; background:transparent; color:#9aa6c8; white-space:nowrap}
+  .pv-mode.on{background:linear-gradient(180deg,#ff6f88,#ff2e55); color:#fff; box-shadow:0 0 12px rgba(255,46,85,.55)}
+  .pv-mode.on.test{background:linear-gradient(180deg,#8af5b8,#22d47a); color:#05150d; box-shadow:0 0 12px rgba(34,212,122,.45)}
+  .pv-rec{display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:900; color:#ff8098;
+    padding:3px 7px; border-radius:7px; border:1px solid rgba(255,46,85,.5); background:rgba(255,46,85,.14); white-space:nowrap}
+  .pv-rec i{width:7px; height:7px; border-radius:50%; background:#ff2e55; box-shadow:0 0 8px #ff2e55; animation:pvBlink 1s steps(2,end) infinite}
+  @keyframes pvBlink{0%,49%{opacity:1}50%,100%{opacity:.18}}
+  .pv.rec .pv-road{box-shadow:inset 0 0 26px rgba(0,0,0,.85), inset 0 0 46px rgba(255,46,85,.28)}
+  .pv.rec .pv-energy{background:linear-gradient(180deg, rgba(160,30,60,.10), rgba(255,46,85,.20) 55%, rgba(255,120,140,.30))}
+  .pv-note.rec{background:linear-gradient(180deg,#ffffff 0%,#ffeaa0 22%,#ffd83d 62%,#c98b00 100%);
+    box-shadow:0 0 16px rgba(255,216,61,.75), 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 7px rgba(0,0,0,.25), inset 0 2px 2px rgba(255,255,255,.95)}
+  .pv-hudbar .sc.recno b{color:#ffe27a}
+  .pv-hudbar .sc.recno em{font-style:normal; font-size:10.5px; color:#e6b96a; font-weight:800}
+  .btn.rec{background:linear-gradient(180deg,#ff7b91,#ff2e55); color:#fff; border-color:transparent;
+    box-shadow:0 10px 26px rgba(255,46,85,.3)}
+  @media (max-width:400px){ .pv-top .ttl{font-size:12px} .pv-tick{font-size:10px; padding:5px 6px} .pv-close{font-size:10.5px; padding:5px 8px}
+    .pv-mode{font-size:10px; padding:5px 7px} .pv-ico{font-size:10.5px; padding:5px 7px} }
   @media (max-width:480px){ body{padding:12px 10px 32px} .step{padding:12px} }
 </style>
 </head>
@@ -226,10 +258,12 @@
       <button class="btn dark" id="undoBtn" disabled>↩ 마지막 취소</button>
       <button class="btn dark" id="resetBtn" disabled>🗑 전체 지우기</button>
       <button class="btn" id="testBtn" disabled>▶ 테스트 재생</button>
+      <button class="btn rec" id="gameRecBtn" disabled>🔴 게임 화면에서 박자 찍기</button>
       <button class="btn" id="gameBtn" disabled>🎮 게임 화면 미리보기</button>
     </div>
     <p class="hint">노래를 <b>재생</b>한 뒤 미트를 찰 타이밍마다 버튼을 누르세요. 너무 가까운 두 번(0.06초 안)은 한 번으로 칩니다.<br>
-      🎮 <b>게임 화면 미리보기</b>를 누르면 찍은 박자가 실제 리듬 발차기처럼 <b>2줄</b>로 떨어지고, 화면을 눌러 판정까지 볼 수 있어요. 찍은 박자는 그대로 남습니다.</p>
+      🔴 <b>게임 화면에서 박자 찍기</b>는 노래를 고르면 박자가 하나도 없어도 바로 열려요. 실제 리듬 발차기 <b>2줄 캐비닛</b> 안에서 0:00부터 노래가 흐르고, 화면을 누르거나 <b>스페이스</b>·<b>←</b> <b>→</b>로 박자를 찍으면 그 자리에서 바로 목록에 쌓입니다.<br>
+      🎮 <b>게임 화면 미리보기</b>는 찍어 둔 박자가 2줄로 떨어지며 <b>PERFECT</b> 판정까지 보는 연습 모드예요. 찍은 박자는 그대로 남습니다.</p>
   </section>
 
   <!-- 3) 저장 -->
@@ -247,12 +281,22 @@
 <div class="pv" id="pv">
   <div class="pv-inner">
     <div class="pv-top">
-      <span class="ttl">🎮 게임 화면 미리보기</span>
+      <span class="ttl" id="pvTitle">🎮 게임 화면 미리보기</span>
       <span class="pv-chip" id="pvChip">2줄 · 2.0초 낙하</span>
+      <span class="pv-rec hidden" id="pvRecBadge"><i></i>REC</span>
       <span class="gap"></span>
-      <label class="pv-tick" title="노트가 판정선을 지날 때 작게 틱 소리"><input type="checkbox" id="pvTick" checked /> 🔔 박자 틱</label>
-      <button type="button" class="pv-ico" id="pvRestart" title="처음부터 다시">↻</button>
+      <div class="pv-modes">
+        <button type="button" class="pv-mode" id="pvModeRec" title="캐비닛 안에서 바로 박자를 찍기">🔴 녹음(찍기)</button>
+        <button type="button" class="pv-mode test" id="pvModeTest" title="찍은 박자로 PERFECT 판정 연습">🎮 테스트(치기)</button>
+      </div>
       <button type="button" class="pv-close" id="pvClose">■ 그만 보기</button>
+    </div>
+    <div class="pv-top">
+      <label class="pv-tick" title="노트가 판정선을 지날 때 작게 틱 소리"><input type="checkbox" id="pvTick" checked /> 🔔 박자 틱</label>
+      <button type="button" class="pv-ico hidden" id="pvUndo" title="방금 찍은 박자 하나 취소">↩ 방금 취소</button>
+      <span class="gap"></span>
+      <button type="button" class="pv-ico" id="pvPlay" title="재생 / 멈춤">⏸</button>
+      <button type="button" class="pv-ico" id="pvRestart" title="처음부터 다시">↻</button>
     </div>
     <div class="pv-cab">
       <div class="pv-spk tl"></div><div class="pv-spk tr"></div>
@@ -265,17 +309,18 @@
       </div>
     </div>
     <div class="pv-hudbar">
-      <span class="sc">점수 <b id="pvScore">0</b><em>· 콤보 <b id="pvCombo">0</b></em></span>
+      <span class="sc" id="pvScWrap">점수 <b id="pvScore">0</b><em>· 콤보 <b id="pvCombo">0</b></em></span>
+      <span class="sc recno hidden" id="pvRecWrap">찍은 박자 <b id="pvRecCount">0</b>개<em id="pvRecLast"></em></span>
       <span id="pvStats">PERFECT 0 · GOOD 0 · MISS 0</span>
       <span id="pvTime">0:00.00</span>
     </div>
-    <p class="pv-tip">노래에 맞춰 <b>화면 왼쪽(🔴)</b> · <b>오른쪽(🔵)</b>을 누르거나 <b>←</b> <b>→</b> · <b>스페이스</b>로 가장 가까운 줄을 쳐 보세요 · <b>Esc</b> 그만 보기</p>
+    <p class="pv-tip" id="pvTip">🎮 <b>왼쪽(🔴)·오른쪽(🔵)</b>이나 <b>←</b> <b>→</b> · <b>스페이스</b>로 쳐 보세요 · <b>Esc</b> 그만 보기</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=76"></script>
+<script src="js/owner-gate.js?v=77"></script>
 <script>
 (function () {
   'use strict';
@@ -372,6 +417,7 @@
     $('#saveBtn').disabled = !notes.length;
     $('#testBtn').disabled = !notes.length || !audio.src;
     $('#gameBtn').disabled = !notes.length || !audio.src;
+    $('#gameRecBtn').disabled = !audio.src;   /* 박자가 0개여도 노래만 있으면 캐비닛에서 바로 찍기 */
     var tl = $('#timeline');
     Array.prototype.slice.call(tl.querySelectorAll('.tick')).forEach(function (n) { n.remove(); });
     if (dur > 0) {
@@ -466,17 +512,21 @@
   }
   function testTimersPush(id) { testTimers.push(id); }
 
-  /* ---------------- 🎮 게임 화면 미리보기 (2줄 노트 낙하 · 실제 게임과 같은 판정) ----------------
-   * ▸ 찍은 notes 를 읽기만 합니다(고치지 않음) — 닫으면 그대로 남아 이어서 편집·저장할 수 있어요.
+  /* ---------------- 🎮 게임 화면 미리보기 / 🔴 게임 화면에서 박자 찍기 (2줄 캐비닛) ----------------
+   * ▸ 테스트(치기) — 찍은 notes 를 읽기만 합니다(고치지 않음).
+   * ▸ 녹음(찍기) — 캐비닛 안에서 노래를 0:00부터 들으며 바로 박자를 찍어 notes 에 더합니다.
    * ▸ 실제 리듬 발차기와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.18초 · GOOD ±0.32초.
-   * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 오른→왼(🔴)→오른… 으로 게임과 같이 배열됩니다.
-   * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 화면 시계로 대신합니다.
+   * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 오른→왼(🔴)→오른…
+   * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 테스트 모드만 화면 시계로 대신합니다.
    */
   var PV = {
     open: false, raf: 0, lanes: 2, approachMs: 2000, perfectMs: 180, goodMs: 320,
-    notes: [], els: [], state: [], ticked: [], clock: 0, lastTs: 0, startMs: 0, tick: true,
-    perfect: 0, good: 0, miss: 0, score: 0, combo: 0, maxCombo: 0, lastMissPaint: -1e9, ended: false
+    notes: [], laneOf: [], els: [], state: [], ticked: [], clock: 0, lastTs: 0, startMs: 0, tick: true,
+    perfect: 0, good: 0, miss: 0, score: 0, combo: 0, maxCombo: 0, lastMissPaint: -1e9, ended: false,
+    mode: 'test', recStack: [], recLast: 0
   };
+  var REC_MIN_MS = 100;      /* 노래가 시작되기 전 실수로 튄 타격 */
+  var REC_DUP_MS = 60;       /* 손가락이 튀어 0.06초 안에 두 번 찍힌 것 */
   function pvEl(id) { return document.getElementById(id); }
   /* 줄은 오른발(오른쪽 줄) 먼저 — 오른→왼→오른→왼 (실제 게임과 같음, v74) */
   function pvLane(i) { return (PV.lanes - 1) - (i % PV.lanes); }
@@ -524,13 +574,18 @@
   function pvBuild() {
     PV.notes = notes.slice(0);
     PV.els = [];
+    PV.laneOf = [];
     PV.state = [];
     PV.ticked = [];
     PV.perfect = 0; PV.good = 0; PV.miss = 0;
     PV.score = 0; PV.combo = 0; PV.maxCombo = 0;
     PV.ended = false; PV.lastTs = 0; PV.lastMissPaint = -1e9;
-    /* 첫 박자가 아주 늦으면, 기다리지 않게 첫 박자 2초 전부터 보여 줍니다 */
-    PV.startMs = (PV.notes.length && PV.notes[0] > 8000) ? Math.max(0, PV.notes[0] - PV.approachMs) : 0;
+    /* 녹음(찍기)은 노래 처음(0:00)부터 — 테스트는 첫 박자가 아주 늦으면 그 2초 전부터 */
+    if (PV.mode === 'record') {
+      PV.startMs = 0;
+    } else {
+      PV.startMs = (PV.notes.length && PV.notes[0] > 8000) ? Math.max(0, PV.notes[0] - PV.approachMs) : 0;
+    }
     PV.clock = PV.startMs;
     var lg = pvEl('pvLanes'), host = pvEl('pvNotes');
     lg.innerHTML = '';
@@ -554,6 +609,7 @@
       n.style.display = 'none';
       host.appendChild(n);
       PV.els.push(n);
+      PV.laneOf.push(lane);
       PV.state.push('');
       PV.ticked.push(nt < PV.startMs ? 1 : 0);
     }
@@ -580,11 +636,11 @@
       } else {
         if (el.style.display === 'none') el.style.display = '';
         el.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
-        var cls = 'pv-note' + (st === 'hit' ? ' hit' : (st === 'miss' ? ' past' : ''));
+        var cls = 'pv-note' + (st === 'hit' ? ' hit' : (st === 'miss' ? ' past' : (st === 'rec' ? ' rec' : '')));
         if (el.className !== cls) el.className = cls;
       }
-      /* 놓친 노트 → MISS (실제 게임과 같이 콤보만 끊고 벌점 점수는 없음) */
-      if (!st && ms > nt + PV.goodMs) {
+      /* 놓친 노트 → MISS (실제 게임과 같이 콤보만 끊고 벌점 점수는 없음 · 녹음 중에는 판정하지 않음) */
+      if (!st && PV.mode !== 'record' && ms > nt + PV.goodMs) {
         PV.state[i] = 'miss';
         PV.miss++;
         PV.combo = 0;
@@ -604,6 +660,22 @@
   }
   function pvLoop(ts) {
     if (!PV.open) return;
+    /* 🔴 녹음(찍기) — 노래만 흐르고 판정은 하지 않습니다. 멈추면 화면도 멈춥니다. */
+    if (PV.mode === 'record') {
+      var rd = pvDuration();
+      var rms = audio.ended ? (rd || Math.round(audio.currentTime * 1000)) : audio.currentTime * 1000;
+      pvRender(rms);
+      if (audio.ended) {
+        if (!PV.ended) {
+          PV.ended = true;
+          pvJudge('rec', '🔴 끝!');
+          toast('노래가 끝났어요 — ↻ 처음부터 다시 찍거나 ■ 그만 보기로 나가면 찍은 박자가 저장됩니다', 3600);
+        }
+        return;
+      }
+      PV.raf = requestAnimationFrame(pvLoop);
+      return;
+    }
     var dt = PV.lastTs ? Math.min(120, ts - PV.lastTs) : 0;
     PV.lastTs = ts;
     var dur = pvDuration();
@@ -631,40 +703,176 @@
     cancelAnimationFrame(PV.raf);
     PV.raf = 0;
     PV.lastTs = 0;
-    try { audio.pause(); audio.currentTime = PV.startMs / 1000; } catch (e) {}
+    try { audio.currentTime = PV.startMs / 1000; } catch (e) {}
     var p = audio.play();
-    if (p && p.catch) p.catch(function () {});
+    if (p && p.catch) p.catch(function () { toast('브라우저가 자동 재생을 막았어요 — ▶ 를 눌러 주세요', 3200); });
     PV.raf = requestAnimationFrame(pvLoop);
+    pvSyncUi();
   }
-  function pvOpen() {
-    if (!notes.length) { toast('먼저 박자를 찍어 주세요'); return; }
-    if (!audio.src) { toast('먼저 노래를 불러와 주세요'); return; }
+  /* 헤더·HUD 를 모드에 맞춰 바꿉니다 */
+  function pvSyncUi() {
+    var rec = PV.mode === 'record';
+    if (pvEl('pvTitle')) pvEl('pvTitle').textContent = rec ? '🔴 게임 화면에서 박자 찍기' : '🎮 게임 화면 미리보기';
+    if (pvEl('pvModeRec')) pvEl('pvModeRec').classList.toggle('on', rec);
+    if (pvEl('pvModeTest')) pvEl('pvModeTest').classList.toggle('on', !rec);
+    if (pvEl('pvChip')) pvEl('pvChip').textContent = rec ? '2줄 · 0:00부터' : '2줄 · 2.0초 낙하';
+    if (pvEl('pvRecBadge')) pvEl('pvRecBadge').classList.toggle('hidden', !rec);
+    if (pvEl('pvUndo')) pvEl('pvUndo').classList.toggle('hidden', !rec);
+    if (pvEl('pvScWrap')) pvEl('pvScWrap').classList.toggle('hidden', rec);
+    if (pvEl('pvRecWrap')) pvEl('pvRecWrap').classList.toggle('hidden', !rec);
+    if (pvEl('pvStats')) pvEl('pvStats').classList.toggle('hidden', rec);
+    if (pvEl('pvTip')) pvEl('pvTip').innerHTML = rec
+      ? '🔴 <b>화면 왼쪽·오른쪽</b>이나 <b>←</b> <b>→</b> · <b>스페이스</b>로 찍으면 바로 박자가 됩니다 · <b>↩ 방금 취소</b>로 지우기'
+      : '🎮 <b>왼쪽(🔴)·오른쪽(🔵)</b>이나 <b>←</b> <b>→</b> · <b>스페이스</b>로 쳐 보세요 · <b>Esc</b> 그만 보기';
+    if (pvEl('pvPlay')) pvEl('pvPlay').textContent = audio.paused ? '▶' : '⏸';
+    if (pvEl('pvRecCount')) pvEl('pvRecCount').textContent = String(notes.length);
+    if (pvEl('pvRecLast')) pvEl('pvRecLast').textContent = (PV.recLast ? ' · 최근 ' + fmt(PV.recLast) : '');
+  }
+  /* 모드 열기/바꾸기 — 'record' 는 박자가 0개여도 열립니다(노래만 있으면) */
+  function pvSetMode(mode) {
+    var m = (mode === 'record') ? 'record' : 'test';
+    if (!audio.src) { toast('먼저 노래를 불러와 주세요'); return false; }
+    if (m === 'test' && !notes.length) { toast('먼저 박자를 찍어 주세요 — 🔴 녹음(찍기)에서는 바로 찍을 수 있어요'); return false; }
     stopTest();
     ensureAudioCtx();
-    PV.open = true;
-    pvEl('pv').classList.add('open');
-    document.body.style.overflow = 'hidden';
+    PV.mode = m;
+    if (!PV.open) {
+      PV.open = true;
+      pvEl('pv').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    pvEl('pv').classList.toggle('rec', m === 'record');
+    PV.recStack = [];
+    PV.recLast = 0;
+    pvSyncUi();
     pvBuild();
     pvStartClock();
-    if (PV.startMs > 0) toast('첫 박자 ' + (PV.approachMs / 1000).toFixed(1) + '초 전부터 미리 재생해요');
+    if (m === 'record') {
+      toast(notes.length
+        ? '🔴 게임 화면에서 박자 찍기 — 이미 찍은 ' + notes.length + '개도 함께 흘러갑니다'
+        : '🔴 게임 화면에서 박자 찍기 — 노래가 흐르면 화면을 눌러 찍어 보세요', 2600);
+    } else if (PV.startMs > 0) {
+      toast('첫 박자 ' + (PV.approachMs / 1000).toFixed(1) + '초 전부터 미리 재생해요');
+    }
+    return true;
   }
+  function pvOpen(mode) { return pvSetMode(mode); }
   function pvRestart() {
     if (!PV.open) return;
     pvBuild();
     pvStartClock();
   }
+  function pvTogglePlay() {
+    if (!PV.open) return;
+    ensureAudioCtx();
+    if (audio.paused) {
+      if (audio.ended) { try { audio.currentTime = PV.startMs / 1000; } catch (e) {} }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      audio.pause();
+    }
+  }
   function pvClose() {
     if (!PV.open) return;
+    var rec = PV.mode === 'record';
+    var added = PV.recStack.length;
     PV.open = false;
     cancelAnimationFrame(PV.raf);
     PV.raf = 0;
     clearTimeout(pvJudgeTimer);
     pvEl('pv').classList.remove('open');
+    pvEl('pv').classList.remove('rec');
     document.body.style.overflow = '';
     try { audio.pause(); audio.currentTime = 0; } catch (e) {}
     refreshHead();
-    refresh();                            /* 찍은 박자는 그대로 — 미리보기는 읽기만 했어요 */
-    toast('미리보기를 닫았어요 · 찍은 박자 ' + notes.length + '개는 그대로 있습니다');
+    refresh();                            /* 녹음으로 더한 박자까지 바로 목록·타임라인에 반영 */
+    toast(rec
+      ? '찍기 화면을 닫았어요 · 이번에 찍은 ' + added + '개 · 모두 ' + notes.length + '개'
+      : '미리보기를 닫았어요 · 찍은 박자 ' + notes.length + '개는 그대로 있습니다');
+  }
+  /* ---------------- 🔴 캐비닛 안에서 바로 박자 찍기 ---------------- */
+  /* 스페이스·화면 가운데를 눌렀을 때는 오른발(오른쪽 줄) 먼저 — 오른 → 왼 → 오른 → 왼 */
+  function pvNextLane() {
+    return (PV.recStack.length % PV.lanes === 0) ? (PV.lanes - 1) : 0;
+  }
+  function pvPaintNewNote(ms, lane) {
+    var host = pvEl('pvNotes');
+    if (!host) return;
+    var n = document.createElement('i');
+    n.className = 'pv-note rec';
+    n.style.width = '38%';
+    n.style.left = ((lane + 0.5) * 100 / PV.lanes - 19) + '%';
+    n.style.setProperty('--c', lane === 0 ? '#ff2e55' : '#2f8bff');
+    n.style.setProperty('--c2', lane === 0 ? '#ff9db0' : '#9dd0ff');
+    n.style.setProperty('--c3', lane === 0 ? '#6d0a20' : '#062a52');
+    n.style.setProperty('--g', 'rgba(255,216,61,.6)');
+    n.style.display = 'none';
+    host.appendChild(n);
+    PV.notes.push(ms);
+    PV.laneOf.push(lane);
+    PV.els.push(n);
+    PV.state.push('rec');
+    PV.ticked.push(1);                   /* 방금 찍은 박자는 틱을 다시 울리지 않습니다 */
+  }
+  /* lane 을 안 주면(스페이스·화면 가운데) 오른→왼 번갈아 / ms 를 주면 그 시각(자동 검증용) */
+  function pvRecord(lane, msOverride) {
+    if (!PV.open || PV.mode !== 'record') return null;
+    var ln = (lane === 0 || lane === 1) ? lane : pvNextLane();
+    var ms = (msOverride === undefined || msOverride === null)
+      ? Math.round(audio.currentTime * 1000) : Math.round(Number(msOverride) || 0);
+    if (ms < REC_MIN_MS) {
+      pvFlashLane(ln);
+      toast('노래가 시작된 뒤에 찍어 주세요');
+      return null;
+    }
+    var dur = durationMs();
+    if (dur && ms > dur) {
+      pvFlashLane(ln);
+      toast('노래 끝(' + fmt(dur) + ')을 넘었어요');
+      return null;
+    }
+    for (var i = 0; i < notes.length; i++) {
+      if (Math.abs(notes[i] - ms) < REC_DUP_MS) {
+        pvFlashLane(ln);
+        toast('방금 찍은 박자와 너무 가까워요 (0.06초 안은 한 번)');
+        return null;
+      }
+    }
+    notes.push(ms);
+    notes.sort(function (a, b) { return a - b; });
+    PV.recStack.push(ms);
+    PV.recLast = ms;
+    pvFlashLane(ln);
+    pvJudge('rec', '🔴 찍힘! ' + notes.length + '개');
+    beep(1180, 0.16, 0.05);
+    pvPaintNewNote(ms, ln);
+    refresh();
+    pvSyncUi();
+    return ms;
+  }
+  function pvUndoRec() {
+    if (PV.mode !== 'record') return false;
+    if (!PV.recStack.length) { toast('방금 찍은 박자가 없어요'); return false; }
+    var ms = PV.recStack.pop();
+    var at = notes.indexOf(ms);
+    if (at >= 0) notes.splice(at, 1);
+    for (var i = PV.notes.length - 1; i >= 0; i--) {
+      if (PV.notes[i] === ms && PV.state[i] !== 'hit') {
+        if (PV.els[i] && PV.els[i].parentNode) PV.els[i].parentNode.removeChild(PV.els[i]);
+        PV.notes.splice(i, 1);
+        PV.laneOf.splice(i, 1);
+        PV.els.splice(i, 1);
+        PV.state.splice(i, 1);
+        PV.ticked.splice(i, 1);
+        break;
+      }
+    }
+    PV.recLast = PV.recStack.length ? PV.recStack[PV.recStack.length - 1] : 0;
+    refresh();
+    pvSyncUi();
+    toast('↩ 방금 찍은 박자를 지웠어요 · 이제 ' + notes.length + '개');
+    return true;
   }
   /* 판정 — ms 를 넘기면 그 시각 기준(자동 테스트용), 없으면 지금 노래 시각 */
   function pvTap(lane, msOverride) {
@@ -674,7 +882,7 @@
     pvFlashLane(ln);
     var best = -1, bestAbs = 1e9;
     for (var i = 0; i < PV.notes.length; i++) {
-      if (PV.state[i] || pvLane(i) !== ln) continue;
+      if (PV.state[i] || PV.laneOf[i] !== ln) continue;
       var d = Math.abs(ms - PV.notes[i]);
       if (d <= PV.goodMs && d < bestAbs) { bestAbs = d; best = i; }
     }
@@ -697,7 +905,7 @@
       var d = Math.abs(ms - PV.notes[i]);
       if (d < bestAbs) { bestAbs = d; best = i; }
     }
-    return best >= 0 ? pvLane(best) : 0;
+    return best >= 0 ? PV.laneOf[best] : 0;
   }
 
   /* ---------------- 저장 ---------------- */
@@ -771,7 +979,12 @@
   $('#undoBtn').addEventListener('click', undo);
   $('#resetBtn').addEventListener('click', reset);
   $('#testBtn').addEventListener('click', testPlay);
-  $('#gameBtn').addEventListener('click', pvOpen);
+  $('#gameBtn').addEventListener('click', function () { pvOpen('test'); });
+  $('#gameRecBtn').addEventListener('click', function () { pvOpen('record'); });
+  $('#pvModeRec').addEventListener('click', function () { if (PV.mode !== 'record') pvSetMode('record'); });
+  $('#pvModeTest').addEventListener('click', function () { if (PV.mode !== 'test') pvSetMode('test'); });
+  $('#pvUndo').addEventListener('click', pvUndoRec);
+  $('#pvPlay').addEventListener('click', pvTogglePlay);
   $('#pvClose').addEventListener('click', pvClose);
   $('#pvRestart').addEventListener('click', pvRestart);
   $('#pvTick').addEventListener('change', function () { PV.tick = !!this.checked; });
@@ -780,29 +993,34 @@
     e.preventDefault();
     var r = this.getBoundingClientRect();
     var x = (e.clientX - r.left) / (r.width || 1);
-    pvTap(x < 0.5 ? 0 : 1);
+    var ln = x < 0.5 ? 0 : 1;
+    if (PV.mode === 'record') pvRecord(ln);   /* 누른 줄에 그대로 찍힘 */
+    else pvTap(ln);
   });
   document.addEventListener('keydown', function (e) {
     if (!PV.open) return;
     if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); pvClose(); return; }
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    var rec = PV.mode === 'record';
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       if (e.repeat) return;
-      pvTap(pvAutoLane(pvNow()));
+      if (rec) pvRecord(null); else pvTap(pvAutoLane(pvNow()));
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       if (e.repeat) return;
-      pvTap(0);
+      if (rec) pvRecord(0); else pvTap(0);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       if (e.repeat) return;
-      pvTap(1);
+      if (rec) pvRecord(1); else pvTap(1);
     }
   });
+  audio.addEventListener('play', function () { if (PV.open) pvSyncUi(); });
   audio.addEventListener('pause', function () {
     testTimers.forEach(function (t) { clearTimeout(t); });
     testTimers = [];
+    if (PV.open) pvSyncUi();
   });
   $('#saveBtn').addEventListener('click', save);
   $('#previewBtn').addEventListener('click', function () {
@@ -837,17 +1055,26 @@
     setTitle: function (v) { $('#title').value = v; titleTouched = true; },
     ready: function () { return !$('#tapBtn').disabled; },
     pv: {
-      open: pvOpen, close: pvClose, restart: pvRestart, tap: pvTap,
+      open: function (mode) { return pvOpen(mode); }, close: pvClose, restart: pvRestart, tap: pvTap,
+      setMode: function (m) { return pvSetMode(m); },
+      mode: function () { return PV.mode; },
+      record: function (lane, ms) { return pvRecord(lane === undefined ? null : lane, ms); },
+      undoRec: pvUndoRec,
+      togglePlay: pvTogglePlay,
+      recCount: function () { return PV.recStack.length; },
+      recHud: function () { return pvEl('pvRecCount') ? pvEl('pvRecCount').textContent : null; },
       state: function () {
         return {
           open: PV.open, lanes: PV.lanes, approachMs: PV.approachMs,
           perfectMs: PV.perfectMs, goodMs: PV.goodMs, tick: PV.tick,
           notes: PV.notes.length, perfect: PV.perfect, good: PV.good, miss: PV.miss,
           score: PV.score, combo: PV.combo, maxCombo: PV.maxCombo,
-          startMs: Math.round(PV.startMs), ended: PV.ended
+          startMs: Math.round(PV.startMs), ended: PV.ended,
+          mode: PV.mode, recorded: PV.recStack.length, total: notes.length,
+          songMs: Math.round(audio.currentTime * 1000), paused: !!audio.paused
         };
       },
-      lane: function (i) { return pvLane(i); },
+      lane: function (i) { return PV.laneOf[i] !== undefined ? PV.laneOf[i] : pvLane(i); },
       startMs: function () { return PV.startMs; },
       songMs: function () { return pvNow(); }
     }
