@@ -68,6 +68,7 @@
     runTimeLimit: 0,
     rhythmTrack: 'basic',
     rhythmSync: 0,
+    rhythmLanes: 2,
     targetTime: 5,
     blind: true,
     bestOf: 1,
@@ -1035,18 +1036,42 @@
   var RHYTHM_PERFECT_MS = 180;
   var RHYTHM_GOOD_MS = 320;
   var RHYTHM_SYNC_MAX = 300;
+  /* 🎵 난이도 = 화면에 보이는 노트 줄 수 (인식은 늘 미트 1개 박자)
+   * 초급 1줄 · 중급 2줄 · 상급 3줄 — 줄이 늘어도 판정은 타격 시각 하나로 똑같습니다. */
+  var RHYTHM_LANES = [1, 2, 3];
+  var RHYTHM_LANES_DEFAULT = 2;
+  var RHYTHM_LANE_LABEL = { 1: '초급 1줄', 2: '중급 2줄', 3: '상급 3줄' };
+  /* 노트 줄 배치 무늬 — 손그림처럼 왼→가운데→오른→가운데로 흐르게 (규칙적, 무작위 아님) */
+  var RHYTHM_LANE_PATTERN = { 1: [0], 2: [0, 1], 3: [0, 1, 2, 1] };
+  /* 노트 폭(% of road) — 줄이 적을수록 조금 더 넓고 두툼하게 */
+  var RHYTHM_LANE_WIDTH = { 1: 46, 2: 38, 3: 28 };
   var RHYTHM_SCORE_PERFECT = 100;
   var RHYTHM_SCORE_GOOD = 50;
   var RHYTHM_DEMO_MS = 30000;
-  /* 내장 데모 비트 2곡 (외부 파일 없이 Web Audio 로 합성) */
+  /* 🔥 케이팝 전투력MAX (43초) — 사용자가 직접 찍은 가이드 박자를 135 BPM 그리드로 다듬어 만든 내장 곡
+   * ▸ 오디오: audio/kpop-max-43s.mp3 (원곡 0~45초, 마지막 1.5초 페이드)
+   * ▸ 박자: 원본 가이드 .json 37개를 135.04 BPM 8분음표 그리드(222.15ms)에 맞추고, 실제 드럼 어택에 맞춰 위상을 잡았습니다.
+   * ▸ 97%가 실제 어택과 25ms 이내 (자세한 검증은 tests/verify-v62-rhythm-lanes.py) */
+  var RHYTHM_KPOP_NOTES = [
+    14610, 15498, 16387, 17276, 18164, 19053, 19941, 20386, 20830, 21719,
+    22607, 23496, 24384, 25273, 26162, 27050, 27494, 27939, 28827, 29716,
+    30605, 31493, 32382, 33270, 34159, 35048, 35936, 36825, 37713, 38602,
+    39491, 40379, 41268, 41712, 42156, 42601, 43045
+  ];
+  /* 내장 곡 (외부 파일 없이 Web Audio 로 합성하는 데모 2곡 + 실제 음원 1곡) */
   var RHYTHM_TRACKS = [
     { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)' },
-    { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)' }
+    { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)' },
+    { id: 'kpop', label: '🔥 케이팝 43초', bpm: 135.04, durationMs: 45000, offsetMs: 0,
+      desc: '🔥 케이팝 전투력MAX (43초)', audio: 'audio/kpop-max-43s.mp3', notes: RHYTHM_KPOP_NOTES, builtin: true }
   ];
 
   function rhythmTracks() {
     return RHYTHM_TRACKS.map(function (t) {
-      return { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc };
+      var o = { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc };
+      if (t.builtin) o.builtin = true;
+      if (t.audio) o.audio = t.audio;
+      return o;
     });
   }
   function rhythmTrack(id) {
@@ -1056,17 +1081,58 @@
     }
     return RHYTHM_TRACKS[0];
   }
-  /* 곡 고르기: 기본·빠른 비트 또는 직접 불러온 'custom' */
+  /* 곡 고르기: 내장 곡(기본·빠른·케이팝) 또는 직접 불러온 'custom' */
   function sanitizeRhythmTrack(v) {
     var s = String(v == null ? '' : v);
-    if (s === 'fast' || s === 'basic' || s === 'custom') return s;
+    if (s === 'custom') return s;
+    for (var i = 0; i < RHYTHM_TRACKS.length; i++) if (RHYTHM_TRACKS[i].id === s) return s;
     return 'basic';
+  }
+  /* 내장 곡의 차트 — 실음원 곡은 저장된 박자를, 데모는 그 자리에서 합성한 차트를 돌려줍니다 */
+  function rhythmTrackChart(id) {
+    var t = rhythmTrack(id);
+    if (t && t.notes && t.notes.length) {
+      return {
+        title: t.desc, track: t.id, bpm: t.bpm, durationMs: num(t.durationMs, 45000),
+        offsetMs: num(t.offsetMs, 0), notes: t.notes.slice(0), audio: t.audio || '',
+        demo: false, builtin: true
+      };
+    }
+    return buildDemoChart(t ? t.id : 'basic');
   }
   /* 싱크 보정 — 센서·스피커 지연을 ±300ms 안에서 10ms 단위로 맞춥니다.
    * +값: 센서 신호가 늦게 올 때(늦은 타격을 박자 쪽으로 당겨 판정) */
   function sanitizeRhythmSync(v) {
     var n = Math.round(num(v, 0) / 10) * 10;
     return Math.round(clamp(n, -RHYTHM_SYNC_MAX, RHYTHM_SYNC_MAX));
+  }
+  /* 난이도(노트 줄 수) 1·2·3 만 허용 */
+  function sanitizeRhythmLanes(v) {
+    var n = Math.round(num(v, RHYTHM_LANES_DEFAULT));
+    return RHYTHM_LANES.indexOf(n) >= 0 ? n : RHYTHM_LANES_DEFAULT;
+  }
+  function rhythmLanesLabel(v) {
+    return RHYTHM_LANE_LABEL[sanitizeRhythmLanes(v)];
+  }
+  function rhythmLanePattern(v) {
+    return (RHYTHM_LANE_PATTERN[sanitizeRhythmLanes(v)] || RHYTHM_LANE_PATTERN[1]).slice(0);
+  }
+  /* 노트 순서 i → 화면 열(0..n-1). 같은 곡·같은 줄 수면 언제나 같은 자리 */
+  function rhythmLaneAt(i, v) {
+    var p = rhythmLanePattern(v);
+    var k = Math.round(num(i, 0)) % p.length;
+    if (k < 0) k += p.length;
+    return p[k];
+  }
+  /* 노트 한 칸의 폭(%) — 줄 수에 따라 46 / 38 / 28 */
+  function rhythmNoteWidth(v) {
+    return RHYTHM_LANE_WIDTH[sanitizeRhythmLanes(v)] || RHYTHM_LANE_WIDTH[1];
+  }
+  /* 열 번호 → 노트 중심 위치(%) */
+  function rhythmLaneCenter(lane, v) {
+    var n = sanitizeRhythmLanes(v);
+    var k = clamp(Math.round(num(lane, 0)), 0, n - 1);
+    return (k + 0.5) * 100 / n;
   }
   function rhythmSyncLabel(v) {
     var n = sanitizeRhythmSync(v);
@@ -1262,7 +1328,12 @@
     RHYTHM_SYNC_MAX: RHYTHM_SYNC_MAX, RHYTHM_SCORE_PERFECT: RHYTHM_SCORE_PERFECT,
     RHYTHM_SCORE_GOOD: RHYTHM_SCORE_GOOD, RHYTHM_TRACKS: RHYTHM_TRACKS,
     rhythmTracks: rhythmTracks, rhythmTrack: rhythmTrack, sanitizeRhythmTrack: sanitizeRhythmTrack,
+    rhythmTrackChart: rhythmTrackChart,
     sanitizeRhythmSync: sanitizeRhythmSync, rhythmSyncLabel: rhythmSyncLabel, rhythmJudge: rhythmJudge,
+    RHYTHM_LANES: RHYTHM_LANES, RHYTHM_LANES_DEFAULT: RHYTHM_LANES_DEFAULT,
+    sanitizeRhythmLanes: sanitizeRhythmLanes, rhythmLanesLabel: rhythmLanesLabel,
+    rhythmLanePattern: rhythmLanePattern, rhythmLaneAt: rhythmLaneAt,
+    rhythmNoteWidth: rhythmNoteWidth, rhythmLaneCenter: rhythmLaneCenter,
     buildDemoChart: buildDemoChart, normalizeRhythmChart: normalizeRhythmChart, rhythmNoteCount: rhythmNoteCount,
     judgeRhythm: judgeRhythm, rhythmStats: rhythmStats, rhythmRank: rhythmRank,
     rhythmWinner: rhythmWinner, describeRhythm: describeRhythm,
