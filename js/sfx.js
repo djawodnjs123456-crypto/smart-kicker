@@ -30,6 +30,20 @@
   var failBuf = null;
   var failLoading = null;
   var failEl = null;
+  /* 곡 선택 스와이프 효과음 (사용자가 고른 펌프 잇 업식 '위잉-칙!' swipe.mp3)
+   * — 미리 받아 디코딩해 두고, ◀ ▶·스와이프·←→ 마다 0ms로 재생합니다. */
+  var SWIPE_URL = 'audio/swipe.mp3';
+  var swipeBuf = null;
+  var swipeLoading = null;
+  var swipeEl = null;
+  var swipeVoices = [];             /* 지금 울리고 있는 스와이프 보이스 */
+  var SWIPE_MAX_VOICES = 4;         /* 빠르게 여러 번 넘겨도 뭉개지지 않게 최근 4개만 */
+  /* 결과 연출 '또로로로롱~' (사용자가 보내 준 펌프 잇 업 결과 연출 음원) — 1.66초 */
+  var ROLL_URL = 'audio/result-roll.mp3';
+  var rollBuf = null;
+  var rollLoading = null;
+  var rollEl = null;
+  var rollSrc = null;
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -116,6 +130,37 @@
     } catch (e) { fanfareEl = null; }
     return fanfareEl;
   }
+  /* result-roll.mp3 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (결과 연출 시작과 동시에 0ms 재생) */
+  function loadRoll() {
+    if (rollBuf || rollLoading) return rollLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      rollLoading = root.fetch(ROLL_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { rollBuf = buf; rollLoading = null; return buf; })
+        .catch(function () { rollLoading = null; return null; });
+    } catch (e) { rollLoading = null; }
+    return rollLoading;
+  }
+  /* 디코딩이 늦어도 소리는 나도록 <audio> 폴백을 준비합니다 */
+  function rollAudio() {
+    if (rollEl) return rollEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      rollEl = new A(ROLL_URL);
+      rollEl.preload = 'auto';
+    } catch (e) { rollEl = null; }
+    return rollEl;
+  }
+
   function loadFail() {
     if (failBuf || failLoading) return failLoading;
     var c = ensure();
@@ -143,6 +188,70 @@
       failEl.preload = 'auto';
     } catch (e) { failEl = null; }
     return failEl;
+  }
+
+  function loadSwipe() {
+    if (swipeBuf || swipeLoading) return swipeLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      swipeLoading = root.fetch(SWIPE_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { swipeBuf = buf; swipeLoading = null; return buf; })
+        .catch(function () { swipeLoading = null; return null; });
+    } catch (e) { swipeLoading = null; }
+    return swipeLoading;
+  }
+  /* 디코딩이 늦어도 소리는 나도록 <audio> 폴백을 준비합니다 */
+  function swipeAudio() {
+    if (swipeEl) return swipeEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      swipeEl = new A(SWIPE_URL);
+      swipeEl.preload = 'auto';
+    } catch (e) { swipeEl = null; }
+    return swipeEl;
+  }
+  /* 가장 오래된 스와이프 보이스를 20ms 페이드아웃으로 정리합니다 */
+  function fadeSwipeVoice(c, rec) {
+    if (!rec) return;
+    try {
+      var t = c.currentTime;
+      rec.g.gain.cancelScheduledValues(t);
+      rec.g.gain.setValueAtTime(Math.max(0.0001, rec.g.gain.value), t);
+      rec.g.gain.linearRampToValueAtTime(0.0001, t + 0.02);
+      rec.src.stop(t + 0.025);
+    } catch (e) {}
+  }
+  /* 미리 디코딩한 스와이프 버퍼를 0ms 지연으로 재생 (연속 넘김은 최근 4개만) */
+  function playSwipeBuffer(c) {
+    var src, g, rec;
+    try {
+      src = c.createBufferSource();
+      src.buffer = swipeBuf;
+      /* 연속으로 넘길 때 기계처럼 들리지 않도록 아주 미세한 피치 변주(±3%) */
+      src.playbackRate.value = 0.97 + Math.random() * 0.06;
+      g = c.createGain();
+      g.gain.value = 0.95;
+      src.connect(g);
+      g.connect(master);
+      src.start(0);
+    } catch (e) { return false; }
+    rec = { src: src, g: g };
+    swipeVoices.push(rec);
+    src.onended = function () {
+      var i = swipeVoices.indexOf(rec);
+      if (i >= 0) swipeVoices.splice(i, 1);
+    };
+    while (swipeVoices.length > SWIPE_MAX_VOICES) fadeSwipeVoice(c, swipeVoices.shift());
+    return true;
   }
 
   /* kick.wav 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (첫 타격부터 0ms 재생) */
@@ -256,7 +365,7 @@
   }
 
   var Sfx = {
-    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); return ok; },
+    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); loadSwipe(); loadRoll(); return ok; },
 
     unlock: function () {
       var c = ensure();
@@ -277,6 +386,8 @@
       loadFanfare();          /* 잠금이 풀리면 팡파르 음원도 미리 디코딩 */
       loadKick();             /* 타격음도 미리 디코딩해 첫 타격부터 0ms */
       loadFail();             /* 실패 효과음도 미리 디코딩 */
+      loadSwipe();            /* 곡 선택 스와이프음도 미리 디코딩(0ms) */
+      loadRoll();             /* 결과 연출 '또로로로롱~' 도 미리 디코딩 */
     },
 
     setEnabled: function (v) {
@@ -285,11 +396,72 @@
         try { master.gain.cancelScheduledValues(0); } catch (e) {}
         master.gain.value = enabled ? 1.15 : 0;
       }
-      if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); }
+      if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); Sfx.stopResultRoll(); }
     },
     isEnabled: function () { return enabled; },
     /* 진단용: 지금 울리고 있는 타격음 보이스 수 · 파일 준비 여부 */
     kickInfo: function () { return { ready: !!kickBuf, voices: kickVoices.length, max: KICK_MAX_VOICES }; },
+
+    /* 💿 곡 선택 스와이프 — 사용자가 고른 heavy '위잉-칙!' swipe.mp3 를 0ms로 재생.
+     * 아직 디코딩 전/실패하면 <audio> 폴백으로 바로 내고, 그것도 안 되면 조용히 넘어갑니다. */
+    swipe: function () {
+      if (!enabled) return false;                 /* 음소거면 무음 */
+      var c = ensure();
+      if (c && swipeBuf) { if (playSwipeBuffer(c)) return true; }
+      else if (c) loadSwipe();
+      var el = swipeAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+    swipeInfo: function () { return { ready: !!swipeBuf, dur: swipeBuf ? Math.round(swipeBuf.duration * 1000) : 0, voices: swipeVoices.length, max: SWIPE_MAX_VOICES }; },
+
+    /* 🎵 결과 연출 '또로로로롱~' — 사용자가 보내 준 result-roll.mp3(1.66초)를 0ms로 재생.
+     * 결과 화면이 뜨는 순간부터 등급 배지가 박히기 직전까지 깔립니다. */
+    resultRoll: function () {
+      if (!enabled) return false;                 /* 음소거면 무음 */
+      Sfx.stopResultRoll();
+      var c = ensure();
+      if (c && rollBuf) {
+        try {
+          var src = c.createBufferSource();
+          src.buffer = rollBuf;
+          var g = c.createGain();
+          g.gain.value = 1;
+          src.connect(g);
+          g.connect(master);
+          src.start(0);
+          rollSrc = src;
+          src.onended = function () { if (rollSrc === src) rollSrc = null; };
+          return true;
+        } catch (e) {}
+      } else if (c) { loadRoll(); }
+      var el = rollAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+    stopResultRoll: function () {
+      if (rollSrc) { try { rollSrc.stop(0); } catch (e) {} rollSrc = null; }
+      if (rollEl) { try { rollEl.pause(); rollEl.currentTime = 0; } catch (e) {} }
+    },
+    resultRollInfo: function () {
+      return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc };
+    },
     setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
     isVoice: function () { return voiceOn; },
     get state() { return ctx ? ctx.state : 'none'; },
@@ -500,6 +672,50 @@
       if (!enabled) return;
       tone({ type: 'square', freq: num(freq, 1600), dur: 0.03, gain: num(gain, 0.09) });
     },
+    /* ---------- 🎵 리듬 결과 연출 (펌프 잇 업식 순차 공개) ---------- */
+    /* '탁!' — 한 줄이 튀어나올 때의 청량하고 단단한 아케이드 타격음.
+     * 줄마다 반음씩 올라가서 아래로 갈수록 기분 좋게 쌓입니다. */
+    revealTick: function (step) {
+      if (!enabled) return;
+      var n = clamp(num(step, 0), 0, 8);
+      var base = 784 * Math.pow(2, n / 12);
+      noise({ freq: 4600, to: 2400, dur: 0.032, gain: 0.30, filter: 'highpass', q: 0.7 });
+      tone({ type: 'square', freq: base, to: base * 0.5, dur: 0.05, gain: 0.19, glide: 0.035 });
+      tone({ type: 'sine', freq: base * 2, dur: 0.045, gain: 0.10 });
+      /* 두툼한 몸통 — '탁!' 의 무게 */
+      tone({ type: 'sine', freq: 195, to: 74, dur: 0.1, gain: 0.30, glide: 0.075 });
+    },
+    /* '또로로로롱~' 은 사용자가 보내 준 result-roll.mp3 가 맡습니다 (위 resultRoll). */
+    /* 등급 배지 '쾅!' — 서브 베이스 임팩트 + S/A/B/C 는 밝은 팡파르 화음, D 는 가라앉는 화음 */
+    revealSlam: function (grade) {
+      if (!enabled) return;
+      var g = String(grade || 'A').toUpperCase();
+      var good = (g === 'S' || g === 'A' || g === 'B' || g === 'C');
+      tone({ type: 'sine', freq: 155, to: 38, dur: 0.46, gain: 0.62, glide: 0.38 });
+      tone({ type: 'triangle', freq: 92, to: 34, dur: 0.5, gain: 0.32, glide: 0.42 });
+      noise({ freq: 520, to: 90, dur: 0.24, gain: 0.32, filter: 'lowpass' });
+      noise({ freq: 3800, dur: 0.045, gain: 0.24, filter: 'highpass' });
+      if (good) {
+        var sets = {
+          S: [523.25, 659.25, 783.99, 1046.5],
+          A: [523.25, 659.25, 783.99],
+          B: [493.88, 587.33, 739.99],
+          C: [440, 554.37, 659.25]
+        };
+        var notes = sets[g] || sets.A;
+        for (var i = 0; i < notes.length; i++) {
+          tone({ type: 'triangle', freq: notes[i], dur: 0.44 - i * 0.05, gain: 0.30 - i * 0.025, delay: 0.05 + i * 0.08 });
+          tone({ type: 'sine', freq: notes[i] * 2, dur: 0.18, gain: 0.085, delay: 0.05 + i * 0.08 });
+        }
+        if (g === 'S') tone({ type: 'triangle', freq: 1568, dur: 0.8, gain: 0.22, delay: 0.4 });
+      } else {
+        /* D — 극적으로 가라앉는 단조 화음 */
+        tone({ type: 'sawtooth', freq: 220, to: 110, dur: 0.85, gain: 0.22, glide: 0.72, filter: 'lowpass', filterFreq: 1500 });
+        tone({ type: 'triangle', freq: 164.81, to: 82.41, dur: 0.9, gain: 0.22, glide: 0.78 });
+        tone({ type: 'sine', freq: 65.41, dur: 1.05, gain: 0.28, delay: 0.12 });
+      }
+    },
+
     /* 메달 반짝임 (2·3등이 룰렛에서 멈출 때) */
     shine: function () {
       if (!enabled) return;

@@ -1031,6 +1031,40 @@
   .rr-grade.g-C{background:linear-gradient(180deg,#ffe2b0,#ff9f43); color:#241000; box-shadow:0 0 20px rgba(255,159,67,.45), inset 0 2px 0 rgba(255,255,255,.65)}
   .rr-grade.g-D{background:linear-gradient(180deg,#ffd0d8,#ff4d6a); color:#2a0008; box-shadow:0 0 20px rgba(255,77,106,.45), inset 0 2px 0 rgba(255,255,255,.55)}
   .rr-rank span{font-size:clamp(9px,1.35vh,13px); color:#dfe7ff; font-weight:800}
+  /* 🎵 결과 연출(v66) — 펌프 잇 업식 순차 공개: 한 줄씩 '탁!' 하고 튀어나옵니다 */
+  .rhythm-result.revealing [data-rrow]{
+    opacity:0; transform:translateY(16px) scale(.9); filter:blur(3px);
+    transition:opacity .14s ease-out, transform .34s cubic-bezier(.16,1.6,.36,1), filter .14s ease-out
+  }
+  .rhythm-result.revealing [data-rrow].on{opacity:1; transform:none; filter:none}
+  .rhythm-result.revealing .rr-final,
+  .rhythm-result.revealing .rr-rank{
+    opacity:0; transform:translateY(18px) scale(.94);
+    transition:opacity .18s ease-out, transform .3s cubic-bezier(.16,1.5,.4,1)
+  }
+  .rhythm-result.revealing .rr-final.on,
+  .rhythm-result.revealing .rr-rank.on{opacity:1; transform:none}
+  .rr-grade.slam{animation:rrGradeSlam .52s cubic-bezier(.2,1.35,.4,1) both}
+  @keyframes rrGradeSlam{
+    0%{transform:scale(2.5) rotate(-10deg); opacity:0; filter:brightness(2.6)}
+    32%{transform:scale(.86) rotate(3.5deg); opacity:1; filter:brightness(1.6)}
+    52%{transform:scale(1.14) rotate(-1.5deg); filter:brightness(1.25)}
+    72%{transform:scale(.96) rotate(.6deg); filter:brightness(1.05)}
+    100%{transform:scale(1) rotate(0); filter:none}
+  }
+  .rr-col.grade-on .rr-grade{box-shadow:0 0 42px rgba(255,216,61,.85), 0 0 96px rgba(255,180,0,.4), inset 0 2px 0 rgba(255,255,255,.85)}
+  .rr-col.grade-on{animation:rrColShake .44s ease-out}
+  @keyframes rrColShake{
+    0%,100%{transform:translate(0,0)}
+    16%{transform:translate(-5px,2px)} 34%{transform:translate(5px,-3px)}
+    52%{transform:translate(-3px,1px)} 72%{transform:translate(3px,-1px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rhythm-result.revealing [data-rrow],
+    .rhythm-result.revealing .rr-final,
+    .rhythm-result.revealing .rr-rank{transition:opacity .1s linear; transform:none; filter:none}
+    .rr-grade.slam,.rr-col.grade-on{animation:none}
+  }
   @media (max-width:700px){
     .rhythm-cabs{gap:6px; padding:2px 4px}
     .rhythm-cab{max-width:47%}
@@ -1098,7 +1132,7 @@
     border:1px solid rgba(255,255,255,.16); box-shadow:0 8px 24px rgba(0,0,0,.5); transition:opacity .15s, filter .15s
   }
   .rs-peek:hover{opacity:.85; filter:saturate(1) brightness(.9)}
-  .rs-peek img{width:100%; height:100%; object-fit:cover; display:block}
+  .rs-peek img{width:100%; height:100%; object-fit:cover; display:block; -webkit-user-drag:none}
   .rs-cover-wrap{
     position:relative; flex:0 0 auto; height:clamp(112px,min(40vh,26vw),380px); aspect-ratio:1/1;
     padding:0; border:0; background:transparent; cursor:pointer; border-radius:clamp(10px,1.6vh,22px);
@@ -1106,6 +1140,7 @@
   }
   .rs-cover{
     width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit;
+    -webkit-user-drag:none; user-select:none; -webkit-user-select:none
   }
   .rs-cover-wrap.rs-pop{animation:rsPop .34s cubic-bezier(.2,1.5,.4,1)}
   @keyframes rsPop{0%{transform:scale(.9) rotate(-1.5deg); opacity:.4}100%{transform:scale(1) rotate(0); opacity:1}}
@@ -2423,7 +2458,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.65 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.66 🔄</span>
   </div>
 </main>
 
@@ -2540,12 +2575,12 @@
           <div class="rs-car">
             <button type="button" class="rs-arrow" id="rselPrev" aria-label="이전 곡">◀</button>
             <div class="rs-frame" id="rselFrame">
-              <button type="button" class="rs-peek" id="rselPeekPrev" aria-label="이전 곡 표지"><img id="rselPeekPrevImg" alt=""></button>
+              <button type="button" class="rs-peek" id="rselPeekPrev" aria-label="이전 곡 표지"><img id="rselPeekPrevImg" alt="" draggable="false"></button>
               <button type="button" class="rs-cover-wrap" id="rselCoverBtn" aria-label="곡 바꾸기">
-                <img class="rs-cover" id="rselCover" alt="앨범 표지">
+                <img class="rs-cover" id="rselCover" alt="앨범 표지" draggable="false">
                 <span class="rs-badge" id="rselBadge">BPM 110</span>
               </button>
-              <button type="button" class="rs-peek" id="rselPeekNext" aria-label="다음 곡 표지"><img id="rselPeekNextImg" alt=""></button>
+              <button type="button" class="rs-peek" id="rselPeekNext" aria-label="다음 곡 표지"><img id="rselPeekNextImg" alt="" draggable="false"></button>
             </div>
             <button type="button" class="rs-arrow" id="rselNext" aria-label="다음 곡">▶</button>
           </div>
@@ -2641,12 +2676,12 @@
             <div class="rr-col red" id="rrColRed">
               <h3 id="rrNameRed">🔴 홍코너</h3>
               <!-- 위에서부터 PERFECT → GOOD → MISS → 최대 콤보 → 정확도 → (막대 아래) 최종 점수 + 등급 -->
-              <div class="rr-stats">
-                <span>PERFECT</span><b class="perfect" id="rrPerfectRed">0</b>
-                <span>GOOD</span><b class="good" id="rrGoodRed">0</b>
-                <span>MISS</span><b class="miss" id="rrMissRed">0</b>
-                <span>최대 콤보</span><b id="rrComboRed">0</b>
-                <span>정확도</span><b id="rrAccRed">0%</b>
+              <div class="rr-stats" id="rrStatsRed">
+                <span data-rrow="0">PERFECT</span><b class="perfect" id="rrPerfectRed" data-rrow="0">0</b>
+                <span data-rrow="1">GOOD</span><b class="good" id="rrGoodRed" data-rrow="1">0</b>
+                <span data-rrow="2">MISS</span><b class="miss" id="rrMissRed" data-rrow="2">0</b>
+                <span data-rrow="3">최대 콤보</span><b id="rrComboRed" data-rrow="3">0</b>
+                <span data-rrow="4">정확도</span><b id="rrAccRed" data-rrow="4">0%</b>
               </div>
               <div class="rr-final">
                 <div class="rr-score"><em>최종 점수</em><b id="rrScoreRed">0</b><em class="unit">점</em></div>
@@ -2655,12 +2690,12 @@
             </div>
             <div class="rr-col blue" id="rrColBlue">
               <h3 id="rrNameBlue">🔵 청코너</h3>
-              <div class="rr-stats">
-                <span>PERFECT</span><b class="perfect" id="rrPerfectBlue">0</b>
-                <span>GOOD</span><b class="good" id="rrGoodBlue">0</b>
-                <span>MISS</span><b class="miss" id="rrMissBlue">0</b>
-                <span>최대 콤보</span><b id="rrComboBlue">0</b>
-                <span>정확도</span><b id="rrAccBlue">0%</b>
+              <div class="rr-stats" id="rrStatsBlue">
+                <span data-rrow="0">PERFECT</span><b class="perfect" id="rrPerfectBlue" data-rrow="0">0</b>
+                <span data-rrow="1">GOOD</span><b class="good" id="rrGoodBlue" data-rrow="1">0</b>
+                <span data-rrow="2">MISS</span><b class="miss" id="rrMissBlue" data-rrow="2">0</b>
+                <span data-rrow="3">최대 콤보</span><b id="rrComboBlue" data-rrow="3">0</b>
+                <span data-rrow="4">정확도</span><b id="rrAccBlue" data-rrow="4">0%</b>
               </div>
               <div class="rr-final">
                 <div class="rr-score"><em>최종 점수</em><b id="rrScoreBlue">0</b><em class="unit">점</em></div>
@@ -2955,9 +2990,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=65"></script>
-<script src="js/sfx.js?v=65"></script>
-<script src="js/owner-gate.js?v=65"></script>
+<script src="js/core.js?v=66"></script>
+<script src="js/sfx.js?v=66"></script>
+<script src="js/owner-gate.js?v=66"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -6833,13 +6868,143 @@
     showResult(result);
     pushState();
     try { Sfx.stopFanfare(); } catch (e) {}
-    try { Sfx.fanfare(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner)); } catch (e) {}
+    /* 🎵 v66 결과 연출: 위에서부터 한 줄씩 '탁!' → 점수 '또로로로롱~' → 등급 '쾅!+팡파르'.
+     * 팡파르는 연출이 절정을 이루는 등급 배지 순간에 startRhythmReveal 이 울립니다. */
+    var revealed = startRhythmReveal(result);
+    if (!revealed) {
+      try { Sfx.fanfare(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner)); } catch (e) {}
+    }
     try { arenaConfettiBurst(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner), { boost: 1.5, duration: 4200 }); } catch (e) {}
     var speak = run.rhythmSolo
       ? (red.score + '점! PERFECT ' + red.perfect + '개!')
       : (win.winner === 'tie' ? '동점입니다! 둘 다 잘했어요!'
         : ((win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!'));
     Sfx.speak(speak, { rate: 1.02 });
+  }
+
+  /* ---------------- 🎵 결과 연출 — 펌프 잇 업식 순차 공개 (v66) ----------------
+   * 결과 화면이 뜨면 PERFECT → GOOD → MISS → 최대 콤보 → 정확도 → 최종 점수(0부터 롤) →
+   * 등급 배지(S~D) 순서로 '탁!' 소리와 함께 한 줄씩 튀어나옵니다. 홍·청 두 코너는 같은 박자로 함께 열립니다.
+   * 도중에 ↻ 다시 하기 · 🎵 곡 선택 · ← 메인으로 나가기를 누르면 예약된 타이머를 모두 지웁니다. */
+  var RhythmReveal = {
+    timers: [], raf: 0, active: false, done: false, step: 0,
+    ROWS: 5, ROW_START: 220, ROW_MS: 220,
+    SCORE_AT: 1140, ROLL_MS: 500,
+    GRADE_AT: 1680,
+    result: null, scoreTo: { Red: 0, Blue: 0 }
+  };
+  function rhythmRevealCols() {
+    var out = [];
+    ['Red', 'Blue'].forEach(function (s) {
+      var col = $('#rrCol' + s);
+      if (col && col.style.display !== 'none') out.push({ key: s, col: col });
+    });
+    return out;
+  }
+  function rhythmRevealLater(fn, ms) {
+    var id = setTimeout(function () {
+      var i = RhythmReveal.timers.indexOf(id);
+      if (i >= 0) RhythmReveal.timers.splice(i, 1);
+      fn();
+    }, ms);
+    RhythmReveal.timers.push(id);
+    return id;
+  }
+  function clearRhythmReveal() {
+    var R = RhythmReveal;
+    for (var i = 0; i < R.timers.length; i++) clearTimeout(R.timers[i]);
+    R.timers = [];
+    if (R.raf) { cancelAnimationFrame(R.raf); R.raf = 0; }
+    R.active = false;
+    R.done = false;
+    R.step = 0;
+    R.result = null;
+    try { Sfx.stopResultRoll(); } catch (e) {}       /* '또로로로롱~' 도 바로 멈춥니다 */
+    var res = $('#rhythmResult');
+    if (res) res.classList.remove('revealing');
+    $$('#rhythmResult [data-rrow], #rhythmResult .rr-final, #rhythmResult .rr-rank').forEach(function (el) {
+      el.classList.remove('on', 'slam');
+    });
+    $$('#rhythmResult .rr-col').forEach(function (c) { c.classList.remove('grade-on'); });
+  }
+  function rhythmScoreText(v) { return C.num(Math.round(C.num(v, 0)), 0).toLocaleString('en-US'); }
+  /* 최종 점수 0 → 실제 점수 롤링 ('또로로로롱~' 은 result-roll.mp3 가 깔아 줍니다) */
+  function rhythmScoreRoll() {
+    var R = RhythmReveal;
+    var pnow = function () { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); };
+    var t0 = pnow();
+    function frame() {
+      var t = pnow() - t0;
+      var p = Math.min(1, t / R.ROLL_MS);
+      var eased = 1 - Math.pow(1 - p, 2.4);      /* 빠르게 굴러가다 마지막에 딱 멈춤 */
+      ['Red', 'Blue'].forEach(function (s) {
+        setText($('#rrScore' + s), rhythmScoreText(R.scoreTo[s] * eased));
+      });
+      if (p < 1) { R.raf = requestAnimationFrame(frame); }
+      else {
+        R.raf = 0;
+        ['Red', 'Blue'].forEach(function (s) { setText($('#rrScore' + s), rhythmScoreText(R.scoreTo[s])); });
+      }
+    }
+    R.raf = requestAnimationFrame(frame);
+  }
+  function startRhythmReveal(result) {
+    clearRhythmReveal();
+    var res = $('#rhythmResult');
+    if (!res || !result || result.mode !== 'rhythm') return false;
+    var R = RhythmReveal;
+    R.result = result;
+    R.active = true;
+    R.step = 0;
+    res.classList.add('revealing');
+    /* 사용자가 보내 준 '또로로로롱~' (result-roll.mp3, 1.66초)를 결과 화면과 동시에 깔아 줍니다 */
+    try { Sfx.resultRoll(); } catch (e) {}
+    var cols = rhythmRevealCols();
+    ['Red', 'Blue'].forEach(function (s) {
+      var st = result[s.toLowerCase()] || {};
+      R.scoreTo[s] = C.num(st.score, 0);
+      setText($('#rrScore' + s), '0');
+    });
+    /* 1~5줄: 위에서부터 한 줄씩 '탁!' */
+    for (var k = 0; k < R.ROWS; k++) {
+      (function (row) {
+        rhythmRevealLater(function () {
+          $$('#rhythmResult [data-rrow="' + row + '"]').forEach(function (el) { el.classList.add('on'); });
+          R.step = row + 1;
+          try { Sfx.revealTick(row); } catch (e) {}
+        }, R.ROW_START + row * R.ROW_MS);
+      })(k);
+    }
+    /* 최종 점수 칸이 열리고 0부터 실제 점수로 굴러 올라갑니다 */
+    rhythmRevealLater(function () {
+      $$('#rhythmResult .rr-final').forEach(function (el) { el.classList.add('on'); });
+      rhythmScoreRoll();
+    }, R.SCORE_AT);
+    /* 등급 배지: 쾅! + 팡파르로 연출의 절정 */
+    rhythmRevealLater(function () {
+      var order = 'SABCD';
+      var best = '';
+      cols.forEach(function (c) {
+        var st = result[c.key.toLowerCase()] || {};
+        var code = C.rhythmRank(st.accuracy).code;
+        if (!best || order.indexOf(code) < order.indexOf(best)) best = code;
+      });
+      ['Red', 'Blue'].forEach(function (s) { setText($('#rrScore' + s), rhythmScoreText(R.scoreTo[s])); });
+      $$('#rhythmResult .rr-rank').forEach(function (el) { el.classList.add('on'); });
+      cols.forEach(function (c) {
+        var grade = c.col.querySelector('.rr-grade');
+        c.col.classList.remove('grade-on');
+        if (grade) { grade.classList.remove('slam'); void grade.offsetWidth; grade.classList.add('slam'); }
+        void c.col.offsetWidth;
+        c.col.classList.add('grade-on');
+      });
+      try { Sfx.revealSlam(best || 'A'); } catch (e) {}
+      try { Sfx.stopResultRoll(); } catch (e) {}
+      try { Sfx.fanfare(); } catch (e) {}      /* 🎺 팡파르는 등급이 박히는 순간 */
+      R.step = 7;
+    }, R.GRADE_AT);
+    rhythmRevealLater(function () { R.active = false; R.done = true; }, R.GRADE_AT + 60);
+    return true;
   }
 
   function fillRhythmResult(result) {
@@ -7013,16 +7178,21 @@
   function rhythmSelectStep(delta) {
     var list = rhythmSelectTracks();
     if (!list.length) return;
+    var cur = list[rhythmSelectIndex()] || list[0];
     var i = (rhythmSelectIndex() + C.num(delta, 0) + list.length * 8) % list.length;
     var id = list[i].id;
     if (id === 'custom' && !(App.customRhythm && App.customRhythm.chart)) return;
     if (id !== App.settings.rhythmTrack) setRhythmTrack(id);
+    /* 💿 곡을 넘길 때마다 heavy '위잉-칙!' — 미리 디코딩해 둔 swipe.mp3 을 0ms로 재생 */
+    if (cur && id !== cur.id) { try { Sfx.swipe(); } catch (e) {} }
     renderRhythmSelect();
   }
   function rhythmSelectPick(id) {
     var want = C.sanitizeRhythmTrack(id);
     if (want === 'custom' && !(App.customRhythm && App.customRhythm.chart)) { openRhythmLoad(); return; }
+    var before = App.settings.rhythmTrack;
     setRhythmTrack(want);
+    if (want !== before) { try { Sfx.swipe(); } catch (e) {} }
     renderRhythmSelect();
   }
   /* ▶ 게임 시작 — 여기서 바로 3·2·1 뒤 경기(몰입 화면)로 들어갑니다 */
@@ -7049,6 +7219,7 @@
     run.endsAt = 0;
     document.body.classList.remove('rhythm-done', 'rhythm-counting', 'rhythm-running', 'focus-play');
     App._playFocus = false;
+    clearRhythmReveal();          /* 결과 연출 타이머도 여기서 정리 */
     $('#resultBar').classList.remove('show');
     resetRhythmScores(run);
     buildRhythmNotes(run);
@@ -8559,6 +8730,7 @@
     setCoopCount('');
     setCoopFinalCount('');
     clearTimeout(App._winBurst);
+    clearRhythmReveal();
   }
 
   function startTiebreaker() {
@@ -9872,6 +10044,44 @@
         return rhythmJudgement(run, team || 'red', now()).stats;
       },
       finish: function () { finishRhythm(); },
+      /* 🎵 v66 결과 연출(순차 공개) 검증용 */
+      reveal: {
+        start: function () { return startRhythmReveal(App.lastRhythmResult); },
+        clear: function () { clearRhythmReveal(); },
+        state: function () {
+          var R = RhythmReveal;
+          var col = $('#rrColRed');
+          var rowOn = [];
+          for (var k = 0; k < R.ROWS; k++) {
+            rowOn.push(!!document.querySelector('#rrColRed [data-rrow="' + k + '"].on'));
+          }
+          var blueOn = [];
+          for (var b = 0; b < R.ROWS; b++) {
+            blueOn.push(!!document.querySelector('#rrColBlue [data-rrow="' + b + '"].on'));
+          }
+          var grade = document.querySelector('#rrRankRed .rr-grade');
+          var firstRow = document.querySelector('#rrColRed [data-rrow="0"]');
+          return {
+            active: R.active, done: R.done, step: R.step,
+            timers: R.timers.length, raf: !!R.raf,
+            rows: R.ROWS, rowOn: rowOn, blueOn: blueOn,
+            finalOn: !!(col && col.querySelector('.rr-final.on')),
+            blueFinalOn: !!(document.querySelector('#rrColBlue .rr-final.on')),
+            gradeOn: !!(col && col.querySelector('.rr-rank.on')),
+            blueGradeOn: !!(document.querySelector('#rrColBlue .rr-rank.on')),
+            slam: !!(grade && grade.classList.contains('slam')),
+            gradeOnClass: !!(col && col.classList.contains('grade-on')),
+            revealing: !!document.querySelector('#rhythmResult.revealing'),
+            score: ($('#rrScoreRed') || {}).textContent,
+            blueScore: ($('#rrScoreBlue') || {}).textContent,
+            scoreFinal: R.scoreTo ? R.scoreTo.Red : null,
+            blueScoreFinal: R.scoreTo ? R.scoreTo.Blue : null,
+            grade: grade ? grade.textContent : '',
+            rowOpacity: firstRow ? parseFloat(getComputedStyle(firstRow).opacity) : -1,
+            rollPlaying: (function () { try { return !!Sfx.resultRollInfo().playing; } catch (e) { return false; } })()
+          };
+        }
+      },
       layout: function () { layoutRhythmCabs(); },
       /* 검증용: 난이도(줄 수) 읽기/바꾸기 */
       lanes: function (v) {
