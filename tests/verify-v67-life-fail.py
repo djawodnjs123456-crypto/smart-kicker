@@ -352,6 +352,7 @@ def main():
                            " on3: document.querySelector('#rselDiff [data-lanes=\"3\"]').classList.contains('on') })")
         print("   · 어려움 클릭: " + json.dumps(c3))
         check("어려움 클릭 → 3줄 + 효과음 1회", c3["lanes"] == 3 and c3["on3"] and c3["calls"] == 2, json.dumps(c3))
+        page.wait_for_timeout(2400)          # '상급 3줄' 토스트가 사라진 뒤 깔끔하게 캡처
         page.screenshot(path=SHOT_SELECT)
         check("곡 선택 스크린샷 저장", os.path.exists(SHOT_SELECT))
 
