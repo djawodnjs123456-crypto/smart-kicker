@@ -2627,7 +2627,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.71 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.72 🔄</span>
   </div>
 </main>
 
@@ -3176,9 +3176,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=71"></script>
-<script src="js/sfx.js?v=71"></script>
-<script src="js/owner-gate.js?v=71"></script>
+<script src="js/core.js?v=72"></script>
+<script src="js/sfx.js?v=72"></script>
+<script src="js/owner-gate.js?v=72"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -7233,24 +7233,13 @@
       if (rhythmSCols(result).length) { try { Sfx.fanfare(); } catch (e) {} }
     }
     /* 💥 승리 폭죽은 결과 카드 위에서 터지는 연출(S 등급 금빛 폭죽)이 맡습니다 — 무대 뒤쪽 캔버스는 쓰지 않습니다 */
-    var speak;
-    if (run.rhythmSolo) {
-      speak = redFailed ? ('미스 ' + red.miss + '개! FAIL!') : (red.score + '점! PERFECT ' + red.perfect + '개!');
-    } else if (result.bothFail) {
-      speak = '둘 다 아웃! FAIL!';
-    } else if (result.anyFail) {
-      speak = (win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!';
-    } else {
-      speak = (win.winner === 'tie' ? '동점입니다! 둘 다 잘했어요!'
-        : ((win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!'));
-    }
-    /* '또로로로롱~' 소리가 끝난 뒤(등급이 박힌 직후)에 안내 음성이 나오도록 순서를 맞춥니다.
-     * 연출 도중에 나가면 예약된 음성은 clearRhythmReveal 이 지웁니다. */
-    if (revealed) {
-      rhythmRevealLater(function () { try { Sfx.speak(speak, { rate: 1.02 }); } catch (e) {} }, RhythmReveal.GRADE_AT + 140);
-    } else {
-      Sfx.speak(speak, { rate: 1.02 });
-    }
+    /* 🔇 v72 — 리듬이 끝난 뒤에는 안내 음성(나레이션)을 넣지 않습니다.
+     *   "끝나고 나레이션때매 팡파레가 안들리거든? 나레이션 필요없어 팡파레랑 점수 효과음이랑 잘들리게"
+     *   ▶ 승패·점수는 결과 카드(등급·점수·PERFECT/GOOD/MISS)가 그대로 보여 주고,
+     *     소리는 '또로로로롱~'(result-roll.mp3) → 등급 '쾅!' → 팡파르·점수 효과음만 남깁니다.
+     *   ▶ 다른 모드(스피드·반응속도·타임어택·이어발차기·러닝·랭킹)의 결과 음성은 그대로입니다.
+     *   ▶ 경기 중에 예약·진행된 발화('아웃!'·카운트다운 등)가 결과 연출 위로 남지 않도록 끊습니다. */
+    try { Sfx.cancelSpeech(); } catch (e) {}
   }
 
   /* ---------------- 🎵 결과 연출 — 펌프 잇 업식 순차 공개 (v66 · v67) ----------------
@@ -7392,6 +7381,9 @@
     var res = $('#rhythmResult');
     if (!res || !result || result.mode !== 'rhythm') return false;
     var R = RhythmReveal;
+    /* 🔇 v72 — 리듬 결과 연출에는 음성을 안 넣습니다(팡파르·점수 효과음이 잘 들리도록).
+     * 경기 중에 남은 발화가 '또로로로롱~'·팡파르를 덮지 않게 여기서 한 번 더 끊습니다. */
+    try { Sfx.cancelSpeech(); } catch (e) {}
     R.result = result;
     R.active = true;
     R.step = 0;
@@ -7444,7 +7436,10 @@
         c.col.classList.add('grade-on');
       });
       try { Sfx.revealSlam(best || 'A'); } catch (e) {}
-      try { Sfx.stopResultRoll(); } catch (e) {}
+      /* '또로로로롱~' 은 팡파르가 박히는 순간 140ms 동안 부드럽게 사라집니다.
+       * ▸ v71까지는 stopResultRoll() 로 파형을 뚝 끊어 '팟' 하는 잡음이 날 수 있었습니다.
+       * ▸ 이제 gain 을 램프로 내려 팡파르가 올라오는 동안 자연스럽게 비켜 줍니다(딸깍·끊김 없음). */
+      try { Sfx.duckResultRoll(0.14); } catch (e) {}
       /* 🏆 S 등급은 랭킹 1등처럼 팡파르 + 금빛 폭죽.
        * 💀 아웃(FAIL)된 코너는 축하하지 않지만, 살아남은 코너가 S 를 냈으면
        *   다른 코너가 FAIL 이어도 반드시 팡파르·금빛 폭죽이 터집니다 (v68). */

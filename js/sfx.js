@@ -19,6 +19,11 @@
   var fanfareLoading = null;
   var fanfareEl = null;
   var fanfareSrc = null;
+  /* 팡파르 음량 보정 — 사용자가 넣은 fanfare.mp3 는 최대 진폭이 0.40 정도로 아주 작게
+   * 마스터돼 있어, 그대로 틀면 result-roll.mp3(최대 0.85)보다 7dB쯤 작게 들립니다.
+   * 그래서 버퍼를 받으면 최대 진폭을 FANFARE_PEAK 로 맞춰 팡파르가 묻히지 않게 합니다. */
+  var FANFARE_PEAK = 0.9;
+  var fanfareGain = 1;
   /* 타격 효과음 (사용자가 0ms로 앞 무음을 잘라 준 kick.wav) — 미리 디코딩해 즉시 재생 */
   var KICK_URL = 'audio/kick.wav';
   var kickBuf = null;
@@ -44,6 +49,7 @@
   var rollLoading = null;
   var rollEl = null;
   var rollSrc = null;
+  var rollGain = null;            /* 지금 울리는 '또로로로롱~' 의 게인 (팡파르 직전 140ms 페이드아웃용) */
   /* 난이도 선택 효과음 (사용자가 보낸 5번 사이버 사운드 diff_5_cyber.mp3 → audio/diff-select.mp3)
    * — 쉬움·중간·어려움 을 누를 때마다 미리 디코딩한 버퍼로 0ms 재생합니다. */
   var DIFF_URL = 'audio/diff-select.mp3';
@@ -55,6 +61,24 @@
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  /* 버퍼의 최대 진폭을 target 에 맞추는 게인 (1배 ~ 3배).
+   * 음원을 바꿔도 같은 크기로 들리게 하는 보정입니다. */
+  function peakGain(buf, target) {
+    if (!buf) return 1;
+    var peak = 0;
+    try {
+      for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+        var d = buf.getChannelData(ch);
+        for (var i = 0; i < d.length; i++) {
+          var v = d[i] < 0 ? -d[i] : d[i];
+          if (v > peak) peak = v;
+        }
+      }
+    } catch (e) { return 1; }
+    if (!(peak > 0.001)) return 1;
+    return clamp(num(target, 0.9) / peak, 1, 3);
+  }
 
   function makeNoise(c) {
     var len = Math.floor(c.sampleRate * 0.5);
@@ -122,7 +146,12 @@
             if (p && typeof p.then === 'function') p.then(resolve, reject);
           });
         })
-        .then(function (buf) { fanfareBuf = buf; fanfareLoading = null; return buf; })
+        .then(function (buf) {
+          fanfareBuf = buf;
+          fanfareGain = peakGain(buf, FANFARE_PEAK);   /* 팡파르가 작게 마스터돼 있어도 또렷하게 */
+          fanfareLoading = null;
+          return buf;
+        })
         .catch(function () { fanfareLoading = null; return null; });
     } catch (e) { fanfareLoading = null; }
     return fanfareLoading;
@@ -531,7 +560,10 @@
           g.connect(master);
           src.start(0);
           rollSrc = src;
-          src.onended = function () { if (rollSrc === src) rollSrc = null; };
+          rollGain = g;
+          src.onended = function () {
+            if (rollSrc === src) { rollSrc = null; rollGain = null; }
+          };
           return true;
         } catch (e) {}
       } else if (c) { loadRoll(); }
@@ -547,12 +579,51 @@
       }
       return false;
     },
+    /* '또로로로롱~' 을 sec 초 동안 부드럽게 줄이며 멈춤니다 (팡파르가 박히는 순간용).
+     * ▸ 파형을 뚝 끊으면 '팟' 하는 잡음이 생기고, 팡파르 첫 소리와 겹쳐 들립니다.
+     * ▸ gain 램프로 0 에 가깝게 내려 주면 끊김 없이 팡파르가 주인공이 됩니다. */
+    duckResultRoll: function (sec) {
+      var d = clamp(num(sec, 0.14), 0.02, 1);
+      var c = ctx;
+      if (c && rollSrc) {
+        try {
+          var t = c.currentTime;
+          if (rollGain) {
+            rollGain.gain.cancelScheduledValues(t);
+            rollGain.gain.setValueAtTime(Math.max(0.0001, rollGain.gain.value), t);
+            rollGain.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          }
+          rollSrc.stop(t + d + 0.02);
+          return true;
+        } catch (e) {}
+      }
+      if (rollEl) {
+        /* <audio> 폴백 — 볼륨을 짧게 내리고 정지 */
+        try {
+          var el = rollEl;
+          var v0 = el.volume;
+          var steps = 4, k = 0;
+          var iv = setInterval(function () {
+            k++;
+            try { el.volume = Math.max(0, v0 * (1 - k / steps)); } catch (e) {}
+            if (k >= steps) {
+              clearInterval(iv);
+              try { el.pause(); el.currentTime = 0; el.volume = 1; } catch (e) {}
+            }
+          }, Math.max(16, Math.round((d * 1000) / steps)));
+          return true;
+        } catch (e) {}
+      }
+      Sfx.stopResultRoll();
+      return false;
+    },
     stopResultRoll: function () {
       if (rollSrc) { try { rollSrc.stop(0); } catch (e) {} rollSrc = null; }
-      if (rollEl) { try { rollEl.pause(); rollEl.currentTime = 0; } catch (e) {} }
+      rollGain = null;
+      if (rollEl) { try { rollEl.pause(); rollEl.currentTime = 0; rollEl.volume = 1; } catch (e) {} }
     },
     resultRollInfo: function () {
-      return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc };
+      return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc, gain: rollGain ? rollGain.gain.value : 0 };
     },
     setVoice: function (v) { voiceOn = !!v; if (!voiceOn) Sfx.cancelSpeech(); },
     isVoice: function () { return voiceOn; },
@@ -696,7 +767,8 @@
       noise({ freq: 300, dur: 0.4, gain: 0.16, filter: 'lowpass' });
     },
 
-    /* 승리 팡파르 — 사용자가 고른 fanfare.mp3 를 0ms 딜레이로 즉시 재생 */
+    /* 승리 팡파르 — 사용자가 고른 fanfare.mp3 를 0ms 딜레이로 즉시 재생
+     * ▸ v72: 음원이 작게 마스터돼 있어도 또렷하게 들리도록 최대 진폭을 0.9 로 맞춤 게인(fanfareGain)을 씁니다. */
     fanfare: function (winner) {
       if (!enabled) return false;           /* 음소거면 무음 */
       var c = ensure();
@@ -706,7 +778,7 @@
             var src = c.createBufferSource();
             src.buffer = fanfareBuf;
             var g = c.createGain();
-            g.gain.value = 1;
+            g.gain.value = fanfareGain;
             src.connect(g);
             g.connect(master);
             src.start(0);                   /* 즉시 */
@@ -723,13 +795,19 @@
       if (el) {
         try {
           el.currentTime = 0;
-          el.volume = 1;
+          el.volume = 1;                    /* <audio> 볼륨은 1 이 상한 — 보정은 디코딩한 버퍼에서만 */
           var p = el.play();
           if (p && p.catch) p.catch(function () {});
           return true;
         } catch (e) {}
       }
       return false;
+    },
+    fanfareInfo: function () {
+      return {
+        ready: !!fanfareBuf, dur: fanfareBuf ? Math.round(fanfareBuf.duration * 1000) : 0,
+        gain: fanfareGain, peak: peakGain(fanfareBuf, FANFARE_PEAK), playing: !!fanfareSrc
+      };
     },
     stopFanfare: function () {
       if (fanfareSrc) { try { fanfareSrc.stop(0); } catch (e) {} fanfareSrc = null; }
