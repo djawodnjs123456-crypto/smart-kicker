@@ -585,15 +585,18 @@
     diffSelectInfo: function () { return { ready: !!diffBuf, dur: diffBuf ? Math.round(diffBuf.duration * 1000) : 0, voices: diffVoices.length, max: DIFF_MAX_VOICES }; },
 
     /* 🎵 결과 연출 '또로로로롱~' — 사용자가 보내 준 result-roll.mp3(1.66초)를 0ms로 재생.
-     * 결과 화면이 뜨는 순간부터 등급 배지가 박히기 직전까지 깔립니다. */
-    resultRoll: function () {
+     * ▸ v80: 집계 연출이 2.8초로 길어지면서, 1.66초 짜리 클립이 중간에 끊기고 침묵하던 문제가 있었습니다.
+     *   이제 loop 로 이어서 재생해 집계가 끝날 때까지 '또로로롱~'이 계속 깔립니다(등급 순간 140ms 페이드아웃). */
+    resultRoll: function (opts) {
       if (!enabled) return false;                 /* 음소거면 무음 */
+      var loop = !(opts && opts.once === true);   /* 기본은 반복 — 긴 집계 동안 끊김 없음 */
       Sfx.stopResultRoll();
       var c = ensure();
       if (c && rollBuf) {
         try {
           var src = c.createBufferSource();
           src.buffer = rollBuf;
+          src.loop = loop;
           var g = c.createGain();
           g.gain.value = 1;
           src.connect(g);
@@ -610,6 +613,7 @@
       var el = rollAudio();
       if (el) {
         try {
+          el.loop = loop;
           el.currentTime = 0;
           el.volume = 1;
           var p = el.play();
@@ -663,7 +667,9 @@
       if (rollEl) { try { rollEl.pause(); rollEl.currentTime = 0; rollEl.volume = 1; } catch (e) {} }
     },
     resultRollInfo: function () {
-      return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc, gain: rollGain ? rollGain.gain.value : 0 };
+      return { ready: !!rollBuf, dur: rollBuf ? Math.round(rollBuf.duration * 1000) : 0, playing: !!rollSrc,
+        loop: !!(rollSrc && rollSrc.loop) || !!(rollEl && rollEl.loop && !rollEl.paused),
+        gain: rollGain ? rollGain.gain.value : 0 };
     },
 
     /* 🏅 등급 배지 '띠리링~' — S/A/B/C/D 가 '쾅' 박히는 순간 0ms로 재생합니다.
