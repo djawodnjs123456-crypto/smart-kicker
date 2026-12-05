@@ -782,7 +782,7 @@
   /* 캐비닛 줄 — 항상 세로로 긴 9:14 비율을 지킵니다 (JS가 px 로 정확히 잡아 줌) */
   .rhythm-cabs{
     flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;
-    gap:clamp(8px,2vw,44px); padding:clamp(2px,.6vh,8px) clamp(6px,1.2vw,20px) clamp(2px,.5vh,6px);
+    gap:clamp(28px,4.5vw,76px); padding:clamp(2px,.6vh,8px) clamp(6px,1.2vw,20px) clamp(2px,.5vh,6px);
   }
   .rhythm-cab{
     position:relative; height:100%; aspect-ratio:9 / 14; width:auto; max-width:46%; flex:0 1 auto; min-width:0;
@@ -803,8 +803,71 @@
   body.rhythm-solo .rhythm-cabs{gap:0}
   body.rhythm-solo .rhythm-cab.red{--beam:#8ff6ff}
   .rc-name{
-    flex:0 0 auto; text-align:center; font-size:clamp(10px,1.45vh,15px); font-weight:900; letter-spacing:.08em;
-    color:var(--rl2); text-shadow:0 0 14px var(--rl-glow); white-space:nowrap
+    flex:0 0 auto; text-align:center; font-size:clamp(13px,2.05vh,21px); font-weight:900; letter-spacing:.06em;
+    color:var(--rl2); text-shadow:0 0 16px var(--rl-glow), 0 0 34px var(--rl-glow); white-space:nowrap
+  }
+  /* ❤️ 생명(HP) 바 — 캐비닛 안쪽 맨 위에 비스듬히 누운 오락기 게이지 */
+  .rc-hp{
+    flex:0 0 auto; display:flex; align-items:center; gap:clamp(3px,.5vw,7px);
+    height:clamp(10px,1.75vh,18px); margin:0 2px clamp(2px,.4vh,4px)
+  }
+  .rc-hp-ico{flex:0 0 auto; font-size:clamp(9px,1.45vh,15px); line-height:1; filter:drop-shadow(0 0 6px rgba(255,60,90,.8))}
+  .rc-hp-track{
+    position:relative; flex:1 1 auto; min-width:0; height:100%; transform:skewX(-18deg);
+    border-radius:3px; overflow:hidden; background:rgba(0,0,0,.72);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 0 10px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5)
+  }
+  .rc-hp-track i{
+    display:block; height:100%; width:100%; border-radius:2px;
+    background:linear-gradient(90deg,#22d3ee,#4ade80 55%,#a3e635);
+    box-shadow:0 0 12px rgba(74,222,128,.85), inset 0 2px 0 rgba(255,255,255,.55);
+    transition:width .22s ease-out, background .35s linear, box-shadow .35s linear
+  }
+  /* 얇은 눈금 — 남은 생명이 한 눈에 보이게 */
+  .rc-hp-track::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(90deg, rgba(0,0,0,.5) 0 1px, transparent 1px 14px)
+  }
+  .rc-hp-num{
+    flex:0 0 auto; min-width:2.1em; text-align:right; font-family:'Courier New',monospace;
+    font-size:clamp(9px,1.4vh,14px); font-weight:900; color:#7dffba; letter-spacing:-.02em
+  }
+  .rc-hp.hi .rc-hp-track i{background:linear-gradient(90deg,#22d3ee,#4ade80 55%,#a3e635)}
+  .rc-hp.hi .rc-hp-num{color:#7dffba}
+  .rc-hp.mid .rc-hp-track i{background:linear-gradient(90deg,#fbbf24,#f97316); box-shadow:0 0 12px rgba(249,115,22,.85), inset 0 2px 0 rgba(255,255,255,.5)}
+  .rc-hp.mid .rc-hp-num{color:#ffc04d}
+  .rc-hp.low .rc-hp-track i{background:linear-gradient(90deg,#fb7185,#ef4444); box-shadow:0 0 16px rgba(239,68,68,.95), inset 0 2px 0 rgba(255,255,255,.5); animation:rcHpPulse .7s ease-in-out infinite}
+  .rc-hp.low .rc-hp-num{color:#ff6b7d}
+  .rc-hp.low .rc-hp-ico{animation:rcHpPulse .7s ease-in-out infinite}
+  .rc-hp.full .rc-hp-num{color:#a9b4d6}   /* 무제한 ∞ */
+  @keyframes rcHpPulse{0%,100%{opacity:1; filter:brightness(1)} 50%{opacity:.55; filter:brightness(1.5)}}
+  /* 💀 아웃(FAIL) — 그 코너 캐비닛만 흑백으로 죽고 가운데 빨간 FAIL 스탬프 */
+  .rhythm-cab .rc-fail{
+    position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center;
+    pointer-events:none; transform:rotate(-7deg)
+  }
+  .rhythm-cab.failed .rc-fail{display:flex}
+  .rc-fail b{
+    font-family:'Courier New',monospace; font-weight:900; letter-spacing:.02em; line-height:.9;
+    font-size:clamp(30px,8.6vh,86px); color:#ff2438;
+    text-shadow:0 0 18px rgba(255,30,50,.95), 0 0 52px rgba(255,0,30,.7), 0 5px 0 rgba(0,0,0,.6);
+    animation:rcFailSlam .5s cubic-bezier(.2,1.45,.4,1) both, rcFailPulse 1.15s ease-in-out .5s infinite
+  }
+  @keyframes rcFailSlam{
+    0%{transform:scale(2.6) rotate(-12deg); opacity:0; filter:brightness(2.4)}
+    60%{transform:scale(.92) rotate(3deg); opacity:1; filter:brightness(1.3)}
+    100%{transform:scale(1) rotate(0); opacity:1; filter:none}
+  }
+  @keyframes rcFailPulse{0%,100%{opacity:1} 50%{opacity:.72}}
+  .rhythm-cab.failed .rc-frame{filter:grayscale(1) brightness(.65)}
+  body.rhythm-running .rhythm-cab.failed:active .rc-frame{filter:grayscale(1) brightness(.7)}
+  .rhythm-cab.failed .rc-name,
+  .rhythm-cab.failed .rc-stats{opacity:.45; filter:grayscale(1)}
+  body.rhythm-running .rhythm-cab.failed{cursor:default}
+  @media (prefers-reduced-motion:reduce){
+    .rc-fail b{animation:rcFailSlam .3s ease-out both}
+    .rc-hp.low .rc-hp-track i,.rc-hp.low .rc-hp-ico{animation:none}
   }
   .rc-frame{
     position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
@@ -990,60 +1053,107 @@
   /* 결과 카드 */
   .rhythm-result{position:absolute; inset:0; z-index:12; display:none; flex-direction:column; align-items:center; justify-content:center;
     gap:clamp(6px,1.4vh,16px); padding:clamp(12px,2.4vh,34px) clamp(10px,2vw,28px);
-    background:rgba(5,7,16,.88); backdrop-filter:blur(7px); overflow:auto}
+    background:rgba(5,7,16,.88); backdrop-filter:blur(7px); overflow-x:hidden; overflow-y:auto; scrollbar-width:none}
+  /* 등급이 '쾅' 박히는 동안 잠깐 스크롤 영역이 커져도 스크롤바가 깜박이지 않게 */
+  .rhythm-result::-webkit-scrollbar{width:0; height:0}
   body.rhythm-done .rhythm-result{display:flex}
+  /* 결과 카드는 크게 보여 줍니다 — 결과 화면에서는 아래 컨트롤 바를 잠시 감춰 무대를 넓게 */
+  body.mode-rhythm.rhythm-done .ctlbar{display:none}
   .rr-title{font-size:clamp(20px,4.4vh,56px); font-weight:900; letter-spacing:-.02em; text-align:center; line-height:1.1}
   .rr-sub{font-size:clamp(10px,1.5vh,16px); font-weight:800; color:#c9d2ee; text-align:center}
-  .rr-cols{display:flex; gap:clamp(8px,1.6vw,26px); flex-wrap:wrap; justify-content:center; width:100%}
-  .rr-col{min-width:min(260px,42vw); flex:0 1 clamp(240px,30%,420px); padding:clamp(8px,1.6vh,20px) clamp(12px,1.6vw,24px);
-    border-radius:20px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.045)}
+  /* 💀 아웃(FAIL) 결과 표시 — 누가 왜 아웃됐는지 한 줄로 */
+  .rr-fail-note{display:none; font-size:clamp(10px,1.5vh,16px); font-weight:900; color:#ffb4c0; letter-spacing:.02em; text-align:center;
+    padding:2px 12px; border-radius:999px; background:rgba(239,68,68,.16); border:1px solid rgba(239,68,68,.5);
+    box-shadow:0 0 18px rgba(239,68,68,.28)}
+  .rr-fail-note.show{display:inline-block}
+  .rr-cols{display:flex; gap:clamp(10px,1.8vw,34px); flex-wrap:wrap; justify-content:center; align-items:stretch; width:100%;
+    flex:1 1 auto; min-height:0; padding-bottom:clamp(22px,3.6vh,54px)}
+  /* 🃏 결과 카드는 세로로 길게 — 화면을 넓게 쓰고, 등급 글자가 아래 테두리에 걸칩니다 */
+  .rr-col{position:relative; overflow:visible; display:flex; flex-direction:column;
+    min-width:min(260px,42vw); flex:0 1 clamp(250px,31%,440px);
+    padding:clamp(10px,1.7vh,20px) clamp(14px,1.6vw,26px) clamp(34px,5vh,64px);
+    border-radius:22px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.045)}
   .rr-col.red{border-color:rgba(255,46,85,.45); background:linear-gradient(180deg, rgba(255,46,85,.14), rgba(255,255,255,.03))}
   .rr-col.blue{border-color:rgba(47,139,255,.45); background:linear-gradient(180deg, rgba(47,139,255,.14), rgba(255,255,255,.03))}
   .rr-col.win{box-shadow:0 0 0 3px rgba(255,216,61,.55), 0 0 50px rgba(255,216,61,.25)}
-  .rr-col h3{margin:0 0 2px; font-size:clamp(11px,1.6vh,17px); font-weight:900; letter-spacing:.04em; color:#dfe7ff}
-  /* 세부 기록(위) → 막대 → 최종 점수·등급(아래) 순서로 읽힘니다 */
-  .rr-stats{display:grid; grid-template-columns:auto 1fr; gap:clamp(1px,.35vh,4px) clamp(8px,1vw,14px); margin-top:clamp(2px,.6vh,8px);
-    font-size:clamp(11px,1.55vh,16px); font-weight:800}
+  .rr-col.failed{border-color:rgba(239,68,68,.6)!important; background:linear-gradient(180deg, rgba(239,68,68,.14), rgba(255,255,255,.03))!important}
+  .rr-col.failed h3::after{content:' 💀 FAIL'; color:#ff6b7d; font-weight:900; letter-spacing:.04em}
+  .rr-col h3{margin:0 0 clamp(4px,.9vh,10px); font-size:clamp(13px,1.95vh,21px); font-weight:900; letter-spacing:.04em; color:#dfe7ff; text-align:center}
+  /* 세부 기록(위) → 막대 → 최종 점수(아래) → 등급(테두리에 걸침) */
+  .rr-stats{flex:1 1 auto; display:grid; grid-template-columns:auto 1fr; align-content:space-evenly;
+    gap:clamp(2px,.7vh,10px) clamp(8px,1vw,16px); margin-top:0;
+    font-size:clamp(13px,1.95vh,22px); font-weight:900}
   .rr-stats span{color:var(--dim); white-space:nowrap; letter-spacing:.02em}
-  .rr-stats b{text-align:right; font-variant-numeric:tabular-nums; color:#fff; font-size:clamp(12px,1.75vh,19px)}
-  .rr-stats b.perfect{color:#ffe15c} .rr-stats b.good{color:#7dffba} .rr-stats b.miss{color:#ff8ea1}
+  .rr-stats b{text-align:right; font-variant-numeric:tabular-nums; color:#fff; font-size:clamp(15px,2.35vh,27px)}
+  /* 🔴 줄마다 다른 색 — 라벨과 숫자 모두 같은 색으로 읽힘 */
+  .rr-stats [data-rrow="0"]{color:#facc15; text-shadow:0 0 14px rgba(250,204,21,.4)}
+  .rr-stats [data-rrow="1"]{color:#4ade80; text-shadow:0 0 14px rgba(74,222,128,.35)}
+  .rr-stats [data-rrow="2"]{color:#f87171; text-shadow:0 0 14px rgba(248,113,113,.35)}
+  .rr-stats [data-rrow="3"]{color:#38bdf8; text-shadow:0 0 14px rgba(56,189,248,.35)}
+  .rr-stats [data-rrow="4"]{color:#f8fafc; text-shadow:0 0 14px rgba(248,250,252,.3)}
   .rr-final{
-    margin-top:clamp(6px,1.2vh,14px); padding-top:clamp(5px,1vh,12px);
+    margin-top:auto; padding-top:clamp(4px,.9vh,12px);
     border-top:1px dashed rgba(255,255,255,.22);
     display:flex; align-items:center; justify-content:space-between; gap:clamp(6px,1vw,14px); flex-wrap:wrap
   }
   .rr-final .rr-score{display:flex; align-items:baseline; gap:4px; flex-wrap:wrap}
   .rr-final .rr-score em{font-style:normal; font-size:clamp(9px,1.3vh,13px); color:var(--dim); font-weight:800; letter-spacing:.04em}
-  .rr-final .rr-score b{font-size:clamp(24px,4.8vh,54px); font-weight:900; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+  .rr-final .rr-score b{font-size:clamp(26px,5vh,60px); font-weight:900; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
     color:#fff; text-shadow:0 0 22px rgba(255,216,61,.45)}
   .rr-final .rr-score em.unit{font-size:clamp(11px,1.5vh,15px); color:#ffe789}
-  .rr-rank{display:inline-flex; align-items:center; gap:clamp(5px,.8vw,9px); font-weight:900; color:var(--gold); white-space:nowrap}
+  /* 🅱 등급 — 카드 아래 테두리에 반쯤 걸치는 오락기 랭크 글자 */
+  .rr-rank{position:absolute; left:0; right:0; bottom:0; transform:translateY(50%);
+    display:flex; align-items:center; justify-content:center; gap:8px; font-weight:900; color:var(--gold);
+    white-space:nowrap; pointer-events:none; z-index:4}
   .rr-grade{
     display:grid; place-items:center; font-style:normal; font-weight:900;
-    width:clamp(30px,4.6vh,50px); height:clamp(30px,4.6vh,50px); border-radius:14px;
-    font-size:clamp(17px,2.8vh,30px); line-height:1; letter-spacing:-.02em;
+    width:clamp(58px,11vh,124px); height:clamp(58px,11vh,124px); border-radius:clamp(14px,2.2vh,28px);
+    border:4px solid rgba(255,255,255,.72);
+    font-size:clamp(38px,8vh,92px); line-height:1; letter-spacing:-.02em;
     background:linear-gradient(180deg,#ffe789,#ffb400); color:#1a1200;
-    box-shadow:0 0 22px rgba(255,198,26,.5), inset 0 2px 0 rgba(255,255,255,.7)
+    box-shadow:0 0 30px rgba(255,198,26,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)
   }
-  .rr-grade.g-S{background:linear-gradient(180deg,#fff7c2,#ffb400); box-shadow:0 0 26px rgba(255,198,26,.75), inset 0 2px 0 rgba(255,255,255,.85)}
-  .rr-grade.g-A{background:linear-gradient(180deg,#b6ffd9,#21d97a); color:#04150c; box-shadow:0 0 22px rgba(53,224,138,.55), inset 0 2px 0 rgba(255,255,255,.7)}
-  .rr-grade.g-B{background:linear-gradient(180deg,#cfe6ff,#2f8bff); color:#04101f; box-shadow:0 0 22px rgba(47,139,255,.55), inset 0 2px 0 rgba(255,255,255,.7)}
-  .rr-grade.g-C{background:linear-gradient(180deg,#ffe2b0,#ff9f43); color:#241000; box-shadow:0 0 20px rgba(255,159,67,.45), inset 0 2px 0 rgba(255,255,255,.65)}
-  .rr-grade.g-D{background:linear-gradient(180deg,#ffd0d8,#ff4d6a); color:#2a0008; box-shadow:0 0 20px rgba(255,77,106,.45), inset 0 2px 0 rgba(255,255,255,.55)}
-  .rr-rank span{font-size:clamp(9px,1.35vh,13px); color:#dfe7ff; font-weight:800}
+  .rr-grade.g-S{background:linear-gradient(180deg,#fff7c2,#ffb400); box-shadow:0 0 34px rgba(255,198,26,.8), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.85)}
+  .rr-grade.g-A{background:linear-gradient(180deg,#b6ffd9,#21d97a); color:#04150c; box-shadow:0 0 28px rgba(53,224,138,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)}
+  .rr-grade.g-B{background:linear-gradient(180deg,#cfe6ff,#2f8bff); color:#04101f; box-shadow:0 0 28px rgba(47,139,255,.6), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.7)}
+  .rr-grade.g-C{background:linear-gradient(180deg,#ffe2b0,#ff9f43); color:#241000; box-shadow:0 0 26px rgba(255,159,67,.5), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.65)}
+  .rr-grade.g-D{background:linear-gradient(180deg,#ffd0d8,#ff4d6a); color:#2a0008; box-shadow:0 0 26px rgba(255,77,106,.5), 0 12px 26px rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.55)}
+  .rr-rank span{display:none}
+  /* ✨ S 등급 축하 폭죽 — 등급 글자 자리에서 금빛이 사방으로 터집니다 */
+  .rr-burst{position:absolute; left:50%; bottom:0; width:0; height:0; z-index:6; pointer-events:none}
+  .rr-burst i{
+    position:absolute; left:0; top:0; width:var(--sz,6px); height:var(--sz,6px); margin:calc(var(--sz,6px) / -2) 0 0 calc(var(--sz,6px) / -2);
+    border-radius:50%; background:var(--c,#ffe789); box-shadow:0 0 12px var(--c,#ffe789), 0 0 24px rgba(255,198,26,.6);
+    opacity:0; transform:translate(0,0) scale(.4)
+  }
+  .rr-col.s-burst .rr-burst i{animation:rrSpark var(--d,.6s) cubic-bezier(.12,.72,.3,1) forwards}
+  @keyframes rrSpark{
+    0%{opacity:1; transform:translate(0,0) scale(.45) rotate(0)}
+    65%{opacity:1}
+    100%{opacity:0; transform:translate(var(--dx,60px), var(--dy,40px)) scale(1) rotate(var(--rot,180deg))}
+  }
+  .rr-col.s-burst .rr-grade{box-shadow:0 0 64px rgba(255,214,60,.95), 0 0 140px rgba(255,180,0,.6), inset 0 3px 0 rgba(255,255,255,.9)}
+  .rr-col.s-burst{box-shadow:0 0 0 3px rgba(255,216,61,.55), 0 0 70px rgba(255,198,26,.45)}
+  @media (prefers-reduced-motion:reduce){
+    .rr-col.s-burst .rr-burst i{animation:none; opacity:0}
+  }
   /* 🎵 결과 연출(v66) — 펌프 잇 업식 순차 공개: 한 줄씩 '탁!' 하고 튀어나옵니다 */
   .rhythm-result.revealing [data-rrow]{
     opacity:0; transform:translateY(16px) scale(.9); filter:blur(3px);
     transition:opacity .14s ease-out, transform .34s cubic-bezier(.16,1.6,.36,1), filter .14s ease-out
   }
   .rhythm-result.revealing [data-rrow].on{opacity:1; transform:none; filter:none}
-  .rhythm-result.revealing .rr-final,
-  .rhythm-result.revealing .rr-rank{
+  .rhythm-result.revealing .rr-final{
     opacity:0; transform:translateY(18px) scale(.94);
     transition:opacity .18s ease-out, transform .3s cubic-bezier(.16,1.5,.4,1)
   }
-  .rhythm-result.revealing .rr-final.on,
-  .rhythm-result.revealing .rr-rank.on{opacity:1; transform:none}
+  .rhythm-result.revealing .rr-final.on{opacity:1; transform:none}
+  /* 등급은 카드 테두리에 걸쳐 있으니 translateY(50%) 를 지키며 나타납니다 */
+  .rhythm-result.revealing .rr-rank{
+    opacity:0; transform:translateY(calc(50% + 18px)) scale(.9);
+    transition:opacity .18s ease-out, transform .3s cubic-bezier(.16,1.5,.4,1)
+  }
+  .rhythm-result.revealing .rr-rank.on{opacity:1; transform:translateY(50%) scale(1)}
   .rr-grade.slam{animation:rrGradeSlam .52s cubic-bezier(.2,1.35,.4,1) both}
   @keyframes rrGradeSlam{
     0%{transform:scale(2.5) rotate(-10deg); opacity:0; filter:brightness(2.6)}
@@ -1061,20 +1171,23 @@
   }
   @media (prefers-reduced-motion:reduce){
     .rhythm-result.revealing [data-rrow],
-    .rhythm-result.revealing .rr-final,
-    .rhythm-result.revealing .rr-rank{transition:opacity .1s linear; transform:none; filter:none}
+    .rhythm-result.revealing .rr-final{transition:opacity .1s linear; transform:none; filter:none}
+    .rhythm-result.revealing .rr-rank{transition:opacity .1s linear; transform:translateY(50%); filter:none}
     .rr-grade.slam,.rr-col.grade-on{animation:none}
   }
+  body.rhythm-solo .rhythm-result .rr-cols{max-width:min(820px,94%); margin:0 auto}
+  body.rhythm-solo .rr-col{flex:1 1 auto; min-width:0}
   @media (max-width:700px){
-    .rhythm-cabs{gap:6px; padding:2px 4px}
+    .rhythm-cabs{gap:clamp(12px,3.4vw,24px); padding:2px 4px}
     .rhythm-cab{max-width:47%}
     .rc-note{height:clamp(10px,2.2vh,18px)}
-    .rr-col{flex:1 1 100%; min-width:0}
+    .rr-cols{align-content:flex-start; padding-bottom:clamp(20px,4vh,36px)}
+    .rr-col{flex:1 1 100%; min-width:0; min-height:clamp(240px,38vh,420px)}
     .rhythm-top{gap:6px; padding:2px 8px}
   }
   @media (max-height:620px){
     .rc-stats{display:none}
-    .rc-name{font-size:10px}
+    .rc-name{font-size:clamp(11px,1.7vh,14px)}
     .rr-title{font-size:clamp(17px,4vh,34px)}
     .rr-col .rr-score b{font-size:clamp(22px,5.6vh,44px)}
   }
@@ -1157,22 +1270,28 @@
   .rs-meta b{color:#ffe789}
 
   .rs-diff{flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.2vw,18px)}
+  /* 🟢🔵🔴 난이도 색 — 쉬움 초록 · 중간 파랑 · 어려움 빨강 (고르면 그 색으로 빛납니다) */
   .rs-diff-btn{
+    --dc:#94a3b8; --dc2:#e2e8f4; --dc-ink:#0b1220; --dc-glow:rgba(148,163,184,.45);
+    --dc-bg:rgba(148,163,184,.14); --dc-line:rgba(226,232,244,.42); --dc-em:#cbd5e1;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1;
-    border-radius:999px; border:2px solid rgba(255,255,255,.24); background:rgba(255,255,255,.06);
-    color:#dfe7ff; font-weight:900; cursor:pointer; transition:transform .12s, box-shadow .15s, background .15s
+    border-radius:999px; border:2px solid var(--dc-line); background:var(--dc-bg);
+    color:#dfe7ff; font-weight:900; cursor:pointer; transition:transform .12s, box-shadow .15s, background .15s, border-color .15s
   }
+  .rs-diff-btn[data-lanes="1"]{--dc:#22c55e; --dc2:#4ade80; --dc-ink:#06210f; --dc-glow:rgba(74,222,128,.6); --dc-bg:rgba(34,197,94,.16); --dc-line:rgba(74,222,128,.5); --dc-em:#9df7bb}
+  .rs-diff-btn[data-lanes="2"]{--dc:#3b82f6; --dc2:#60a5fa; --dc-ink:#04101f; --dc-glow:rgba(96,165,250,.6); --dc-bg:rgba(59,130,246,.16); --dc-line:rgba(96,165,250,.5); --dc-em:#a9cdff}
+  .rs-diff-btn[data-lanes="3"]{--dc:#ef4444; --dc2:#f87171; --dc-ink:#2a0008; --dc-glow:rgba(248,113,113,.6); --dc-bg:rgba(239,68,68,.16); --dc-line:rgba(248,113,113,.5); --dc-em:#ffb4b9}
   .rs-diff-btn[data-lanes="1"]{width:clamp(50px,8.4vh,88px); height:clamp(50px,8.4vh,88px); font-size:clamp(11px,1.85vh,18px)}
   .rs-diff-btn[data-lanes="2"]{width:clamp(56px,9.4vh,100px); height:clamp(56px,9.4vh,100px); font-size:clamp(12px,2vh,20px)}
   .rs-diff-btn[data-lanes="3"]{width:clamp(62px,10.4vh,112px); height:clamp(62px,10.4vh,112px); font-size:clamp(13px,2.15vh,22px)}
-  .rs-diff-btn em{font-style:normal; font-size:.62em; color:#98a4c6; font-weight:800; margin-top:3px}
-  .rs-diff-btn:hover{background:rgba(255,255,255,.14)}
+  .rs-diff-btn em{font-style:normal; font-size:.62em; color:var(--dc-em); font-weight:800; margin-top:3px}
+  .rs-diff-btn:hover{background:var(--dc-line); border-color:var(--dc2)}
   .rs-diff-btn:active{transform:scale(.95)}
   .rs-diff-btn.on{
-    background:linear-gradient(180deg,#ffe789,#ffc61a); color:#1a1200; border-color:#fff6c9;
-    box-shadow:0 0 28px rgba(255,198,26,.55), inset 0 2px 0 rgba(255,255,255,.8)
+    background:linear-gradient(180deg,var(--dc2),var(--dc)); color:var(--dc-ink); border-color:#fff;
+    box-shadow:0 0 28px var(--dc-glow), 0 0 56px var(--dc-glow), inset 0 2px 0 rgba(255,255,255,.55)
   }
-  .rs-diff-btn.on em{color:#5c4400}
+  .rs-diff-btn.on em{color:rgba(0,0,0,.6)}
 
   .rs-foot{
     flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:clamp(5px,.9vw,12px);
@@ -1236,16 +1355,16 @@
     .rhythm-result{gap:3px; padding:5px 9px; justify-content:flex-start}
     .rr-title{font-size:clamp(13px,3.4vh,22px)}
     .rr-sub{display:none}
-    .rr-cols{gap:7px}
-    .rr-col{padding:3px 8px; border-radius:12px}
+    .rr-cols{gap:7px; padding-bottom:clamp(12px,3vh,24px)}
+    .rr-col{padding:3px 10px clamp(18px,4.2vh,32px); border-radius:12px; min-height:0}
     .rr-col h3{display:none}
-    .rr-stats{font-size:9.5px; gap:0 6px; margin-top:0}
-    .rr-stats b{font-size:11px}
-    .rr-final{margin-top:3px; padding-top:3px; gap:4px}
+    .rr-stats{font-size:10px; gap:0 6px; margin-top:0; align-content:space-evenly}
+    .rr-stats b{font-size:12px}
+    .rr-final{margin-top:2px; padding-top:2px; gap:4px}
     .rr-final .rr-score em{font-size:8px}
     .rr-final .rr-score em.unit{font-size:9px}
-    .rr-final .rr-score b{font-size:clamp(18px,4.6vh,30px)}
-    .rr-grade{width:clamp(20px,5vh,28px); height:clamp(20px,5vh,28px); border-radius:8px; font-size:clamp(12px,3vh,17px)}
+    .rr-final .rr-score b{font-size:clamp(17px,4.4vh,30px)}
+    .rr-grade{width:clamp(32px,8.6vh,58px); height:clamp(32px,8.6vh,58px); border-radius:clamp(8px,2vh,14px); font-size:clamp(19px,5.4vh,36px); border-width:2px}
     .rr-rank span{display:none}
   }
 
@@ -2458,7 +2577,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.66 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.67 🔄</span>
   </div>
 </main>
 
@@ -2598,6 +2717,7 @@
               <button type="button" data-rs-solo="0">🔴🔵 2인</button>
               <button type="button" data-rs-solo="1">🙋 1인</button>
             </div>
+            <button type="button" class="rs-chip rs-life" id="rselLife" title="미스가 이 개수만큼 나면 그 코너는 FAIL! (누르면 5 → 10 → 15 → 20 → 무제한 순서로 바뀝니다)">❤️ 생명 <b data-rhythm-life>10미스</b></button>
             <button type="button" class="rs-chip" id="rselSync" title="4번째 박자마다 차서 싱크를 자동으로 맞춥니다">🎯 싱크 <b data-rhythm-sync>0ms</b></button>
             <button type="button" class="rs-chip" id="rselLoad" title="내 MP3 + 가이드 .json 불러오기">📁 곡 불러오기</button>
             <button type="button" class="rs-start" id="rselStart">▶ 게임 시작</button>
@@ -2613,6 +2733,11 @@
           <section class="rhythm-cab red" id="rhythmCabRed">
             <div class="rc-name" id="rhythmNameRed">🔴 홍코너</div>
             <div class="rc-frame">
+              <div class="rc-hp hi" id="rhythmHpRed" role="img" aria-label="홍코너 생명">
+                <span class="rc-hp-ico">❤️</span>
+                <div class="rc-hp-track"><i id="rhythmHpFillRed"></i></div>
+                <b class="rc-hp-num" id="rhythmHpNumRed">10</b>
+              </div>
               <span class="rc-spk tl"></span><span class="rc-spk tr"></span>
               <div class="rc-body">
                 <div class="rc-road" id="rhythmRoadRed">
@@ -2637,11 +2762,17 @@
               <span id="rhythmStatRed">P 0 · G 0 · M 0</span>
               <span class="acc" id="rhythmAccRed">100%</span>
             </div>
+            <div class="rc-fail" id="rhythmFailRed" aria-hidden="true"><b>FAIL</b></div>
           </section>
           <!-- 🔵 청코너 캐비닛 -->
           <section class="rhythm-cab blue" id="rhythmCabBlue">
             <div class="rc-name" id="rhythmNameBlue">🔵 청코너</div>
             <div class="rc-frame">
+              <div class="rc-hp hi" id="rhythmHpBlue" role="img" aria-label="청코너 생명">
+                <span class="rc-hp-ico">❤️</span>
+                <div class="rc-hp-track"><i id="rhythmHpFillBlue"></i></div>
+                <b class="rc-hp-num" id="rhythmHpNumBlue">10</b>
+              </div>
               <span class="rc-spk tl"></span><span class="rc-spk tr"></span>
               <div class="rc-body">
                 <div class="rc-road" id="rhythmRoadBlue">
@@ -2666,12 +2797,14 @@
               <span id="rhythmStatBlue">P 0 · G 0 · M 0</span>
               <span class="acc" id="rhythmAccBlue">100%</span>
             </div>
+            <div class="rc-fail" id="rhythmFailBlue" aria-hidden="true"><b>FAIL</b></div>
           </section>
         </div>
         <div class="rhythm-count"><b id="rhythmCountNum">3</b></div>
         <div class="rhythm-result" id="rhythmResult">
           <div class="rr-title" id="rrTitle">🔴 홍코너 승리!</div>
           <div class="rr-sub" id="rrSub"></div>
+          <div class="rr-fail-note" id="rrFailNote"></div>
           <div class="rr-cols">
             <div class="rr-col red" id="rrColRed">
               <h3 id="rrNameRed">🔴 홍코너</h3>
@@ -2685,8 +2818,9 @@
               </div>
               <div class="rr-final">
                 <div class="rr-score"><em>최종 점수</em><b id="rrScoreRed">0</b><em class="unit">점</em></div>
-                <div class="rr-rank" id="rrRankRed"></div>
               </div>
+              <!-- 등급 — 카드 아래 테두리에 반쯤 걸치는 큰 글자 -->
+              <div class="rr-rank" id="rrRankRed"></div>
             </div>
             <div class="rr-col blue" id="rrColBlue">
               <h3 id="rrNameBlue">🔵 청코너</h3>
@@ -2699,8 +2833,8 @@
               </div>
               <div class="rr-final">
                 <div class="rr-score"><em>최종 점수</em><b id="rrScoreBlue">0</b><em class="unit">점</em></div>
-                <div class="rr-rank" id="rrRankBlue"></div>
               </div>
+              <div class="rr-rank" id="rrRankBlue"></div>
             </div>
           </div>
         </div>
@@ -2990,9 +3124,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=66"></script>
-<script src="js/sfx.js?v=66"></script>
-<script src="js/owner-gate.js?v=66"></script>
+<script src="js/core.js?v=67"></script>
+<script src="js/sfx.js?v=67"></script>
+<script src="js/owner-gate.js?v=67"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3047,6 +3181,7 @@
     App.settings.soloLock = C.sanitizeSoloLock(App.settings.soloLock);
     App.settings.rhythmSync = C.sanitizeRhythmSync(App.settings.rhythmSync);
     App.settings.rhythmLanes = C.sanitizeRhythmLanes(App.settings.rhythmLanes);
+    App.settings.rhythmMaxMiss = C.sanitizeRhythmMaxMiss(App.settings.rhythmMaxMiss);
     App.settings.rhythmTrack = C.sanitizeRhythmTrack(App.settings.rhythmTrack);
     if (App.settings.rhythmTrack === 'custom' && !(App.customRhythm && App.customRhythm.chart)) App.settings.rhythmTrack = 'basic';
     try {
@@ -3318,6 +3453,15 @@
       html += '<span class="st-qval" data-rhythm-sync title="센서 늦을 때 + / 빠를 때 −">' + C.rhythmSyncLabel(rsync) + '</span>';
       html += '<button class="opt" data-quick="rhythmSyncStep" data-v="1" title="센서가 늦을 때 (50ms 미룸)">+50</button>';
       html += '<button class="opt' + (C.sanitizeRhythmSync(rsync) === 0 ? ' on' : '') + '" data-quick="rhythmSyncReset" title="보정 0ms">0</button>';
+      /* ❤️ 생명(허용 미스) — 경기 전에 바로 조절. 5·10·15·20·무제한(0) */
+      var rlife = App.run && App.run.mode === 'rhythm'
+        ? C.sanitizeRhythmMaxMiss(App.run.rhythmMaxMiss) : C.sanitizeRhythmMaxMiss(App.settings.rhythmMaxMiss);
+      html += '<span class="ctl-label" style="margin-left:10px">생명</span>';
+      C.RHYTHM_MAX_MISS_OPTIONS.forEach(function (mm) {
+        html += '<button class="opt' + (rlife === mm ? ' on' : '') + '" data-quick="rhythmMaxMiss" data-v="' + mm + '" title="' +
+          (mm ? 'MISS ' + mm + '개면 그 코너 FAIL' : '무제한 — 생명이 달지 않습니다') + '">' +
+          (mm ? mm : '∞') + '</button>';
+      });
     } else if (mode === 'relay') {
       /* 🤝 1팀 협동: 센서 1개로 다 같이 / 🔴🔵 2팀 대결: 한 주자씩 교대
        * 목표는 1~1,000개. 목표 빠른 선택은 가운데 큰 카드 안에 있습니다. */
@@ -5049,7 +5193,10 @@
       rhythmTrack: C.sanitizeRhythmTrack(s.rhythmTrack),
       rhythmChart: null, rhythmSync: C.sanitizeRhythmSync(s.rhythmSync),
       rhythmLanes: C.sanitizeRhythmLanes(s.rhythmLanes),
+      rhythmMaxMiss: C.sanitizeRhythmMaxMiss(s.rhythmMaxMiss),
       rhythmSolo: false, rhythmAuto: true, rhythmSelect: false,
+      /* 🎵 곡 시계 구간 — 일시정지했다 이어서 해도 점수·노트가 그대로 이어집니다 */
+      _rhythmSegs: [], _rhythmPauseSongMs: 0,
       lastHitT: { red: 0, blue: 0, coop: 0 }, winner: null, finishedAt: 0
     };
     App.run = run;
@@ -5104,6 +5251,7 @@
       run.rhythmChart = opts.chart || rhythmChartFor(run.rhythmTrack);
       run.rhythmSync = C.sanitizeRhythmSync(opts.sync !== undefined ? opts.sync : s.rhythmSync);
       run.rhythmLanes = C.sanitizeRhythmLanes(opts.lanes !== undefined ? opts.lanes : s.rhythmLanes);
+      run.rhythmMaxMiss = C.sanitizeRhythmMaxMiss(opts.maxMiss !== undefined ? opts.maxMiss : s.rhythmMaxMiss);
       run.rhythmSolo = (opts.rhythmSolo !== undefined) ? !!opts.rhythmSolo : rhythmSoloWanted();
       run.rhythmAuto = (opts.rhythmSolo === undefined);
       /* 홈에서 들어오면 먼저 💿 곡 선택 화면 · ▶ 게임 시작/↻ 다시 하기면 곰장 진입 */
@@ -5144,6 +5292,7 @@
     document.body.classList.toggle('rhythm-done', false);
     document.body.classList.toggle('focus-play', false);
     App._playFocus = false;
+    setStartBtnLabel('▶ 시작');        /* 새 판·다시 하기·곡 선택은 늘 0:00 에서 */
     if (mode !== 'rhythm') { try { RhythmAudio.stop(); } catch (e) {} }
     document.body.classList.toggle('mode-solo', !!run.solo);
     document.body.classList.toggle('solo-speed', !!run.solo && mode === 'speed');
@@ -5597,6 +5746,7 @@
         if (remain <= 0) {
           run.phase = C.PHASE.RUNNING;
           run._rhythmT = t;
+          run._rhythmSegs = [{ t0: run.startAt, s0: 0 }];
           document.body.classList.remove('rhythm-counting');
           resetRhythmScores(run);
           RhythmAudio.play(run);
@@ -5606,7 +5756,11 @@
           Effects.flash();
         }
       } else if (run.phase === C.PHASE.RUNNING) {
-        if (run.endsAt && t >= run.endsAt) finishRhythm();
+        if (run._rhythmFailHold) {
+          /* 💀 1인 아웃: 1초 동안 FAIL 스탬프를 보여 준 뒤 결과 화면으로 */
+          if (t >= run._rhythmFailHold) { run._rhythmFailHold = 0; finishRhythm(); }
+        } else if (run.endsAt && t >= run.endsAt) finishRhythm();
+        else rhythmCheckFail(run, t);
       }
       if (App.run === run) {
         renderRhythm(run, t);
@@ -6315,21 +6469,24 @@
         C.num(freq, 880), C.num(gain, 0.18), C.num(dur, 0.1));
       return true;
     }
-    /* 차트 노트 하나하나에 드럼을 찍고, 박마다 하이햇을 깔아 줍니다 */
-    function playDemo(chart, delaySec) {
+    /* 차트 노트 하나하나에 드럼을 찍고, 박마다 하이햇을 깔아 줍니다
+     * seekSec: 곡 중간부터 이어서 재생할 때의 시작 위치(초) */
+    function playDemo(chart, delaySec, seekSec) {
       var c = ensureCtx();
       if (!c) return false;
       clearSources();
-      var t0 = c.currentTime + Math.max(0, delaySec);
+      var from = Math.max(0, C.num(seekSec, 0));
+      var t0 = c.currentTime + Math.max(0, delaySec) - from;
       var bpm = C.num(chart.bpm, RHYTHM_BPM_FALLBACK);
       var beat = 60 / bpm;
       var total = C.num(chart.durationMs, 30000) / 1000;
       var notes = (chart.notes || []).map(function (ms) { return ms / 1000; });
-      var k = 0;
       for (var b = 0; b < total; b += beat) {
+        if (b + 0.02 < from) continue;             /* 이미 지난 박은 예약하지 않습니다 */
         hat(c, t0 + b, b % (beat * 4) < 0.001 ? 0.22 : 0.10);
       }
       notes.forEach(function (s, i) {
+        if (s + 0.03 < from) return;
         kick(c, t0 + s, i % 4 === 0 ? 0.85 : 0.62);
         if (i % 8 === 0) bass(c, t0 + s, 110, 0.22, 0.18);
       });
@@ -6406,6 +6563,21 @@
         }
       },
       stop: stop,
+      /* ▶ 이어서 — 멈춘 곡 시각(songMs)부터 음악을 다시 깔아 줍니다 */
+      resume: function (run, songMs, delaySec) {
+        if (!run) return false;
+        var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
+        var seek = Math.max(0, C.num(songMs, 0) / 1000);
+        run._rhythmPlaying = true;
+        if (chart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
+          playFile(App.customRhythm.url, delaySec || 0, (chart.offsetMs || 0) / 1000 + seek);
+        } else if (chart.audio) {
+          playFile(chart.audio, delaySec || 0, (chart.offsetMs || 0) / 1000 + seek);
+        } else {
+          playDemo(chart, delaySec || 0, seek);
+        }
+        return true;
+      },
       silence: silence,
       sourcesCount: function () { return sources.length; },
       unlock: unlock,
@@ -6551,7 +6723,15 @@
       var grid0 = $('#rhythmLaneGrid' + s);
       if (grid0) for (var q2 = 0; q2 < grid0.children.length; q2++) grid0.children[q2].classList.remove('hit');
       updateRhythmGauge(team, 0);
+      /* ❤️ 생명·💀 FAIL 흔적도 같이 지웁니다 (새 판은 늘 가득 찬 생명에서 시작) */
+      var cab0 = $('#rhythmCab' + s); if (cab0) cab0.classList.remove('failed');
+      updateRhythmHp(run, team, { miss: 0 });
     });
+    run._rhythmFailed = { red: false, blue: false };
+    run._rhythmFrozen = { red: null, blue: null };
+    run._rhythmFailSfx = false;
+    run._rhythmFailHold = 0;
+    run._rhythmFailAt = 0;
     run._rhythmSeen = { red: { score: -1, perfect: -1, good: -1, miss: -1, combo: -1 }, blue: { score: -1, perfect: -1, good: -1, miss: -1, combo: -1 } };
     run._rhythmShown = { red: -1, blue: -1 };
     if (run._rhythmEls) {
@@ -6561,6 +6741,75 @@
         });
       });
     }
+  }
+
+  /* ❤️ 허용 미스(생명) — 지금 판에서 쓰는 값 (경기 중이면 그 판의 값) */
+  function rhythmMaxMissOf(run) {
+    return C.sanitizeRhythmMaxMiss(run && run.mode === 'rhythm' ? run.rhythmMaxMiss : App.settings.rhythmMaxMiss);
+  }
+  /* ❤️ 생명(HP) 바 — 미스마다 100/maxMiss %씩 줄고,
+   * 60% 위는 초록/청록 · 30~59%는 노랑/주황 · 30% 아래는 빨강(펄스)입니다. */
+  function updateRhythmHp(run, team, stats) {
+    var s = rhythmSfx(team);
+    var wrap = $('#rhythmHp' + s);
+    var fill = $('#rhythmHpFill' + s);
+    var num = $('#rhythmHpNum' + s);
+    if (!wrap || !fill) return;
+    var maxMiss = rhythmMaxMissOf(run);
+    var miss = C.num(stats && stats.miss, 0);
+    var ratio = maxMiss ? C.rhythmHp(maxMiss, miss) : 1;
+    var pct = Math.round(ratio * 1000) / 10;
+    if (fill._pct !== pct) { fill._pct = pct; fill.style.width = pct + '%'; }
+    var left = maxMiss ? String(Math.max(0, maxMiss - miss)) : '∞';
+    setText(num, left);
+    var cls = 'rc-hp ' + (!maxMiss ? 'full hi' : (ratio >= 0.6 ? 'hi' : (ratio >= 0.3 ? 'mid' : 'low')));
+    if (wrap.className !== cls) wrap.className = cls;
+    wrap.setAttribute('aria-label', (team === 'red' ? '홍코너' : '청코너') + ' 생명 ' +
+      (maxMiss ? left + '/' + maxMiss : '무제한'));
+  }
+  /* 💀 생명이 다 닳은 코너를 아웃(FAIL) 시킵니다.
+   * 2인: 아웃된 코너만 흑백 + 빨간 FAIL, 상대는 끝까지 계속 (둘 다 아웃이면 바로 종료)
+   * 1인: 노래를 멈추고 1초 동안 FAIL 스탬프를 보여 준 뒤 결과 화면으로 */
+  function rhythmCheckFail(run, t) {
+    if (!run || run.mode !== 'rhythm' || run.phase !== C.PHASE.RUNNING) return false;
+    var maxMiss = rhythmMaxMissOf(run);
+    if (!maxMiss) return false;
+    run._rhythmFailed = run._rhythmFailed || { red: false, blue: false };
+    run._rhythmFrozen = run._rhythmFrozen || { red: null, blue: null };
+    var newly = [];
+    (run.rhythmSolo ? ['red'] : ['red', 'blue']).forEach(function (team) {
+      if (run._rhythmFailed[team]) return;
+      var judge = rhythmJudgement(run, team, t);
+      if (judge.stats.miss >= maxMiss) {
+        run._rhythmFailed[team] = true;
+        run._rhythmFrozen[team] = judge.stats;   /* 아웃된 순간의 기록에서 멈춥니다 */
+        newly.push(team);
+      }
+    });
+    if (!newly.length) return false;
+    newly.forEach(function (team) {
+      var cab = $('#rhythmCab' + rhythmSfx(team));
+      if (cab) cab.classList.add('failed');
+      updateRhythmHp(run, team, run._rhythmFrozen[team] || { miss: maxMiss });
+    });
+    if (!run._rhythmFailSfx) {
+      run._rhythmFailSfx = true;
+      try { Sfx.fail(); } catch (e) {}
+    }
+    var bothOut = !run.rhythmSolo && run._rhythmFailed.red && run._rhythmFailed.blue;
+    if (bothOut) { finishRhythm(); return true; }
+    if (run.rhythmSolo) {
+      run._rhythmFailAt = t;
+      run._rhythmFailHold = t + 1000;            /* 1초 동안 FAIL 스탬프를 보여 줍니다 */
+      run.paused = true;
+      run.pausedAt = t;
+      try { RhythmAudio.stop(); } catch (e) {}
+      document.body.classList.remove('rhythm-running');
+      try { Sfx.speak('아웃!', { interrupt: true, rate: 1.05 }); } catch (e) {}
+    } else {
+      try { Sfx.speak((newly[0] === 'red' ? '홍코너' : '청코너') + ' 아웃!', { interrupt: true, rate: 1.05 }); } catch (e) {}
+    }
+    return true;
   }
 
   /* 캐비닛을 항상 세로 비율(9:14, 1인은 11:14)로, 화면 높이에 맞춰 정확히 배치 */
@@ -6654,6 +6903,20 @@
     return null;
   }
 
+  /* 🎵 곡 시계 — 실제 시각 ↔ 곡 안에서의 시각(ms)
+   * ▸ 일시정지하면 그 자리에 멈추고, ▶ 시작으로 이어서 하면 새 구간을 이어 붙입니다.
+   * ▸ 구간 목록이라 점수(이미 찬 타격)·콤보·생명이 그대로 보존됩니다. */
+  function rhythmSongAt(run, t) {
+    if (!run) return 0;
+    var segs = run._rhythmSegs;
+    if (!segs || !segs.length) return Math.max(0, C.num(t, 0) - C.num(run.startAt, 0));
+    var s = segs[0];
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].t0 <= t) s = segs[i];
+      else break;
+    }
+    return Math.max(0, s.s0 + (C.num(t, 0) - s.t0));
+  }
   function rhythmHits(team, run) {
     if (!run || !run.startAt) return [];
     var list = [];
@@ -6672,8 +6935,10 @@
   function rhythmJudgement(run, team, t) {
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
     var songNow = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED || run.paused)
-      ? (t - run.startAt) : -1;
-    var rows = C.judgeRhythm(chart.notes, rhythmHits(team, run), run.startAt, {
+      ? rhythmSongAt(run, t) : -1;
+    /* 타격 시각 → 곡 시각 (쉬었던 구간만큼 빼고) · 노트도 곡 시각이라 songStart 0 으로 판정 */
+    var hits = rhythmHits(team, run).map(function (h) { return rhythmSongAt(run, h); });
+    var rows = C.judgeRhythm(chart.notes, hits, 0, {
       sync: run.rhythmSync, now: songNow
     });
     return { rows: rows, stats: C.rhythmStats(rows), songNow: songNow };
@@ -6690,7 +6955,8 @@
     if (!run || run.mode !== 'rhythm') return;
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
     var counting = run.phase === C.PHASE.COUNTDOWN;
-    var running = run.phase === C.PHASE.RUNNING;
+    /* 💀 1인 아웃으로 FAIL 스탬프를 보여 주는 1초 동안은 '경기 중' 연출을 잠깐 끕니다 */
+    var running = run.phase === C.PHASE.RUNNING && !run._rhythmFailHold;
     /* 노트 낙하·판정·시계는 모두 이 시각을 씁니다 (멈추면 그 자리에 고정) */
     var rt = rhythmRenderTime(run, t);
     document.body.classList.toggle('rhythm-counting', counting);
@@ -6704,7 +6970,7 @@
     setText($('#rhythmTrackName'), chart.title);
     setText($('#rhythmSyncTag'), '싱크 ' + C.rhythmSyncLabel(run.rhythmSync));
     var songMs = (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.ENDED || run.paused)
-      ? Math.max(0, rt - run.startAt) : 0;
+      ? rhythmSongAt(run, rt) : 0;
     var fmt = function (ms) {
       var sec = Math.max(0, ms / 1000);
       var m = Math.floor(sec / 60);
@@ -6727,6 +6993,9 @@
       var road = $('#rhythmRoad' + sfx);
       var judge = rhythmJudgement(run, team, rt);
       var stats = judge.stats;
+      /* 💀 아웃된 코너는 그 순간의 기록에 얼려 두고 더 이상 점수·미스를 세지 않습니다 */
+      var failedNow = !!(run._rhythmFailed && run._rhythmFailed[team]);
+      if (failedNow && run._rhythmFrozen && run._rhythmFrozen[team]) stats = run._rhythmFrozen[team];
 
       /* LED 점수판 · COMBO · 배수 배지 · 게이지 */
       var scoreEl = $('#rhythmScore' + sfx);
@@ -6751,6 +7020,7 @@
         multEl.classList.toggle('on', mult > 0);
       }
       updateRhythmGauge(team, stats.combo);
+      updateRhythmHp(run, team, stats);
 
       /* 새로 판정된 노트가 있으면 PERFECT/GOOD/MISS 팝업 + 소리 */
       var shown = (run._rhythmShown || {})[team];
@@ -6759,7 +7029,7 @@
         var r = judge.rows[i];
         if (r.grade !== 'pending') { newest = r; break; }
       }
-      if (newest && newest.index !== shown && run.phase === C.PHASE.RUNNING) {
+      if (!failedNow && newest && newest.index !== shown && run.phase === C.PHASE.RUNNING) {
         run._rhythmShown[team] = newest.index;
         var jEl = $('#rhythmJudge' + sfx);
         if (jEl) {
@@ -6813,9 +7083,9 @@
         }
         for (var k = 0; k < chart.notes.length; k++) {
           /* 화면의 노트는 곡 박자 그대로 떨어지고, 싱크는 판정 시각에만 적용합니다.
-             (센서가 늦게 오면 +로 보정 → 늦게 도착한 타격도 PERFECT) */
-          var noteAt = run.startAt + chart.notes[k];
-          var y = hitY - (noteAt - rt) * pxPerMs;
+             (센서가 늦게 오면 +로 보정 → 늦게 도착한 타격도 PERFECT)
+             ▸ 쉬었다 이어서 해도 노트는 곡 시각 기준이라 그 자리에서 이어집니다. */
+          var y = hitY - (chart.notes[k] - songMs) * pxPerMs;
           var el = els[k];
           if (!el) continue;
           if (y < -40 || y > h + 20) {
@@ -6848,16 +7118,23 @@
     RhythmAudio.stop();
     document.body.classList.remove('rhythm-counting');
     var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
-    var tEnd = run.finishedAt;
-    var red = rhythmJudgement(run, 'red', tEnd).stats;
-    var blue = rhythmJudgement(run, 'blue', tEnd).stats;
-    var win = run.rhythmSolo
-      ? { winner: 'solo', tie: false, margin: 0 }
-      : C.rhythmWinner(red, blue);
+    var tEnd = run._rhythmFailHold ? C.num(run._rhythmFailAt, run.finishedAt) : run.finishedAt;
+    if (run._rhythmFailHold) run.finishedAt = tEnd;   /* 💀 FAIL 스탬프가 보이는 순간에 화면을 얼립니다 */
+    var redFailed = !!(run._rhythmFailed && run._rhythmFailed.red);
+    var blueFailed = !!(run._rhythmFailed && run._rhythmFailed.blue);
+    var red = (redFailed && run._rhythmFrozen && run._rhythmFrozen.red) || rhythmJudgement(run, 'red', tEnd).stats;
+    var blue = (blueFailed && run._rhythmFrozen && run._rhythmFrozen.blue) || rhythmJudgement(run, 'blue', tEnd).stats;
+    /* 💀 아웃된 코너가 있으면 살아남은 코너가 이깁니다 (아웃되기 전 점수가 더 많아도).
+     * 둘 다 아웃이면 승자 없음, 1인 아웃이면 FAIL 결과. */
+    var win;
+    if (run.rhythmSolo) win = redFailed ? { winner: 'none', tie: false, margin: 0, soloFail: true } : { winner: 'solo', tie: false, margin: 0 };
+    else win = C.rhythmWinnerWithFail(red, blue, redFailed, blueFailed);
     var result = {
       mode: 'rhythm', solo: !!run.rhythmSolo, winner: win.winner, tie: !!win.tie,
       red: red, blue: blue, trackTitle: chart.title, track: chart.track,
       sync: run.rhythmSync, durationMs: chart.durationMs, notes: chart.notes.length,
+      maxMiss: rhythmMaxMissOf(run), redFailed: redFailed, blueFailed: blueFailed,
+      anyFail: redFailed || blueFailed, bothFail: redFailed && blueFailed,
       at: tEnd, matchId: run.matchId
     };
     writeResult(result);
@@ -6871,14 +7148,21 @@
     /* 🎵 v66 결과 연출: 위에서부터 한 줄씩 '탁!' → 점수 '또로로로롱~' → 등급 '쾅!+팡파르'.
      * 팡파르는 연출이 절정을 이루는 등급 배지 순간에 startRhythmReveal 이 울립니다. */
     var revealed = startRhythmReveal(result);
-    if (!revealed) {
+    if (!revealed && !result.anyFail) {
       try { Sfx.fanfare(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner)); } catch (e) {}
     }
-    try { arenaConfettiBurst(run.rhythmSolo ? 'coop' : (win.winner === 'tie' ? 'coop' : win.winner), { boost: 1.5, duration: 4200 }); } catch (e) {}
-    var speak = run.rhythmSolo
-      ? (red.score + '점! PERFECT ' + red.perfect + '개!')
-      : (win.winner === 'tie' ? '동점입니다! 둘 다 잘했어요!'
+    /* 💥 승리 폭죽은 결과 카드 위에서 터지는 연출(S 등급 금빛 폭죽)이 맡습니다 — 무대 뒤쪽 캔버스는 쓰지 않습니다 */
+    var speak;
+    if (run.rhythmSolo) {
+      speak = redFailed ? ('미스 ' + red.miss + '개! FAIL!') : (red.score + '점! PERFECT ' + red.perfect + '개!');
+    } else if (result.bothFail) {
+      speak = '둘 다 아웃! FAIL!';
+    } else if (result.anyFail) {
+      speak = (win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!';
+    } else {
+      speak = (win.winner === 'tie' ? '동점입니다! 둘 다 잘했어요!'
         : ((win.winner === 'red' ? '홍코너' : '청코너') + ' 승리! ' + (win.winner === 'red' ? red.score : blue.score) + '점!'));
+    }
     /* '또로로로롱~' 소리가 끝난 뒤(등급이 박힌 직후)에 안내 음성이 나오도록 순서를 맞춥니다.
      * 연출 도중에 나가면 예약된 음성은 clearRhythmReveal 이 지웁니다. */
     if (revealed) {
@@ -6888,17 +7172,65 @@
     }
   }
 
-  /* ---------------- 🎵 결과 연출 — 펌프 잇 업식 순차 공개 (v66) ----------------
+  /* ---------------- 🎵 결과 연출 — 펌프 잇 업식 순차 공개 (v66 · v67) ----------------
    * 결과 화면이 뜨면 PERFECT → GOOD → MISS → 최대 콤보 → 정확도 → 최종 점수(0부터 롤) →
    * 등급 배지(S~D) 순서로 '탁!' 소리와 함께 한 줄씩 튀어나옵니다. 홍·청 두 코너는 같은 박자로 함께 열립니다.
-   * 도중에 ↻ 다시 하기 · 🎵 곡 선택 · ← 메인으로 나가기를 누르면 예약된 타이머를 모두 지웁니다. */
+   * 도중에 ↻ 다시 하기 · 🎵 곡 선택 · ← 메인으로 나가기를 누르면 예약된 타이머를 모두 지웁니다.
+   * ▸ v67: '또로로로롱~'(audio/result-roll.mp3) 실길이에 맞춰 타이밍을 자동으로 맞춥니다.
+   *   5줄 → 점수 롤이 클립의 앞·중간에 끝나고, 등급 '쾅!'이 클립 절정(끝자락)에 박힙니다.
+   *   S 등급이면 랭킹 1등처럼 팡파르 + 금빛 폭죽이 등급 카드 위에서 터집니다. */
   var RhythmReveal = {
     timers: [], raf: 0, active: false, done: false, step: 0,
-    ROWS: 5, ROW_START: 220, ROW_MS: 220,
-    SCORE_AT: 1140, ROLL_MS: 500,
-    GRADE_AT: 1680,
+    ROWS: 5, ROW_START: 140, ROW_MS: 190,
+    SCORE_AT: 930, ROLL_MS: 300,
+    GRADE_AT: 1320, clipDur: 0,
     result: null, scoreTo: { Red: 0, Blue: 0 }
   };
+  /* 클립 길이에 맞춰 5줄·점수 롤·등급 박히는 시각을 계산합니다 */
+  function rhythmRevealTiming() {
+    var R = RhythmReveal;
+    var clip = 0;
+    try { clip = C.num(Sfx.resultRollInfo().dur, 0); } catch (e) {}
+    if (!(clip >= 700 && clip <= 4000)) clip = 1500;      /* 아직 디코딩 전이면 1.5초 기준 */
+    R.clipDur = clip;
+    R.ROW_START = Math.max(80, Math.round(clip * 0.10));
+    R.ROW_MS = Math.max(110, Math.round((clip * 0.62 - R.ROW_START) / (R.ROWS - 1)));
+    R.SCORE_AT = R.ROW_START + R.ROW_MS * (R.ROWS - 1) + 60;
+    R.ROLL_MS = Math.min(520, Math.max(240, Math.round(clip * 0.18)));
+    R.GRADE_AT = Math.max(R.SCORE_AT + R.ROLL_MS + 120, Math.round(clip * 0.94));
+    return R;
+  }
+  /* ✨ S 등급 축하 — 등급 카드 아래 테두리에서 금빛 폭죽이 사방으로 터집니다 (랭킹 1등 느낌) */
+  function rhythmCelebrateS(col) {
+    if (!col) return;
+    var old = col.querySelector('.rr-burst');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var host = document.createElement('div');
+    host.className = 'rr-burst';
+    var COLORS = ['#ffe789', '#ffc61a', '#fff7c2', '#ffb400', '#8ff6ff', '#ffffff'];
+    var n = 26;
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement('i');
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.24;
+      var dist = 90 + Math.random() * 150;
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      /* 폭죽은 등급 글자 위로 솟구쳐 카드 밖(스크롤 영역)을 늘리지 않게 합니다 */
+      p.style.setProperty('--dy', (-(Math.abs(Math.sin(ang)) * dist * 0.95 + 12)).toFixed(0) + 'px');
+      p.style.setProperty('--d', (0.5 + Math.random() * 0.45).toFixed(2) + 's');
+      p.style.setProperty('--rot', (Math.random() * 560 - 280).toFixed(0) + 'deg');
+      p.style.setProperty('--sz', (5 + Math.random() * 8).toFixed(0) + 'px');
+      p.style.setProperty('--c', COLORS[i % COLORS.length]);
+      host.appendChild(p);
+    }
+    col.appendChild(host);
+    col.classList.remove('s-burst');
+    void col.offsetWidth;
+    col.classList.add('s-burst');
+    setTimeout(function () {
+      col.classList.remove('s-burst');
+      if (host.parentNode) host.parentNode.removeChild(host);
+    }, 1800);
+  }
   function rhythmRevealCols() {
     var out = [];
     ['Red', 'Blue'].forEach(function (s) {
@@ -6931,7 +7263,11 @@
     $$('#rhythmResult [data-rrow], #rhythmResult .rr-final, #rhythmResult .rr-rank').forEach(function (el) {
       el.classList.remove('on', 'slam');
     });
-    $$('#rhythmResult .rr-col').forEach(function (c) { c.classList.remove('grade-on'); });
+    $$('#rhythmResult .rr-col').forEach(function (c) {
+      c.classList.remove('grade-on', 's-burst');
+      var b = c.querySelector('.rr-burst');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+    });
   }
   function rhythmScoreText(v) { return C.num(Math.round(C.num(v, 0)), 0).toLocaleString('en-US'); }
   /* 최종 점수 0 → 실제 점수 롤링 ('또로로로롱~' 은 result-roll.mp3 가 깔아 줍니다) */
@@ -6963,7 +7299,9 @@
     R.active = true;
     R.step = 0;
     res.classList.add('revealing');
-    /* 사용자가 보내 준 '또로로로롱~' (result-roll.mp3, 1.66초)를 결과 화면과 동시에 깔아 줍니다 */
+    /* 사용자가 보낸 '또로로로롱~' (result-roll.mp3)를 결과 화면과 동시에 깔고,
+     * 그 실길이에 맞춰 5줄·점수 롤·등급 타이밍을 정합니다 */
+    rhythmRevealTiming();
     try { Sfx.resultRoll(); } catch (e) {}
     var cols = rhythmRevealCols();
     ['Red', 'Blue'].forEach(function (s) {
@@ -6986,7 +7324,7 @@
       $$('#rhythmResult .rr-final').forEach(function (el) { el.classList.add('on'); });
       rhythmScoreRoll();
     }, R.SCORE_AT);
-    /* 등급 배지: 쾅! + 팡파르로 연출의 절정 */
+    /* 등급 배지: 쾅! + (S 등급이면) 팡파르·금빛 폭죽으로 연출의 절정 */
     rhythmRevealLater(function () {
       var order = 'SABCD';
       var best = '';
@@ -7006,7 +7344,15 @@
       });
       try { Sfx.revealSlam(best || 'A'); } catch (e) {}
       try { Sfx.stopResultRoll(); } catch (e) {}
-      try { Sfx.fanfare(); } catch (e) {}      /* 🎺 팡파르는 등급이 박히는 순간 */
+      /* 🏆 S 등급은 랭킹 1등처럼 팡파르 + 금빛 폭죽 (아웃 결과에는 울리지 않음) */
+      var sRank = best === 'S' && !(R.result && R.result.anyFail);
+      if (sRank) {
+        cols.forEach(function (c) {
+          var st = result[c.key.toLowerCase()] || {};
+          if (C.rhythmRank(st.accuracy).code === 'S') rhythmCelebrateS(c.col);
+        });
+        try { Sfx.fanfare(); } catch (e) {}
+      }
       R.step = 7;
     }, R.GRADE_AT);
     rhythmRevealLater(function () { R.active = false; R.done = true; }, R.GRADE_AT + 60);
@@ -7016,15 +7362,33 @@
   function fillRhythmResult(result) {
     if (!result || result.mode !== 'rhythm') return;
     var solo = !!result.solo;
-    setText($('#rrTitle'), solo ? '🎵 리듬 발차기 완료!'
-      : (result.tie ? '⚡ 동점! 둘 다 멋졌어요!'
-        : (result.winner === 'red' ? '🔴 홍코너 승리!' : '🔵 청코너 승리!')));
-    setText($('#rrSub'), (result.trackTitle || '데모 비트') + ' · 박자 ' + C.num(result.notes) + '개 · 싱크 ' + C.rhythmSyncLabel(result.sync));
+    var redFailed = !!result.redFailed;
+    var blueFailed = !!result.blueFailed;
+    var bothFail = redFailed && blueFailed;
+    setText($('#rrTitle'), solo
+      ? (redFailed ? '💀 FAIL! 다시 도전!' : '🎵 리듬 발차기 완료!')
+      : (bothFail ? '💀 둘 다 FAIL!'
+        : (result.tie ? '⚡ 동점! 둘 다 멋졌어요!'
+          : (result.winner === 'red' ? '🔴 홍코너 승리!' : '🔵 청코너 승리!'))));
+    setText($('#rrSub'), (result.trackTitle || '데모 비트') + ' · 박자 ' + C.num(result.notes) + '개 · 싱크 ' + C.rhythmSyncLabel(result.sync) +
+      ' · ❤️ 생명 ' + (result.maxMiss ? result.maxMiss + '미스' : '무제한'));
+    /* 💀 누가 아웃됐는지 한 줄로 (결과 카드 어느 배치에서나 보이게) */
+    var noteEl = $('#rrFailNote');
+    if (noteEl) {
+      var parts = [];
+      if (redFailed) parts.push((solo ? '🙋 1인' : '🔴 홍코너') + ' FAIL');
+      if (blueFailed) parts.push('🔵 청코너 FAIL');
+      noteEl.textContent = parts.length ? ('💀 ' + parts.join(' · ') + ' · 미스 ' + (result.maxMiss || 0) + '개') : '';
+      noteEl.classList.toggle('show', parts.length > 0);
+    }
     ['red', 'blue'].forEach(function (team) {
       var s = rhythmSfx(team);
       var st = result[team] || {};
       var col = $('#rrCol' + s);
-      if (col) col.classList.toggle('win', !solo && !result.tie && result.winner === team);
+      if (col) {
+        col.classList.toggle('win', !solo && !result.tie && result.winner === team);
+        col.classList.toggle('failed', !!result[team + 'Failed']);
+      }
       /* 최종 점수는 세 자리 콤마 (12,400점) */
       setText($('#rrScore' + s), C.num(st.score).toLocaleString('en-US'));
       setText($('#rrPerfect' + s), C.num(st.perfect));
@@ -7080,6 +7444,39 @@
         : (next === 2 ? '중급 2줄 — 두 줄로 번갈아' : '상급 3줄 — 세 줄로 흐르게'));
     }
   }
+  /* ❤️ 생명(허용 미스) — 지금 화면에 보이는 값 (경기 중이면 그 판의 값) */
+  function rhythmMaxMissValue() {
+    var run = App.run;
+    return C.sanitizeRhythmMaxMiss(run && run.mode === 'rhythm' ? run.rhythmMaxMiss : App.settings.rhythmMaxMiss);
+  }
+  function syncRhythmLifeFields() {
+    var v = C.rhythmMaxMissLabel(App.settings.rhythmMaxMiss);
+    $$('[data-rhythm-life]').forEach(function (el) { el.textContent = v; });
+  }
+  /* ❤️ 생명 개수를 5·10·15·20·무제한 중에서 고릅니다 (경기 전에 바로) */
+  function setRhythmMaxMiss(v, opts) {
+    var next = C.sanitizeRhythmMaxMiss(v);
+    App.settings.rhythmMaxMiss = next;
+    saveSettings();
+    var run = App.run;
+    if (run && run.mode === 'rhythm') {
+      if (run.phase === C.PHASE.IDLE) run.rhythmMaxMiss = next;
+      else if (!(opts && opts.quiet)) toast('❤️ 생명 ' + C.rhythmMaxMissLabel(next) + ' · 다음 판부터 적용합니다');
+    }
+    syncRhythmLifeFields();
+    renderRhythmSelect();
+    renderQuickSet();
+    if (run && run.mode === 'rhythm') renderRhythm(run, now());
+  }
+  function cycleRhythmMaxMiss() {
+    var list = C.RHYTHM_MAX_MISS_OPTIONS;              /* 5 · 10 · 15 · 20 · 무제한(0) */
+    var cur = C.sanitizeRhythmMaxMiss(App.settings.rhythmMaxMiss);
+    var i = list.indexOf(cur);
+    var next = list[(i + 1) % list.length];
+    setRhythmMaxMiss(next);
+    try { Sfx.tick(1046, 0.10); } catch (e) {}
+    toast('❤️ 생명 ' + C.rhythmMaxMissLabel(next));
+  }
   function setRhythmSync(v) {
     App.settings.rhythmSync = C.sanitizeRhythmSync(v);
     saveSettings();
@@ -7097,6 +7494,7 @@
   function syncRhythmSyncFields() {
     var v = C.rhythmSyncLabel(App.settings.rhythmSync);
     $$('[data-rhythm-sync]').forEach(function (el) { if (document.activeElement !== el) el.textContent = v; });
+    syncRhythmLifeFields();
   }
 
   /* ---------------- 💿 곡 선택 (리듬스타 오락기 스타일) ----------------
@@ -7220,9 +7618,14 @@
     try { RhythmAudio.stop(); } catch (e) {}
     run.phase = C.PHASE.IDLE;
     run.paused = false;
+    run.pausedAt = 0;
+    run._rhythmSegs = [];
+    run._rhythmPauseSongMs = 0;
+    run._rhythmResumeOk = false;
     run.flags = {};
     run.startAt = 0;
     run.endsAt = 0;
+    setStartBtnLabel('▶ 시작');
     document.body.classList.remove('rhythm-done', 'rhythm-counting', 'rhythm-running', 'focus-play');
     App._playFocus = false;
     clearRhythmReveal();          /* 결과 연출 타이머도 여기서 정리 */
@@ -8645,15 +9048,18 @@
       setText($('#cStatus'), '🏁 완주! 수고했어요');
     } else if (result.mode === 'rhythm') {
       var rr = result.red || {}, rb = result.blue || {};
+      var rFail = !!result.redFailed, bFail = !!result.blueFailed;
+      /* 💀 아웃(FAIL) 결과는 아래 결과 바 제목도 FAIL 로 */
       setText($('#rbTitle'), result.solo
-        ? '🎵 리듬 발차기 완료! ' + C.num(rr.score) + '점'
-        : (result.tie ? '⚡ 동점! 둘 다 멋졌어요!'
-          : (result.winner === 'red' ? '🔴 홍코너 승리!' : '🔵 청코너 승리!')));
+        ? (rFail ? '💀 FAIL! 미스 ' + C.num(rr.miss) + '개' : '🎵 리듬 발차기 완료! ' + C.num(rr.score) + '점')
+        : (rFail && bFail ? '💀 둘 다 FAIL!'
+          : (result.tie ? '⚡ 동점! 둘 다 멋졌어요!'
+            : (result.winner === 'red' ? '🔴 홍코너 승리!' : '🔵 청코너 승리!'))));
       setText($('#rbSub'), result.solo
         ? ('PERFECT ' + C.num(rr.perfect) + ' · GOOD ' + C.num(rr.good) + ' · MISS ' + C.num(rr.miss) +
            ' · 최대 콤보 ' + C.num(rr.maxCombo) + ' · 정확도 ' + C.fixed2(rr.accuracy) + '%')
         : ('🔴 ' + C.num(rr.score) + '점 (PERFECT ' + C.num(rr.perfect) + ') · 🔵 ' + C.num(rb.score) + '점 (PERFECT ' + C.num(rb.perfect) + ')'));
-      setText($('#cStatus'), '🎵 수고했어요! ↻ 다시 하기로 한 곡 더');
+      setText($('#cStatus'), (rFail || bFail) ? '💀 아웃! ↻ 다시 하기로 한 번 더' : '🎵 수고했어요! ↻ 다시 하기로 한 곡 더');
       setText($('#cMain'), result.solo ? C.num(rr.score) : (result.winner === 'red' ? C.num(rr.score) : C.num(rb.score)));
       setText($('#cUnit'), result.solo ? '점' : '우승 점수');
     } else {
@@ -8747,6 +9153,39 @@
   }
 
   /* ---------------- 리셋/정지 ---------------- */
+  /* ▶ 시작 버튼 문구 — 리듬에서 멈췄을 때는 '▶ 이어서'로 바뀝니다 */
+  function setStartBtnLabel(text) {
+    var b = $('#btnStart');
+    if (!b) return;
+    var html = String(text) + ' <span style="opacity:.6;font-size:.8em">(Enter)</span>';
+    if (b._lbl !== html) { b._lbl = html; b.innerHTML = html; }
+  }
+  /* ▶ 이어서 — 리듬은 멈춘 곡 시각부터 점수·콤보·생명·노트를 그대로 이어서 합니다 */
+  function resumeRhythmGame(run) {
+    if (!run || run.mode !== 'rhythm' || !run.paused || !run._rhythmResumeOk) return false;
+    var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
+    var dur = Math.max(1000, C.num(chart.durationMs, 30000));
+    var t = now();
+    var songMs = C.num(run._rhythmPauseSongMs, 0);
+    if (songMs >= dur - 60) songMs = Math.max(0, dur - 60);
+    run._rhythmSegs = (run._rhythmSegs && run._rhythmSegs.length) ? run._rhythmSegs : [{ t0: run.startAt, s0: 0 }];
+    run._rhythmSegs.push({ t0: t, s0: songMs });
+    run._rhythmPauseSongMs = 0;
+    run._rhythmResumeOk = false;
+    run.paused = false;
+    run.pausedAt = 0;
+    run.phase = C.PHASE.RUNNING;
+    run.endsAt = t + Math.max(200, dur - songMs);
+    run.flags = run.flags || {};
+    document.body.classList.remove('rhythm-counting', 'rhythm-done');
+    setStartBtnLabel('▶ 시작');
+    try { RhythmAudio.unlock(); RhythmAudio.resume(run, songMs, 0); } catch (e) {}
+    renderRhythm(run, t);
+    pushState();
+    try { Sfx.go(); } catch (e) {}
+    toast('이어서 시작! ' + Math.floor(songMs / 1000) + '초 지점부터');
+    return true;
+  }
   function pauseInPlace() {
     var run = App.run;
     if (!run) return;
@@ -8760,10 +9199,14 @@
       run.paused = true;
       run.phase = C.PHASE.IDLE;
       if (run.mode === 'rhythm') {
-        /* 정지한 그 시각에 화면을 얼려 둡니다 — 노래만 멈추고 노트가 계속 떨어지면 안 됩니다 */
+        /* 정지한 그 시각에 화면을 얼려 둡니다 — 노래만 멈추고 노트가 계속 떨어지면 안 됩니다.
+         * 곡 안에서의 위치를 기억해 두었다가 ▶ 시작(이어서)에서 그 자리부터 다시 깔아 줍니다. */
         run.pausedAt = t;
+        run._rhythmPauseSongMs = rhythmSongAt(run, t);
+        run._rhythmResumeOk = true;
         try { RhythmAudio.stop(); } catch (e) {}
         document.body.classList.remove('rhythm-running');
+        setStartBtnLabel('▶ 이어서');
       }
       pushState();
       toast('멈췄습니다 · ▶ 시작을 누르면 이어서 진행합니다');
@@ -8823,6 +9266,17 @@
         App.run.signalAt = 0;
         App.run.phase = C.PHASE.IDLE;
         if (App.run.mode === 'relay') resetRelayTeams(App.run);
+        if (App.run.mode === 'rhythm') {
+          /* 🎵 리셋은 0:00 — 멈췄던 위치·FAIL·생명을 모두 지우고 처음 대기로 */
+          App.run._rhythmSegs = [];
+          App.run._rhythmPauseSongMs = 0;
+          App.run._rhythmResumeOk = false;
+          try { RhythmAudio.stop(); } catch (e) {}
+          resetRhythmScores(App.run);
+          document.body.classList.remove('rhythm-done', 'rhythm-counting');
+          renderRhythm(App.run, now());
+          setStartBtnLabel('▶ 시작');
+        }
         pushState();
         renderIdleArena(App.run);
         toast('리셋 완료 · ▶ 시작을 누르면 시작합니다');
@@ -8854,10 +9308,16 @@
         App.run.endsAt = App.run.startAt + C.num(chReset.durationMs, 30000) + 400;
         App.run.finishedAt = 0;
         App.run.flags = {};
+        App.run._rhythmSegs = [{ t0: App.run.startAt, s0: 0 }];
+        App.run._rhythmPauseSongMs = 0;
+        App.run._rhythmResumeOk = false;
+        App.run.paused = false;
+        App.run.pausedAt = 0;
         document.body.classList.remove('rhythm-done', 'rhythm-counting');
         resetRhythmScores(App.run);
         RhythmAudio.stop();
         RhythmAudio.play(App.run);
+        setStartBtnLabel('▶ 시작');
       }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
@@ -9333,6 +9793,7 @@
       if (k === 'runGoalStep') stepRunGoal(b.dataset.v);
       if (k === 'rhythmTrack') { setRhythmTrack(b.dataset.v); return; }
       if (k === 'rhythmLanes') { setRhythmLanes(b.dataset.v); return; }
+      if (k === 'rhythmMaxMiss') { setRhythmMaxMiss(b.dataset.v); return; }
       if (k === 'rhythmSyncStep') { stepRhythmSync(b.dataset.v); return; }
       if (k === 'rhythmSyncReset') { setRhythmSync(0); return; }
       if (k === 'rhythmLoad') { openRhythmLoad(); return; }
@@ -9367,6 +9828,8 @@
       var run = App.run;
       if (run && run.setup) { beginRun(); return; }
       if (run && run.phase === C.PHASE.IDLE) {
+        /* 🎵 리듬은 ■ 정지한 그 자리에서 이어서 (점수·콤보·생명·노트 그대로) */
+        if (run.mode === 'rhythm' && run.paused && resumeRhythmGame(run)) return;
         /* 일시정지했던 스피드는 남은 시간부터 이어서 */
         if (run.mode === 'speed' && run.paused && run.pauseRemainMs) {
           ensureClock(function () {
@@ -9458,7 +9921,8 @@
         track: run && run.mode === 'rhythm' ? run.rhythmTrack : undefined,
         chart: run && run.mode === 'rhythm' ? run.rhythmChart : undefined,
         sync: run && run.mode === 'rhythm' ? run.rhythmSync : undefined,
-        lanes: run && run.mode === 'rhythm' ? run.rhythmLanes : undefined
+        lanes: run && run.mode === 'rhythm' ? run.rhythmLanes : undefined,
+        maxMiss: run && run.mode === 'rhythm' ? run.rhythmMaxMiss : undefined
       });
     });
     $('#rbHome').addEventListener('click', function () { stopGame(); });
@@ -9477,8 +9941,14 @@
     if ($('#rselDiff')) $('#rselDiff').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-lanes]');
       if (!b) return;
+      /* 🟢🔵🔴 난이도를 고를 때마다 diff-select.mp3 효과음 */
+      try { Sfx.diffSelect(); } catch (e) {}
       setRhythmLanes(b.dataset.lanes);
       renderRhythmSelect();
+    });
+    if ($('#rselLife')) $('#rselLife').addEventListener('click', function () {
+      /* ❤️ 생명 5 → 10 → 15 → 20 → 무제한 순서로 돌아가며 고름 */
+      cycleRhythmMaxMiss();
     });
     if ($('#rselMode')) $('#rselMode').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-rs-solo]');
@@ -9737,7 +10207,11 @@
         if (k === 'ArrowRight') { ev.preventDefault(); rhythmSelectStep(1); return; }
         if (k === 'Enter') { ev.preventDefault(); startRhythmFromSelect(); return; }
         if (k === 'Escape') { ev.preventDefault(); stopGame(); return; }
-        if (k === '1' || k === '2' || k === '3') { ev.preventDefault(); setRhythmLanes(k); renderRhythmSelect(); return; }
+        if (k === '1' || k === '2' || k === '3') {
+          ev.preventDefault();
+          try { Sfx.diffSelect(); } catch (e) {}
+          setRhythmLanes(k); renderRhythmSelect(); return;
+        }
         if (k === ' ') { ev.preventDefault(); return; }
       }
       if (k === 'Enter') {
@@ -9918,6 +10392,7 @@
             prevCover: list[(i - 1 + list.length) % list.length] ? list[(i - 1 + list.length) % list.length].cover : '',
             nextCover: list[(i + 1) % list.length] ? list[(i + 1) % list.length].cover : '',
             lanes: rhythmSelectLanes(), solo: rhythmSelectSolo(),
+            maxMiss: rhythmMaxMissValue(), life: C.rhythmMaxMissLabel(App.settings.rhythmMaxMiss),
             sync: App.settings.rhythmSync, phase: App.run ? App.run.phase : '',
             song: ($('#rselSong') || {}).textContent, meta: ($('#rselMeta') || {}).textContent,
             coverSrc: $('#rselCover') ? $('#rselCover').getAttribute('src') : '',
@@ -10021,15 +10496,17 @@
         var run = App.run;
         if (!run || run.mode !== 'rhythm') return null;
         var t = now();
-        var red = rhythmJudgement(run, 'red', t).stats;
-        var blue = rhythmJudgement(run, 'blue', t).stats;
+        /* 멈춤·결과에서는 화면에 그려진 그 순간으로 판정을 읽습니다 */
+        var rt = rhythmRenderTime(run, t);
+        var red = rhythmJudgement(run, 'red', rt).stats;
+        var blue = rhythmJudgement(run, 'blue', rt).stats;
         var cab = $('#rhythmCabRed'), stage = $('#rhythmStage');
         return {
           phase: run.phase, solo: !!run.rhythmSolo, track: run.rhythmTrack,
           title: (run.rhythmChart || {}).title, sync: run.rhythmSync,
           lanes: rhythmLaneCount(run),
           notes: ((run.rhythmChart || {}).notes || []).length,
-          songMs: (run.startAt && run.phase !== C.PHASE.IDLE) ? (t - run.startAt) : 0,
+          songMs: run.startAt ? rhythmSongAt(run, run.paused ? C.num(run.pausedAt, t) : t) : 0,
           red: red, blue: blue, done: !!run.flags.done,
           paused: !!run.paused, pausedAt: C.num(run.pausedAt, 0), startAt: run.startAt,
           cabW: cab ? cab.offsetWidth : 0, cabH: cab ? cab.offsetHeight : 0,
@@ -10047,7 +10524,7 @@
       judge: function (team) {
         var run = App.run;
         if (!run || run.mode !== 'rhythm') return null;
-        return rhythmJudgement(run, team || 'red', now()).stats;
+        return rhythmJudgement(run, team || 'red', rhythmRenderTime(run, now())).stats;
       },
       finish: function () { finishRhythm(); },
       /* 🎵 v66 결과 연출(순차 공개) 검증용 */
@@ -10093,6 +10570,38 @@
       lanes: function (v) {
         if (v !== undefined) setRhythmLanes(v);
         return rhythmLaneCount(App.run);
+      },
+      /* ❤️ 생명(허용 미스)·💀 FAIL 검증용 */
+      life: {
+        set: function (v) { setRhythmMaxMiss(v); return rhythmMaxMissValue(); },
+        value: function () { return rhythmMaxMissValue(); },
+        state: function () {
+          var run = App.run;
+          if (!run || run.mode !== 'rhythm') return null;
+          var maxMiss = rhythmMaxMissOf(run);
+          var rt = rhythmRenderTime(run, now());
+          var out = { maxMiss: maxMiss, solo: !!run.rhythmSolo, hold: C.num(run._rhythmFailHold, 0), paused: !!run.paused, phase: run.phase, songMs: run.startAt ? rhythmSongAt(run, run.paused ? C.num(run.pausedAt, now()) : now()) : 0 };
+          ['red', 'blue'].forEach(function (team) {
+            var s = rhythmSfx(team);
+            var failed = !!(run._rhythmFailed && run._rhythmFailed[team]);
+            var st = (failed && run._rhythmFrozen && run._rhythmFrozen[team]) || rhythmJudgement(run, team, rt).stats;
+            var wrap = $('#rhythmHp' + s);
+            var fill = $('#rhythmHpFill' + s);
+            var cab = $('#rhythmCab' + s);
+            var frame = cab ? cab.querySelector('.rc-frame') : null;
+            out[team] = {
+              miss: st.miss, failed: failed,
+              hp: maxMiss ? C.rhythmHp(maxMiss, st.miss) : 1,
+              hpClass: wrap ? wrap.className : '',
+              fill: fill ? fill.style.width : '',
+              num: ($('#rhythmHpNum' + s) || {}).textContent,
+              cabFailed: cab ? cab.classList.contains('failed') : false,
+              cabFilter: frame ? getComputedStyle(frame).filter : ''
+            };
+          });
+          return out;
+        },
+        frozen: function (team) { return (App.run && App.run._rhythmFrozen && App.run._rhythmFrozen[team || 'red']) || null; }
       },
       /* 검증용: 줄 구분선·히트 페달·노트 폭/자리 */
       notesLayout: function (team) {

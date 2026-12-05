@@ -846,6 +846,12 @@
     var c = C.rhythmStats([{ grade: 'perfect' }, { grade: 'miss' }]);
     eq('리듬 승자: 동점이면 PERFECT 많은 쪽', C.rhythmWinner(a, c).winner, 'red');
     eq('리듬 승자: 완전 동점', C.rhythmWinner(a, a).winner, 'tie');
+    var hf = C.rhythmStats([{ grade: 'perfect' }, { grade: 'perfect' }, { grade: 'perfect' }]);
+    var lf = C.rhythmStats([{ grade: 'good' }]);
+    eq('리듬 승자: 아웃된 쪽이 점수가 더 많아도 살아남은 쪽 승리', C.rhythmWinnerWithFail(hf, lf, true, false).winner, 'blue');
+    eq('리듬 승자: 청코너 아웃이면 점수가 리더라도 홍코너 승리', C.rhythmWinnerWithFail(lf, hf, false, true).winner, 'red');
+    eq('리듬 승자: 둘 다 아웃이면 승자 없음', C.rhythmWinnerWithFail(hf, lf, true, true).winner, 'none');
+    eq('리듬 승자: 아웃 없으면 점수대로', C.rhythmWinnerWithFail(hf, lf, false, false).winner, 'red');
     ok('리듬 결과 문구', C.describeRhythm({ winner: 'blue', blue: b }).indexOf('🔵 청코너 승리') >= 0,
       C.describeRhythm({ winner: 'blue', blue: b }));
     eq('리듬 등급 S', C.rhythmRank(98).code, 'S');
@@ -884,6 +890,25 @@
     eq('싱크 테스트: 값 없으면 0', C.rhythmSyncFromSamples([]).sync, 0);
     eq('싱크 테스트: 음수 오차도 그대로', C.rhythmSyncFromSamples([-120, -130, -110, -125]).sync, -120);
   })();
+
+  /* ---------------- ❤️ 생명(허용 미스) · 💀 FAIL ---------------- */
+  eq('생명: 기본 10미스', C.sanitizeRhythmMaxMiss(undefined), 10);
+  eq('생명: 5미스 그대로', C.sanitizeRhythmMaxMiss(5), 5);
+  eq('생명: 15미스 그대로', C.sanitizeRhythmMaxMiss('15'), 15);
+  eq('생명: 0 은 무제한', C.sanitizeRhythmMaxMiss(0), 0);
+  eq('생명: 7 같은 값은 기본 10', C.sanitizeRhythmMaxMiss(7), 10);
+  eq('생명: 표기 10미스', C.rhythmMaxMissLabel(10), '10미스');
+  eq('생명: 표기 무제한', C.rhythmMaxMissLabel(0), '무제한');
+  eq('생명: 미스 0 이면 가득', C.rhythmHp(10, 0), 1);
+  eq('생명: 10미스 중 3미스 = 70%', Math.round(C.rhythmHp(10, 3) * 100), 70);
+  eq('생명: 5미스 중 1미스 = 80%', Math.round(C.rhythmHp(5, 1) * 100), 80);
+  eq('생명: 5미스 중 4미스 = 20%', Math.round(C.rhythmHp(5, 4) * 100), 20);
+  eq('생명: 다 닳으면 0', C.rhythmHp(10, 10), 0);
+  eq('생명: 무제한은 늘 가득', C.rhythmHp(0, 99), 1);
+  ok('생명: 5미스에 5번 미스면 아웃', C.rhythmFailed(5, 5));
+  ok('생명: 10미스는 5번 미스로 아웃 아님', !C.rhythmFailed(10, 5));
+  ok('생명: 무제한은 아웃 없음', !C.rhythmFailed(0, 99));
+  eq('생명: 선택지 5·10·15·20·무제한', C.RHYTHM_MAX_MISS_OPTIONS.slice().sort(function (a, b) { return a - b; }).join(','), '0,5,10,15,20');
 
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];

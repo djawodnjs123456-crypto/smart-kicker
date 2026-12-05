@@ -69,6 +69,7 @@
     rhythmTrack: 'basic',
     rhythmSync: 0,
     rhythmLanes: 2,
+    rhythmMaxMiss: 10,
     targetTime: 5,
     blind: true,
     bestOf: 1,
@@ -1040,6 +1041,11 @@
    * 초급 1줄 · 중급 2줄 · 상급 3줄 — 줄이 늘어도 판정은 타격 시각 하나로 똑같습니다. */
   var RHYTHM_LANES = [1, 2, 3];
   var RHYTHM_LANES_DEFAULT = 2;
+  /* ❤️ 생명(허용 미스) — MISS 가 이 개수에 닿으면 그 코너는 아웃(FAIL) 입니다.
+   * 0 = 무제한(생명바가 가득 찬 채 ∞). 미스 1개마다 100/maxMiss % 씩 줄어듭니다.
+   * 예) 5미스는 한 번에 20%씩, 10미스는 10%씩 — 5가 10보다 눈에 띄게 확확 닳습니다. */
+  var RHYTHM_MAX_MISS_OPTIONS = [5, 10, 15, 20, 0];   /* 0 = 무제한 (누를 때 5→10→15→20→무제한 순서) */
+  var RHYTHM_MAX_MISS_DEFAULT = 10;
   var RHYTHM_LANE_LABEL = { 1: '초급 1줄', 2: '중급 2줄', 3: '상급 3줄' };
   /* 노트 줄 배치 무늬 — 손그림처럼 왼→가운데→오른→가운데로 흐르게 (규칙적, 무작위 아님) */
   var RHYTHM_LANE_PATTERN = { 1: [0], 2: [0, 1], 3: [0, 1, 2, 1] };
@@ -1124,6 +1130,30 @@
   }
   function rhythmLanesLabel(v) {
     return RHYTHM_LANE_LABEL[sanitizeRhythmLanes(v)];
+  }
+  /* 허용 미스 0·5·10·15·20 만 허용 (기본 10 — 모르는 값은 기본으로) */
+  function sanitizeRhythmMaxMiss(v) {
+    var raw = String(v == null ? '' : v).trim();
+    if (!raw) return RHYTHM_MAX_MISS_DEFAULT;
+    var n = Math.round(num(raw, NaN));
+    if (!isFinite(n)) return RHYTHM_MAX_MISS_DEFAULT;
+    return RHYTHM_MAX_MISS_OPTIONS.indexOf(n) >= 0 ? n : RHYTHM_MAX_MISS_DEFAULT;
+  }
+  function rhythmMaxMissLabel(v) {
+    var n = sanitizeRhythmMaxMiss(v);
+    return n === 0 ? '무제한' : n + '미스';
+  }
+  /* 남은 생명 비율 0~1 — 무제한(0)이면 언제나 1(가득) */
+  function rhythmHp(maxMiss, miss) {
+    var m = sanitizeRhythmMaxMiss(maxMiss);
+    if (!m) return 1;
+    var left = m - Math.max(0, num(miss, 0));
+    return clamp(left / m, 0, 1);
+  }
+  /* 허용 미스를 다 채워 아웃됐는지 (무제한이면 언제나 false) */
+  function rhythmFailed(maxMiss, miss) {
+    var m = sanitizeRhythmMaxMiss(maxMiss);
+    return m > 0 && num(miss, 0) >= m;
   }
   function rhythmLanePattern(v) {
     return (RHYTHM_LANE_PATTERN[sanitizeRhythmLanes(v)] || RHYTHM_LANE_PATTERN[1]).slice(0);
@@ -1332,6 +1362,15 @@
     if (num(r.miss) !== num(b.miss)) return { winner: num(r.miss) < num(b.miss) ? 'red' : 'blue', tie: false, margin: 0 };
     return { winner: 'tie', tie: true, margin: 0 };
   }
+  /* 💀 아웃(FAIL)을 반영한 승자 — 살아남은 코너가 이깁니다.
+   * 아웃된 코너가 아웃되기 전에 점수를 더 많이 냈더라도, 끝까지 버틴 쪽이 승리합니다.
+   * 둘 다 아웃이면 winner:'none' (승자 없음). */
+  function rhythmWinnerWithFail(red, blue, redFailed, blueFailed) {
+    if (redFailed && blueFailed) return { winner: 'none', tie: false, margin: 0, bothFail: true };
+    if (redFailed) return { winner: 'blue', tie: false, margin: 0 };
+    if (blueFailed) return { winner: 'red', tie: false, margin: 0 };
+    return rhythmWinner(red, blue);
+  }
   function describeRhythm(result) {
     var r = result || {};
     if (r.tie) return '두 코너가 똑같아요! ' + num(r.red && r.red.score) + '점 동점';
@@ -1369,11 +1408,15 @@
     rhythmSyncFromSamples: rhythmSyncFromSamples, RHYTHM_SYNC_TEST_SPREAD: RHYTHM_SYNC_TEST_SPREAD,
     RHYTHM_LANES: RHYTHM_LANES, RHYTHM_LANES_DEFAULT: RHYTHM_LANES_DEFAULT,
     sanitizeRhythmLanes: sanitizeRhythmLanes, rhythmLanesLabel: rhythmLanesLabel,
+    RHYTHM_MAX_MISS_OPTIONS: RHYTHM_MAX_MISS_OPTIONS, RHYTHM_MAX_MISS_DEFAULT: RHYTHM_MAX_MISS_DEFAULT,
+    sanitizeRhythmMaxMiss: sanitizeRhythmMaxMiss, rhythmMaxMissLabel: rhythmMaxMissLabel,
+    rhythmHp: rhythmHp, rhythmFailed: rhythmFailed,
     rhythmLanePattern: rhythmLanePattern, rhythmLaneAt: rhythmLaneAt,
     rhythmNoteWidth: rhythmNoteWidth, rhythmLaneCenter: rhythmLaneCenter,
     buildDemoChart: buildDemoChart, normalizeRhythmChart: normalizeRhythmChart, rhythmNoteCount: rhythmNoteCount,
     judgeRhythm: judgeRhythm, rhythmStats: rhythmStats, rhythmRank: rhythmRank,
     rhythmWinner: rhythmWinner, describeRhythm: describeRhythm,
+    rhythmWinnerWithFail: rhythmWinnerWithFail,
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,
     SPEED_MIN_SEC: SPEED_MIN_SEC, SPEED_MAX_SEC: SPEED_MAX_SEC,
     TARGET_MIN_SEC: TARGET_MIN_SEC, TARGET_MAX_SEC: TARGET_MAX_SEC,

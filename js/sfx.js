@@ -44,6 +44,14 @@
   var rollLoading = null;
   var rollEl = null;
   var rollSrc = null;
+  /* 난이도 선택 효과음 (사용자가 보낸 5번 사이버 사운드 diff_5_cyber.mp3 → audio/diff-select.mp3)
+   * — 쉬움·중간·어려움 을 누를 때마다 미리 디코딩한 버퍼로 0ms 재생합니다. */
+  var DIFF_URL = 'audio/diff-select.mp3';
+  var diffBuf = null;
+  var diffLoading = null;
+  var diffEl = null;
+  var diffVoices = [];             /* 지금 울리고 있는 난이도 선택음 보이스 */
+  var DIFF_MAX_VOICES = 3;
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -254,6 +262,68 @@
     return true;
   }
 
+  /* 난이도 선택음(diff-select.mp3)을 미리 받아 디코딩해 둡니다 */
+  function loadDiff() {
+    if (diffBuf || diffLoading) return diffLoading;
+    var c = ensure();
+    if (!c || !root.fetch) return null;
+    try {
+      diffLoading = root.fetch(DIFF_URL, { cache: 'force-cache' })
+        .then(function (res) { return res.arrayBuffer(); })
+        .then(function (ab) {
+          return new Promise(function (resolve, reject) {
+            var p = c.decodeAudioData(ab, function (b) { resolve(b); }, function () { reject(new Error('decode')); });
+            if (p && typeof p.then === 'function') p.then(resolve, reject);
+          });
+        })
+        .then(function (buf) { diffBuf = buf; diffLoading = null; return buf; })
+        .catch(function () { diffLoading = null; return null; });
+    } catch (e) { diffLoading = null; }
+    return diffLoading;
+  }
+  /* 디코딩이 늦어도 소리는 나도록 <audio> 폴백을 준비합니다 */
+  function diffAudio() {
+    if (diffEl) return diffEl;
+    try {
+      var A = root.Audio;
+      if (!A) return null;
+      diffEl = new A(DIFF_URL);
+      diffEl.preload = 'auto';
+    } catch (e) { diffEl = null; }
+    return diffEl;
+  }
+  function fadeDiffVoice(c, rec) {
+    if (!rec) return;
+    try {
+      var t = c.currentTime;
+      rec.g.gain.cancelScheduledValues(t);
+      rec.g.gain.setValueAtTime(Math.max(0.0001, rec.g.gain.value), t);
+      rec.g.gain.linearRampToValueAtTime(0.0001, t + 0.02);
+      rec.src.stop(t + 0.025);
+    } catch (e) {}
+  }
+  /* 미리 디코딩한 난이도 선택음을 0ms 지연으로 재생 (연속 선택은 최근 3개만) */
+  function playDiffBuffer(c) {
+    var src, g, rec;
+    try {
+      src = c.createBufferSource();
+      src.buffer = diffBuf;
+      g = c.createGain();
+      g.gain.value = 0.95;
+      src.connect(g);
+      g.connect(master);
+      src.start(0);
+    } catch (e) { return false; }
+    rec = { src: src, g: g };
+    diffVoices.push(rec);
+    src.onended = function () {
+      var i = diffVoices.indexOf(rec);
+      if (i >= 0) diffVoices.splice(i, 1);
+    };
+    while (diffVoices.length > DIFF_MAX_VOICES) fadeDiffVoice(c, diffVoices.shift());
+    return true;
+  }
+
   /* kick.wav 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. (첫 타격부터 0ms 재생) */
   function loadKick() {
     if (kickBuf || kickLoading) return kickLoading;
@@ -365,7 +435,7 @@
   }
 
   var Sfx = {
-    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); loadSwipe(); loadRoll(); return ok; },
+    init: function () { var ok = !!ensure(); loadFanfare(); loadKick(); loadFail(); loadSwipe(); loadRoll(); loadDiff(); return ok; },
 
     unlock: function () {
       var c = ensure();
@@ -388,6 +458,7 @@
       loadFail();             /* 실패 효과음도 미리 디코딩 */
       loadSwipe();            /* 곡 선택 스와이프음도 미리 디코딩(0ms) */
       loadRoll();             /* 결과 연출 '또로로로롱~' 도 미리 디코딩 */
+      loadDiff();             /* 난이도 선택음도 미리 디코딩(0ms) */
     },
 
     setEnabled: function (v) {
@@ -422,6 +493,27 @@
       return false;
     },
     swipeInfo: function () { return { ready: !!swipeBuf, dur: swipeBuf ? Math.round(swipeBuf.duration * 1000) : 0, voices: swipeVoices.length, max: SWIPE_MAX_VOICES }; },
+
+    /* 🟢🔵🔴 난이도 선택 — 쉬움·중간·어려움(1·2·3 키)을 누를 때마다 diff-select.mp3 를 0ms로 재생.
+     * 음소거(Sfx.setEnabled(false))면 조용히 넘어갑니다. */
+    diffSelect: function () {
+      if (!enabled) return false;                 /* 음소거면 무음 */
+      var c = ensure();
+      if (c && diffBuf) { if (playDiffBuffer(c)) return true; }
+      else if (c) { loadDiff(); }
+      var el = diffAudio();
+      if (el) {
+        try {
+          el.currentTime = 0;
+          el.volume = 1;
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {});
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+    diffSelectInfo: function () { return { ready: !!diffBuf, dur: diffBuf ? Math.round(diffBuf.duration * 1000) : 0, voices: diffVoices.length, max: DIFF_MAX_VOICES }; },
 
     /* 🎵 결과 연출 '또로로로롱~' — 사용자가 보내 준 result-roll.mp3(1.66초)를 0ms로 재생.
      * 결과 화면이 뜨는 순간부터 등급 배지가 박히기 직전까지 깔립니다. */
