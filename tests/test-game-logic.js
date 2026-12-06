@@ -890,7 +890,7 @@
   /* ---------------- 💿 곡 선택 앨범 표지 · 🎯 싱크 테스트 ---------------- */
   (function () {
     var tracks = C.rhythmTracks();
-    eq('곡 선택: 내장 곡 5개', tracks.length, 5);
+    eq('곡 선택: 내장 곡 6개', tracks.length, 6);
     tracks.forEach(function (t) {
       ok('곡 선택: ' + t.id + ' 앨범 표지 경로', /^art\/album-[a-z0-9]+\.png$/.test(t.cover), t.cover);
     });
@@ -899,6 +899,7 @@
     eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop60.png');
     eq('곡 선택: 체포하겠어 표지', C.rhythmCover('arrest'), 'art/album-arrest.png');
     eq('곡 선택: Must Have Love 표지', C.rhythmCover('musthavelove'), 'art/album-musthavelove.png');
+    eq('곡 선택: 퇴사할게요 표지', C.rhythmCover('quit'), 'art/album-quit.png');
     eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
     eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
   })();
@@ -912,6 +913,7 @@
     eq('미리듣기: 케이팝 60초는 42초(드롭)', byId.kpop, 42);
     eq('미리듣기: 체포하겠어는 62초(마지막 후렴)', byId.arrest, 62);
     eq('미리듣기: Must Have Love는 21초(후렴)', byId.musthavelove, 21);
+    eq('미리듣기: 퇴사할게요는 39초(마지막 후렴)', byId.quit, 39);
     ok('미리듣기: 모든 내장 곡이 0 이상 정수', C.rhythmTracks().every(function (t) {
       return t.previewStartSec >= 0 && t.previewStartSec === Math.round(t.previewStartSec);
     }), JSON.stringify(byId));
@@ -922,6 +924,7 @@
     eq('미리듣기: 모르는 id 는 기본(0초)', C.rhythmPreviewStartSec('nope'), 0);
     eq('미리듣기: 케이팝 차트도 42초', C.rhythmTrackChart('kpop', 2).previewStartSec, 42);
     eq('미리듣기: 체포하겠어 차트도 62초', C.rhythmTrackChart('arrest', 2).previewStartSec, 62);
+    eq('미리듣기: 퇴사할게요 차트도 39초', C.rhythmTrackChart('quit', 2).previewStartSec, 39);
     eq('미리듣기: 기본 비트 차트 0초', C.rhythmTrackChart('basic', 2).previewStartSec, 0);
     eq('미리듣기: 차트에 정한 값이 우선', C.rhythmPreviewStartSec({ track: 'kpop', previewStartSec: 12 }), 12);
     /* 내 노래(불러온 곡) — 시작 지점 + 곡 길이의 1/3(최대 20초) */
@@ -934,6 +937,35 @@
     eq('미리듣기: 난이도별 차트에도 시작점이 따라감',
       C.rhythmChartForDifficulty({ track: 'custom', startMs: 0, durationMs: 30000, notes: [1000, 2000] }, 3).previewStartSec, 10);
     ok('미리듣기: 시작점은 늘 0 이상', C.rhythmPreviewStartSec({ track: 'custom', startMs: -5000, durationMs: 30000 }) >= 0);
+  })();
+  /* ---------------- 💼 퇴사할게요 (v86) — 초급 46 · 중간 78 · 어려움 116 ---------------- */
+  (function () {
+    var t = C.rhythmTrack('quit');
+    eq('퇴사할게요: BPM 120', t.bpm, 120);
+    eq('퇴사할게요: 곡 길이 1분 18초', t.durationMs, 78000);
+    eq('퇴사할게요: 음원 경로', t.audio, 'audio/quit-78s.mp3');
+    eq('퇴사할게요: 곡 이름', t.label, '💼 퇴사할게요');
+    var e = C.rhythmTrackChart('quit', 1), n = C.rhythmTrackChart('quit', 2), h = C.rhythmTrackChart('quit', 3);
+    eq('퇴사할게요: 초급 46개', e.notes.length, 46);
+    eq('퇴사할게요: 중간 78개', n.notes.length, 78);
+    eq('퇴사할게요: 어려움 116개', h.notes.length, 116);
+    eq('퇴사할게요: 첫 노트 8.29초(인트로 뒤)', e.notes[0], 8290);
+    eq('퇴사할게요: 마지막 노트 74.29초', h.notes[h.notes.length - 1], 74292);
+    ok('퇴사할게요: 초급 46개를 중간이 모두 품음', e.notes.every(function (x) { return n.notes.indexOf(x) >= 0; }),
+      '중간에 없는 초급 노트 ' + e.notes.filter(function (x) { return n.notes.indexOf(x) < 0; }).join(','));
+    ok('퇴사할게요: 중간 78개를 어려움이 모두 품음', n.notes.every(function (x) { return h.notes.indexOf(x) >= 0; }),
+      '어려움에 없는 중간 노트 ' + n.notes.filter(function (x) { return h.notes.indexOf(x) < 0; }).join(','));
+    ok('퇴사할게요: 모든 노트가 곡(78초) 안', h.notes.every(function (x) { return x > 0 && x < 78000; }));
+    ok('퇴사할게요: 어려움도 최소 간격 350ms 이상(발차기 반동)', h.notes.every(function (x, i) {
+      return i === 0 || x - h.notes[i - 1] >= 350;
+    }));
+    eq('퇴사할게요: 초급 별점 ★1', e.starInfo.stars, 1);
+    eq('퇴사할게요: 중간 별점 ★2', n.starInfo.stars, 2);
+    eq('퇴사할게요: 어려움 별점 ★3', h.starInfo.stars, 3);
+    ok('퇴사할게요: 난이도가 올라가면 별점도 오름', e.starInfo.stars < n.starInfo.stars && n.starInfo.stars < h.starInfo.stars,
+      [e.starInfo.stars, n.starInfo.stars, h.starInfo.stars].join(' < '));
+    eq('퇴사할게요: 차트 제목', e.title, '💼 퇴사할게요 (SOYEON) · 1분 18초');
+    eq('퇴사할게요: 모르는 곡 id 로 바꾸지 않음', C.sanitizeRhythmTrack('quit'), 'quit');
   })();
   (function () {
     var r = C.rhythmSyncFromSamples([60, 70, 40, 80]);
