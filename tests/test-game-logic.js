@@ -890,7 +890,7 @@
   /* ---------------- 💿 곡 선택 앨범 표지 · 🎯 싱크 테스트 ---------------- */
   (function () {
     var tracks = C.rhythmTracks();
-    eq('곡 선택: 내장 곡 6개', tracks.length, 6);
+    eq('곡 선택: 내장 곡 12개 (데모 2 + 실제 음원 10)', tracks.length, 12);
     tracks.forEach(function (t) {
       ok('곡 선택: ' + t.id + ' 앨범 표지 경로', /^art\/album-[a-z0-9]+\.png$/.test(t.cover), t.cover);
     });
@@ -984,6 +984,75 @@
       [e.starInfo.stars, n.starInfo.stars, h.starInfo.stars].join(' < '));
     eq('퇴사할게요: 차트 제목', e.title, '💼 퇴사할게요 (SOYEON) · 1분 18초');
     eq('퇴사할게요: 모르는 곡 id 로 바꾸지 않음', C.sanitizeRhythmTrack('quit'), 'quit');
+  })();
+  /* ---------------- 🆕 v88 — 새 6곡 (👋 안녕 · 🐰 Hype Boy · 🎻 베토벤 바이러스 · 💚 NEON · 💎 아주 NICE · 🔥 REDRED) ---------------- */
+  (function () {
+    var NAMES = ['안녕', 'Hype Boy', '베토벤 바이러스', 'NEON', '아주 NICE', 'REDRED'];
+    var IDS = ['hello', 'hypeboy', 'beethoven', 'neon', 'ajunice', 'redred'];
+    var LABELS = ['👋 안녕', '🐰 Hype Boy', '🎻 베토벤 바이러스', '💚 NEON', '💎 아주 NICE', '🔥 REDRED'];
+    var BPMS = [92, 100, 154, 87, 123, 120];
+    var DURS = [109000, 90000, 80000, 67000, 55000, 72000];
+    var AUDIO = ['audio/hello-109s.mp3', 'audio/hypeboy-90s.mp3', 'audio/beethoven-80s.mp3', 'audio/neon-67s.mp3', 'audio/ajunice-55s.mp3', 'audio/redred-72s.mp3'];
+    var PREVIEWS = [89, 67, 17, 50, 16, 37];
+    var TITLES = ['👋 안녕 · 1분 49초', '🐰 Hype Boy · 1분 30초', '🎻 베토벤 바이러스 · 1분 20초', '💚 NEON · 1분 7초', '💎 아주 NICE · 55초', '🔥 REDRED · 1분 12초'];
+    var COUNTS = [[75, 133, 171], [66, 110, 145], [58, 95, 160], [41, 73, 94], [45, 68, 82], [60, 89, 109]];
+    var EASY = [4931, 5150, 4859, 5267, 5040, 5088];
+    var LAST = [[106120, 106768, 106768], [87785, 87785, 88084], [77233, 78011, 78011], [64441, 65129, 65129], [52962, 52962, 52962], [69925, 69925, 69925]];
+    var ids = C.rhythmTracks().map(function (t) { return t.id; });
+    eq('새 6곡: 곡 목록 순서대로 모두 들어감', ids.slice(-6).join(','), IDS.join(','));
+    ok('새 6곡: 곡 선택 화면은 12곡 (기본·빠른·케이팝·체포·MHL·퇴사 + 새 6곡)', C.rhythmTracks().length === 12, String(C.rhythmTracks().length));
+    IDS.forEach(function (id, i) {
+      var nm = NAMES[i] + ': ';
+      var t = C.rhythmTrack(id);
+      eq(nm + '곡 목록에 있음', t.id, id);
+      eq(nm + '곡 이름', t.label, LABELS[i]);
+      eq(nm + 'BPM ' + BPMS[i], t.bpm, BPMS[i]);
+      eq(nm + '곡 길이', t.durationMs, DURS[i]);
+      eq(nm + '음원 경로', t.audio, AUDIO[i]);
+      eq(nm + '미리듣기 시작(초)', t.previewStartSec, PREVIEWS[i]);
+      eq(nm + '표지 경로', C.rhythmCover(id), 'art/album-' + id + '.png');
+      eq(nm + '모르는 곡 id 로 바꾸지 않음', C.sanitizeRhythmTrack(id), id);
+      var e = C.rhythmTrackChart(id, 1), n = C.rhythmTrackChart(id, 2), h = C.rhythmTrackChart(id, 3);
+      eq(nm + '초급 ' + COUNTS[i][0] + '개', e.notes.length, COUNTS[i][0]);
+      eq(nm + '중간 ' + COUNTS[i][1] + '개', n.notes.length, COUNTS[i][1]);
+      eq(nm + '어려움 ' + COUNTS[i][2] + '개', h.notes.length, COUNTS[i][2]);
+      ok(nm + '세 난이도 모두 노트가 점점 늘어남', COUNTS[i][0] < COUNTS[i][1] && COUNTS[i][1] < COUNTS[i][2],
+        COUNTS[i].join(' < '));
+      eq(nm + '첫 노트(준비할 텀)', e.notes[0], EASY[i]);
+      ok(nm + '첫 노트는 4초 뒤 (자세 잡을 시간)', e.notes[0] >= 4000, String(e.notes[0]));
+      eq(nm + '초급 마지막 노트', e.notes[e.notes.length - 1], LAST[i][0]);
+      eq(nm + '중간 마지막 노트', n.notes[n.notes.length - 1], LAST[i][1]);
+      eq(nm + '어려움 마지막 노트', h.notes[h.notes.length - 1], LAST[i][2]);
+      [e, n, h].forEach(function (ch, k) {
+        var kr = ['초급', '중간', '어려움'][k];
+        ok(nm + kr + ' 오름차순·중복 없음', ch.notes.every(function (v, j) { return j === 0 || v > ch.notes[j - 1]; }),
+          kr + ' ' + ch.notes.length + '개');
+        ok(nm + kr + ' 모든 노트가 곡 안 (마지막 0.4초 전까지)', ch.notes[ch.notes.length - 1] <= DURS[i] - 400,
+          String(ch.notes[ch.notes.length - 1]) + ' / ' + DURS[i]);
+        var g = [];
+        for (var q = 1; q < ch.notes.length; q++) g.push(ch.notes[q] - ch.notes[q - 1]);
+        ok(nm + kr + ' 최소 간격 240ms 이상 (반동 140ms 보다 넉넉)', Math.min.apply(null, g) >= 240,
+          String(Math.min.apply(null, g)));
+        ok(nm + kr + ' 간격이 4초를 넘지 않음 (계속 이어짐)', Math.max.apply(null, g) < 4000, String(Math.max.apply(null, g)));
+      });
+      eq(nm + '차트 제목', e.title, TITLES[i]);
+      eq(nm + '차트 곡 길이', e.durationMs, DURS[i]);
+      eq(nm + '차트 미리듣기 시작', e.previewStartSec, PREVIEWS[i]);
+      ok(nm + '미리듣기 시작이 곡 안 (하이라이트 15초가 곡을 넘지 않음)',
+        PREVIEWS[i] * 1000 + 15000 <= DURS[i] + 5000, PREVIEWS[i] + ' / ' + DURS[i] / 1000);
+      ok(nm + '별점 1~5 안', [e, n, h].every(function (ch) { return ch.starInfo.stars >= 1 && ch.starInfo.stars <= 5; }),
+        [e.starInfo.stars, n.starInfo.stars, h.starInfo.stars].join(','));
+      ok(nm + '난이도가 올라가면 별점도 오름', e.starInfo.stars <= n.starInfo.stars && n.starInfo.stars <= h.starInfo.stars,
+        [e.starInfo.stars, n.starInfo.stars, h.starInfo.stars].join(' <= '));
+      ok(nm + '노트가 빽빽할수록 별점이 높음 (초급 < 어려움)', e.starInfo.nps < h.starInfo.nps,
+        e.starInfo.nps + ' < ' + h.starInfo.nps);
+    });
+    /* 난이도를 오가도 노트가 솎아지거나 늘지 않음 (직접 만든 차트는 그대로) */
+    IDS.forEach(function (id, i) {
+      var nm = NAMES[i] + ': ';
+      eq(nm + '어려움 → 초급 다시 계산해도 ' + COUNTS[i][0], C.rhythmChartForDifficulty(C.rhythmTrackChart(id, 3), 1).notes.length, COUNTS[i][0]);
+      eq(nm + '초급 → 어려움 다시 계산해도 ' + COUNTS[i][2], C.rhythmChartForDifficulty(C.rhythmTrackChart(id, 1), 3).notes.length, COUNTS[i][2]);
+    });
   })();
   (function () {
     var r = C.rhythmSyncFromSamples([60, 70, 40, 80]);
