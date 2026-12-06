@@ -938,7 +938,7 @@
       C.rhythmChartForDifficulty({ track: 'custom', startMs: 0, durationMs: 30000, notes: [1000, 2000] }, 3).previewStartSec, 10);
     ok('미리듣기: 시작점은 늘 0 이상', C.rhythmPreviewStartSec({ track: 'custom', startMs: -5000, durationMs: 30000 }) >= 0);
   })();
-  /* ---------------- 💼 퇴사할게요 (v86) — 초급 46 · 중간 78 · 어려움 116 ---------------- */
+  /* ---------------- 💼 퇴사할게요 (v87) — 초급 46 · 중간 78 · 어려움 99 (완급·콤보) ---------------- */
   (function () {
     var t = C.rhythmTrack('quit');
     eq('퇴사할게요: BPM 120', t.bpm, 120);
@@ -948,7 +948,7 @@
     var e = C.rhythmTrackChart('quit', 1), n = C.rhythmTrackChart('quit', 2), h = C.rhythmTrackChart('quit', 3);
     eq('퇴사할게요: 초급 46개', e.notes.length, 46);
     eq('퇴사할게요: 중간 78개', n.notes.length, 78);
-    eq('퇴사할게요: 어려움 116개', h.notes.length, 116);
+    eq('퇴사할게요: 어려움 99개', h.notes.length, 99);
     eq('퇴사할게요: 첫 노트 8.29초(인트로 뒤)', e.notes[0], 8290);
     eq('퇴사할게요: 마지막 노트 74.29초', h.notes[h.notes.length - 1], 74292);
     ok('퇴사할게요: 초급 46개를 중간이 모두 품음', e.notes.every(function (x) { return n.notes.indexOf(x) >= 0; }),
@@ -956,9 +956,21 @@
     ok('퇴사할게요: 중간 78개를 어려움이 모두 품음', n.notes.every(function (x) { return h.notes.indexOf(x) >= 0; }),
       '어려움에 없는 중간 노트 ' + n.notes.filter(function (x) { return h.notes.indexOf(x) < 0; }).join(','));
     ok('퇴사할게요: 모든 노트가 곡(78초) 안', h.notes.every(function (x) { return x > 0 && x < 78000; }));
-    ok('퇴사할게요: 어려움도 최소 간격 350ms 이상(발차기 반동)', h.notes.every(function (x, i) {
-      return i === 0 || x - h.notes[i - 1] >= 350;
-    }));
+    /* v87: 후렴 2연타는 120 BPM 8분음표(250ms) 자리 — 반동 걸러내기(140ms)보다 넉넉합니다 */
+    ok('퇴사할게요: 어려움도 최소 간격 240ms 이상(반동 140ms 보다 넉넉)', h.notes.every(function (x, i) {
+      return i === 0 || x - h.notes[i - 1] >= 240;
+    }), String(Math.min.apply(null, h.notes.map(function (x, i) { return i ? x - h.notes[i - 1] : 9999; }))));
+    var hGaps = h.notes.map(function (x, i) { return i ? x - h.notes[i - 1] : 0; }).slice(1);
+    eq('퇴사할게요: 어려움 2연타 콤보 9곳(간격 300ms 미만)', hGaps.filter(function (g) { return g < 300; }).length, 9);
+    eq('퇴사할게요: 어려움 1~2초 쉬어가는 구간 13곳', hGaps.filter(function (g) { return g >= 1000; }).length, 13);
+    var hRun = 0, hMaxRun = 0;
+    hGaps.forEach(function (g) { if (g < 1000) { hRun++; if (hRun > hMaxRun) hMaxRun = hRun; } else { hRun = 0; } });
+    ok('퇴사할게요: 어려움은 24박 넘게 쉬지 않고 이어지지 않음(쉼표 13곳)', hMaxRun + 1 <= 24, String(hMaxRun + 1));
+    var nGaps = n.notes.map(function (x, i) { return i ? x - n.notes[i - 1] : 0; }).slice(1);
+    eq('퇴사할게요: 중간 1~2초 숨돌릴 틈 17곳', nGaps.filter(function (g) { return g >= 1000; }).length, 17);
+    ok('퇴사할게요: 중간도 2연타 있음(간격 520ms 미만 10곳 이상)',
+      nGaps.filter(function (g) { return g < 520; }).length >= 10,
+      String(nGaps.filter(function (g) { return g < 520; }).length));
     eq('퇴사할게요: 초급 별점 ★1', e.starInfo.stars, 1);
     eq('퇴사할게요: 중간 별점 ★2', n.starInfo.stars, 2);
     eq('퇴사할게요: 어려움 별점 ★3', h.starInfo.stars, 3);
