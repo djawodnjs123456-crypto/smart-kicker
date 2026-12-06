@@ -1211,20 +1211,46 @@
     musthavelove: 'art/album-musthavelove.png',
     custom: 'art/album-custom.png'
   };
+  /* 🎧 곡 선택 '2초 멈추면 하이라이트' 미리듣기 — 곡마다 그 곡이 가장 좋은 대목의 시작(초)
+   *   musthavelove 21초(후렴) · arrest 62초(마지막 후렴) · kpop 42초(드롭)
+   *   기본·빠른 비트는 합성 데모라 0초(처음)부터 들려줍니다.
+   *   'custom'(내 노래)은 곡 정보로 계산합니다 — rhythmPreviewStartSec() 참고. */
+  var RHYTHM_PREVIEW_SEC = { basic: 0, fast: 0, kpop: 42, arrest: 62, musthavelove: 21 };
   /* 내장 곡 (외부 파일 없이 Web Audio 로 합성하는 데모 2곡 + 실제 음원 1곡) */
   var RHYTHM_TRACKS = [
-    { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)' },
-    { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)' },
+    { id: 'basic', label: '🥁 기본 비트 110', bpm: 110, durationMs: RHYTHM_DEMO_MS, desc: '기본 비트 110 BPM (30초)',
+      previewStartSec: 0 },
+    { id: 'fast', label: '⚡ 빠른 비트 130', bpm: 130, durationMs: RHYTHM_DEMO_MS, desc: '빠른 비트 130 BPM (30초)',
+      previewStartSec: 0 },
     { id: 'kpop', label: '🔥 케이팝 60초', bpm: 135, durationMs: 60444, offsetMs: 0,
       desc: '🔥 케이팝 전투력MAX (60초)', audio: 'audio/kpop-max-60s.mp3', notes: RHYTHM_KPOP_NORMAL,
+      previewStartSec: 42,
       charts: { easy: RHYTHM_KPOP_EASY, normal: RHYTHM_KPOP_NORMAL, hard: RHYTHM_KPOP_HARD }, builtin: true },
     { id: 'arrest', label: '🚓 체포하겠어', bpm: 145.98, durationMs: 83100, offsetMs: 0,
       desc: '🚓 체포하겠어 (ILLIT) · 83초', audio: 'audio/arrest-83s.mp3', notes: RHYTHM_ARREST_NORMAL,
+      previewStartSec: 62,
       charts: { easy: RHYTHM_ARREST_EASY, normal: RHYTHM_ARREST_NORMAL, hard: RHYTHM_ARREST_HARD }, builtin: true },
     { id: 'musthavelove', label: '❄️ Must Have Love', bpm: 150, durationMs: 78000, offsetMs: 0,
       desc: '❄️ Must Have Love (SG워너비·브아걸) · 1분 18초', audio: 'audio/must-have-love-78s.mp3', notes: RHYTHM_MHL_NORMAL,
+      previewStartSec: 21,
       charts: { easy: RHYTHM_MHL_EASY, normal: RHYTHM_MHL_NORMAL, hard: RHYTHM_MHL_HARD }, builtin: true }
   ];
+  /* 🎧 미리듣기 시작 지점(초) — 차트(또는 곡 id)에서 골라 줍니다.
+   *   ▸ 내장 곡: RHYTHM_PREVIEW_SEC 의 고정 값 (곡마다 정해 둔 하이라이트)
+   *   ▸ 차트에 previewStartSec 가 있으면 그 값이 우선 (가이드에서 직접 정한 곡)
+   *   ▸ 내 노래(custom): 시작 지점(startMs) + 곡 길이의 1/3(최대 20초) 들어간 곳 */
+  function rhythmPreviewStartSec(chart) {
+    if (chart && typeof chart === 'string') chart = rhythmTrack(chart);
+    var o = (chart && typeof chart === 'object') ? chart : {};
+    var fixedChart = num(o.previewStartSec, NaN);
+    if (isFinite(fixedChart)) return Math.max(0, Math.round(fixedChart));
+    var fixed = RHYTHM_PREVIEW_SEC[sanitizeRhythmTrack(o.track || o.id || 'basic')];
+    if (fixed !== undefined) return Math.max(0, Math.round(fixed));
+    var startMs = Math.max(0, num(o.startMs, 0));
+    var durMs = num(o.durationMs, 30000);
+    if (!(durMs > 0)) durMs = 30000;
+    return Math.max(0, Math.round(startMs / 1000 + Math.min(20, durMs / 3000)));
+  }
 
   /* 곡 id → 앨범 표지 경로 (모르는 id 는 내 노래 표지) */
   function rhythmCover(id) {
@@ -1233,6 +1259,7 @@
   function rhythmTracks() {
     return RHYTHM_TRACKS.map(function (t) {
       var o = { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc, cover: rhythmCover(t.id) };
+      o.previewStartSec = rhythmPreviewStartSec(t);      /* 🎧 2초 멈추면 흘릴 하이라이트 시작(초) */
       if (t.builtin) o.builtin = true;
       if (t.audio) o.audio = t.audio;
       return o;
@@ -1410,6 +1437,8 @@
       stars: (pick && pick.stars !== undefined) ? pick.stars : src.stars,
       diff: { lanes: d.lanes, key: d.key, label: d.label, sub: d.sub, approachMs: d.approachMs, perfectMs: d.perfectMs, goodMs: d.goodMs }
     };
+    /* 🎧 곡 선택 미리듣기 시작 지점 — 차트가 정한 값 → 내장 곡 표 → 내 노래 계산 순서 */
+    out.previewStartSec = rhythmPreviewStartSec(out);
     if (charts) out.charts = charts;
     out.starInfo = rhythmStarInfo(out, lanes);
     return out;
@@ -1426,6 +1455,8 @@
         offsetMs: num(t.offsetMs, 0), notes: t.notes.slice(0), audio: t.audio || '',
         demo: false, builtin: true
       };
+      /* 🎧 곡마다 정해 둔 미리듣기 하이라이트 시작(초) */
+      if (t.previewStartSec !== undefined) base.previewStartSec = Math.max(0, Math.round(num(t.previewStartSec, 0)));
     } else {
       base = buildDemoChart(t ? t.id : 'basic');
     }
@@ -1744,6 +1775,7 @@
     RHYTHM_SCORE_GOOD: RHYTHM_SCORE_GOOD, RHYTHM_TRACKS: RHYTHM_TRACKS,
     rhythmTracks: rhythmTracks, rhythmTrack: rhythmTrack, sanitizeRhythmTrack: sanitizeRhythmTrack,
     rhythmTrackChart: rhythmTrackChart, rhythmCover: rhythmCover, RHYTHM_COVERS: RHYTHM_COVERS,
+    rhythmPreviewStartSec: rhythmPreviewStartSec, RHYTHM_PREVIEW_SEC: RHYTHM_PREVIEW_SEC,
     sanitizeRhythmSync: sanitizeRhythmSync, rhythmSyncLabel: rhythmSyncLabel, rhythmJudge: rhythmJudge,
     rhythmSyncFromSamples: rhythmSyncFromSamples, RHYTHM_SYNC_TEST_SPREAD: RHYTHM_SYNC_TEST_SPREAD,
     RHYTHM_LANES: RHYTHM_LANES, RHYTHM_LANES_DEFAULT: RHYTHM_LANES_DEFAULT,

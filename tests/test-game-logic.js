@@ -902,6 +902,39 @@
     eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
     eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
   })();
+
+  /* ---------------- 🎧 곡 선택 2초 멈춤 미리듣기 — 곡마다의 하이라이트 시작(초) ---------------- */
+  (function () {
+    var byId = {};
+    C.rhythmTracks().forEach(function (t) { byId[t.id] = t.previewStartSec; });
+    eq('미리듣기: 기본 비트는 0초부터', byId.basic, 0);
+    eq('미리듣기: 빠른 비트는 0초부터', byId.fast, 0);
+    eq('미리듣기: 케이팝 60초는 42초(드롭)', byId.kpop, 42);
+    eq('미리듣기: 체포하겠어는 62초(마지막 후렴)', byId.arrest, 62);
+    eq('미리듣기: Must Have Love는 21초(후렴)', byId.musthavelove, 21);
+    ok('미리듣기: 모든 내장 곡이 0 이상 정수', C.rhythmTracks().every(function (t) {
+      return t.previewStartSec >= 0 && t.previewStartSec === Math.round(t.previewStartSec);
+    }), JSON.stringify(byId));
+    ok('미리듣기: 모든 내장 곡이 곡 길이 안', C.rhythmTracks().every(function (t) {
+      return t.previewStartSec * 1000 < t.durationMs;
+    }), JSON.stringify(byId));
+    eq('미리듣기: 곡 id 만 줘도 시작점', C.rhythmPreviewStartSec('arrest'), 62);
+    eq('미리듣기: 모르는 id 는 기본(0초)', C.rhythmPreviewStartSec('nope'), 0);
+    eq('미리듣기: 케이팝 차트도 42초', C.rhythmTrackChart('kpop', 2).previewStartSec, 42);
+    eq('미리듣기: 체포하겠어 차트도 62초', C.rhythmTrackChart('arrest', 2).previewStartSec, 62);
+    eq('미리듣기: 기본 비트 차트 0초', C.rhythmTrackChart('basic', 2).previewStartSec, 0);
+    eq('미리듣기: 차트에 정한 값이 우선', C.rhythmPreviewStartSec({ track: 'kpop', previewStartSec: 12 }), 12);
+    /* 내 노래(불러온 곡) — 시작 지점 + 곡 길이의 1/3(최대 20초) */
+    eq('미리듣기: 내 노래 30초 · 시작 3초 → 13초',
+      C.rhythmPreviewStartSec({ track: 'custom', startMs: 3000, durationMs: 30000 }), 13);
+    eq('미리듣기: 내 노래 90초 · 시작 3초 → 23초(최대 20초)',
+      C.rhythmPreviewStartSec({ track: 'custom', startMs: 3000, durationMs: 90000 }), 23);
+    eq('미리듣기: 내 노래 시작점 없으면 곡 길이 1/3(10초)',
+      C.rhythmPreviewStartSec({ track: 'custom', durationMs: 30000 }), 10);
+    eq('미리듣기: 난이도별 차트에도 시작점이 따라감',
+      C.rhythmChartForDifficulty({ track: 'custom', startMs: 0, durationMs: 30000, notes: [1000, 2000] }, 3).previewStartSec, 10);
+    ok('미리듣기: 시작점은 늘 0 이상', C.rhythmPreviewStartSec({ track: 'custom', startMs: -5000, durationMs: 30000 }) >= 0);
+  })();
   (function () {
     var r = C.rhythmSyncFromSamples([60, 70, 40, 80]);
     eq('싱크 테스트: 4회 +60/+70/+40/+80 → 가운데 65 → +70', r.sync, 70);

@@ -1313,6 +1313,24 @@
   .rs-stars i{font-style:normal; color:rgba(255,255,255,.26); text-shadow:none}
   .rs-stars.pop{animation:rsStarPop .34s cubic-bezier(.2,1.5,.4,1)}
   @keyframes rsStarPop{0%{transform:translateX(-50%) scale(.78); opacity:.5}60%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1); opacity:1}}
+  /* 🎧 미리듣기 — 2초 멈추면 앨범 표지 왼쪽 위에 작게 뜨는 표시 (표지를 가리지 않음) */
+  .rs-preview{
+    position:absolute; top:clamp(4px,.8vh,10px); left:clamp(4px,.8vh,10px);
+    display:none; align-items:flex-end; gap:2px; padding:2px clamp(5px,.8vw,9px) 3px;
+    border-radius:999px; background:rgba(6,10,22,.72); border:1px solid rgba(150,205,255,.5);
+    box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 14px rgba(120,190,255,.3);
+    font-size:clamp(8px,1.15vh,12px); font-weight:900; color:#dcebff; white-space:nowrap;
+    pointer-events:none; opacity:0; transition:opacity .18s
+  }
+  .rs-preview.on{display:inline-flex; opacity:1; animation:rsPvIn .2s ease-out}
+  .rs-preview b{font-size:.95em; line-height:1; margin-right:2px}
+  .rs-preview em{font-style:normal; margin-left:3px; letter-spacing:-.01em}
+  .rs-preview i{display:block; width:2px; height:5px; border-radius:2px; background:#8ed0ff; animation:rsPvBar .9s ease-in-out infinite}
+  .rs-preview i:nth-child(3){animation-delay:.15s} .rs-preview i:nth-child(4){animation-delay:.3s}
+  @keyframes rsPvBar{0%,100%{height:4px; opacity:.55}50%{height:clamp(8px,1.35vh,13px); opacity:1}}
+  @keyframes rsPvIn{0%{transform:scale(.86); opacity:0}100%{transform:scale(1); opacity:1}}
+  /* 좁은 폰에서는 별점과 겹치지 않게 말풍선 글자는 빼고 🎧+막대기만 */
+  @media (max-width:600px){ .rs-preview em{display:none} }
   .rs-info{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:1px; min-height:0; text-align:center;
     margin-top:clamp(2px,.7vh,8px)}
   .rs-song{font-size:clamp(13px,2.3vh,26px); font-weight:900; color:#fff; line-height:1.15; white-space:nowrap;
@@ -2659,7 +2677,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.83 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.84 🔄</span>
   </div>
 </main>
 
@@ -2780,6 +2798,7 @@
               <button type="button" class="rs-cover-wrap" id="rselCoverBtn" aria-label="곡 바꾸기">
                 <img class="rs-cover" id="rselCover" alt="앨범 표지" draggable="false">
                 <span class="rs-stars" id="rselStars" title="난이도 별점">★☆☆☆☆</span>
+                <span class="rs-preview" id="rselPreview" aria-hidden="true" title="2초 멈추면 이 곡의 하이라이트를 작게 들려줘요"><b>🎧</b><i></i><i></i><i></i><em>미리듣기</em></span>
                 <span class="rs-badge" id="rselBadge">BPM 110</span>
               </button>
               <button type="button" class="rs-peek" id="rselPeekNext" aria-label="다음 곡 표지"><img id="rselPeekNextImg" alt="" draggable="false"></button>
@@ -3249,9 +3268,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=83"></script>
-<script src="js/sfx.js?v=83"></script>
-<script src="js/owner-gate.js?v=83"></script>
+<script src="js/core.js?v=84"></script>
+<script src="js/sfx.js?v=84"></script>
+<script src="js/owner-gate.js?v=84"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3983,6 +4002,7 @@
     App._playFocus = false;
     syncTestStop();
     try { RhythmAudio.stop(); } catch (e) {}
+    try { RhythmPreview.stop(); } catch (e) {}    /* v84 — 홈으로 나가면 미리듣기도 끝 */
     document.body.classList.remove('rank-view');
     document.body.classList.remove('mode-solo', 'solo-speed', 'solo-reaction', 'solo-target');
     syncSoloHitButtons(null);
@@ -6599,6 +6619,13 @@
      *   playToken : stop()·playFile()·playDemo()·warm() 마다 +1. 예약된 콜백은 자기 토큰이
      *               아직 최신일 때만 움직입니다 — 곡 선택 화면에서 노래가 새는 일을 막습니다. */
     var playTimer = 0, warmTimer = 0, playToken = 0;
+    /* v84 — 🎧 곡 선택 2초 미리듣기. 게임 재생 토큰(playToken)과 따로 놉니다.
+     *   previewTok : 미리듣기 재생에만 붙는 표식. 게임이 시작되거나 stop() 이 불리면 +1 되어
+     *                늦게 도착한 play() 프라미스가 게임 소리를 멈추지 못하게 합니다.
+     *   previewOn  : 지금 #rhythmAudioEl 을 미리듣기가 쓰고 있는지 ('file' | 'demo' | '')
+     *   PREVIEW_VOL: 미리듣기 볼륨 — 게임(1.0)의 1/3쯤, '너무 크게는 말고 적당하게' */
+    var PREVIEW_VOL = 0.32;
+    var previewTok = 0, previewOn = '';
     function audioEl() {
       if (!el) el = document.getElementById('rhythmAudioEl');
       return el;
@@ -6674,10 +6701,12 @@
     }
     /* 차트 노트 하나하나에 드럼을 찍고, 박마다 하이햇을 깔아 줍니다
      * seekSec: 곡 중간부터 이어서 재생할 때의 시작 위치(초) */
-    function playDemo(chart, delaySec, seekSec) {
+    /* opts.gain : 전체 볼륨 배율 (미리듣기는 PREVIEW_VOL) · opts.untilSec : 이 초까지만 예약 */
+    function playDemo(chart, delaySec, seekSec, opts) {
       var c = ensureCtx();
       if (!c) return false;
       playToken++;
+      previewTok++; previewOn = '';      /* 게임 재생이 시작되면 미리듣기는 자리를 비켜 줍니다 */
       if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
       clearSources();
       var from = Math.max(0, C.num(seekSec, 0));
@@ -6685,25 +6714,97 @@
       var bpm = C.num(chart.bpm, RHYTHM_BPM_FALLBACK);
       var beat = 60 / bpm;
       var total = C.num(chart.durationMs, 30000) / 1000;
+      var gain = (opts && opts.gain !== undefined) ? Math.max(0, C.num(opts.gain, 1)) : 1;
+      var until = (opts && opts.untilSec !== undefined) ? C.num(opts.untilSec, total) : total;
+      if (!(until > from)) until = total;
       var notes = (chart.notes || []).map(function (ms) { return ms / 1000; });
-      for (var b = 0; b < total; b += beat) {
+      for (var b = 0; b < total && b <= until; b += beat) {
         if (b + 0.02 < from) continue;             /* 이미 지난 박은 예약하지 않습니다 */
-        hat(c, t0 + b, b % (beat * 4) < 0.001 ? 0.22 : 0.10);
+        hat(c, t0 + b, gain * (b % (beat * 4) < 0.001 ? 0.22 : 0.10));
       }
       notes.forEach(function (s, i) {
-        if (s + 0.03 < from) return;
-        kick(c, t0 + s, i % 4 === 0 ? 0.85 : 0.62);
-        if (i % 8 === 0) bass(c, t0 + s, 110, 0.22, 0.18);
+        if (s + 0.03 < from || s > until) return;
+        kick(c, t0 + s, gain * (i % 4 === 0 ? 0.85 : 0.62));
+        if (i % 8 === 0) bass(c, t0 + s, 110, 0.22, gain * 0.18);
       });
-      if (!notes.length) kick(c, t0, 0.8);
+      if (!notes.length) kick(c, t0, gain * 0.8);
       return true;
+    }
+    /* 🎧 미리듣기 재생 — 표지에서 2초 멈추면 그 곡의 하이라이트를 작게 흘립니다.
+     *   실음원은 #rhythmAudioEl 의 volume 만 0.32 로 낮춰 재생하고(재생 위치 = 하이라이트),
+     *   기본·빠른 비트(합성)는 같은 박자를 0.32 게인으로 from~from+len 초만 예약합니다. */
+    function previewPlay(chart, startSec, lenSec) {
+      var ch = chart || {};
+      var from = Math.max(0, C.num(startSec, 0));
+      var len = Math.max(1, C.num(lenSec, 15));
+      previewStop();                       /* 이전 미리듣기(소리·토큰) 먼저 정리 */
+      var custom = ch.track === 'custom' && App.customRhythm && App.customRhythm.url;
+      var url = custom ? App.customRhythm.url : (ch.audio || '');
+      if (!url) {
+        var okDemo = playDemo(ch, 0, from, { gain: PREVIEW_VOL, untilSec: from + len });
+        if (okDemo) previewOn = 'demo';
+        return okDemo;
+      }
+      var a = audioEl();
+      if (!a) return false;
+      var token = ++previewTok;
+      if (url !== fileUrl) {
+        if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (e) {} }
+        fileUrl = url;
+        a.src = url;
+      }
+      previewOn = 'file';
+      try { a.muted = false; a.volume = PREVIEW_VOL; } catch (e) {}
+      /* 곡을 처음 받을 때는 메타데이터(readyState)가 오기 전에 currentTime 을 넣으면
+         위치가 0 으로 되돌아갑니다. 그래서 준비되면 하이라이트 위치로 옮겨 재생합니다. */
+      var start = function () {
+        if (token !== previewTok) return;      /* 그 사이 곡을 넘겼거나 화면을 떠남 */
+        try { a.muted = false; a.volume = PREVIEW_VOL; a.currentTime = from; } catch (e) {}
+        try {
+          var p = a.play();
+          if (p && p.then) {
+            p.then(function () {
+              if (token !== previewTok) { try { a.pause(); } catch (e) {} }
+            }, function () { /* 자동재생 차단 — 조용히 넘어감 */ });
+          } else if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      };
+      if (a.readyState >= 1) {
+        start();
+      } else {
+        var onMeta = function () {
+          a.removeEventListener('loadedmetadata', onMeta);
+          start();
+        };
+        a.addEventListener('loadedmetadata', onMeta);
+        /* 메타데이터가 늦어도 1초 뒤엔 시작 (이때는 0초부터) */
+        setTimeout(function () {
+          a.removeEventListener('loadedmetadata', onMeta);
+          if (token === previewTok && a.paused) start();
+        }, 1000);
+      }
+      return true;
+    }
+    /* 미리듣기만 끄기 — 게임 재생(playToken)은 건드리지 않고, 소리를 내던 주인일 때만 멈춥니다 */
+    function previewStop() {
+      previewTok++;
+      var a = audioEl();
+      if (previewOn === 'file' && a) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        try { a.volume = 1.0; } catch (e) {}
+      } else if (previewOn === 'demo') {
+        clearSources();
+      }
+      previewOn = '';
     }
     function playFile(url, delaySec, seekSec) {
       var a = audioEl();
       if (!a) return false;
       clearSources();
+      previewTok++; previewOn = '';      /* 게임 소리가 이 요소의 주인이 됩니다 */
       var token = ++playToken;
       if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
+      try { a.volume = 1.0; a.muted = false; } catch (e) {}
       if (url !== fileUrl) {
         if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (e) {} }
         fileUrl = url;
@@ -6733,11 +6834,13 @@
     }
     function stop() {
       playToken++;                       /* 예약된 play·warm 콜백을 모두 무효로 */
+      previewTok++; previewOn = '';      /* 미리듣기 예약 콜백도 함께 무효 */
       if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
       if (warmTimer) { clearTimeout(warmTimer); warmTimer = 0; }
       clearSources();
       var a = audioEl();
-      if (a) { try { a.pause(); a.currentTime = 0; a.muted = false; } catch (e) {} }
+      /* 게임 소리는 언제나 volume 1.0 — 미리듣기(0.32)가 남아 작아지지 않게 */
+      if (a) { try { a.pause(); a.currentTime = 0; a.muted = false; a.volume = 1.0; } catch (e) {} }
     }
     /* 예약해 둔 짧은 소리(톡/팅 등)만 즉시 끕니다 — 음악은 그대로 (싱크 테스트 겹침 방지) */
     function silence() { clearSources(); }
@@ -6756,10 +6859,12 @@
     function warm(url) {
       var a = audioEl();
       if (!a || !url) return;
+      previewTok++; previewOn = '';      /* 워밍(게임 준비)이 시작되면 미리듣기는 끝 */
       var token = ++playToken;
       if (warmTimer) { clearTimeout(warmTimer); warmTimer = 0; }
       try {
         if (a.getAttribute('src') !== url) a.src = url;
+        a.volume = 1.0;
         a.muted = true;
         var p = a.play();
         var done = function () {
@@ -6812,19 +6917,126 @@
       },
       silence: silence,
       sourcesCount: function () { return sources.length; },
+      /* 🎧 v84 — 곡 선택 미리듣기 (2초 멈추면 하이라이트 · 볼륨 PREVIEW_VOL) */
+      previewPlay: previewPlay,
+      previewStop: previewStop,
+      previewVolume: function () { return PREVIEW_VOL; },
       /* 🔍 검증용 — 예약 재생 타이머·토큰 상태 (곡 선택 화면에서 소리가 새지 않는지 확인) */
       debug: function () {
         var a = audioEl();
         return {
           token: playToken, playTimer: !!playTimer, warmTimer: !!warmTimer,
           src: a ? (a.getAttribute('src') || '') : '', paused: a ? !!a.paused : null,
-          muted: a ? !!a.muted : null, currentTime: a ? Number(a.currentTime) || 0 : null
+          muted: a ? !!a.muted : null, currentTime: a ? Number(a.currentTime) || 0 : null,
+          previewToken: previewTok, previewOn: previewOn, volume: a ? Number(a.volume) : null
         };
       },
       unlock: unlock,
       warm: warm,
       beep: beep,
       ctxState: function () { return ctx ? ctx.state : 'none'; }
+    };
+  })();
+
+  /* ---------------- 🎧 곡 선택 2초 미리듣기 ----------------
+   * 사용자 요청: "곡선택을 하기위해 돌리다가 2초이상 멈추면 그 앨범의 하이라이트가 흘러나오게
+   *              가능? 너무 크게는 말고 적당하게"
+   *   · 앨범을 넘기다가(DWELL_MS 2000ms) 손을 멈추면 그 곡의 하이라이트(previewStartSec)를
+   *     PLAY_MS 15초 동안, 게임 볼륨의 1/3(PREVIEW_VOL 0.32)로 흘립니다.
+   *   · 곡을 넘기거나(◀ ▶ · 스와이프 · 표지 클릭) / 난이도 · 칩을 누르면 이전 소리를 바로 끊고
+   *     2초를 다시 셉니다 — '멈춘 뒤 2초'가 기준입니다.
+   *   · ▶ 게임 시작 · ← 메인 · 모드 전환 · 싱크 테스트 · 불러오기 창처럼 화면을 떠나면
+   *     즉시 멈추고 볼륨을 1.0 으로 돌려놓습니다(게임 소리가 작아지지 않게).
+   *   · v83 의 '곡 선택 화면에서 노래가 새지 않는다' 규칙은 그대로입니다 — 이 소리는
+   *     select 화면이 열려 있고 2초가 지난 뒤에만 나고, 늦게 도착한 재생은 토큰으로 물러납니다. */
+  var RhythmPreview = (function () {
+    var DWELL_MS = 2000;      /* 2초 멈추면 */
+    var PLAY_MS = 15000;      /* 15초 하이라이트 */
+    var timer = 0, stopTimer = 0, session = 0, playing = false, trackId = '';
+    function badge(on) {
+      var el = $('#rselPreview');
+      if (!el) return;
+      if (on) el.classList.add('on'); else el.classList.remove('on');
+      el.setAttribute('aria-hidden', on ? 'false' : 'true');
+    }
+    function clearTimers() {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (stopTimer) { clearTimeout(stopTimer); stopTimer = 0; }
+    }
+    function selectOpen() { return document.body.classList.contains('rhythm-selecting'); }
+    function currentId() {
+      var list = rhythmSelectTracks();
+      var cur = list[rhythmSelectIndex()];
+      return cur ? cur.id : '';
+    }
+    /* 화면을 떠날 때 — 소리·타이머를 바로 끕니다 */
+    function stop() {
+      clearTimers();
+      session++;
+      if (playing) { try { RhythmAudio.previewStop(); } catch (e) {} }
+      playing = false;
+      trackId = '';
+      badge(false);
+    }
+    /* 그 곡의 하이라이트를 15초 (곡 끝을 넘지 않게) */
+    function play(id) {
+      var chart;
+      try { chart = rhythmChartFor(id, rhythmSelectLanes()); } catch (e) { chart = null; }
+      if (!chart) return false;
+      var durSec = Math.max(1, C.num(chart.durationMs, 30000) / 1000);
+      var from = Math.max(0, C.num(C.rhythmPreviewStartSec(chart), 0));
+      if (from > durSec - 2) from = Math.max(0, durSec - PLAY_MS / 1000 - 1);
+      var len = Math.min(PLAY_MS / 1000, Math.max(2, durSec - from));
+      var ok = false;
+      try { ok = RhythmAudio.previewPlay(chart, from, len); } catch (e) { ok = false; }
+      playing = !!ok;
+      trackId = ok ? id : '';
+      badge(!!ok);
+      if (ok) {
+        clearTimers();
+        stopTimer = setTimeout(function () { stopTimer = 0; stop(); }, len * 1000 + 200);
+      }
+      return ok;
+    }
+    /* 곡 선택 화면이 열렸거나 곡을 넘겼을 때 — 이전 소리를 끊고 2초를 처음부터 셉니다 */
+    function arm() {
+      stop();                                  /* session++ 로 이전 2초 타이머를 무효로 */
+      if (!selectOpen()) return;
+      var id = currentId();
+      if (!id) return;
+      var my = ++session;
+      timer = setTimeout(function () {
+        timer = 0;
+        if (my !== session) return;             /* 그 사이 곡을 넘겼거나 화면을 떠남 */
+        if (!selectOpen()) return;
+        if (currentId() !== id) return;
+        play(id);
+      }, DWELL_MS);
+    }
+    return {
+      arm: arm, stop: stop,
+      /* 화면을 만질 때마다 '2초 멈춤'을 다시 셉니다 */
+      touch: function () { arm(); },
+      dwellMs: function () { return DWELL_MS; },
+      playMs: function () { return PLAY_MS; },
+      state: function () {
+        var a = document.getElementById('rhythmAudioEl');
+        var el = $('#rselPreview');
+        return {
+          armed: !!timer, playing: !!playing, trackId: trackId,
+          dwellMs: DWELL_MS, playMs: PLAY_MS,
+          selectOpen: selectOpen(), current: currentId(),
+          volume: a ? Number(a.volume) : null, paused: a ? !!a.paused : null,
+          muted: a ? !!a.muted : null, currentTime: a ? Number(a.currentTime) || 0 : null,
+          src: a ? (a.getAttribute('src') || '') : '',
+          badge: el ? el.classList.contains('on') : false,
+          badgeText: el ? (el.textContent || '').trim() : '',
+          engine: (function () { try { return RhythmAudio.debug().previewOn; } catch (e) { return ''; } })(),
+          sources: (function () { try { return RhythmAudio.sourcesCount(); } catch (e) { return -1; } })()
+        };
+      },
+      /* 검증용 — 2초를 기다리지 않고 곡의 하이라이트를 바로 틀어 봅니다 */
+      now: function () { return play(currentId()); }
     };
   })();
 
@@ -7954,9 +8166,13 @@
     if (run && run.mode === 'rhythm') run.rhythmSelect = true;
     renderRhythmSelect();
     document.body.classList.add('rhythm-selecting');
+    /* v84 — 🎧 화면에 들어오면 2초부터 셉니다 (2초 멈추면 고른 곡 하이라이트를 작게) */
+    RhythmPreview.arm();
     requestAnimationFrame(function () { try { Effects.resize(); } catch (e) {} });
   }
   function rhythmSelectClose(run) {
+    /* v84 — 곡 선택을 떠나는 순간 미리듣기를 끄고 볼륨을 1.0 으로 (게임 소리 온전히) */
+    RhythmPreview.stop();
     document.body.classList.remove('rhythm-selecting');
     if (run && run.mode === 'rhythm') run.rhythmSelect = false;
   }
@@ -7972,6 +8188,8 @@
     /* 💿 곡을 넘길 때마다 heavy '위잉-칙!' — 미리 디코딩해 둔 swipe.mp3 을 0ms로 재생 */
     if (cur && id !== cur.id) { try { Sfx.swipe(); } catch (e) {} }
     renderRhythmSelect();
+    /* v84 — 다른 곡으로 넘겼으니 미리듣기를 끊고 2초를 다시 셉니다 */
+    RhythmPreview.arm();
   }
   function rhythmSelectPick(id) {
     var want = C.sanitizeRhythmTrack(id);
@@ -7980,6 +8198,8 @@
     setRhythmTrack(want);
     if (want !== before) { try { Sfx.swipe(); } catch (e) {} }
     renderRhythmSelect();
+    /* v84 — 고른 곡이 바뀌었으면 미리듣기를 끊고 2초를 다시 셉니다 */
+    RhythmPreview.arm();
   }
   /* ▶ 게임 시작 — 여기서 바로 3·2·1 뒤 경기(몰입 화면)로 들어갑니다 */
   function startRhythmFromSelect() {
@@ -8093,6 +8313,8 @@
   }
   function syncTestOpen() {
     var run = App.run;
+    /* v84 — 곡 선택에서 싱크 테스트를 열면 미리듣기는 바로 끕니다 */
+    try { RhythmPreview.stop(); } catch (e) {}
     /* 경기 중에 열면 먼저 잠깐 멈춰서 박자·음악과 섞이지 않게 합니다 */
     if (run && run.mode === 'rhythm' && (run.phase === C.PHASE.RUNNING || run.phase === C.PHASE.COUNTDOWN)) {
       pauseInPlace();
@@ -10009,6 +10231,7 @@
   function openModal(sel) {
     if (sel !== '#rankBoardModal') { rbdReelStop(); rbdConfettiStop(); }
     if (sel !== '#syncTestModal') syncTestStop();   /* 다른 창을 열면 싱크 테스트는 멈춥니다 */
+    try { RhythmPreview.stop(); } catch (e) {}     /* v84 — 창을 열면 곡 미리듣기도 끕니다 */
     $$('.modal').forEach(function (m) { m.classList.remove('show'); });
     var m = $(sel);
     if (m) m.classList.add('show');
@@ -10019,6 +10242,8 @@
     rbdConfettiStop();   /* 터지던 폭죽도 바로 지웁니다 */
     try { Sfx.stopFanfare(); } catch (e) {}   /* 울리던 팡파르도 바로 멈춤 */
     $$('.modal').forEach(function (m) { m.classList.remove('show'); });
+    /* v84 — 곡 선택 화면에서 창을 닫았으면 2초 멈춤을 다시 셉니다 (불러온 곡 미리듣기) */
+    try { if (document.body.classList.contains('rhythm-selecting')) RhythmPreview.arm(); } catch (e) {}
   }
   function toggleFull() {
     var d = document;
@@ -10419,6 +10644,11 @@
     if ($('#rselPeekNext')) $('#rselPeekNext').addEventListener('click', function () { rhythmSelectStep(1); });
     if ($('#rselCoverBtn')) $('#rselCoverBtn').addEventListener('click', function () { rhythmSelectStep(1); });
     if ($('#rselStart')) $('#rselStart').addEventListener('click', function () { startRhythmFromSelect(); });
+    /* v84 — 🎧 곡 선택 화면을 만질 때마다 '2초 멈춤'을 다시 셉니다.
+       (난이도·싱크·생명·스와이프·화살표 모두 — 마지막으로 만진 뒤 2초 조용하면 하이라이트) */
+    if ($('#rhythmSelect')) {
+      $('#rhythmSelect').addEventListener('pointerdown', function () { RhythmPreview.touch(); }, { passive: true });
+    }
     if ($('#rselHome')) $('#rselHome').addEventListener('click', function () { stopGame(); });
     if ($('#rselLoad')) $('#rselLoad').addEventListener('click', function () { openRhythmLoad(); });
     if ($('#rselSync')) $('#rselSync').addEventListener('click', function () { syncTestOpen(); });
@@ -10919,6 +11149,11 @@
             })(),
             maxMiss: rhythmMaxMissValue(), life: C.rhythmMaxMissLabel(App.settings.rhythmMaxMiss),
             sync: App.settings.rhythmSync, phase: App.run ? App.run.phase : '',
+            /* 🎧 v84 — 이 곡의 미리듣기 하이라이트 시작(초) */
+            previewStartSec: (function () {
+              var ch = rhythmChartFor(list[i] ? list[i].id : App.settings.rhythmTrack, rhythmDiffLanes(App.run));
+              return C.rhythmPreviewStartSec(ch);
+            })(),
             song: ($('#rselSong') || {}).textContent, meta: ($('#rselMeta') || {}).textContent,
             starsText: ($('#rselStars') || {}).textContent,
             coverSrc: $('#rselCover') ? $('#rselCover').getAttribute('src') : '',
@@ -10929,7 +11164,16 @@
         pick: function (id) { rhythmSelectPick(id); },
         lanes: function (v) { if (v !== undefined) { setRhythmLanes(v); renderRhythmSelect(); } return rhythmSelectLanes(); },
         solo: function (v) { if (v !== undefined) { switchSoloMode(!!v, false); renderRhythmSelect(); } return rhythmSelectSolo(); },
-        start: function () { startRhythmFromSelect(); }
+        start: function () { startRhythmFromSelect(); },
+        /* 🎧 v84 검증용 — 2초 멈춤 미리듣기 */
+        preview: {
+          state: function () { return RhythmPreview.state(); },
+          arm: function () { RhythmPreview.arm(); return RhythmPreview.state(); },
+          touch: function () { RhythmPreview.touch(); return RhythmPreview.state(); },
+          stop: function () { RhythmPreview.stop(); return RhythmPreview.state(); },
+          now: function () { RhythmPreview.now(); return RhythmPreview.state(); },
+          volume: function () { try { return RhythmAudio.previewVolume(); } catch (e) { return -1; } }
+        }
       },
       /* 🎯 싱크 테스트 검증용 */
       syncTest: {

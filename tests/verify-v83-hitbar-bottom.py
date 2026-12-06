@@ -172,8 +172,9 @@ def implementation_check():
     check("늦게 울린 예약 재생은 스스로 물러남", "if (token !== playToken) return;" in pfb, pfb[:260])
     check("play() 프라미스가 늦게 풀려도 멈춘 상태면 pause", "if (token !== playToken) { try { a.pause(); a.currentTime = 0; } catch (e) {} }" in pfb,
           pfb[-400:])
-    check("playDemo 도 토큰을 올려 예약 재생을 무효화", "function playDemo(chart, delaySec, seekSec) {" in idx
-          and "playToken++;" in idx.split("function playDemo(chart, delaySec, seekSec) {")[1][:200])
+    check("playDemo 도 토큰을 올려 예약 재생을 무효화",
+          "function playDemo(chart, delaySec, seekSec, opts) {" in idx
+          and "playToken++;" in idx.split("function playDemo(")[1][:260])
     m = re.search(r"function warm\(url\) \{(.*?)\n    \}\n    return \{", idx, re.S)
     wb = m.group(1) if m else ""
     check("warm 이 새 토큰·warmTimer 정리", "var token = ++playToken;" in wb and "clearTimeout(warmTimer)" in wb, wb[:200])
