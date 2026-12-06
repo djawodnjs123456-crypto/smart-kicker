@@ -2,7 +2,7 @@
  * 파일을 고치면 CACHE 버전을 올려 주세요. (예: smartkick-v2)
  * ▸ v76 뒤에 문구·차트만 고친 업데이트도 기기에 내려가도록, 설치는 cache:'reload' 로 새로 받습니다.
  */
-const CACHE = 'smartkick-v82';
+const CACHE = 'smartkick-v83';
 /* 파일을 고칠 때는 CACHE 와 아래 ?v= 번호를 함께 올려 주세요.
  * (index.html/sensor.html 의 script 주소와 같은 번호여야 오프라인 캐시가 맞습니다) */
 const ASSETS = [
@@ -17,10 +17,10 @@ const ASSETS = [
   './icon-512.png',
   './icon-sensor-192.png',
   './icon-sensor-512.png',
-  './js/core.js?v=82',
-  './js/sensor-core.js?v=82',
-  './js/sfx.js?v=82',
-  './js/owner-gate.js?v=82',
+  './js/core.js?v=83',
+  './js/sensor-core.js?v=83',
+  './js/sfx.js?v=83',
+  './js/owner-gate.js?v=83',
   './vendor/qrcode.min.js',
   './art/run-bg-wide.jpg',
   './art/run-ground-wide.jpg',

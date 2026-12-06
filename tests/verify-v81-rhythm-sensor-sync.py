@@ -340,7 +340,9 @@ def main():
         }""")
         print("   · 화면 노트: " + json.dumps(dom, ensure_ascii=False))
         check("화면에서 '찬 노트'는 2,850ms 한 개뿐", dom["hitIdx"] == [1], str(dom["hitIdx"]))
-        check("2,500ms 노트는 '지나감(past)' 표시", dom["pastIdx"] == [0], str(dom["pastIdx"]))
+        check("2,500ms 노트는 '지나감(past)' 표시 (v83: 히트바가 바닥이라 이미 판 밖으로 잘렸으면 통과)",
+              dom["pastIdx"] == [0] or dom["notes"][0]["display"] == "none",
+              json.dumps({"past": dom["pastIdx"], "note0": dom["notes"][0]}, ensure_ascii=False))
         nxt = dom["notes"][2] if len(dom["notes"]) > 2 else None
         check("다음 블럭(3,200ms)은 화면에 그대로 보임(hit 아님·보임)",
               nxt is not None and "hit" not in nxt["cls"] and (nxt["op"] is None or nxt["op"] > 0.5),

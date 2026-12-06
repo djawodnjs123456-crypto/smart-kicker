@@ -969,7 +969,7 @@
   }
   /* 타격 순간 그 줄에서 위로 솟는 빛줄기 (left·width 는 판정된 노트 줄로 JS가 옮깁니다) */
   .rc-beam{
-    position:absolute; left:0; width:20%; bottom:14%; height:0; opacity:0; z-index:4; pointer-events:none;
+    position:absolute; left:0; width:20%; bottom:8px; height:0; opacity:0; z-index:4; pointer-events:none;
     border-radius:6px 6px 0 0;
     background:linear-gradient(0deg, #ffffff 0%, var(--beam) 26%, rgba(140,246,255,0) 100%);
     filter:blur(1px)
@@ -981,10 +981,11 @@
     100%{height:76%; opacity:0}
   }
   /* 줄마다 나뉜 히트 페달 (1 | 2 | 3) — v78: 더 두껍고 또렷하게 (26~30px)
-     top 을 히트바 '가운데' = hitY(road 높이의 86%) 에 맞춰 두어 판정선과 정확히 일치합니다. */
+     v83: 판 중간에 떠 있지 않고 화면 바닥(LED 점수판 바로 위)에 붙습니다.
+     노트의 목표 중심(hitY)은 JS가 이 히트바의 실제 '가운데'를 읽어 잡으므로 판정선과 정확히 일치합니다. */
   .rc-hitbar{
-    --hb:clamp(26px,3.2vh,30px);
-    position:absolute; left:5%; right:5%; top:calc(86% - var(--hb) * .5); height:var(--hb); z-index:4;
+    --hb:clamp(26px,3.2vh,30px); --hitpad:8px;
+    position:absolute; left:5%; right:5%; bottom:var(--hitpad); height:var(--hb); z-index:4;
     display:flex; gap:clamp(2px,.6vw,5px); border-radius:10px; background:rgba(4,9,22,.5);
     box-shadow:0 0 16px rgba(0,0,0,.55), 0 0 22px rgba(90,150,255,.10)
   }
@@ -2658,7 +2659,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.82 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.83 🔄</span>
   </div>
 </main>
 
@@ -3248,9 +3249,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=82"></script>
-<script src="js/sfx.js?v=82"></script>
-<script src="js/owner-gate.js?v=82"></script>
+<script src="js/core.js?v=83"></script>
+<script src="js/sfx.js?v=83"></script>
+<script src="js/owner-gate.js?v=83"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -5442,10 +5443,14 @@
       /* ▶ 시작을 누른 지금(사용자 제스처) 오디오를 미리 풀어 둡니다 */
       try {
         RhythmAudio.unlock();
-        if (run.rhythmChart && run.rhythmChart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
-          RhythmAudio.warm(App.customRhythm.url);
-        } else if (run.rhythmChart && run.rhythmChart.audio) {
-          RhythmAudio.warm(run.rhythmChart.audio);
+        /* v83 — 곡 선택 화면으로 들어가는 중이라면 워밍하지 않습니다(표지 화면에서 노래가 새는 원인).
+           ▶ 게임 시작처럼 바로 경기로 들어갈 때만 미리 풀어 둡니다. */
+        if (!run.rhythmSelect) {
+          if (run.rhythmChart && run.rhythmChart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
+            RhythmAudio.warm(App.customRhythm.url);
+          } else if (run.rhythmChart && run.rhythmChart.audio) {
+            RhythmAudio.warm(run.rhythmChart.audio);
+          }
         }
       } catch (e) {}
     } else {
@@ -6588,6 +6593,12 @@
   /* 데모 비트·내 노래 재생을 한곳에서 관리합니다 */
   var RhythmAudio = (function () {
     var ctx = null, sources = [], el = null, fileUrl = '';
+    /* v83 — 곡을 예약 재생할 때의 타이머와 '이 재생만 유효' 표식
+     *   playTimer : setDelay 뒤 늦게 울리는 play() 예약 (stop() 이 반드시 취소)
+     *   warmTimer : warm() 이 500ms 뒤 muted 를 푸는 예약 (stop() 이 반드시 취소)
+     *   playToken : stop()·playFile()·playDemo()·warm() 마다 +1. 예약된 콜백은 자기 토큰이
+     *               아직 최신일 때만 움직입니다 — 곡 선택 화면에서 노래가 새는 일을 막습니다. */
+    var playTimer = 0, warmTimer = 0, playToken = 0;
     function audioEl() {
       if (!el) el = document.getElementById('rhythmAudioEl');
       return el;
@@ -6666,6 +6677,8 @@
     function playDemo(chart, delaySec, seekSec) {
       var c = ensureCtx();
       if (!c) return false;
+      playToken++;
+      if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
       clearSources();
       var from = Math.max(0, C.num(seekSec, 0));
       var t0 = c.currentTime + Math.max(0, delaySec) - from;
@@ -6689,6 +6702,8 @@
       var a = audioEl();
       if (!a) return false;
       clearSources();
+      var token = ++playToken;
+      if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
       if (url !== fileUrl) {
         if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (e) {} }
         fileUrl = url;
@@ -6698,20 +6713,31 @@
         a.currentTime = Math.max(0, C.num(seekSec, 0));
       } catch (e) {}
       var go = function () {
+        playTimer = 0;
+        /* 그 사이 stop() 이 불렸거나 다른 곡이 시작됐다면 이 예약은 버립니다 */
+        if (token !== playToken) return;
         try {
           a.currentTime = Math.max(0, C.num(seekSec, 0));
           var p = a.play();
-          if (p && p.catch) p.catch(function () {});
+          if (p && p.then) {
+            p.then(function () {
+              /* 재생이 늦게 허락돼도, 그 전에 멈췄다면 소리를 내지 않습니다 */
+              if (token !== playToken) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+            }, function () {});
+          } else if (p && p.catch) p.catch(function () {});
         } catch (e) {}
       };
-      if (delaySec > 0.02) setTimeout(go, delaySec * 1000);
+      if (delaySec > 0.02) playTimer = setTimeout(go, delaySec * 1000);
       else go();
       return true;
     }
     function stop() {
+      playToken++;                       /* 예약된 play·warm 콜백을 모두 무효로 */
+      if (playTimer) { clearTimeout(playTimer); playTimer = 0; }
+      if (warmTimer) { clearTimeout(warmTimer); warmTimer = 0; }
       clearSources();
       var a = audioEl();
-      if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+      if (a) { try { a.pause(); a.currentTime = 0; a.muted = false; } catch (e) {} }
     }
     /* 예약해 둔 짧은 소리(톡/팅 등)만 즉시 끕니다 — 음악은 그대로 (싱크 테스트 겹침 방지) */
     function silence() { clearSources(); }
@@ -6730,14 +6756,24 @@
     function warm(url) {
       var a = audioEl();
       if (!a || !url) return;
+      var token = ++playToken;
+      if (warmTimer) { clearTimeout(warmTimer); warmTimer = 0; }
       try {
         if (a.getAttribute('src') !== url) a.src = url;
         a.muted = true;
         var p = a.play();
-        var done = function () { try { a.pause(); a.currentTime = 0; } catch (e) {} };
+        var done = function () {
+          /* 워밍이 끝나기 전에 멈췄다면(곡 선택 화면 등) 소리를 되살리지 않고 조용히 끝냅니다 */
+          if (token !== playToken) { try { a.muted = false; } catch (e) {} return; }
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
+          try { a.muted = false; } catch (e) {}
+        };
         if (p && p.then) p.then(done, done); else done();
       } catch (e) {}
-      setTimeout(function () { try { a.muted = false; } catch (e) {} }, 500);
+      warmTimer = setTimeout(function () {
+        warmTimer = 0;
+        try { a.muted = false; } catch (e) {}
+      }, 500);
     }
     return {
       play: function (run) {
@@ -6776,6 +6812,15 @@
       },
       silence: silence,
       sourcesCount: function () { return sources.length; },
+      /* 🔍 검증용 — 예약 재생 타이머·토큰 상태 (곡 선택 화면에서 소리가 새지 않는지 확인) */
+      debug: function () {
+        var a = audioEl();
+        return {
+          token: playToken, playTimer: !!playTimer, warmTimer: !!warmTimer,
+          src: a ? (a.getAttribute('src') || '') : '', paused: a ? !!a.paused : null,
+          muted: a ? !!a.muted : null, currentTime: a ? Number(a.currentTime) || 0 : null
+        };
+      },
       unlock: unlock,
       warm: warm,
       beep: beep,
@@ -7272,7 +7317,13 @@
       var els = (run._rhythmEls || {})[team] || [];
       if (road && els.length) {
         var h = road.clientHeight || 1;
-        var hitY = h * 0.86;
+        /* v83 — 히트바가 화면 바닥(LED 바로 위)에 붙었으므로 목표 높이(hitY)도
+           '실제 히트바의 가운데'를 그대로 읽어 잡습니다. dt=0 노트의 중심이 판정선에 몇 px 틀림 없이 딱 맞고,
+           판정 창(±220/±380ms)과 낙하 속도(2.0초)는 예전 그대로입니다. */
+        var barEl = $('#rhythmHitbar' + sfx);
+        var hitY = (barEl && barEl.offsetHeight)
+          ? Math.min(h - 1, Math.max(1, barEl.offsetTop + barEl.offsetHeight * 0.5))
+          : h - 8;
         var pxPerMs = hitY / rhythmApproachMs(run);
         var bpm = C.num(chart.bpm, RHYTHM_BPM_FALLBACK) || RHYTHM_BPM_FALLBACK;
         var beatMs = 60000 / bpm;
@@ -7897,6 +7948,9 @@
     syncRhythmSyncFields();
   }
   function rhythmSelectOpen(run) {
+    /* v83 — 💿 곡 선택(앨범 표지) 화면에서는 노래가 흐르면 안 됩니다.
+       ▶ 시작 직후 예약된 재생·워밍이 500ms 뒤에 늦게 살아나는 경우까지 여기서 한 번 더 끊습니다. */
+    try { RhythmAudio.stop(); } catch (e) {}
     if (run && run.mode === 'rhythm') run.rhythmSelect = true;
     renderRhythmSelect();
     document.body.classList.add('rhythm-selecting');
@@ -11057,6 +11111,60 @@
         }
       },
       layout: function () { layoutRhythmCabs(); },
+      /* 📏 v83 검증용 — 특정 곡 시각으로 화면을 한 번 그려서 '노트 중심 · 히트바 중심 · 바닥 간격'을 잽니다 */
+      frameAt: function (songMs) {
+        var run = App.run;
+        if (!run || run.mode !== 'rhythm') return null;
+        run.paused = true;
+        run.phase = C.PHASE.IDLE;
+        run.pausedAt = C.num(run.startAt, 0) + C.num(songMs, 0);
+        renderRhythm(run, run.pausedAt);
+        var out = {};
+        ['red', 'blue'].forEach(function (team) {
+          var sfx = rhythmSfx(team);
+          var road = $('#rhythmRoad' + sfx), bar = $('#rhythmHitbar' + sfx);
+          var host = $('#rhythmNotes' + sfx), led = $('#rhythmLed' + sfx);
+          if (!road || !bar) { out[team] = null; return; }
+          var rr = road.getBoundingClientRect(), br = bar.getBoundingClientRect();
+          var lr = led ? led.getBoundingClientRect() : null;
+          var best = null;
+          var kids = host ? Array.prototype.slice.call(host.children) : [];
+          kids.forEach(function (el, i) {
+            if (el.style.display === 'none') return;
+            var r = el.getBoundingClientRect();
+            var cy = r.top + r.height / 2;
+            var d = Math.abs(cy - (br.top + br.height / 2));
+            if (!best || d < best.dy) best = { index: i, dy: d, centerY: cy, h: r.height };
+          });
+          out[team] = {
+            roadTop: rr.top, roadBottom: rr.bottom, roadH: road.clientHeight,
+            barTop: br.top, barBottom: br.bottom, barCenterY: br.top + br.height / 2, barH: br.height,
+            barGap: rr.bottom - br.bottom,
+            ledTop: lr ? lr.top : null, ledGap: lr ? lr.top - br.bottom : null,
+            hitY: bar.offsetTop + bar.offsetHeight * 0.5,
+            visibleNotes: kids.filter(function (el) { return el.style.display !== 'none'; }).length,
+            best: best
+          };
+        });
+        return out;
+      },
+      /* 🔊 v83 검증용 — 곡 선택 화면에서 노래가 새지 않는지 확인하는 오디오 훅 */
+      audio: {
+        play: function (url, delayMs) {
+          var chart = { title: 'v83 소리 검증', notes: [], bpm: 120, durationMs: 4000, audio: url || '' };
+          RhythmAudio.play({ rhythmChart: chart, rhythmTrack: 'custom', rhythmSync: 0,
+            startAt: now() + C.num(delayMs, 400) });
+          return RhythmAudio.debug();
+        },
+        warm: function (url) { RhythmAudio.warm(url); return RhythmAudio.debug(); },
+        stop: function () { RhythmAudio.stop(); return RhythmAudio.debug(); },
+        debug: function () { return RhythmAudio.debug(); },
+        el: function () {
+          var a = document.getElementById('rhythmAudioEl');
+          return a ? { paused: !!a.paused, muted: !!a.muted, currentTime: Number(a.currentTime) || 0,
+            src: a.getAttribute('src') || '' } : null;
+        }
+      },
       /* 검증용: 난이도(1 쉬움 · 2 중간 · 3 어려움) 읽기/바꾸기 */
       lanes: function (v) {
         if (v !== undefined) setRhythmLanes(v);

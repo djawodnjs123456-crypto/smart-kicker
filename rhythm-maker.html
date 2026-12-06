@@ -166,9 +166,10 @@
     background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0))}
   .pv-note.hit{opacity:0}
   .pv-note.past{opacity:.2; filter:grayscale(.6)}
-  /* v78: 더 두껍고 또렷한 히트바 (26~30px) — 가운데가 판정선 hitY(road 높이의 87.5%) */
-  .pv-hitbar{position:absolute; left:5%; right:5%; --hb:clamp(26px,3.4vh,30px);
-    top:calc(87.5% - var(--hb) * .5); height:var(--hb); z-index:4;
+  /* v78: 더 두껍고 또렷한 히트바 (26~30px)
+     v83: 게임 화면과 똑같이 판 바닥에 붙습니다 — 가운데를 JS가 실제 요소에서 읽어 판정선(hitY)으로 씁니다 */
+  .pv-hitbar{position:absolute; left:5%; right:5%; --hb:clamp(26px,3.4vh,30px); --hitpad:8px;
+    bottom:var(--hitpad); height:var(--hb); z-index:4;
     display:flex; gap:4px; border-radius:10px; background:rgba(4,9,22,.5);
     box-shadow:0 0 16px rgba(0,0,0,.55), 0 0 22px rgba(90,150,255,.10)}
   .pv-hitbar i{position:relative; flex:1 1 0; min-width:0; border-radius:8px; border:2px solid rgba(255,255,255,.9);
@@ -350,7 +351,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=82"></script>
+<script src="js/owner-gate.js?v=83"></script>
 <script>
 (function () {
   'use strict';
@@ -812,7 +813,11 @@
     var road = pvEl('pvRoad');
     if (!road) return;
     var h = road.clientHeight || 1;
-    var hitY = h * 0.875;
+    /* v83 — 히트바가 판 바닥에 붙었으므로 목표 높이는 '히트바 실제 가운데'를 읽어 잡습니다 */
+    var barEl = pvEl('pvHitbar');
+    var hitY = (barEl && barEl.offsetHeight)
+      ? Math.min(h - 1, Math.max(1, barEl.offsetTop + barEl.offsetHeight * 0.5))
+      : h - 8;
     var pxPerMs = hitY / PV.approachMs;
     for (var i = 0; i < PV.notes.length; i++) {
       var el = PV.els[i];
@@ -1324,6 +1329,8 @@
         };
       },
       lane: function (i) { return PV.laneOf[i] !== undefined ? PV.laneOf[i] : pvLane(i); },
+      /* 📏 v83 검증용 — 특정 곡 시각으로 노트를 한 번 그리고 화면에 놓습니다 */
+      frame: function (ms) { pvRender(Number(ms) || 0); return true; },
       startMs: function () { return PV.startMs; },
       songMs: function () { return pvNow(); }
     }
