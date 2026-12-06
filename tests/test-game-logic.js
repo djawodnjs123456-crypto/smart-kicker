@@ -890,7 +890,7 @@
   /* ---------------- 💿 곡 선택 앨범 표지 · 🎯 싱크 테스트 ---------------- */
   (function () {
     var tracks = C.rhythmTracks();
-    eq('곡 선택: 내장 곡 4개', tracks.length, 4);
+    eq('곡 선택: 내장 곡 5개', tracks.length, 5);
     tracks.forEach(function (t) {
       ok('곡 선택: ' + t.id + ' 앨범 표지 경로', /^art\/album-[a-z0-9]+\.png$/.test(t.cover), t.cover);
     });
@@ -898,6 +898,7 @@
     eq('곡 선택: 빠른 비트 표지', C.rhythmCover('fast'), 'art/album-fast130.png');
     eq('곡 선택: 케이팝 표지', C.rhythmCover('kpop'), 'art/album-kpop60.png');
     eq('곡 선택: 체포하겠어 표지', C.rhythmCover('arrest'), 'art/album-arrest.png');
+    eq('곡 선택: Must Have Love 표지', C.rhythmCover('musthavelove'), 'art/album-musthavelove.png');
     eq('곡 선택: 내 노래 표지', C.rhythmCover('custom'), 'art/album-custom.png');
     eq('곡 선택: 모르는 곡은 기본 표지', C.rhythmCover('nope'), 'art/album-basic110.png');
   })();
@@ -1161,6 +1162,62 @@
     ok('케이팝 60초: 난이도별 별점 오름차순', s1 < s2 && s2 < s3, [s1, s2, s3].join(','));
     eq('케이팝 60초: 쉬움 → 어려움 다시 계산해도 105', C.rhythmChartForDifficulty(easy, 3).notes.length, 105);
     eq('케이팝 60초: 중간 → 쉬움도 32', C.rhythmChartForDifficulty(normal, 1).notes.length, 32);
+  })();
+  /* ---------------- ❄️ Must Have Love (v82) — 초급 41(사용자가 찍은 차트) · 중간 68 · 어려움 98 ---------------- */
+  (function () {
+    var tr = C.rhythmTracks().filter(function (t) { return t.id === 'musthavelove'; })[0];
+    ok('Must Have Love: 곡 목록에 있음', !!tr, JSON.stringify(C.rhythmTracks().map(function (t) { return t.id; })));
+    eq('Must Have Love: 이름', tr && tr.label, '❄️ Must Have Love');
+    eq('Must Have Love: 표지', tr && tr.cover, 'art/album-musthavelove.png');
+    eq('Must Have Love: BPM 150', tr && tr.bpm, 150);
+    eq('Must Have Love: 78초', tr && tr.durationMs, 78000);
+    eq('Must Have Love: 오디오 경로', tr && tr.audio, 'audio/must-have-love-78s.mp3');
+    var easy = C.rhythmTrackChart('musthavelove', 1);
+    var normal = C.rhythmTrackChart('musthavelove', 2);
+    var hard = C.rhythmTrackChart('musthavelove', 3);
+    eq('Must Have Love: 쉬움 41개', C.rhythmNoteCount(easy), 41);
+    eq('Must Have Love: 중간 68개', C.rhythmNoteCount(normal), 68);
+    eq('Must Have Love: 어려움 98개', C.rhythmNoteCount(hard), 98);
+    ok('Must Have Love: 세 난이도 모두 솔지 않고 그 차트 그대로',
+      easy.notes.length === 41 && normal.notes.length === 68 && hard.notes.length === 98);
+    /* 쉬움 ⊂ 중간 ⊂ 어려움 — 난이도를 올려도 쉬움에서 찍은 박자가 남습니다 */
+    (function () {
+      function diff(a, b) {
+        var seen = {}, out = [];
+        for (var i = 0; i < b.length; i++) seen[b[i]] = 1;
+        for (var j = 0; j < a.length; j++) if (!seen[a[j]]) out.push(a[j]);
+        return out;
+      }
+      var addN = diff(normal.notes, easy.notes);
+      var addH = diff(hard.notes, normal.notes);
+      eq('Must Have Love: 중간 = 쉬움 41 + 27', addN.length, 27);
+      eq('Must Have Love: 어려움 = 중간 68 + 30', addH.length, 30);
+      ok('Must Have Love: 쉬움 노트가 중간에 하나도 안 빠짐', addN.length + easy.notes.length === normal.notes.length,
+        [easy.notes.length, addN.length, normal.notes.length].join('+'));
+      ok('Must Have Love: 중간 노트가 어려움에 하나도 안 빠짐', addH.length + normal.notes.length === hard.notes.length,
+        [normal.notes.length, addH.length, hard.notes.length].join('+'));
+    })();
+    [['쉬움', easy], ['중간', normal], ['어려움', hard]].forEach(function (p) {
+      var n = p[1].notes, g = [];
+      for (var i = 1; i < n.length; i++) g.push(n[i] - n[i - 1]);
+      var minGap = Math.min.apply(null, g), maxGap = Math.max.apply(null, g);
+      ok('Must Have Love ' + p[0] + ': 오름차순·중복 없음', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
+      ok('Must Have Love ' + p[0] + ': 첫 노트 6.55초(준비할 텀)', n[0] === 6550, String(n[0]));
+      ok('Must Have Love ' + p[0] + ': 마지막 노트 75.5초 · 곡 78초 안', n[n.length - 1] === 75503 && n[n.length - 1] <= p[1].durationMs - 400, String(n[n.length - 1]));
+      ok('Must Have Love ' + p[0] + ': 최소 간격 300ms 이상(반동 140ms 보다 넉넉)', minGap >= 300, String(minGap));
+      ok('Must Have Love ' + p[0] + ': 노래가 비는 구간 외에는 간격이 3.4초 미만', maxGap < 3400, String(Math.round(maxGap)));
+      ok('Must Have Love ' + p[0] + ': 곡 길이 78초', p[1].durationMs === 78000, String(p[1].durationMs));
+      ok('Must Have Love ' + p[0] + ': 오디오 경로', p[1].audio === 'audio/must-have-love-78s.mp3', p[1].audio);
+    });
+    /* ★ 앨범 표지 별점 — 쉬움 ★1 · 중간 ★2 · 어려움 ★3 (한눈에 단계가 보이게) */
+    var s1 = C.rhythmStarInfo(easy, 1).stars, s2 = C.rhythmStarInfo(normal, 2).stars, s3 = C.rhythmStarInfo(hard, 3).stars;
+    eq('Must Have Love: 별점 쉬움 ★1', s1, 1);
+    eq('Must Have Love: 별점 중간 ★2', s2, 2);
+    eq('Must Have Love: 별점 어려움 ★3', s3, 3);
+    eq('Must Have Love: 별점 글자', C.rhythmStarText(s3), '★★★☆☆');
+    eq('Must Have Love: 쉬움 → 어려움 다시 계산해도 98', C.rhythmChartForDifficulty(easy, 3).notes.length, 98);
+    eq('Must Have Love: 어려움 → 쉬움도 41', C.rhythmChartForDifficulty(hard, 1).notes.length, 41);
+    eq('Must Have Love: 곡 고르기에서 고를 수 있음', C.sanitizeRhythmTrack('musthavelove'), 'musthavelove');
   })();
   (function () {
     var basic = C.rhythmTrackChart('basic');
