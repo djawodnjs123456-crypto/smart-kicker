@@ -1211,7 +1211,7 @@
     musthavelove: 'art/album-musthavelove.png',
     custom: 'art/album-custom.png'
   };
-  /* 🎧 곡 선택 '2초 멈추면 하이라이트' 미리듣기 — 곡마다 그 곡이 가장 좋은 대목의 시작(초)
+  /* 🎧 곡 선택 '1초 멈추면 하이라이트' 미리듣기 — 곡마다 그 곡이 가장 좋은 대목의 시작(초)
    *   musthavelove 21초(후렴) · arrest 62초(마지막 후렴) · kpop 42초(드롭)
    *   기본·빠른 비트는 합성 데모라 0초(처음)부터 들려줍니다.
    *   'custom'(내 노래)은 곡 정보로 계산합니다 — rhythmPreviewStartSec() 참고. */
@@ -1259,7 +1259,7 @@
   function rhythmTracks() {
     return RHYTHM_TRACKS.map(function (t) {
       var o = { id: t.id, label: t.label, bpm: t.bpm, durationMs: t.durationMs, desc: t.desc, cover: rhythmCover(t.id) };
-      o.previewStartSec = rhythmPreviewStartSec(t);      /* 🎧 2초 멈추면 흘릴 하이라이트 시작(초) */
+      o.previewStartSec = rhythmPreviewStartSec(t);      /* 🎧 1초 멈추면 흘릴 하이라이트 시작(초) */
       if (t.builtin) o.builtin = true;
       if (t.audio) o.audio = t.audio;
       return o;
