@@ -52,6 +52,15 @@
   }
   label.field input:focus{border-color:var(--gold)}
   .fileinfo{margin-top:8px; font-size:12px; color:#b9c4e4; font-weight:700; word-break:break-all}
+  /* ▶ 노래 시작 위치 — 박자를 찍기 시작할 지점 */
+  .startrow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px}
+  .startrow .startlabel{font-size:11.5px; font-weight:800; color:var(--dim); flex:1 1 100%}
+  .startrow input[type=range]{flex:1 1 200px; min-width:0; width:100%; accent-color:#7cf3ff; height:26px; margin:0}
+  .startval{font-family:'Courier New',monospace; font-size:14px; font-weight:900; color:#7cf3ff;
+    padding:5px 10px; border-radius:999px; border:1px solid rgba(124,243,255,.35);
+    background:rgba(124,243,255,.12); white-space:nowrap}
+  .startrow input[type=range]:disabled{opacity:.45}
+  .starthint{font-size:11px; font-weight:800; color:#8fa0c8; margin-top:4px}
   audio{width:100%; margin-top:10px; filter:saturate(.9)}
   .tap{
     width:100%; margin-top:10px; padding:26px 12px; border-radius:20px; cursor:pointer; user-select:none;
@@ -254,6 +263,13 @@
     </div>
     <div class="fileinfo" id="fileInfo">아직 노래를 고르지 않았어요</div>
     <audio id="audio" controls preload="metadata"></audio>
+    <!-- ▶ 노래 시작 위치 — 이 지점을 0:00 으로 보고 박자를 찍습니다 -->
+    <div class="startrow">
+      <span class="startlabel">▶ 노래 시작 위치 <b>—</b> 이 지점부터 박자를 찍어요 (0:00 = 노래 처음)</span>
+      <input type="range" id="startSec" min="0" max="0" step="1" value="0" disabled aria-label="노래 시작 위치" />
+      <span class="startval" id="startLabel">0:00</span>
+    </div>
+    <div class="starthint" id="startHint">노래 파일을 고르면 시작 위치를 옮길 수 있어요</div>
   </section>
 
   <!-- 2) 박자 찍기 -->
@@ -334,7 +350,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=80"></script>
+<script src="js/owner-gate.js?v=81"></script>
 <script>
 (function () {
   'use strict';
@@ -371,8 +387,50 @@
     if (isFinite(audio.duration) && audio.duration > 0) return Math.round(audio.duration * 1000);
     return draftDurationMs > 0 ? draftDurationMs : 0;      /* 노래를 안 골라도 저장된 길이로 눈금을 그립니다 */
   }
+  /* ▶ 노래 시작 위치 (v81) — 이 지점을 0:00 으로 보고 박자를 찍습니다.
+   * 박자(notes)는 늘 시작 위치 기준 0ms 여서, 나중에 MP3 를 자르지 않아도 앱이 그 지점부터 틀면 됩니다. */
+  var startSecVal = 0;
+  function startMs() { return Math.round(Math.max(0, Number(startSecVal) || 0) * 1000); }
+  function startMaxSec() {
+    var d = durationMs();
+    if (!d) return 0;
+    return Math.max(0, Math.floor(Math.max(0, d - 5000) / 1000));   /* 끝 5초는 남깁니다 */
+  }
+  function startLabel(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' + r : r);
+  }
+  /* 시작 위치가 정한 뒤 실제로 들리는 길이 (파일 전체 길이 − 시작 위치) */
+  function chartDurationMs() {
+    var d = durationMs();
+    if (!d) return 0;
+    return Math.max(0, d - startMs());
+  }
+  function songMsFromAudio() {
+    return Math.max(0, Math.round(audio.currentTime * 1000) - startMs());
+  }
+  function setStartSec(sec, quiet) {
+    var max = startMaxSec();
+    var v = Math.round(Math.max(0, Math.min(max, Number(sec) || 0)));
+    startSecVal = v;
+    var el = $('#startSec');
+    if (el) { el.max = String(max); el.value = String(v); el.disabled = !(durationMs() > 0); }
+    var lab = $('#startLabel');
+    if (lab) lab.textContent = startLabel(v);
+    var hint = $('#startHint');
+    if (hint) {
+      hint.textContent = max > 0
+        ? (v > 0
+          ? '🎵 ' + startLabel(v) + ' 부터 재생해요 · 이 지점이 박자 0:00 입니다 (끝까지 ' + startLabel((chartDurationMs()) / 1000) + ')'
+          : '노래 처음(0:00)부터 재생해요')
+        : '노래 파일을 고르면 시작 위치를 옮길 수 있어요';
+    }
+    if (!quiet) { refresh(); refreshHead(); }
+    return v;
+  }
   function currentMs() {
-    return Math.max(0, Math.round(audio.currentTime * 1000));
+    return songMsFromAudio();
   }
   function songTitle() {
     var v = String($('#title').value || '').trim();
@@ -412,7 +470,7 @@
     var t = (ms === undefined || ms === null) ? currentMs() : Math.round(Number(ms) || 0);
     if (t < 150) { toast('노래가 시작된 뒤에 찍어 주세요'); return null; }
     if (notes.length && t - notes[notes.length - 1] < 60) return null;   /* 너무 가까운 중복은 무시 */
-    var dur = durationMs();
+    var dur = chartDurationMs();
     if (dur && t > dur) return null;
     notes.push(t);
     notes.sort(function (a, b) { return a - b; });
@@ -430,6 +488,7 @@
     notes = [];
     $('#title').value = '';     /* 🗑 전체 지우기 = 제목까지 빈 상태로 */
     titleTouched = false;
+    setStartSec(0, true);       /* ▶ 노래 시작 위치도 0:00 으로 */
     clearDraft();               /* 🗑 를 누른 때만 저장된 초안까지 지웁니다 */
     refresh();
   }
@@ -439,13 +498,14 @@
     return {
       title: String($('#title').value || '').trim(),
       durationMs: durationMs(),
+      startMs: startMs(),
       offsetMs: draftOffsetMs || 0,
       notes: notes.slice(0),
       updatedAt: Date.now()
     };
   }
   function draftSig(d) {
-    return JSON.stringify([d.title, d.durationMs, d.offsetMs, d.notes]);
+    return JSON.stringify([d.title, d.durationMs, d.startMs, d.offsetMs, d.notes]);
   }
   function stampLabel(ts) {
     if (!ts) return '';
@@ -489,6 +549,7 @@
   function clearDraft() {
     draftDurationMs = 0;
     draftOffsetMs = 0;
+    startSecVal = 0;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
     draftSavedSig = draftSig(draftState());           /* 방금 지운 상태를 기준으로 삼아 다시 저장되지 않게 */
     setDraftNote(null);
@@ -510,6 +571,7 @@
       var out = {
         title: typeof d.title === 'string' ? d.title.slice(0, 60) : '',
         durationMs: Number(d.durationMs) > 0 ? Math.round(Number(d.durationMs)) : 0,
+        startMs: Math.max(0, Math.round(Number(d.startMs) || 0)),
         offsetMs: Math.round(Number(d.offsetMs) || 0),
         notes: ns,
         updatedAt: Number(d.updatedAt) || 0
@@ -525,6 +587,7 @@
     if (d.title) { $('#title').value = d.title; titleTouched = true; }
     draftDurationMs = d.durationMs;
     draftOffsetMs = d.offsetMs;
+    setStartSec((d.startMs || 0) / 1000, true);      /* ▶ 노래 시작 위치도 함께 되살립니다 */
     notes = d.notes.slice(0);
     draftSavedSig = draftSig(draftState());
     setDraftNote(d);
@@ -533,7 +596,7 @@
 
   /* ---------------- 화면 갱신 ---------------- */
   function refresh() {
-    var dur = durationMs();
+    var dur = chartDurationMs();
     $('#count').textContent = notes.length;
     $('#tapBtn').disabled = !audio.src;
     $('#undoBtn').disabled = !notes.length;
@@ -567,10 +630,11 @@
       st.appendChild(more);
     }
     if (!notes.length) $('#preview').classList.add('hidden');
+    setStartSec(startSecVal, true);   /* 시작 위치 슬라이더 최대·표시도 같이 맞춥니다 */
     saveDraft();                 /* 박자가 바뀔 때마다 자동 저장 */
   }
   function refreshHead() {
-    var dur = durationMs();
+    var dur = chartDurationMs();
     var ms = currentMs();
     var pct = dur > 0 ? Math.min(100, (ms / dur) * 100) : 0;
     $('#head').style.left = pct + '%';
@@ -606,13 +670,13 @@
   function stopTest() {
     testTimers.forEach(function (t) { clearTimeout(t); });
     testTimers = [];
-    try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    try { audio.pause(); audio.currentTime = startMs() / 1000; } catch (e) {}
   }
   function testPlay() {
     if (!notes.length) return;
     stopTest();
     ensureAudioCtx();
-    audio.currentTime = 0;
+    try { audio.currentTime = startMs() / 1000; } catch (e) {}   /* ▶ 노래 시작 위치부터 */
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
     var t0 = Date.now();
@@ -656,14 +720,14 @@
   /* 줄은 오른발(오른쪽 줄) 먼저 — 오른→왼→오른→왼 (실제 게임과 같음, v74) */
   function pvLane(i) { return (PV.lanes - 1) - (i % PV.lanes); }
   function pvDuration() {
-    var d = durationMs();
+    var d = chartDurationMs();
     if (d) return d;
     return PV.notes.length ? PV.notes[PV.notes.length - 1] + 1500 : 0;
   }
   function pvNow() {
     if (audio.ended) return pvDuration();
     if (audio.paused) return PV.clock;
-    return audio.currentTime * 1000;
+    return songMsFromAudio();
   }
   function pvHud() {
     pvEl('pvScore').textContent = String(PV.score);
@@ -788,7 +852,7 @@
     /* 🔴 녹음(찍기) — 노래만 흐르고 판정은 하지 않습니다. 멈추면 화면도 멈춥니다. */
     if (PV.mode === 'record') {
       var rd = pvDuration();
-      var rms = audio.ended ? (rd || Math.round(audio.currentTime * 1000)) : audio.currentTime * 1000;
+      var rms = audio.ended ? (rd || songMsFromAudio()) : songMsFromAudio();
       pvRender(rms);
       if (audio.ended) {
         if (!PV.ended) {
@@ -809,7 +873,7 @@
       ms = dur;
       PV.ended = true;
     } else if (!audio.paused) {
-      ms = audio.currentTime * 1000;
+      ms = songMsFromAudio();
       PV.clock = ms;
     } else {
       PV.clock += dt;                    /* 자동재생이 막힌 브라우저에서도 화면은 흘러가게 */
@@ -828,7 +892,7 @@
     cancelAnimationFrame(PV.raf);
     PV.raf = 0;
     PV.lastTs = 0;
-    try { audio.currentTime = PV.startMs / 1000; } catch (e) {}
+    try { audio.currentTime = (startMs() + PV.startMs) / 1000; } catch (e) {}
     var p = audio.play();
     if (p && p.catch) p.catch(function () { toast('브라우저가 자동 재생을 막았어요 — ▶ 를 눌러 주세요', 3200); });
     PV.raf = requestAnimationFrame(pvLoop);
@@ -840,7 +904,9 @@
     if (pvEl('pvTitle')) pvEl('pvTitle').textContent = rec ? '🔴 게임 화면에서 박자 찍기' : '🎮 게임 화면 미리보기';
     if (pvEl('pvModeRec')) pvEl('pvModeRec').classList.toggle('on', rec);
     if (pvEl('pvModeTest')) pvEl('pvModeTest').classList.toggle('on', !rec);
-    if (pvEl('pvChip')) pvEl('pvChip').textContent = rec ? '2줄 · 0:00부터' : '2줄 · 2.0초 낙하';
+    if (pvEl('pvChip')) pvEl('pvChip').textContent = rec
+      ? '2줄 · ' + startLabel(startMs() / 1000) + '부터'
+      : '2줄 · 2.0초 낙하';
     if (pvEl('pvRecBadge')) pvEl('pvRecBadge').classList.toggle('hidden', !rec);
     if (pvEl('pvUndo')) pvEl('pvUndo').classList.toggle('hidden', !rec);
     if (pvEl('pvScWrap')) pvEl('pvScWrap').classList.toggle('hidden', rec);
@@ -892,7 +958,7 @@
     if (!PV.open) return;
     ensureAudioCtx();
     if (audio.paused) {
-      if (audio.ended) { try { audio.currentTime = PV.startMs / 1000; } catch (e) {} }
+      if (audio.ended) { try { audio.currentTime = (startMs() + PV.startMs) / 1000; } catch (e) {} }
       var p = audio.play();
       if (p && p.catch) p.catch(function () {});
     } else {
@@ -959,13 +1025,13 @@
     if (!PV.open || PV.mode !== 'record') return null;
     var ln = (lane === 0 || lane === 1) ? lane : pvNextLane();
     var ms = (msOverride === undefined || msOverride === null)
-      ? Math.round(audio.currentTime * 1000) : Math.round(Number(msOverride) || 0);
+      ? songMsFromAudio() : Math.round(Number(msOverride) || 0);
     if (ms < REC_MIN_MS) {
       pvFlashLane(ln);
       toast('노래가 시작된 뒤에 찍어 주세요');
       return null;
     }
-    var dur = durationMs();
+    var dur = chartDurationMs();
     if (dur && ms > dur) {
       pvFlashLane(ln);
       toast('노래 끝(' + fmt(dur) + ')을 넘었어요');
@@ -1049,10 +1115,12 @@
 
   /* ---------------- 저장 ---------------- */
   function buildChart() {
-    var dur = durationMs();
+    var dur = chartDurationMs();
     var last = notes.length ? notes[notes.length - 1] : 0;
     return {
       title: songTitle(),
+      /* ▶ 노래 시작 위치 — 앱이 이 지점부터 틀고, 박자는 이 지점이 0ms 입니다 */
+      startMs: startMs(),
       durationMs: (dur && dur >= last) ? dur : (last + 2000),   /* 다른 노래를 골라도 박자가 잘리지 않게 */
       offsetMs: draftOffsetMs || 0,
       notes: notes.slice(0)
@@ -1170,6 +1238,12 @@
     if (PV.open) pvSyncUi();
   });
   $('#saveBtn').addEventListener('click', save);
+  /* ▶ 노래 시작 위치 슬라이더 */
+  var startEl = $('#startSec');
+  if (startEl) {
+    startEl.addEventListener('input', function () { setStartSec(Number(this.value) || 0); });
+    startEl.addEventListener('change', function () { setStartSec(Number(this.value) || 0); });
+  }
   $('#previewBtn').addEventListener('click', function () {
     var p = $('#preview');
     p.textContent = JSON.stringify(buildChart(), null, 2);
@@ -1200,7 +1274,7 @@
     count: function () { return notes.length; },
     addNote: function (ms) { return addNote(ms); },
     undo: undo,
-    reset: function () { notes = []; clearDraft(); refresh(); },
+    reset: function () { notes = []; startSecVal = 0; clearDraft(); refresh(); },
     draftKey: DRAFT_KEY,
     draft: function () {
       try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return null; }
@@ -1213,6 +1287,17 @@
     test: testPlay,
     stop: stopTest,
     durationMs: durationMs,
+    chartDurationMs: chartDurationMs,
+    songMs: songMsFromAudio,
+    /* ▶ 노래 시작 위치 (검증·자동화용) */
+    start: {
+      get: function () { return startMs(); },
+      sec: function () { return startSecVal; },
+      max: function () { return startMaxSec(); },
+      set: function (sec, quiet) { return setStartSec(sec, quiet === true); },
+      label: function () { return $('#startLabel') ? $('#startLabel').textContent : ''; },
+      disabled: function () { return $('#startSec') ? $('#startSec').disabled : true; }
+    },
     loadFile: loadFile,
     setTitle: function (v) { $('#title').value = v; titleTouched = true; },
     ready: function () { return !$('#tapBtn').disabled; },
@@ -1233,7 +1318,9 @@
           score: PV.score, combo: PV.combo, maxCombo: PV.maxCombo,
           startMs: Math.round(PV.startMs), ended: PV.ended,
           mode: PV.mode, recorded: PV.recStack.length, total: notes.length,
-          songMs: Math.round(audio.currentTime * 1000), paused: !!audio.paused
+          songMs: songMsFromAudio(), paused: !!audio.paused,
+          audioSec: Number(audio.currentTime) || 0, songStartMs: startMs(),
+          chartDurationMs: chartDurationMs()
         };
       },
       lane: function (i) { return PV.laneOf[i] !== undefined ? PV.laneOf[i] : pvLane(i); },

@@ -1037,6 +1037,10 @@
   var RHYTHM_PERFECT_MS = 180;
   var RHYTHM_GOOD_MS = 320;
   var RHYTHM_SYNC_MAX = 300;
+  /* 🔁 센서 반동(이중 인식) — 미트를 한 번 차면 100~200ms 뒤에 신호가 한 번 더 잡힐 때가 있습니다.
+   * 그 두 번째 신호가 다음에 내려오는 블럭을 미리 먹어 버리므로, 140ms 안에 찍힌 타격은 한 번으로 묶습니다.
+   * 가장 빠른 차트(체포하겠어 어려움)의 노트 간격이 350ms 라서, 진짜 발차기를 잃을 일은 없습니다. */
+  var RHYTHM_REBOUND_MS = 140;
   /* 🎚 난이도 — 화면은 세 난이도 모두 깔끔한 2줄입니다 (인식은 늘 미트 1개 박자).
    * 실제로 달라지는 것은 두 가지: 노트 밀도(쉬움은 노트를 솎아 냄) · 판정 폭.
    * 🔁 v76 — 떨어지는 속도는 세 난이도 모두 2.0초로 **똑같습니다**(예전 2.4/2.0/1.5초).
@@ -1358,6 +1362,7 @@
       bpm: num(src.bpm, 0),
       durationMs: Math.round(dur),
       offsetMs: Math.round(num(pick ? (pick.offsetMs !== undefined ? pick.offsetMs : src.offsetMs) : src.offsetMs, 0)),
+      startMs: Math.max(0, Math.round(num(pick && pick.startMs !== undefined ? pick.startMs : src.startMs, 0))),
       notes: notes,
       baseNotes: baseNotes,
       allNotes: allNotes,
@@ -1539,6 +1544,8 @@
     var out = {
       title: title, track: 'custom', bpm: num(o.bpm, 0),
       durationMs: dur, offsetMs: Math.round(num(o.offsetMs, 0)),
+      /* ▶ 노래 시작 위치 — 박자(0ms)가 이 위치부터라고 보는 값 (v81) */
+      startMs: Math.max(0, Math.round(num(o.startMs, 0))),
       notes: notes, demo: false
     };
     var charts = rhythmChartsMap(o.charts);
@@ -1598,6 +1605,23 @@
       }
     }
     return rows;
+  }
+  /* 🔁 반동 걸러내기 — 오름차순 타격 시각에서 withinMs(기본 140ms) 안의 두 번째부터는 버립니다.
+   * 센서가 한 번의 발차기를 두 번 찍어도 노트 하나만 먹도록, 판정에 넣기 전에 한 번 거릅니다. */
+  function debounceHitTimes(times, withinMs) {
+    var w = Math.max(0, num(withinMs, RHYTHM_REBOUND_MS));
+    var list = [];
+    (times || []).forEach(function (v) {
+      var t = (v && typeof v === 'object') ? num(v.t, NaN) : num(v, NaN);
+      if (isFinite(t)) list.push(t);
+    });
+    list.sort(function (a, b) { return a - b; });
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (out.length && list[i] - out[out.length - 1] < w) continue;
+      out.push(list[i]);
+    }
+    return out;
   }
   /* 판정 줄들을 점수·콤보·정확도로 모읍니다 */
   function rhythmStats(rows) {
@@ -1699,6 +1723,7 @@
     rhythmNoteWidth: rhythmNoteWidth, rhythmLaneCenter: rhythmLaneCenter,
     buildDemoChart: buildDemoChart, normalizeRhythmChart: normalizeRhythmChart, rhythmNoteCount: rhythmNoteCount,
     judgeRhythm: judgeRhythm, rhythmStats: rhythmStats, rhythmRank: rhythmRank,
+    RHYTHM_REBOUND_MS: RHYTHM_REBOUND_MS, debounceHitTimes: debounceHitTimes,
     rhythmWinner: rhythmWinner, describeRhythm: describeRhythm,
     rhythmWinnerWithFail: rhythmWinnerWithFail,
     SPEED_DURATIONS: SPEED_DURATIONS, TARGET_TIMES: TARGET_TIMES, BEST_OF: BEST_OF,

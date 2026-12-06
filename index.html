@@ -2657,7 +2657,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.80 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.81 🔄</span>
   </div>
 </main>
 
@@ -3247,9 +3247,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=80"></script>
-<script src="js/sfx.js?v=80"></script>
-<script src="js/owner-gate.js?v=80"></script>
+<script src="js/core.js?v=81"></script>
+<script src="js/sfx.js?v=81"></script>
+<script src="js/owner-gate.js?v=81"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3273,6 +3273,12 @@
     data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
     local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {}, soloBest: {} },
     run: null,
+    /* 🕐 폰 시계 오차 보정 — 방에 새로 도착한 '살아 있는' 센서 타격의 시각을
+     * 폰 시계(t) 대신 전광판이 받은 시각(now)으로 바꿔 둡니다.
+     * hitSeen: 이미 본 타격 키 · hitRecv: 새로 받은 키 → 전광판 도착 시각 */
+    hitSeen: { red: {}, blue: {} },
+    hitRecv: { red: {}, blue: {} },
+    hitOwn: {},
     presets: { red: null, blue: null },   /* 코너별 센서 감도 (방에 저장) */
     sensOpen: '',                          /* 열려 있는 감도 팝오버 코너 */
     rankView: false,
@@ -3358,39 +3364,44 @@
     App.db = null;
     renderConn();
   }
+  /* 방 스냅샷 한 장을 화면 상태로 반영합니다.
+   * Firebase value 콜백과 검증용 가짜 스냅샷이 같은 길로 들어옵니다. */
+  function ingestRoom(raw) {
+    App.data = {
+      state: raw.state || {},
+      red: raw.red || {},
+      blue: raw.blue || {},
+      result: raw.result || {},
+      settings: raw.settings || {},
+      rankings: raw.rankings || {},
+      trigger: raw.trigger || {}
+    };
+    App.lastDataAt = Date.now();
+    applyLiveHitStamps(App.data);   /* 🕐 리듬·싱크 테스트 중 도착한 센서 타격의 폰 시계 오차 보정 */
+    if (!App.settingsLoaded && App.data.settings && Object.keys(App.data.settings).length) {
+      var s = App.data.settings;
+      if (s.speedDuration) App.settings.speedDuration = C.num(s.speedDuration, 30);
+      if (s.targetTime) App.settings.targetTime = C.num(s.targetTime, 5);
+      if (typeof s.blind === 'boolean') App.settings.blind = s.blind;
+      if (s.bestOf) App.settings.bestOf = C.num(s.bestOf, 1);
+      if (s.relayTeamSize) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
+      if (s.relayHits) App.settings.relayHits = C.sanitizeRelayHits(s.relayHits);
+      if (s.relayTimeLimit !== undefined) App.settings.relayTimeLimit = C.sanitizeCoopTimeLimit(s.relayTimeLimit);
+      if (s.runGoal) App.settings.runGoal = C.sanitizeRunGoal(s.runGoal);
+      if (s.runTimeLimit !== undefined) App.settings.runTimeLimit = C.sanitizeCoopTimeLimit(s.runTimeLimit);
+      if (s.rankingDuration) App.settings.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
+      if (s.rankRecord !== undefined) App.settings.rankRecord = C.sanitizeRankRecord(s.rankRecord);
+      App.settingsLoaded = true;
+      syncSettingsUI();
+    }
+    onRoom();
+  }
   function bindRoom() {
     if (!App.db) return;
     if (App.roomRef) { try { App.roomRef.off(); } catch (e) {} }
     App.roomRef = App.db.ref(C.roomPath(App.room));
     App.roomRef.on('value', function (snap) {
-      var raw = snap.val() || {};
-      App.data = {
-        state: raw.state || {},
-        red: raw.red || {},
-        blue: raw.blue || {},
-        result: raw.result || {},
-        settings: raw.settings || {},
-        rankings: raw.rankings || {},
-        trigger: raw.trigger || {}
-      };
-      App.lastDataAt = Date.now();
-      if (!App.settingsLoaded && App.data.settings && Object.keys(App.data.settings).length) {
-        var s = App.data.settings;
-        if (s.speedDuration) App.settings.speedDuration = C.num(s.speedDuration, 30);
-        if (s.targetTime) App.settings.targetTime = C.num(s.targetTime, 5);
-        if (typeof s.blind === 'boolean') App.settings.blind = s.blind;
-        if (s.bestOf) App.settings.bestOf = C.num(s.bestOf, 1);
-        if (s.relayTeamSize) App.settings.relayTeamSize = C.sanitizeRelayTeamSize(s.relayTeamSize);
-        if (s.relayHits) App.settings.relayHits = C.sanitizeRelayHits(s.relayHits);
-        if (s.relayTimeLimit !== undefined) App.settings.relayTimeLimit = C.sanitizeCoopTimeLimit(s.relayTimeLimit);
-        if (s.runGoal) App.settings.runGoal = C.sanitizeRunGoal(s.runGoal);
-        if (s.runTimeLimit !== undefined) App.settings.runTimeLimit = C.sanitizeCoopTimeLimit(s.runTimeLimit);
-        if (s.rankingDuration) App.settings.rankingDuration = C.sanitizeRankingDuration(s.rankingDuration);
-        if (s.rankRecord !== undefined) App.settings.rankRecord = C.sanitizeRankRecord(s.rankRecord);
-        App.settingsLoaded = true;
-        syncSettingsUI();
-      }
-      onRoom();
+      ingestRoom(snap.val() || {});
     }, function (err) {
       App.online = false;
       renderConn();
@@ -4150,6 +4161,46 @@
   }
 
   /* ---------------- 데이터 접근 (DB + 로컬) ---------------- */
+  /* 🕐 폰 시계 오차 없애기 (v81)
+   * 센서 폰은 자기 시계(t = 폰 시각 + serverTimeOffset)로 타격 시각을 찍어 보냅니다.
+   * 폰 시계가 전광판보다 0.2~0.4초 앞서 있으면, 판정선에 딱 맞춰 찬 발차기가
+   * 전광판에는 '위에서 내려오던 다음 블럭을 먼저 찼다'처럼 보여 중간 블럭이 사라지고 MISS 가 납니다.
+   * ▸ 그래서 리듬 발차기·싱크 테스트 중에 **새로 도착한(live)** 센서 타격은
+   *   폰이 보낸 t 대신 전광판이 받은 시각(now)으로 바꿔 둡니다. 두 기기의 시계 차이가 사라집니다.
+   * ▸ 페이지를 열 때 실려 오는 과거 타격(t 가 3초보다 오래된 것)과 PC 터치(App.local.hits)는 그대로 둡니다. */
+  function liveHitStampOn() {
+    if (App.run && App.run.mode === 'rhythm' && App.run.phase !== C.PHASE.ENDED) return true;
+    return !!(typeof SyncTest !== 'undefined' && SyncTest && SyncTest.active);
+  }
+  function applyLiveHitStamps(data) {
+    if (!data) return;
+    var live = liveHitStampOn();
+    var t = now();
+    ['red', 'blue'].forEach(function (team) {
+      var hits = (data[team] && data[team].hits) || {};
+      var seen = App.hitSeen[team] || (App.hitSeen[team] = {});
+      var recv = App.hitRecv[team] || (App.hitRecv[team] = {});
+      Object.keys(hits).forEach(function (k) {
+        var rec = hits[k] || {};
+        var first = !seen[k];
+        seen[k] = true;
+        var stamp = recv[k];
+        if (first && stamp === undefined && live && recv[k] === undefined && App.hitOwn[k] === undefined) {
+          var ht = C.num(rec.t, NaN);
+          if (isFinite(ht) && Math.abs(t - ht) < 3000) {
+            recv[k] = t;
+            stamp = t;
+          }
+        }
+        if (stamp !== undefined) {
+          /* 스냅샷은 매번 새 객체라 바꿔 둔 시각을 다시 입힙니다 (원래 t 는 hitRaw 로 남겨 둠) */
+          hits[k] = { t: stamp, raw: (rec.raw !== undefined ? rec.raw : rec.t) };
+        }
+      });
+      /* 방에서 지워진 타격은 기억에서도 지워 오래 켜 둬도 메모리가 늘지 않게 */
+      Object.keys(seen).forEach(function (k) { if (!(k in hits)) { delete seen[k]; delete recv[k]; delete App.hitOwn[k]; } });
+    });
+  }
   function teamHits(team) {
     var remote = (App.data[team] && App.data[team].hits) || {};
     var local = App.local.hits[team] || {};
@@ -6692,14 +6743,16 @@
         if (!run) return;
         var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
         var delay = Math.max(0, (run.startAt - now()) / 1000);
+        /* ▶ 노래 시작 위치(startMs) — 가이드에서 찍은 시작 지점부터 바로 흐릅니다 */
+        var seekFrom = (C.num(chart.offsetMs, 0) + C.num(chart.startMs, 0)) / 1000;
         run._rhythmPlaying = true;
         if (chart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
-          playFile(App.customRhythm.url, delay, (chart.offsetMs || 0) / 1000);
+          playFile(App.customRhythm.url, delay, seekFrom);
         } else if (chart.audio) {
           /* 🔥 내장 실음원 곡 (케이팝 전투력MAX 60초) */
-          playFile(chart.audio, delay, (chart.offsetMs || 0) / 1000);
+          playFile(chart.audio, delay, seekFrom);
         } else {
-          playDemo(chart, delay);
+          playDemo(chart, delay, seekFrom);
         }
       },
       stop: stop,
@@ -6708,13 +6761,15 @@
         if (!run) return false;
         var chart = run.rhythmChart || rhythmChartFor(run.rhythmTrack);
         var seek = Math.max(0, C.num(songMs, 0) / 1000);
+        /* 노래 시작 위치(startMs)가 있는 가이드는 그 지점부터 이어 붙입니다 */
+        var seekFrom = (C.num(chart.offsetMs, 0) + C.num(chart.startMs, 0)) / 1000;
         run._rhythmPlaying = true;
         if (chart.track === 'custom' && App.customRhythm && App.customRhythm.url) {
-          playFile(App.customRhythm.url, delaySec || 0, (chart.offsetMs || 0) / 1000 + seek);
+          playFile(App.customRhythm.url, delaySec || 0, seekFrom + seek);
         } else if (chart.audio) {
-          playFile(chart.audio, delaySec || 0, (chart.offsetMs || 0) / 1000 + seek);
+          playFile(chart.audio, delaySec || 0, seekFrom + seek);
         } else {
-          playDemo(chart, delaySec || 0, seek);
+          playDemo(chart, delaySec || 0, seekFrom + seek);
         }
         return true;
       },
@@ -7068,7 +7123,9 @@
       });
     });
     list.sort(function (a, b) { return a - b; });
-    return list;
+    /* 🔁 센서 반동 무시 (v81) — 한 번의 발차기가 100~200ms 뒤에 한 번 더 찍혀도
+     * 그 두 번째 신호가 다음에 내려오는 블럭을 미리 먹지 않도록 140ms 안의 타격은 하나로 묶습니다. */
+    return C.debounceHitTimes(list, C.RHYTHM_REBOUND_MS);
   }
 
   function rhythmJudgement(run, team, t) {
@@ -8033,11 +8090,16 @@
     var t = now();
     /* 센서 타격은 방(또는 로컬)에 쌓이므로 새 것만 골라 씁니다 */
     var map = syncTestHitMap();
+    /* 🔁 반동 무시 (v81) — 리듬 판정과 같은 140ms 규칙으로, 새로 들어온 타격만 시간순으로 거릅니다 */
+    var fresh = [];
     Object.keys(map).forEach(function (k) {
       if (SyncTest.seen[k]) return;
       SyncTest.seen[k] = true;
-      syncTestInput(map[k]);
+      fresh.push(C.num(map[k], 0));
     });
+    if (fresh.length) {
+      C.debounceHitTimes(fresh, C.RHYTHM_REBOUND_MS).forEach(function (t) { syncTestInput(t); });
+    }
     var el = t - SyncTest.t0;
     var inRound = ((el % SyncTest.roundMs) + SyncTest.roundMs) % SyncTest.roundMs;
     var curBeat = Math.max(0, Math.min(3, Math.floor(inRound / SyncTest.beatMs)));
@@ -8147,7 +8209,8 @@
     var ch = cr.chart;
     if (!ch || !ch.notes || !ch.notes.length) return;
     var last = ch.notes[ch.notes.length - 1];
-    var dur = C.num(cr.durationMs, 0);
+    /* 노래 시작 위치(startMs)가 있으면 실제로 들리는 길이는 파일 길이에서 그만큼 뺜 것입니다 */
+    var dur = Math.max(0, C.num(cr.durationMs, 0) - C.num(ch.startMs, 0));
     if (!ch.durationMs || ch.durationMs < last + 500) {
       ch.durationMs = (dur && dur > last) ? dur + 500 : last + 2000;
     } else if (dur && dur > ch.durationMs) {
@@ -8255,6 +8318,8 @@
       var custom = App.customRhythm || {};
       var fallback = String(file.name || '내 노래').replace(/\.json$/i, '');
       var chart = C.normalizeRhythmChart(obj, custom.audioName || fallback);
+      /* ▶ 노래 시작 위치(가이드에서 찍은 시작 지점) — 박자는 이 위치부터 0ms 입니다 */
+      chart.startMs = Math.max(0, Math.round(C.num(obj.startMs, 0)));
       if (!chart.notes.length) {
         RhythmLoad.err = '이 .json 에는 박자가 없어요 — 박자를 찍어 저장한 파일인지 확인해 주세요';
         renderRhythmLoad();
@@ -9692,6 +9757,15 @@
   }
 
   /* ---------------- 타격 주입 (테스트/터치) ---------------- */
+  /* 전광판(PC 터치·키보드)이 보낸 타격은 방을 돌아오더라도 시각을 그대로 씁니다.
+   * (수신 시각으로 바꾸는 것은 폰 센서 타격뿐 — v81 폰 시계 오차 보정) */
+  function pushOwnHit(team, t) {
+    try {
+      var ref = App.roomRef.child(team + '/hits').push({ t: t });
+      if (ref && ref.key) App.hitOwn[ref.key] = t;
+      return true;
+    } catch (e) { return false; }
+  }
   function testHit(team) {
     var run = App.run;
     if (!run) { toast('먼저 모드를 시작하세요'); return; }
@@ -9743,11 +9817,11 @@
       var tR = t;
       if (run.rhythmSolo) {
         /* 1인 레인: 어느 키(홍/청)를 눌러도 같은 한 사람으로 들어갑니다 */
-        if (App.db) App.roomRef.child(team + '/hits').push({ t: tR });
+        if (App.db) pushOwnHit(team, tR);
         else App.local.hits[team]['l' + (++App.seq)] = { t: tR };
         return;
       }
-      if (App.db) App.roomRef.child(team + '/hits').push({ t: tR });
+      if (App.db) pushOwnHit(team, tR);
       else App.local.hits[team]['l' + (++App.seq)] = { t: tR };
     }
   }
@@ -11091,7 +11165,45 @@
           })
         };
       },
-      lastResult: function () { return App.lastRhythmResult || null; }
+      lastResult: function () { return App.lastRhythmResult || null; },
+      /* 🕐 v81 — 노트별 판정 한 줄씩 (노트 index·등급·오차 ms) — 검증용 */
+      rows: function (team) {
+        var run = App.run;
+        if (!run || run.mode !== 'rhythm') return [];
+        return rhythmJudgement(run, team || 'red', rhythmRenderTime(run, now())).rows.map(function (r) {
+          return { index: r.index, note: r.note, grade: r.grade, delta: r.delta, hitT: r.hitT, noteAt: r.noteAt };
+        });
+      },
+      /* 🕐 v81 — 지금 판정에 쓰이는 타격 시각(반동 140ms 거른 뒤) — 검증용 */
+      hits: function (team) { return rhythmHits(team || 'red', App.run); }
+    },
+    /* 🕐 v81 — 폰 시계 오차·반동 검증용 (Firebase value 콜백과 같은 ingestRoom 길로 들어갑니다) */
+    room: {
+      ingest: function (payload) { ingestRoom(payload || {}); },
+      /* 센서 폰이 t 를 찍어 보낸 것처럼 방에 타격을 하나 더하고 스냅샷을 받습니다 */
+      sensorHit: function (team, t, key) {
+        var tm = team === 'blue' ? 'blue' : 'red';
+        var cp = function (v) { return v ? JSON.parse(JSON.stringify(v)) : {}; };
+        var snap = {
+          state: cp(App.data && App.data.state),
+          red: cp(App.data && App.data.red),
+          blue: cp(App.data && App.data.blue),
+          result: cp(App.data && App.data.result),
+          settings: cp(App.data && App.data.settings),
+          rankings: cp(App.data && App.data.rankings)
+        };
+        snap[tm].hits = snap[tm].hits || {};
+        var k = key || ('f' + (++App.seq));
+        snap[tm].hits[k] = { t: C.num(t, now()) };
+        ingestRoom(snap);
+        return k;
+      },
+      stamps: function () {
+        return { red: Object.assign({}, App.hitRecv.red), blue: Object.assign({}, App.hitRecv.blue) };
+      },
+      seen: function () { return Object.keys(App.hitSeen.red).length + Object.keys(App.hitSeen.blue).length; },
+      hits: function (team) { return (App.data[team === 'blue' ? 'blue' : 'red'] || {}).hits || {}; },
+      liveStampOn: function () { return liveHitStampOn(); }
     },
     rank: {
       entries: rankingEntries, board: function (dur) { return C.computeLeaderboard(rankingEntries(dur)); },

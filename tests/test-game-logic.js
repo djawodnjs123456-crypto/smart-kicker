@@ -787,6 +787,27 @@
   eq('리듬: 판정 181 GOOD', C.rhythmJudge(181), 'good');
   eq('리듬: 판정 ±320 GOOD', C.rhythmJudge(320), 'good');
   eq('리듬: 판정 321 MISS', C.rhythmJudge(321), 'miss');
+  /* 🔁 v81 — 센서 반동(이중 인식) 140ms 거르기 */
+  eq('반동: 기본 140ms', C.RHYTHM_REBOUND_MS, 140);
+  eq('반동: 90ms 뒤 두 번째는 버림', C.debounceHitTimes([1000, 1090], 140), [1000]);
+  eq('반동: 150ms 뒤는 진짜 두 번째 발차기', C.debounceHitTimes([1000, 1150], 140), [1000, 1150]);
+  eq('반동: 350ms 간격(가장 빠른 차트)은 그대로', C.debounceHitTimes([1000, 1350, 1700], 140), [1000, 1350, 1700]);
+  eq('반동: 한 발차기가 세 번 찍혀도 하나', C.debounceHitTimes([1000, 1060, 1120, 1400], 140), [1000, 1400]);
+  eq('반동: 들어온 순서가 뒤죽박죽이어도 시간순으로', C.debounceHitTimes([1700, 1000, 1090, 1350], 140), [1000, 1350, 1700]);
+  eq('반동: 빈 목록·숫자 아닌 값 정리', C.debounceHitTimes([null, 'x', 1000], 140), [1000]);
+  eq('반동: {t} 객체도 받음', C.debounceHitTimes([{ t: 1000 }, { t: 1080 }], 140), [1000]);
+  eq('반동: 0이면 그대로', C.debounceHitTimes([1000, 1000], 0), [1000, 1000]);
+  (function () {
+    /* 90ms 반동이 다음 노트를 가짜로 먹는지 — 노트 300ms 간격 */
+    var start = 100000;
+    var notes = [1000, 1300];
+    var raw = [{ t: start + 1000 }, { t: start + 1090 }];
+    var rows = C.judgeRhythm(notes, raw, start, { now: 5000 });
+    var rows2 = C.judgeRhythm(notes, C.debounceHitTimes(raw, 140), start, { now: 5000 });
+    eq('반동: 거르기 전에는 다음 노트가 GOOD 으로 끌려감', rows[1].grade, 'good');
+    eq('반동: 거르면 다음 노트는 헛손질(MISS)', rows2[1].grade, 'miss');
+    eq('반동: 거르면 찬 노트는 그대로 PERFECT', rows2[0].grade, 'perfect');
+  })();
   (function () {
     var a = C.buildDemoChart('basic'), b = C.buildDemoChart('basic'), f = C.buildDemoChart('fast');
     ok('데모 차트: 기본 비트 40개 이상', a.notes.length >= 40, String(a.notes.length));
@@ -809,6 +830,11 @@
     var ch3 = C.normalizeRhythmChart({ notes: [1000], durationMs: 200 });
     eq('차트 정리: 길이가 노트보다 짧으면 늘림', ch3.durationMs, 2000);
     eq('차트 정리: custom 표시', ch3.track, 'custom');
+    /* ▶ v81 — 노래 시작 위치 */
+    eq('차트 정리: startMs 보존', C.normalizeRhythmChart({ notes: [1000], startMs: 3000 }).startMs, 3000);
+    eq('차트 정리: startMs 없으면 0', C.normalizeRhythmChart({ notes: [1000] }).startMs, 0);
+    eq('차트 정리: startMs 음수는 0', C.normalizeRhythmChart({ notes: [1000], startMs: -500 }).startMs, 0);
+    eq('난이도 차트: startMs 내려감', C.rhythmChartForDifficulty({ notes: [1000, 2000], startMs: 4500 }, 2).startMs, 4500);
   })();
   (function () {
     var notes = [1000, 2000, 3000, 4000];
