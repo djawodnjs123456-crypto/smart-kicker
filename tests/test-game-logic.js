@@ -966,6 +966,12 @@
     var hRun = 0, hMaxRun = 0;
     hGaps.forEach(function (g) { if (g < 1000) { hRun++; if (hRun > hMaxRun) hMaxRun = hRun; } else { hRun = 0; } });
     ok('퇴사할게요: 어려움은 24박 넘게 쉬지 않고 이어지지 않음(쉼표 13곳)', hMaxRun + 1 <= 24, String(hMaxRun + 1));
+    var pairRows = C.judgeRhythm([41285, 41538], [41290, 41540], 0, { perfectMs: 140, goodMs: 250, now: 60000 });
+    ok('퇴사할게요: 후렴 2연타(253ms)는 두 번 모두 판정', pairRows.length === 2 &&
+      pairRows[0].grade !== 'miss' && pairRows[1].grade !== 'miss',
+      JSON.stringify(pairRows.map(function (r) { return r.grade; })));
+    eq('퇴사할게요: 140ms 반동 거르기에서도 2연타 두 번 살아남음',
+      C.debounceHitTimes([41290, 41540], 140).length, 2);
     var nGaps = n.notes.map(function (x, i) { return i ? x - n.notes[i - 1] : 0; }).slice(1);
     eq('퇴사할게요: 중간 1~2초 숨돌릴 틈 17곳', nGaps.filter(function (g) { return g >= 1000; }).length, 17);
     ok('퇴사할게요: 중간도 2연타 있음(간격 520ms 미만 10곳 이상)',
