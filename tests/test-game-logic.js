@@ -995,9 +995,9 @@
     var AUDIO = ['audio/hello-109s.mp3', 'audio/hypeboy-90s.mp3', 'audio/beethoven-80s.mp3', 'audio/neon-67s.mp3', 'audio/ajunice-55s.mp3', 'audio/redred-72s.mp3'];
     var PREVIEWS = [89, 67, 17, 50, 16, 37];
     var TITLES = ['👋 안녕 · 1분 49초', '🐰 Hype Boy · 1분 30초', '🎻 베토벤 바이러스 · 1분 20초', '💚 NEON · 1분 7초', '💎 아주 NICE · 55초', '🔥 REDRED · 1분 12초'];
-    var COUNTS = [[75, 133, 171], [66, 110, 145], [58, 95, 160], [41, 73, 94], [45, 68, 82], [60, 89, 109]];
+    var COUNTS = [[75, 133, 171], [66, 110, 145], [64, 99, 131], [41, 73, 94], [45, 68, 82], [60, 89, 109]];
     var EASY = [4931, 5150, 4859, 5267, 5040, 5088];
-    var LAST = [[106120, 106768, 106768], [87785, 87785, 88084], [77233, 78011, 78011], [64441, 65129, 65129], [52962, 52962, 52962], [69925, 69925, 69925]];
+    var LAST = [[106120, 106768, 106768], [87785, 87785, 88084], [77233, 77233, 77622], [64441, 65129, 65129], [52962, 52962, 52962], [69925, 69925, 69925]];
     var ids = C.rhythmTracks().map(function (t) { return t.id; });
     eq('새 6곡: 곡 목록 순서대로 모두 들어감', ids.slice(-6).join(','), IDS.join(','));
     ok('새 6곡: 곡 선택 화면은 12곡 (기본·빠른·케이팝·체포·MHL·퇴사 + 새 6곡)', C.rhythmTracks().length === 12, String(C.rhythmTracks().length));
@@ -1054,6 +1054,47 @@
       eq(nm + '초급 → 어려움 다시 계산해도 ' + COUNTS[i][2], C.rhythmChartForDifficulty(C.rhythmTrackChart(id, 1), 3).notes.length, COUNTS[i][2]);
     });
   })();
+  /* ---------------- 🎻 v89 — 베토벤 바이러스 완급 개편 차트 + 2줄 양발 혼합 패턴 ---------------- */
+  (function () {
+    var e = C.rhythmTrackChart('beethoven', 1), n = C.rhythmTrackChart('beethoven', 2), h = C.rhythmTrackChart('beethoven', 3);
+    eq('베토벤 v89: 초급 64개', e.notes.length, 64);
+    eq('베토벤 v89: 중간 99개', n.notes.length, 99);
+    eq('베토벤 v89: 어려움 131개', h.notes.length, 131);
+    eq('베토벤 v89: 곡 정보의 기본 차트도 99개(중간)', C.rhythmTrack('beethoven').notes.length, 99);
+    eq('베토벤 v89: 첫 노트 4.86초로 셋 다 같음', [e.notes[0], n.notes[0], h.notes[0]], [4859, 4859, 4859]);
+    eq('베토벤 v89: 마지막 노트 초급·중간 77.23초', [e.notes[e.notes.length - 1], n.notes[n.notes.length - 1]], [77233, 77233]);
+    eq('베토벤 v89: 마지막 노트 어려움 77.62초', h.notes[h.notes.length - 1], 77622);
+    function gaps(ch) {
+      var g = [];
+      for (var i = 1; i < ch.notes.length; i++) g.push(ch.notes[i] - ch.notes[i - 1]);
+      return g;
+    }
+    var ge = gaps(e), gn = gaps(n), gh = gaps(h);
+    eq('베토벤 v89: 초급 가장 짧은 간격 778ms', Math.min.apply(null, ge), 778);
+    eq('베토벤 v89: 중간 가장 짧은 간격 389ms', Math.min.apply(null, gn), 389);
+    eq('베토벤 v89: 어려움 가장 짧은 간격 389ms', Math.min.apply(null, gh), 389);
+    ok('베토벤 v89: 모든 간격이 센서 반동(140ms)보다 넉넉', [ge, gn, gh].every(function (g) {
+      return Math.min.apply(null, g) >= 240;
+    }), [Math.min.apply(null, ge), Math.min.apply(null, gn), Math.min.apply(null, gh)].join(','));
+    eq('베토벤 v89: 중간 가장 긴 쉼표 3.11초(브레이크다운)', Math.max.apply(null, gn), 3112);
+    eq('베토벤 v89: 어려움 가장 긴 쉼표 1.95초', Math.max.apply(null, gh), 1945);
+    ok('베토벤 v89: 기계적 0.78초 반복이 아님 (초급에 778ms 간격만 있는 게 아님)',
+      ge.indexOf(1556) >= 0 && ge.indexOf(1557) >= 0 && ge.indexOf(778) >= 0, ge.join(','));
+    ok('베토벤 v89: 중간에 2연타 콤보(389ms) 30개 이상', gn.filter(function (v) { return v === 389 || v === 390; }).length >= 30,
+      String(gn.filter(function (v) { return v === 389 || v === 390; }).length));
+    ok('베토벤 v89: 어려움에 2연타 콤보(389ms) 70개 이상', gh.filter(function (v) { return v === 389 || v === 390; }).length >= 70,
+      String(gh.filter(function (v) { return v === 389 || v === 390; }).length));
+    ok('베토벤 v89: 세 난이도 모두 오름차순·중복 없음', [e, n, h].every(function (ch) {
+      return ch.notes.every(function (v, i) { return i === 0 || v > ch.notes[i - 1]; });
+    }));
+    ok('베토벤 v89: 모든 노트가 곡(80초) 안', [e, n, h].every(function (ch) {
+      return ch.notes[ch.notes.length - 1] <= 80000 - 400;
+    }));
+    eq('베토벤 v89: 난이도를 바꿔도 64·99·131 그대로',
+      [C.rhythmChartForDifficulty(C.rhythmTrackChart('beethoven', 3), 1).notes.length,
+       C.rhythmChartForDifficulty(C.rhythmTrackChart('beethoven', 1), 2).notes.length,
+       C.rhythmChartForDifficulty(C.rhythmTrackChart('beethoven', 1), 3).notes.length], [64, 99, 131]);
+  })();
   (function () {
     var r = C.rhythmSyncFromSamples([60, 70, 40, 80]);
     eq('싱크 테스트: 4회 +60/+70/+40/+80 → 가운데 65 → +70', r.sync, 70);
@@ -1106,21 +1147,48 @@
     eq('판정 폭: 어려움 +270ms → MISS', gradeAt(3, 270), 'miss');
     eq('난이도 설정: 모르는 값은 중간', C.rhythmDiff(9).lanes, 2);
     eq('난이도 설정: 쉬움 열쇠', C.rhythmDiffKey(1), 'easy');
-    /* v74 — 노트 줄은 오른발(오른쪽 줄) 먼저: 오른→왼→오른→왼 (규칙적) */
+    /* v74 — 첫 노트는 오른발(오른쪽 줄) / v89 — 2줄은 16박자 혼합 무늬(번갈기·2연타·3연타) */
+    var P2 = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0];
     eq('줄 배치: 1번 노트는 오른쪽 줄(1)', C.rhythmLaneAt(0, 2), 1);
     eq('줄 배치: 2번 노트는 왼쪽 줄(0)', C.rhythmLaneAt(1, 2), 0);
-    eq('줄 배치: 6개 노트가 오른→왼 번갈아',
-      [0, 1, 2, 3, 4, 5].map(function (i) { return C.rhythmLaneAt(i, 2); }), [1, 0, 1, 0, 1, 0]);
-    eq('줄 배치: 노트 20개까지 오른→왼 번갈아',
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-        .map(function (i) { return C.rhythmLaneAt(i, 2); }),
-      [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
-    eq('줄 배치: 20번 노트도 다시 오른쪽(주기 2)', C.rhythmLaneAt(20, 2), C.rhythmLaneAt(0, 2));
+    eq('줄 배치: 2줄 무늬 16박자 그대로',
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (i) { return C.rhythmLaneAt(i, 2); }),
+      P2);
+    eq('줄 배치: 16박자 무늬가 한 바퀴 돌면 처음으로',
+      [16, 17, 18, 19].map(function (i) { return C.rhythmLaneAt(i, 2); }), [1, 0, 1, 1]);
+    eq('줄 배치: 20번 노트도 다시 오른쪽(주기 16)', C.rhythmLaneAt(20, 2), C.rhythmLaneAt(4, 2));
+    eq('줄 배치: 32번째 노트는 1번 노트와 같은 줄', C.rhythmLaneAt(32, 2), C.rhythmLaneAt(0, 2));
+    eq('줄 배치: 2연타 오른·오른(오→오)',
+      [C.rhythmLaneAt(2, 2), C.rhythmLaneAt(3, 2)], [1, 1]);
+    eq('줄 배치: 2연타 왼·왼(왼→왼)',
+      [C.rhythmLaneAt(4, 2), C.rhythmLaneAt(5, 2)], [0, 0]);
+    eq('줄 배치: 3연타 오른·오른·오른',
+      [C.rhythmLaneAt(8, 2), C.rhythmLaneAt(9, 2), C.rhythmLaneAt(10, 2)], [1, 1, 1]);
+    eq('줄 배치: 3연타 왼·왼·왼',
+      [C.rhythmLaneAt(11, 2), C.rhythmLaneAt(12, 2), C.rhythmLaneAt(13, 2)], [0, 0, 0]);
+    /* 실제로 화면에 그려질 줄들을 이어 붙여 같은 발 연속 구간을 세어 봅니다 */
+    var runs = [];
+    var drawn = [];
+    for (var q = 0; q < 16; q++) drawn.push(C.rhythmLaneAt(q, 2));
+    for (var r = 0; r < drawn.length;) {
+      var j = r;
+      while (j + 1 < drawn.length && drawn[j + 1] === drawn[r]) j++;
+      runs.push(drawn[r] + 'x' + (j - r + 1));
+      r = j + 1;
+    }
+    ok('줄 배치: 화면 줄에 오른·오른(1x2) 구간이 있음', runs.indexOf('1x2') >= 0, runs.join(','));
+    ok('줄 배치: 화면 줄에 왼·왼(0x2) 구간이 있음', runs.indexOf('0x2') >= 0, runs.join(','));
+    ok('줄 배치: 화면 줄에 오른·오른·오른(1x3) 구간이 있음', runs.indexOf('1x3') >= 0, runs.join(','));
+    ok('줄 배치: 화면 줄에 왼·왼·왼(0x3) 구간이 있음', runs.indexOf('0x3') >= 0, runs.join(','));
+    var kept = drawn.map(function (v) { return v === 0 || v === 1; });
+    ok('줄 배치: 2줄에서는 0(왼)·1(오른)만 나옴', kept.every(Boolean), drawn.join(','));
     eq('줄 배치: 오른쪽 줄 중심 75% · 왼쪽 줄 중심 25%',
-      [C.rhythmLaneCenter(C.rhythmLaneAt(0, 2), 2), C.rhythmLaneCenter(C.rhythmLaneAt(1, 2), 2)], [75, 25]);
+      [C.rhythmLaneCenter(1, 2), C.rhythmLaneCenter(0, 2)], [75, 25]);
     eq('줄 배치: 노트 폭 38% 이면 left 56% · 6%',
-      [C.rhythmLaneCenter(C.rhythmLaneAt(0, 2), 2) - C.rhythmNoteWidth(2) / 2,
-       C.rhythmLaneCenter(C.rhythmLaneAt(1, 2), 2) - C.rhythmNoteWidth(2) / 2], [56, 6]);
+      [C.rhythmLaneCenter(1, 2) - C.rhythmNoteWidth(2) / 2,
+       C.rhythmLaneCenter(0, 2) - C.rhythmNoteWidth(2) / 2], [56, 6]);
+    eq('줄 배치: 무늬는 복사해서 바꿔도 원본이 안 바뀜',
+      (function () { var a = C.rhythmLanePattern(2); a[0] = 9; return C.rhythmLaneAt(0, 2); })(), 1);
   })();
   (function () {
     var all = C.rhythmTrackChart('basic').notes;

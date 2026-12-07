@@ -183,8 +183,8 @@ def main():
 
         lanes = mp.evaluate("""() => [...document.querySelectorAll('.pv-note')].map(n => n.style.left)""")
         print("   · 노트 줄 위치: " + json.dumps(lanes))
-        check("노트가 홍/청 두 줄로 번갈아",
-              lanes == ["6%", "56%", "6%", "56%", "6%"], json.dumps(lanes))
+        check("노트가 홍/청 두 줄로 섞여 (오른발 먼저 · 2연타 혼합, v89)",
+              lanes == ["56%", "6%", "56%", "56%", "6%"], json.dumps(lanes))
         check("줄 구분선 2칸", mp.evaluate("() => document.querySelectorAll('#pvLanes .pv-lane').length") == 2)
         check("히트 페달 2칸 (홍·청)", mp.evaluate("() => document.querySelectorAll('#pvHitbar i').length") == 2)
 

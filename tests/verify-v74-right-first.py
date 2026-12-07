@@ -250,7 +250,7 @@ def main():
                   json.dumps(notes[1]))
             check(f"2인 {team}: 1번 노트가 화면 오른쪽 절반(cx > 50%)", notes[0]["cxPct"] > 50, str(notes[0]["cxPct"]))
             check(f"2인 {team}: 2번 노트가 화면 왼쪽 절반(cx < 50%)", notes[1]["cxPct"] < 50, str(notes[1]["cxPct"]))
-            check(f"2인 {team}: 6개 노트가 오른→왼 번갈아", [n["lane"] for n in notes] == [1, 0, 1, 0, 1, 0],
+            check(f"2인 {team}: 6개 노트가 오른→왼 16박자 무늬 (v89)", [n["lane"] for n in notes] == [1, 0, 1, 1, 0, 0],
                   str([n["lane"] for n in notes]))
             check(f"2인 {team}: 노트 폭 38% · 두툼한 막대", all(abs(n["wPct"] - 38) < 0.6 for n in notes),
                   str([n["wPct"] for n in L["notes"]]))
@@ -321,7 +321,7 @@ def main():
         print("   · 1인: " + json.dumps(notes, ensure_ascii=False))
         check("1인: 1번 노트 오른쪽 줄 · left 56%", notes[0]["lane"] == 1 and abs(notes[0]["leftPct"] - 56) < 0.6, json.dumps(notes[0]))
         check("1인: 2번 노트 왼쪽 줄 · left 6%", notes[1]["lane"] == 0 and abs(notes[1]["leftPct"] - 6) < 0.6, json.dumps(notes[1]))
-        check("1인: 6개 노트가 오른→왼 번갈아", [n["lane"] for n in notes] == [1, 0, 1, 0, 1, 0],
+        check("1인: 6개 노트가 오른→왼 16박자 무늬 (v89)", [n["lane"] for n in notes] == [1, 0, 1, 1, 0, 0],
               str([n["lane"] for n in notes]))
         check("1인: 캐비닛 한 대 가운데", sp.evaluate("""() => {
           const r = document.querySelector('#rhythmCabRed').getBoundingClientRect();
@@ -352,11 +352,11 @@ def main():
         check("미리보기 2줄 · 노트 5개", stp["lanes"] == 2 and stp["notes"] == 5, json.dumps(stp))
         lefts = mp.evaluate("() => [...document.querySelectorAll('.pv-note')].map(n => n.style.left)")
         print("   · 노트 줄 위치: " + json.dumps(lefts))
-        check("1번 노트 56%(오른쪽) · 2번 노트 6%(왼쪽) 번갈아",
-              lefts == ["56%", "6%", "56%", "6%", "56%"], json.dumps(dict(enumerate(lefts))))
-        check("RM.pv.lane(0)=1(오른쪽) · lane(1)=0(왼쪽)",
-              mp.evaluate("() => [RM.pv.lane(0), RM.pv.lane(1), RM.pv.lane(2), RM.pv.lane(3)]") == [1, 0, 1, 0],
-              str(mp.evaluate("() => [RM.pv.lane(0), RM.pv.lane(1)]")))
+        check("1번 노트 56%(오른쪽) · 2번 노트 6%(왼쪽) · 4번 노트도 오른쪽(v89)",
+              lefts == ["56%", "6%", "56%", "56%", "6%"], json.dumps(dict(enumerate(lefts))))
+        check("RM.pv.lane 16박자 무늬 = [1, 0, 1, 1, 0, 0] (v89)",
+              mp.evaluate("() => [0,1,2,3,4,5].map(i => RM.pv.lane(i))") == [1, 0, 1, 1, 0, 0],
+              str(mp.evaluate("() => [0,1,2,3,4,5].map(i => RM.pv.lane(i))")))
         cx = mp.evaluate("""() => {
           const road = document.querySelector('#pvRoad').getBoundingClientRect();
           const notes = [...document.querySelectorAll('.pv-note')].filter(n => n.style.display !== 'none');

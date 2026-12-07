@@ -234,8 +234,8 @@ def main():
         check("찍힌 박자가 금색 노트로 캐비닛에 나타남", page.evaluate(
             "() => [...document.querySelectorAll('.pv-note.rec')].length") >= 4,
               str(page.evaluate("() => [...document.querySelectorAll('.pv-note.rec')].length")))
-        check("스페이스 = 오른발(오른쪽 줄) 먼저 오→왼→오→왼",
-              page.evaluate("() => [0,1,2,3].map(i => RM.pv.lane(i))") == [1, 0, 1, 0],
+        check("스페이스 = 오른발(오른쪽 줄) 먼저 16박자 무늬 (오→왼→오→오, v89)",
+              page.evaluate("() => [0,1,2,3].map(i => RM.pv.lane(i))") == [1, 0, 1, 1],
               str(page.evaluate("() => [0,1,2,3].map(i => RM.pv.lane(i))")))
         # 캡처용 — ↻ 로 처음부터 다시 틀어 찍은 박자가 금색·홀색 노트로 흘러내리는 순간
         page.click("#pvRestart")

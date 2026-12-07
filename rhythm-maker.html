@@ -351,7 +351,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=88"></script>
+<script src="js/owner-gate.js?v=89"></script>
 <script>
 (function () {
   'use strict';
@@ -706,7 +706,7 @@
    * ▸ 테스트(치기) — 찍은 notes 를 읽기만 합니다(고치지 않음).
    * ▸ 녹음(찍기) — 캐비닛 안에서 노래를 0:00부터 들으며 바로 박자를 찍어 notes 에 더합니다.
    * ▸ 실제 리듬 발차기와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.18초 · GOOD ±0.32초.
-   * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 오른→왼(🔴)→오른…
+   * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 실제 게임과 같은 16박자 무늬(번갈기·2연타·3연타 혼합)
    * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 테스트 모드만 화면 시계로 대신합니다.
    */
   var PV = {
@@ -718,8 +718,22 @@
   var REC_MIN_MS = 100;      /* 노래가 시작되기 전 실수로 튄 타격 */
   var REC_DUP_MS = 60;       /* 손가락이 튀어 0.06초 안에 두 번 찍힌 것 */
   function pvEl(id) { return document.getElementById(id); }
-  /* 줄은 오른발(오른쪽 줄) 먼저 — 오른→왼→오른→왼 (실제 게임과 같음, v74) */
-  function pvLane(i) { return (PV.lanes - 1) - (i % PV.lanes); }
+  /* 줄은 오른발(오른쪽 줄) 먼저 — 실제 게임(core.js RHYTHM_LANE_PATTERN)과 같은 무늬를 씁니다.
+   * v89 부터 2줄은 16박자 혼합 무늬(2연타·3연타) — 오,왼,오,오,왼,왼,오,왼,오,오,오,왼,왼,왼,오,왼 */
+  var PV_LANE_PATTERN = {
+    1: [0],
+    2: [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0],
+    3: [0, 1, 2, 1]
+  };
+  function pvPattern(lanes) {
+    return PV_LANE_PATTERN[lanes] || PV_LANE_PATTERN[2];
+  }
+  function pvLane(i) {
+    var p = pvPattern(PV.lanes);
+    var k = Math.round(Number(i) || 0) % p.length;
+    if (k < 0) k += p.length;
+    return p[k];
+  }
   function pvDuration() {
     var d = chartDurationMs();
     if (d) return d;
@@ -1002,9 +1016,10 @@
       : '미리보기를 닫았어요 · 찍은 박자 ' + notes.length + '개는 그대로 있습니다');
   }
   /* ---------------- 🔴 캐비닛 안에서 바로 박자 찍기 ---------------- */
-  /* 스페이스·화면 가운데를 눌렀을 때는 오른발(오른쪽 줄) 먼저 — 오른 → 왼 → 오른 → 왼 */
+  /* 스페이스·화면 가운데를 눌렀을 때는 오른발(오른쪽 줄) 먼저 — 실제 게임과 같은 16박자 무늬를 따라갑니다 */
   function pvNextLane() {
-    return (PV.recStack.length % PV.lanes === 0) ? (PV.lanes - 1) : 0;
+    var p = pvPattern(PV.lanes);
+    return p[PV.recStack.length % p.length];
   }
   function pvPaintNewNote(ms, lane) {
     var host = pvEl('pvNotes');
