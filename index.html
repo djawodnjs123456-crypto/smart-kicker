@@ -2688,7 +2688,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.90 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.91 🔄</span>
   </div>
 </main>
 
@@ -3279,9 +3279,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=90"></script>
-<script src="js/sfx.js?v=90"></script>
-<script src="js/owner-gate.js?v=90"></script>
+<script src="js/core.js?v=91"></script>
+<script src="js/sfx.js?v=91"></script>
+<script src="js/owner-gate.js?v=91"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -7392,8 +7392,8 @@
       });
     });
     list.sort(function (a, b) { return a - b; });
-    /* 🔁 센서 반동 무시 (v81) — 한 번의 발차기가 100~200ms 뒤에 한 번 더 찍혀도
-     * 그 두 번째 신호가 다음에 내려오는 블럭을 미리 먹지 않도록 140ms 안의 타격은 하나로 묶습니다. */
+    /* 🔁 센서 반동 무시 (v81 → v91 230ms) — 한 번의 발차기가 100~220ms 뒤에 한 번 더 찍혀도
+     * 그 두 번째 신호가 붙어서 내려오는 다음 블럭을 미리 먹지 않도록 230ms 안의 타격은 하나로 묶습니다. */
     return C.debounceHitTimes(list, C.RHYTHM_REBOUND_MS);
   }
 
@@ -8378,7 +8378,7 @@
     var t = now();
     /* 센서 타격은 방(또는 로컬)에 쌓이므로 새 것만 골라 씁니다 */
     var map = syncTestHitMap();
-    /* 🔁 반동 무시 (v81) — 리듬 판정과 같은 140ms 규칙으로, 새로 들어온 타격만 시간순으로 거릅니다 */
+    /* 🔁 반동 무시 (v81 → v91 230ms) — 리듬 판정과 같은 규칙으로, 새로 들어온 타격만 시간순으로 거릅니다 */
     var fresh = [];
     Object.keys(map).forEach(function (k) {
       if (SyncTest.seen[k]) return;

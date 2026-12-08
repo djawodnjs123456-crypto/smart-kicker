@@ -787,15 +787,17 @@
   eq('리듬: 판정 181 GOOD', C.rhythmJudge(181), 'good');
   eq('리듬: 판정 ±320 GOOD', C.rhythmJudge(320), 'good');
   eq('리듬: 판정 321 MISS', C.rhythmJudge(321), 'miss');
-  /* 🔁 v81 — 센서 반동(이중 인식) 140ms 거르기 */
-  eq('반동: 기본 140ms', C.RHYTHM_REBOUND_MS, 140);
-  eq('반동: 90ms 뒤 두 번째는 버림', C.debounceHitTimes([1000, 1090], 140), [1000]);
-  eq('반동: 150ms 뒤는 진짜 두 번째 발차기', C.debounceHitTimes([1000, 1150], 140), [1000, 1150]);
-  eq('반동: 350ms 간격(가장 빠른 차트)은 그대로', C.debounceHitTimes([1000, 1350, 1700], 140), [1000, 1350, 1700]);
-  eq('반동: 한 발차기가 세 번 찍혀도 하나', C.debounceHitTimes([1000, 1060, 1120, 1400], 140), [1000, 1400]);
-  eq('반동: 들어온 순서가 뒤죽박죽이어도 시간순으로', C.debounceHitTimes([1700, 1000, 1090, 1350], 140), [1000, 1350, 1700]);
-  eq('반동: 빈 목록·숫자 아닌 값 정리', C.debounceHitTimes([null, 'x', 1000], 140), [1000]);
-  eq('반동: {t} 객체도 받음', C.debounceHitTimes([{ t: 1000 }, { t: 1080 }], 140), [1000]);
+  /* 🔁 v81 → v91 — 센서 반동(이중 인식) 230ms 거르기 */
+  eq('반동: 기본 230ms', C.RHYTHM_REBOUND_MS, 230);
+  eq('반동: 90ms 뒤 두 번째는 버림', C.debounceHitTimes([1000, 1090], 230), [1000]);
+  eq('반동: 180ms 뒤 반동은 버림', C.debounceHitTimes([1000, 1180], 230), [1000]);
+  eq('반동: 220ms 뒤 반동은 버림', C.debounceHitTimes([1000, 1220], 230), [1000]);
+  eq('반동: 240ms 뒤는 진짜 두 번째 발차기', C.debounceHitTimes([1000, 1240], 230), [1000, 1240]);
+  eq('반동: 350ms 간격(가장 빠른 차트)은 그대로', C.debounceHitTimes([1000, 1350, 1700], 230), [1000, 1350, 1700]);
+  eq('반동: 한 발차기가 세 번 찍혀도 하나', C.debounceHitTimes([1000, 1060, 1120, 1400], 230), [1000, 1400]);
+  eq('반동: 들어온 순서가 뒤죽박죽이어도 시간순으로', C.debounceHitTimes([1700, 1000, 1090, 1350], 230), [1000, 1350, 1700]);
+  eq('반동: 빈 목록·숫자 아닌 값 정리', C.debounceHitTimes([null, 'x', 1000], 230), [1000]);
+  eq('반동: {t} 객체도 받음', C.debounceHitTimes([{ t: 1000 }, { t: 1080 }], 230), [1000]);
   eq('반동: 0이면 그대로', C.debounceHitTimes([1000, 1000], 0), [1000, 1000]);
   (function () {
     /* 90ms 반동이 다음 노트를 가짜로 먹는지 — 노트 300ms 간격 */
@@ -803,10 +805,28 @@
     var notes = [1000, 1300];
     var raw = [{ t: start + 1000 }, { t: start + 1090 }];
     var rows = C.judgeRhythm(notes, raw, start, { now: 5000 });
-    var rows2 = C.judgeRhythm(notes, C.debounceHitTimes(raw, 140), start, { now: 5000 });
+    var rows2 = C.judgeRhythm(notes, C.debounceHitTimes(raw, 230), start, { now: 5000 });
     eq('반동: 거르기 전에는 다음 노트가 GOOD 으로 끌려감', rows[1].grade, 'good');
     eq('반동: 거르면 다음 노트는 헛손질(MISS)', rows2[1].grade, 'miss');
     eq('반동: 거르면 찬 노트는 그대로 PERFECT', rows2[0].grade, 'perfect');
+  })();
+  (function () {
+    /* 🆕 v91 — 붙어 있는 두 노트(250ms 간격)에 1번 발차기 + 180ms 반동:
+     * 한 번 찼을 뿐이므로 앞 노트만 PERFECT, 뒤 노트는 반동에게 먹히지 않고 MISS */
+    var start = 200000;
+    var notes = [1000, 1250];
+    var raw = [{ t: start + 1000 }, { t: start + 1180 }];
+    var before = C.judgeRhythm(notes, raw, start, { now: 5000 });
+    var after = C.judgeRhythm(notes, C.debounceHitTimes(raw, 230), start, { now: 5000 });
+    eq('붙은 노트: 반동을 안 거르면 두 노트가 다 맞음(옛 동작)', [before[0].grade, before[1].grade], ['perfect', 'perfect']);
+    eq('붙은 노트: 230ms 거르면 앞 노트만 맞음', after[0].grade, 'perfect');
+    eq('붙은 노트: 뒤 노트는 반동에게 먹히지 않음', after[1].grade, 'miss');
+    eq('붙은 노트: 230ms 거르면 타격은 1개만 남음', C.debounceHitTimes(raw, 230).length, 1);
+    /* 같은 붙은 노트를 진짜로 두 번 찼을 때(1번째 + 450ms 뒤 2번째) — 뒤 노트도 들어감 */
+    var two = [{ t: start + 1000 }, { t: start + 1450 }];
+    var rows = C.judgeRhythm(notes, C.debounceHitTimes(two, 230), start, { now: 5000 });
+    eq('붙은 노트: 진짜 두 번 차면 앞 노트 PERFECT', rows[0].grade, 'perfect');
+    eq('붙은 노트: 진짜 두 번 차면 뒤 노트도 GOOD', rows[1].grade, 'good');
   })();
   (function () {
     var a = C.buildDemoChart('basic'), b = C.buildDemoChart('basic'), f = C.buildDemoChart('fast');
@@ -956,8 +976,8 @@
     ok('퇴사할게요: 중간 78개를 어려움이 모두 품음', n.notes.every(function (x) { return h.notes.indexOf(x) >= 0; }),
       '어려움에 없는 중간 노트 ' + n.notes.filter(function (x) { return h.notes.indexOf(x) < 0; }).join(','));
     ok('퇴사할게요: 모든 노트가 곡(78초) 안', h.notes.every(function (x) { return x > 0 && x < 78000; }));
-    /* v87: 후렴 2연타는 120 BPM 8분음표(250ms) 자리 — 반동 걸러내기(140ms)보다 넉넉합니다 */
-    ok('퇴사할게요: 어려움도 최소 간격 240ms 이상(반동 140ms 보다 넉넉)', h.notes.every(function (x, i) {
+    /* v87 → v91: 후렴 2연타는 120 BPM 8분음표(250ms) 자리 — 반동 걸러내기(230ms)보다 20ms 넉넉해 살아남습니다 */
+    ok('퇴사할게요: 어려움도 최소 간격 240ms 이상(반동 230ms 보다 넉넉)', h.notes.every(function (x, i) {
       return i === 0 || x - h.notes[i - 1] >= 240;
     }), String(Math.min.apply(null, h.notes.map(function (x, i) { return i ? x - h.notes[i - 1] : 9999; }))));
     var hGaps = h.notes.map(function (x, i) { return i ? x - h.notes[i - 1] : 0; }).slice(1);
@@ -970,8 +990,8 @@
     ok('퇴사할게요: 후렴 2연타(253ms)는 두 번 모두 판정', pairRows.length === 2 &&
       pairRows[0].grade !== 'miss' && pairRows[1].grade !== 'miss',
       JSON.stringify(pairRows.map(function (r) { return r.grade; })));
-    eq('퇴사할게요: 140ms 반동 거르기에서도 2연타 두 번 살아남음',
-      C.debounceHitTimes([41290, 41540], 140).length, 2);
+    eq('퇴사할게요: 230ms 반동 거르기에서도 2연타(253ms) 두 번 살아남음',
+      C.debounceHitTimes([41290, 41540], C.RHYTHM_REBOUND_MS).length, 2);
     var nGaps = n.notes.map(function (x, i) { return i ? x - n.notes[i - 1] : 0; }).slice(1);
     eq('퇴사할게요: 중간 1~2초 숨돌릴 틈 17곳', nGaps.filter(function (g) { return g >= 1000; }).length, 17);
     ok('퇴사할게요: 중간도 2연타 있음(간격 520ms 미만 10곳 이상)',
@@ -1031,7 +1051,7 @@
           String(ch.notes[ch.notes.length - 1]) + ' / ' + DURS[i]);
         var g = [];
         for (var q = 1; q < ch.notes.length; q++) g.push(ch.notes[q] - ch.notes[q - 1]);
-        ok(nm + kr + ' 최소 간격 240ms 이상 (반동 140ms 보다 넉넉)', Math.min.apply(null, g) >= 240,
+        ok(nm + kr + ' 최소 간격 240ms 이상 (반동 230ms 보다 넉넉)', Math.min.apply(null, g) >= 240,
           String(Math.min.apply(null, g)));
         ok(nm + kr + ' 간격이 4초를 넘지 않음 (계속 이어짐)', Math.max.apply(null, g) < 4000, String(Math.max.apply(null, g)));
       });
@@ -1073,7 +1093,7 @@
     eq('베토벤 v89: 초급 가장 짧은 간격 778ms', Math.min.apply(null, ge), 778);
     eq('베토벤 v89: 중간 가장 짧은 간격 389ms', Math.min.apply(null, gn), 389);
     eq('베토벤 v89: 어려움 가장 짧은 간격 389ms', Math.min.apply(null, gh), 389);
-    ok('베토벤 v89: 모든 간격이 센서 반동(140ms)보다 넉넉', [ge, gn, gh].every(function (g) {
+    ok('베토벤 v89: 모든 간격이 센서 반동(230ms)과 같거나 넉넉', [ge, gn, gh].every(function (g) {
       return Math.min.apply(null, g) >= 240;
     }), [Math.min.apply(null, ge), Math.min.apply(null, gn), Math.min.apply(null, gh)].join(','));
     eq('베토벤 v89: 중간 가장 긴 쉼표 3.11초(브레이크다운)', Math.max.apply(null, gn), 3112);
@@ -1143,7 +1163,7 @@
           String(ch.notes[ch.notes.length - 1]) + ' / ' + DURS[i]);
         var g = [];
         for (var q = 1; q < ch.notes.length; q++) g.push(ch.notes[q] - ch.notes[q - 1]);
-        ok(nm + kr + ' 최소 간격 ' + MINGAP[i][k] + 'ms (센서 반동 140ms 보다 큼)', Math.min.apply(null, g) === MINGAP[i][k],
+        ok(nm + kr + ' 최소 간격 ' + MINGAP[i][k] + 'ms (v91 반동 230ms — 더 짧은 185~186ms 붙은 노트는 두 번 차면 각각 들어감)', Math.min.apply(null, g) === MINGAP[i][k],
           String(Math.min.apply(null, g)));
         ok(nm + kr + ' 간격이 2초를 넘지 않음 (계속 이어짐)', Math.max.apply(null, g) < 2000, String(Math.max.apply(null, g)));
       });
@@ -1496,7 +1516,7 @@
       ok('Must Have Love ' + p[0] + ': 오름차순·중복 없음', n.every(function (v, i) { return i === 0 || v > n[i - 1]; }));
       ok('Must Have Love ' + p[0] + ': 첫 노트 6.55초(준비할 텀)', n[0] === 6550, String(n[0]));
       ok('Must Have Love ' + p[0] + ': 마지막 노트 75.5초 · 곡 78초 안', n[n.length - 1] === 75503 && n[n.length - 1] <= p[1].durationMs - 400, String(n[n.length - 1]));
-      ok('Must Have Love ' + p[0] + ': 최소 간격 300ms 이상(반동 140ms 보다 넉넉)', minGap >= 300, String(minGap));
+      ok('Must Have Love ' + p[0] + ': 최소 간격 300ms 이상(반동 230ms 보다 넉넉)', minGap >= 300, String(minGap));
       ok('Must Have Love ' + p[0] + ': 노래가 비는 구간 외에는 간격이 3.4초 미만', maxGap < 3400, String(Math.round(maxGap)));
       ok('Must Have Love ' + p[0] + ': 곡 길이 78초', p[1].durationMs === 78000, String(p[1].durationMs));
       ok('Must Have Love ' + p[0] + ': 오디오 경로', p[1].audio === 'audio/must-have-love-78s.mp3', p[1].audio);

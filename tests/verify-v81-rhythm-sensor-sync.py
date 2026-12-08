@@ -139,15 +139,15 @@ def syntax_check():
 
 
 def implementation_check():
-    section("2. 구현 확인 — 수신 시각 보정 · 140ms 반동 걸르기")
+    section("2. 구현 확인 — 수신 시각 보정 · 반동 걸르기 (v81 140ms → v91 230ms)")
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     core = open(os.path.join(ROOT, "js/core.js"), encoding="utf-8").read()
     tjs = open(os.path.join(ROOT, "tests/test-game-logic.js"), encoding="utf-8").read()
 
-    check("core.js RHYTHM_REBOUND_MS = 140", "var RHYTHM_REBOUND_MS = 140;" in core)
+    check("core.js RHYTHM_REBOUND_MS = 230 (v81 140 → v91 230)", "var RHYTHM_REBOUND_MS = 230;" in core)
     check("core.js debounceHitTimes 함수", "function debounceHitTimes(times, withinMs)" in core
           and "debounceHitTimes: debounceHitTimes" in core)
-    check("단위 테스트도 140ms 반동을 기대", "반동: 90ms 뒤 두 번째는 버림" in tjs and "C.RHYTHM_REBOUND_MS, 140" in tjs)
+    check("단위 테스트도 230ms 반동을 기대", "반동: 90ms 뒤 두 번째는 버림" in tjs and "C.RHYTHM_REBOUND_MS, 230" in tjs)
 
     # Firebase 수신 경로
     check("ingestRoom — 방 스냅샷 한 장 반영 함수", "function ingestRoom(raw)" in idx)
@@ -169,10 +169,10 @@ def implementation_check():
     # 반동
     m = re.search(r"function rhythmHits\(team, run\) \{(.*?)\n  \}", idx, re.S)
     rh = m.group(1) if m else ""
-    check("rhythmHits 가 140ms 반동을 거름", "C.debounceHitTimes(list, C.RHYTHM_REBOUND_MS)" in rh, rh[-200:])
+    check("rhythmHits 가 반동(RHYTHM_REBOUND_MS = 230ms)을 거름", "C.debounceHitTimes(list, C.RHYTHM_REBOUND_MS)" in rh, rh[-200:])
     m = re.search(r"function syncTestTick\(\) \{(.*?)\n  \}", idx, re.S)
     st = m.group(1) if m else ""
-    check("싱크 테스트도 140ms 반동을 거름", "C.debounceHitTimes(fresh, C.RHYTHM_REBOUND_MS)" in st, st[:200])
+    check("싱크 테스트도 반동(RHYTHM_REBOUND_MS = 230ms)을 거름", "C.debounceHitTimes(fresh, C.RHYTHM_REBOUND_MS)" in st, st[:200])
     # ▶ 노래 시작 위치 (v81 추가 요구)
     mk = open(os.path.join(ROOT, "rhythm-maker.html"), encoding="utf-8").read()
     check("리듬메이커: ▶ 노래 시작 위치 슬라이더", 'id="startSec"' in mk and 'type="range"' in mk)
