@@ -1032,10 +1032,14 @@
   /* ---------- 🎵 리듬 발차기 ----------
    * 노래(또는 내장 데모 비트)의 박자에 맞춰 미트를 차는 모드입니다.
    * 차트는 { title, durationMs, offsetMs, notes:[ms...] } 형태의 JSON 한 장입니다.
-   * 판정: PERFECT ±180ms(+100점) · GOOD ±320ms(+50점) · 그 밖은 MISS(콤보 초기화)
+   * 판정: PERFECT ±110ms(+100점) · GOOD ±180ms(+50점) · 그 밖은 MISS(콤보 초기화)
+   * ▸ v92 — 판정 폭을 크게 좁혔습니다. 예전 ±180/±320ms 는 노트가 판정선을 많이 지나간 뒤에
+   *   차도 GOOD 으로 붙어, "많이 지나갔는데도 차면 인식된다"는 지적을 받았습니다.
+   *   이제 GOOD 폭(기본 ±180ms) 밖은 어떤 노트에도 붙지 않고, 그 노트는 지나가는 순간 MISS 입니다.
+   *   위 값은 기본값(중간)이고 실제 폭은 아래 RHYTHM_DIFFS 의 난이도 값이 씁니다.
    */
-  var RHYTHM_PERFECT_MS = 180;
-  var RHYTHM_GOOD_MS = 320;
+  var RHYTHM_PERFECT_MS = 110;
+  var RHYTHM_GOOD_MS = 180;
   var RHYTHM_SYNC_MAX = 300;
   /* 🔁 센서 반동(이중 인식) — 미트를 한 번 차면 100~220ms 뒤에 신호가 한 번 더 잡힐 때가 있습니다.
    * 그 두 번째 신호가 붙어서 내려오는 다음 블럭을 미리 먹어 버리므로, 230ms 안에 찍힌 타격은 한 번으로 묶습니다.
@@ -1052,11 +1056,17 @@
   var RHYTHM_LANES = [1, 2, 3];
   var RHYTHM_LANES_DEFAULT = 2;
   /* 노트가 위에서 히트라인까지 떨어지는 시간 — 세 난이도 모두 2.0초 (rhythm-maker 미리보기와 같은 값) */
-  /* 🎚 난이도별 설정 한 표 — 여기 값만 고치면 화면·판정·별점이 함께 따라갑니다 */
+  /* 🎚 난이도별 설정 한 표 — 여기 값만 고치면 화면·판정·별점이 함께 따라갑니다
+   * 🔁 v92 — 판정 폭을 좁혔습니다(쉬움 220/380 → 140/220 · 중간 180/320 → 110/180 · 어려움 140/250 → 90/140).
+   *   너무 빨리 차거나 노트가 지나간 뒤에 차면 그 노트에 붙지 않습니다(그 노트는 MISS).
+   * ▸ starTight — ★ 별점에 쓰는 '판정이 얼마나 칼같은가' 눈금(0=가장 넓음 · 1=가장 좁음).
+   *   v91 까지는 폭(600·500·390ms)을 0~1 로 재던 계산식이었는데, v92 에서 폭을 좁히자
+   *   세 난이도가 모두 1로 꽉 차 곡마다 ★ 가 달라졌습니다. 그래서 그때 눈금(0 · 0.48 · 1)을
+   *   여기 그대로 옮겨 적었습니다 — 판정 폭을 또 고쳐도 이미 보던 별점은 흔들리지 않습니다. */
   var RHYTHM_DIFFS = {
-    1: { lanes: 1, key: 'easy', label: '쉬움', sub: '여유', approachMs: 2000, perfectMs: 220, goodMs: 380, color: '#22c55e', color2: '#4ade80', noteRatio: 0.58 },
-    2: { lanes: 2, key: 'normal', label: '중간', sub: '기본', approachMs: 2000, perfectMs: 180, goodMs: 320, color: '#3b82f6', color2: '#60a5fa', noteRatio: 1 },
-    3: { lanes: 3, key: 'hard', label: '어려움', sub: '도전', approachMs: 2000, perfectMs: 140, goodMs: 250, color: '#ef4444', color2: '#f87171', noteRatio: 1 }
+    1: { lanes: 1, key: 'easy', label: '쉬움', sub: '여유', approachMs: 2000, perfectMs: 140, goodMs: 220, starTight: 0, color: '#22c55e', color2: '#4ade80', noteRatio: 0.58 },
+    2: { lanes: 2, key: 'normal', label: '중간', sub: '기본', approachMs: 2000, perfectMs: 110, goodMs: 180, starTight: 0.48, color: '#3b82f6', color2: '#60a5fa', noteRatio: 1 },
+    3: { lanes: 3, key: 'hard', label: '어려움', sub: '도전', approachMs: 2000, perfectMs: 90, goodMs: 140, starTight: 1, color: '#ef4444', color2: '#f87171', noteRatio: 1 }
   };
   var RHYTHM_DIFF_KEYS = ['easy', 'normal', 'hard'];
   /* 화면 노트 줄 수 — 난이도와 상관없이 늘 2줄 (어느 줄에서 떨어져도 미트 하나로 맞습니다) */
@@ -1895,10 +1905,12 @@
     return clean;
   }
   /* ★ 난이도 별점(1~5) — 그 난이도에서 실제로 떨어지는 노트의 밀도(초당 개수) +
-   * 판정 폭(perfect+good)을 함께 봅니다.
+   * 판정이 얼마나 칼같은가(RHYTHM_DIFFS 의 starTight)를 함께 봅니다.
    * ▸ 초당 0.8개 이하면 가장 성기고, 4.0개면 가장 빽빽한 것으로 봅니다.
    * ▸ 🔁 v76: 떨어지는 속도가 세 난이도 모두 2.0초로 같아져서, 별점은 밀도 60% + 판정 폭 40% 로
    *   매깁니다(속도는 어느 난이도든 같으니 빼야 별점이 제값 — 예전 별점과 같은 값이 나옵니다).
+   * ▸ 🔁 v92: 판정 폭(perfect+good)을 좁히면서, 그 폭을 0~1 로 재던 계산을 RHYTHM_DIFFS.starTight
+   *   값으로 옮겼습니다 — v91 에서 보던 별점이 곡마다 그대로 나옵니다.
    * ▸ 차트·난이도에 stars 를 직접 적어 두면 그 값을 씁니다(수동 지정). */
   function rhythmManualStars(v, d) {
     if (v === undefined || v === null || v === '') return 0;
@@ -1916,7 +1928,10 @@
     var nps = round2(notes / durS);
     var dens = clamp((nps - 0.8) / (4.0 - 0.8), 0, 1);
     var spd = clamp((2400 - d.approachMs) / 900, 0, 1);   /* v76: 세 난이도 모두 0.44 (같음) */
-    var tght = clamp((600 - (d.perfectMs + d.goodMs)) / 210, 0, 1);
+    /* ★ 판정 폭 항 — 난이도 표의 starTight(0=가장 넓음 · 1=가장 좁음)를 그대로 씁니다.
+     * ▸ v92 — 판정 폭을 좁혀도 이미 보던 ★ 가 그대로 나오도록, 예전 눈금(0 · 0.48 · 1)을
+     *   RHYTHM_DIFFS 에 옮겨 적었습니다. */
+    var tght = clamp(num(d.starTight, 0.48), 0, 1);
     var score = clamp(dens * 0.6 + tght * 0.4, 0, 1);
     var stars = clamp(Math.round(1 + score * 4), 1, 5);
     var manual = rhythmManualStars(c.stars !== undefined ? c.stars : trackStars, d);

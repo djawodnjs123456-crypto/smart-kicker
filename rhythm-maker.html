@@ -351,7 +351,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/owner-gate.js?v=91"></script>
+<script src="js/owner-gate.js?v=92"></script>
 <script>
 (function () {
   'use strict';
@@ -705,12 +705,12 @@
   /* ---------------- 🎮 게임 화면 미리보기 / 🔴 게임 화면에서 박자 찍기 (2줄 캐비닛) ----------------
    * ▸ 테스트(치기) — 찍은 notes 를 읽기만 합니다(고치지 않음).
    * ▸ 녹음(찍기) — 캐비닛 안에서 노래를 0:00부터 들으며 바로 박자를 찍어 notes 에 더합니다.
-   * ▸ 실제 리듬 발차기와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.18초 · GOOD ±0.32초.
+   * ▸ 실제 리듬 발차기와 같은 값: 2줄 · 2.0초 낙하 · PERFECT ±0.11초 · GOOD ±0.18초(중간 난이도).
    * ▸ 줄은 오른발(오른쪽 줄 🔵) 먼저 — 실제 게임과 같은 16박자 무늬(번갈기·2연타·3연타 혼합)
    * ▸ 노래 위치는 audio.currentTime 으로 맞추고, 자동재생이 막히면 테스트 모드만 화면 시계로 대신합니다.
    */
   var PV = {
-    open: false, raf: 0, lanes: 2, approachMs: 2000, perfectMs: 180, goodMs: 320,
+    open: false, raf: 0, lanes: 2, approachMs: 2000, perfectMs: 110, goodMs: 180,
     notes: [], laneOf: [], els: [], state: [], ticked: [], clock: 0, lastTs: 0, startMs: 0, tick: true,
     perfect: 0, good: 0, miss: 0, score: 0, combo: 0, maxCombo: 0, lastMissPaint: -1e9, ended: false,
     mode: 'test', recStack: [], recLast: 0

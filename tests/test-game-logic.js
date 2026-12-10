@@ -775,18 +775,46 @@
     var rows = C.judgeRhythm([2000], [{ t: 102200 }], 100000, { sync: 100, now: 5000 });
     return rows[0].grade;
   })(), 'perfect');
-  eq('리듬: 늦은 타격 보정 없으면 GOOD', (function () {
+  eq('리듬: 늦은 타격 보정 없으면 MISS (v92 — +200ms 는 판정 밖)', (function () {
     var rows = C.judgeRhythm([2000], [{ t: 102200 }], 100000, { sync: 0, now: 5000 });
     return rows[0].grade;
-  })(), 'good');
+  })(), 'miss');
   eq('리듬: 빠른 타격 -100 보정 → PERFECT', (function () {
     var rows = C.judgeRhythm([2000], [{ t: 101800 }], 100000, { sync: -100, now: 5000 });
     return rows[0].grade;
   })(), 'perfect');
-  eq('리듬: 판정 ±180 PERFECT', C.rhythmJudge(-180), 'perfect');
-  eq('리듬: 판정 181 GOOD', C.rhythmJudge(181), 'good');
-  eq('리듬: 판정 ±320 GOOD', C.rhythmJudge(320), 'good');
-  eq('리듬: 판정 321 MISS', C.rhythmJudge(321), 'miss');
+  eq('리듬: 판정 기본값 ±110/±180 (v92)', [C.RHYTHM_PERFECT_MS, C.RHYTHM_GOOD_MS], [110, 180]);
+  eq('리듬: 판정 ±110 PERFECT', C.rhythmJudge(-110), 'perfect');
+  eq('리듬: 판정 111 GOOD', C.rhythmJudge(111), 'good');
+  eq('리듬: 판정 ±180 GOOD', C.rhythmJudge(180), 'good');
+  eq('리듬: 판정 181 MISS', C.rhythmJudge(181), 'miss');
+  /* 🆕 v92 — 너무 빨리 차거나 노트가 지나간 뒤에 차면 인식되지 않습니다(엉뚱한 노트를 당겨 먹지 않음) */
+  (function () {
+    var st = 100000, win = { now: 5000, perfectMs: C.rhythmPerfectMs(2), goodMs: C.rhythmGoodMs(2) };
+    eq('v92 중간: -250ms 너무 빨리 차면 그 노트는 MISS',
+      C.judgeRhythm([1000], [{ t: st + 1000 - 250 }], st, win)[0].grade, 'miss');
+    eq('v92 중간: +250ms 너무 늦게 차면 그 노트는 MISS',
+      C.judgeRhythm([1000], [{ t: st + 1000 + 250 }], st, win)[0].grade, 'miss');
+    eq('v92 중간: -180ms 경계는 GOOD',
+      C.judgeRhythm([1000], [{ t: st + 1000 - 180 }], st, win)[0].grade, 'good');
+    eq('v92 중간: +180ms 경계는 GOOD',
+      C.judgeRhythm([1000], [{ t: st + 1000 + 180 }], st, win)[0].grade, 'good');
+    eq('v92 중간: -181ms 는 한 발짝만 넘어도 MISS',
+      C.judgeRhythm([1000], [{ t: st + 1000 - 181 }], st, win)[0].grade, 'miss');
+    /* 너무 빨리 찬 발차기가 뒤 노트를 미리 먹지 않습니다 */
+    var early = C.judgeRhythm([2000], [{ t: st + 1750 }, { t: st + 2000 }], st, win);
+    eq('v92 중간: -250ms 헛발차기를 쳐도 다음 제 박자(+0ms)는 PERFECT', early[0].grade, 'perfect');
+    eq('v92 중간: 그 노트는 제 박자에 맞았음(delta 0)', early[0].delta, 0);
+    /* 노트 사이 허공을 크게 벗어난 발차기는 앞 노트도 뒤 노트도 당기지 않습니다 */
+    var late = C.judgeRhythm([1000, 1600], [{ t: st + 1300 }], st, win);
+    eq('v92 중간: 노트 300ms 뒤 허공을 찬 발차기는 앞 노트로도 뒤 노트로도 안 붙음',
+      [late[0].grade, late[1].grade], ['miss', 'miss']);
+    /* 지나간 노트를 늦게 쫓아찬 발차기는 그 노트를 살리지 못합니다 */
+    var chase = C.judgeRhythm([1000], [{ t: st + 1000 + 300 }], st, win);
+    eq('v92 중간: 300ms 늦게 쫓아찬 발차기는 이미 지나간 노트를 살리지 못함', chase[0].grade, 'miss');
+    eq('v92: 너무 빨리/늦게 차도 벌점 규칙은 그대로 — 노트만 MISS(빈 발차기 벌점 없음)',
+      C.rhythmStats([{ grade: 'miss' }]).miss, 1);
+  })();
   /* 🔁 v81 → v91 — 센서 반동(이중 인식) 230ms 거르기 */
   eq('반동: 기본 230ms', C.RHYTHM_REBOUND_MS, 230);
   eq('반동: 90ms 뒤 두 번째는 버림', C.debounceHitTimes([1000, 1090], 230), [1000]);
@@ -800,10 +828,10 @@
   eq('반동: {t} 객체도 받음', C.debounceHitTimes([{ t: 1000 }, { t: 1080 }], 230), [1000]);
   eq('반동: 0이면 그대로', C.debounceHitTimes([1000, 1000], 0), [1000, 1000]);
   (function () {
-    /* 90ms 반동이 다음 노트를 가짜로 먹는지 — 노트 300ms 간격 */
+    /* 120ms 반동이 다음 노트를 가짜로 먹는지 — 노트 300ms 간격 */
     var start = 100000;
     var notes = [1000, 1300];
-    var raw = [{ t: start + 1000 }, { t: start + 1090 }];
+    var raw = [{ t: start + 1000 }, { t: start + 1120 }];
     var rows = C.judgeRhythm(notes, raw, start, { now: 5000 });
     var rows2 = C.judgeRhythm(notes, C.debounceHitTimes(raw, 230), start, { now: 5000 });
     eq('반동: 거르기 전에는 다음 노트가 GOOD 으로 끌려감', rows[1].grade, 'good');
@@ -823,10 +851,10 @@
     eq('붙은 노트: 뒤 노트는 반동에게 먹히지 않음', after[1].grade, 'miss');
     eq('붙은 노트: 230ms 거르면 타격은 1개만 남음', C.debounceHitTimes(raw, 230).length, 1);
     /* 같은 붙은 노트를 진짜로 두 번 찼을 때(1번째 + 450ms 뒤 2번째) — 뒤 노트도 들어감 */
-    var two = [{ t: start + 1000 }, { t: start + 1450 }];
+    var two = [{ t: start + 1000 }, { t: start + 1430 }];
     var rows = C.judgeRhythm(notes, C.debounceHitTimes(two, 230), start, { now: 5000 });
     eq('붙은 노트: 진짜 두 번 차면 앞 노트 PERFECT', rows[0].grade, 'perfect');
-    eq('붙은 노트: 진짜 두 번 차면 뒤 노트도 GOOD', rows[1].grade, 'good');
+    eq('붙은 노트: 진짜 두 번 차면 뒤 노트도 GOOD(+180ms 경계)', rows[1].grade, 'good');
   })();
   (function () {
     var a = C.buildDemoChart('basic'), b = C.buildDemoChart('basic'), f = C.buildDemoChart('fast');
@@ -859,10 +887,10 @@
   (function () {
     var notes = [1000, 2000, 3000, 4000];
     var start = 100000;
-    var hits = [{ t: start + 1005 }, { t: start + 2250 }, { t: start + 3900 }];
+    var hits = [{ t: start + 1005 }, { t: start + 2180 }, { t: start + 3900 }];
     var rows = C.judgeRhythm(notes, hits, start, { now: 3000 });
     eq('판정: PERFECT', rows[0].grade, 'perfect');
-    eq('판정: GOOD(+250ms)', rows[1].grade, 'good');
+    eq('판정: GOOD(+180ms)', rows[1].grade, 'good');
     eq('판정: 아직 안 지난 노트는 pending', rows[2].grade, 'pending');
     eq('판정: 가까운 노트에 붙음(+3900 → 4000)', rows[3].grade, 'perfect');
     var rows2 = C.judgeRhythm(notes, hits, start, { now: 99999 });
@@ -871,7 +899,9 @@
     var rows3 = C.judgeRhythm(notes, [{ t: start + 1000 + 250 }], start, { now: 5000, sync: 150 });
     eq('판정: 싱크 +150 보정하면 PERFECT', rows3[0].grade, 'perfect');
     var rows4 = C.judgeRhythm(notes, [{ t: start + 1000 + 250 }], start, { now: 5000 });
-    eq('판정: 싱크 0 이면 GOOD', rows4[0].grade, 'good');
+    eq('판정: 싱크 0 이면 +250ms 는 MISS (v92 — 많이 늦으면 인식 안 됨)', rows4[0].grade, 'miss');
+    var rows5 = C.judgeRhythm(notes, [{ t: start + 1000 + 180 }], start, { now: 5000 });
+    eq('판정: 싱크 0 이면 +180ms 는 GOOD', rows5[0].grade, 'good');
     var one = C.judgeRhythm([5000], [{ t: start + 4000 }, { t: start + 5050 }], start, { now: 9000 });
     eq('판정: 가까운 타격을 고름', one[0].delta, 50);
     var s = C.rhythmStats(rows2);
@@ -986,7 +1016,8 @@
     var hRun = 0, hMaxRun = 0;
     hGaps.forEach(function (g) { if (g < 1000) { hRun++; if (hRun > hMaxRun) hMaxRun = hRun; } else { hRun = 0; } });
     ok('퇴사할게요: 어려움은 24박 넘게 쉬지 않고 이어지지 않음(쉼표 13곳)', hMaxRun + 1 <= 24, String(hMaxRun + 1));
-    var pairRows = C.judgeRhythm([41285, 41538], [41290, 41540], 0, { perfectMs: 140, goodMs: 250, now: 60000 });
+    var pairRows = C.judgeRhythm([41285, 41538], [41290, 41540], 0,
+      { perfectMs: C.rhythmPerfectMs(3), goodMs: C.rhythmGoodMs(3), now: 60000 });
     ok('퇴사할게요: 후렴 2연타(253ms)는 두 번 모두 판정', pairRows.length === 2 &&
       pairRows[0].grade !== 'miss' && pairRows[1].grade !== 'miss',
       JSON.stringify(pairRows.map(function (r) { return r.grade; })));
@@ -1219,10 +1250,12 @@
     eq('난이도: 어려움 표기 부제도 고속 표현 없음', C.rhythmDiff(3).sub, '도전');
     eq('난이도: 난이도별 설정의 approachMs 도 모두 2000',
       [C.rhythmDiff(1).approachMs, C.rhythmDiff(2).approachMs, C.rhythmDiff(3).approachMs], [2000, 2000, 2000]);
-    eq('난이도: 쉬움 판정 ±220/±380', [C.rhythmPerfectMs(1), C.rhythmGoodMs(1)], [220, 380]);
-    eq('난이도: 중간 판정 ±180/±320', [C.rhythmPerfectMs(2), C.rhythmGoodMs(2)], [180, 320]);
-    eq('난이도: 어려움 판정 ±140/±250', [C.rhythmPerfectMs(3), C.rhythmGoodMs(3)], [140, 250]);
-    /* 같은 +200ms 차이도 난이도마다 판정이 달라집니다 */
+    eq('난이도: 쉬움 판정 ±140/±220', [C.rhythmPerfectMs(1), C.rhythmGoodMs(1)], [140, 220]);
+    eq('난이도: 중간 판정 ±110/±180', [C.rhythmPerfectMs(2), C.rhythmGoodMs(2)], [110, 180]);
+    eq('난이도: 어려움 판정 ±90/±140', [C.rhythmPerfectMs(3), C.rhythmGoodMs(3)], [90, 140]);
+    eq('난이도: 세 난이도 판정 폭이 예전보다 좁아짐(v92)',
+      [C.rhythmGoodMs(1) < 380, C.rhythmGoodMs(2) < 320, C.rhythmGoodMs(3) < 250], [true, true, true]);
+    /* 같은 +150ms 차이도 난이도마다 판정이 달라집니다 */
     var songStart = 100000;
     function gradeAt(lanes, delta) {
       var rows = C.judgeRhythm([1000], [{ t: songStart + 1000 + delta }], songStart, {
@@ -1230,13 +1263,17 @@
       });
       return rows[0].grade;
     }
-    eq('판정 폭: 쉬움 +200ms → PERFECT', gradeAt(1, 200), 'perfect');
-    eq('판정 폭: 중간 +200ms → GOOD', gradeAt(2, 200), 'good');
-    eq('판정 폭: 어려움 +200ms → GOOD', gradeAt(3, 200), 'good');
-    eq('판정 폭: 어려움 +260ms → MISS', gradeAt(3, 260), 'miss');
-    eq('판정 폭: 중간 +150ms → PERFECT', gradeAt(2, 150), 'perfect');
-    eq('판정 폭: 어려움 +150ms → GOOD', gradeAt(3, 150), 'good');
-    eq('판정 폭: 어려움 +270ms → MISS', gradeAt(3, 270), 'miss');
+    eq('판정 폭: 쉬움 +150ms → GOOD', gradeAt(1, 150), 'good');
+    eq('판정 폭: 중간 +150ms → GOOD', gradeAt(2, 150), 'good');
+    eq('판정 폭: 어려움 +150ms → MISS', gradeAt(3, 150), 'miss');
+    eq('판정 폭: 쉬움 +100ms → PERFECT', gradeAt(1, 100), 'perfect');
+    eq('판정 폭: 중간 +100ms → PERFECT', gradeAt(2, 100), 'perfect');
+    eq('판정 폭: 어려움 +100ms → GOOD', gradeAt(3, 100), 'good');
+    eq('판정 폭: 쉬움 +230ms → MISS', gradeAt(1, 230), 'miss');
+    eq('판정 폭: 중간 +200ms → MISS', gradeAt(2, 200), 'miss');
+    eq('판정 폭: 어려움 +141ms → MISS', gradeAt(3, 141), 'miss');
+    eq('판정 폭: 어려움 -141ms → MISS(빠른 쪽도 똑같이)', gradeAt(3, -141), 'miss');
+    eq('판정 폭: 중간 -200ms → MISS', gradeAt(2, -200), 'miss');
     eq('난이도 설정: 모르는 값은 중간', C.rhythmDiff(9).lanes, 2);
     eq('난이도 설정: 쉬움 열쇠', C.rhythmDiffKey(1), 'easy');
     /* v74 — 첫 노트는 오른발(오른쪽 줄) / v89 — 2줄은 16박자 혼합 무늬(번갈기·2연타·3연타) */
