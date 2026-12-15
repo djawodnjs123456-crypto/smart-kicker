@@ -533,33 +533,52 @@ def live_site(browser):
     page.wait_for_timeout(300)
     page.screenshot(path=SHOT_SETUP)
 
-    # 플레이 — 자연 상태에 폭탄을 얹어 '도화선이 타는' 화면을 캡처
+    # 플레이 — 자연 상태 그대로 두고, 화면에 있는 폭탄의 도화선만 태워 캡처 (폭탄 상한 2 유지)
+    page.evaluate("() => { SK.balloon.setDur(60); SK.startGame('balloon', {duration: 60, mode: 'solo'}); }")
+    page.wait_for_timeout(400)
+    page.evaluate("() => SK.balloon.setName('라이브검증')")
     page.evaluate("() => SK.balloon.begin()")
     page.wait_for_function("() => { const s = SK.balloon.state(); return s && s.phase === 'running'; }",
                            timeout=15000)
     page.wait_for_timeout(5600)
     info = page.evaluate("""() => {
       const run = SK.App.run, lane = run._bl.lanes.red, G = SK.balloon.geo().lanes.red, t = SK.now();
-      /* 실제 플레이 화면 그대로 두고, 앞을 막는 폭탄 2개만 도화선을 태운 상태로 */
-      const spots = [[0.34, 0.40, 'bomb300', 3900], [0.60, 0.62, 'bomb200', 2200]];
-      let n = 0;
-      for (let i = 0; i < lane.balls.length && n < spots.length; i++) {
-        if (!lane.balls[i]) continue;
-        const s = spots[n++];
-        lane.balls[i].type = GameCore.balloonType(s[2]);
-        lane.balls[i].born = t - s[3];
-        lane.balls[i].bx = G.x0 + G.w * s[0];
-        lane.balls[i].by = G.zoneTop + (G.zoneBot - G.zoneTop) * s[1];
+      const cap = SK.balloon.state()['bombMax'];
+      let bombs = [];
+      lane.balls.forEach((b, i) => { if (b && GameCore.balloonBombish(b.type)) bombs.push(i); });
+      /* 상한을 넘는 폭탄은 점수 풍선으로 되돌립니다 (자연 상태에 없어야 하는 화면) */
+      while (bombs.length > cap) lane.balls[bombs.pop()].type = GameCore.balloonType('green');
+      /* 폭탄이 하나도 없으면 점수 풍선 하나를 -200 으로 */
+      if (!bombs.length) {
+        for (let i = 0; i < lane.balls.length; i++) {
+          if (lane.balls[i] && !GameCore.balloonBombish(lane.balls[i].type)) {
+            lane.balls[i].type = GameCore.balloonType('bomb200'); bombs.push(i); break;
+          }
+        }
       }
-      /* 깜빡임의 밝은 순간까지 남은 시간 */
+      /* 폭탄이 하나뿐이면 점수 풍선 하나를 더 -300 으로 (상한 2 안에서 두 모습을 함께 보여 줌) */
+      if (bombs.length < Math.min(2, cap)) {
+        for (let i = 0; i < lane.balls.length; i++) {
+          if (lane.balls[i] && !GameCore.balloonBombish(lane.balls[i].type)) {
+            lane.balls[i].type = GameCore.balloonType('bomb300'); bombs.push(i); break;
+          }
+        }
+      }
+      /* 첫 폭탄은 마지막 1.3초(경고), 두 번째는 도화선이 반쯤 탄 상태로 */
+      bombs.forEach((idx, n) => {
+        const b = lane.balls[idx];
+        /* 도화선은 '안착 시각'부터 — 내려오는 중이던 풍선은 안착시킨 것으로 보고 born 을 앞당깁니다 */
+        b.born = t - (n === 0 ? 3900 : 2200) - (b.fallDur || 0);
+      });
       const ph = (SK.now() * 0.026) % (2 * Math.PI);
-      const toPeak = (((Math.PI / 2) - ph) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) / 0.026;
-      return { toPeak: Math.round(toPeak) };
+      return { toPeak: Math.round((((Math.PI / 2) - ph) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) / 0.026),
+               bombs: bombs.length, cap: cap };
     }""")
     page.wait_for_timeout(max(10, info["toPeak"] - 15))
     st = page.evaluate("() => SK.balloon.state()")
     print("    라이브 풍선:", st["types"], f'폭탄 {st["bombs"]}/{st["bombMax"]} · 경고 {st["fuseWarn"]} · 남은 도화선 {st["fuseMin"]}ms')
-    check("라이브: 폭탄이 화면에 있음", st["bombs"] >= 1, f'{st["bombs"]}')
+    check("라이브: 폭탄이 화면에 있음 (상한 2 이내)", 1 <= st["bombs"] <= st["bombMax"],
+          f'{st["bombs"]}/{st["bombMax"]} · {st["types"]}')
     check("라이브: 곧 사라질 폭탄이 경고 중", st["fuseWarn"] >= 1, str(st["fuseWarn"]))
     page.screenshot(path=SHOT_PLAY)
 
