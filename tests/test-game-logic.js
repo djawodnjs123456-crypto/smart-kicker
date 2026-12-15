@@ -1663,6 +1663,51 @@
     ok('v101 allowBomb=true 면 폭탄도 다시 나옴 (pool 끝값은 -3초)', back.key === 'timebomb', back.key);
   })();
 
+  /* ---------------- 💣 v102 — 폭탄 5초 자동 소멸 (도화선) ---------------- */
+  (function () {
+    function ball(key, born, fallDur) {
+      return { type: C.balloonType(key), born: born, fallDur: fallDur === undefined ? 0 : fallDur };
+    }
+    eq('v102 도화선 5초', C.BALLOON_BOMB_FUSE_MS, 5000);
+    eq('v102 마지막 경고 1.3초', C.BALLOON_BOMB_FUSE_WARN_MS, 1300);
+    /* 내려오는 시간(fallDur)이 끝나 자리를 잡은 때부터 셉니다 */
+    eq('v102 도화선 시작 = 안착 시각 (born + fallDur)', C.balloonBombFuseStart(ball('bomb200', 1000, 800)), 1800);
+    eq('v102 경기 시작 전에 떠 있던 시간은 안 셈', C.balloonBombFuseStart(ball('bomb200', 0, 800), 20000), 20000);
+    eq('v102 안착보다 늦으면 안착부터', C.balloonBombFuseStart(ball('bomb200', 100000, 800), 20000), 100800);
+    ok('v102 폭탄이 아니면 도화선 없음 (점수·아이템)',
+      C.balloonBombFuse(ball('green', 0), 0) === null && C.balloonBombFuse(ball('triple', 0), 0) === null
+      && C.balloonBombFuse(null, 0) === null);
+    ['bomb200', 'bomb300', 'speedup', 'movebomb', 'timebomb'].forEach(function (k) {
+      ok('v102 ' + k + ' 은 도화선이 있음', !!C.balloonBombFuse(ball(k, 0), 0));
+    });
+    var f0 = C.balloonBombFuse(ball('bomb300', 1000), 1000);
+    eq('v102 안착 직후 남은 5초', f0.leftMs, 5000);
+    eq('v102 안착 직후 비율 1', f0.ratio, 1);
+    ok('v102 안착 직후에는 아직 경고 아님', !f0.warning && !f0.expired);
+    var fMid = C.balloonBombFuse(ball('bomb300', 1000), 3500);
+    eq('v102 2.5초 뒤 남은 2.5초', fMid.leftMs, 2500);
+    eq('v102 2.5초 뒤 비율 0.5', Math.round(fMid.ratio * 100), 50);
+    ok('v102 2.5초 남았을 때는 아직 경고 아님', !fMid.warning);
+    var fWarn = C.balloonBombFuse(ball('bomb300', 1000), 4700);
+    ok('v102 마지막 1.3초 안이면 경고', fWarn.warning && !fWarn.expired);
+    eq('v102 1.3초 남았을 때 경고 시작', C.balloonBombFuse(ball('bomb300', 1000), 4700).leftMs, 1300);
+    ok('v102 1.31초 남았을 때는 경고 아님', C.balloonBombFuse(ball('bomb300', 1000), 4699).warning === false);
+    var fEnd = C.balloonBombFuse(ball('bomb300', 1000), 6000);
+    ok('v102 정확히 5초 뒤 소멸', fEnd.expired && fEnd.leftMs === 0);
+    ok('v102 5초 뒤에는 경고 아님(이미 소멸)', !fEnd.warning);
+    var fOver = C.balloonBombFuse(ball('bomb300', 1000), 9000);
+    ok('v102 5초를 넘겨도 남은 시간은 0', fOver.expired && fOver.leftMs === 0);
+    /* 내려오는 중(안착 전)에는 도화선이 타지 않습니다 */
+    var fFall = C.balloonBombFuse(ball('bomb200', 1000, 900), 1500);
+    eq('v102 내려오는 중에는 5초 그대로', fFall.leftMs, 5000);
+    ok('v102 내려오는 중에는 경고 아님', !fFall.warning && !fFall.expired);
+    /* 폭탄 5종 모두 같은 5초 */
+    ok('v102 폭탄 5종 모두 5초 뒤 소멸',
+      ['bomb200', 'bomb300', 'speedup', 'movebomb', 'timebomb'].every(function (k) {
+        return C.balloonBombFuse(ball(k, 0), 5000).expired;
+      }));
+  })();
+
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];
   results.forEach(function (r) {

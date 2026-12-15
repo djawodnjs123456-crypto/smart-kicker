@@ -785,6 +785,34 @@
   /* 동시 개수 상한에 함께 세는 '방해 풍선' — 검은 폭탄(감점·속도업·좌우로!)과 -3초.
    *   화면에 까만 폭탄이 몇 개씩 쌓이던 문제라, 눈에 폭탄으로 보이는 것은 다 함께 셉니다. */
   function balloonBombish(t) { return !!t && (t.kind === 'bomb' || t.kind === 'time'); }
+  /* 💣 v102 — 폭탄 풍선 도화선 (5초 자동 소멸)
+   *   폭탄이 점수 풍선 앞길을 막고 있으면 아무도 안 맞히고 피해 다녀 그 구역이 계속 막힙니다.
+   *   그래서 풍선이 자리를 잡고 5초 동안 맞지 않으면 감점·페널티 없이 스스로 사라집니다.
+   *   마지막 1.3초는 도화선 불꽃이 커지고 풍선 테두리가 은은하게 깜빡여 곧 사라짐을 알립니다. */
+  var BALLOON_BOMB_FUSE_MS = 5000;
+  var BALLOON_BOMB_FUSE_WARN_MS = 1300;
+  /* 도화선이 타기 시작하는 시각 — 화면에 안착한 순간 (위에서 내려오는 중이면 다 내려온 때).
+   *   ▸ 경기 시작 전(이름·학년 고르는 대기 화면)에 떠 있던 시간은 세지 않습니다.
+   *     startAt 이 더 늦으면 그때부터 셉니다. */
+  function balloonBombFuseStart(b, startAt) {
+    var settle = num(b && b.born, 0) + Math.max(0, num(b && b.fallDur, 0));
+    var s = num(startAt, 0);
+    return s > settle ? s : settle;
+  }
+  /* 남은 도화선 — 폭탄이 아니면 null
+   *   { start, leftMs, expired, warning, ratio } (ratio 1 → 0) */
+  function balloonBombFuse(b, t, startAt) {
+    if (!balloonBombish(b && b.type)) return null;
+    var start = balloonBombFuseStart(b, startAt);
+    var left = start + BALLOON_BOMB_FUSE_MS - num(t, 0);
+    return {
+      start: start,
+      leftMs: clamp(left, 0, BALLOON_BOMB_FUSE_MS),
+      expired: left <= 0,
+      warning: left > 0 && left <= BALLOON_BOMB_FUSE_WARN_MS,
+      ratio: clamp(left / BALLOON_BOMB_FUSE_MS, 0, 1)
+    };
+  }
   /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄·유도 화살은 30초 이상 판에서만) */
   function balloonTypePool(duration) {
     var d = sanitizeBalloonDuration(duration);
@@ -2625,6 +2653,8 @@
     BALLOON_SWINGS: BALLOON_SWINGS, BALLOON_SWING_MULT: BALLOON_SWING_MULT, BALLOON_BOMB_MAX: BALLOON_BOMB_MAX,
     sanitizeBalloonSwing: sanitizeBalloonSwing, balloonSwingMult: balloonSwingMult,
     balloonSwingLabel: balloonSwingLabel, balloonBombMax: balloonBombMax, balloonBombish: balloonBombish,
+    BALLOON_BOMB_FUSE_MS: BALLOON_BOMB_FUSE_MS, BALLOON_BOMB_FUSE_WARN_MS: BALLOON_BOMB_FUSE_WARN_MS,
+    balloonBombFuseStart: balloonBombFuseStart, balloonBombFuse: balloonBombFuse,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
     balloonScoreText: balloonScoreText, balloonRankText: balloonRankText,
     BALLOON_RELOAD_MS: BALLOON_RELOAD_MS, BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS,

@@ -3362,7 +3362,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.101 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.102 🔄</span>
   </div>
 </main>
 
@@ -3740,7 +3740,7 @@
                 </div>
               </div>
             </div>
-            <div class="blc-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
+            <div class="blc-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발) · 💣 폭탄은 그냥 두면 5초 뒤 저절로 사라져요</div>
             <div class="blc-actions">
               <button type="button" class="bl-start" id="balloonStart">▶ 시작</button>
               <button type="button" class="bl-board-btn" id="balloonBoardOpen">🏆 순위표 보기</button>
@@ -4155,9 +4155,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=101"></script>
-<script src="js/sfx.js?v=101"></script>
-<script src="js/owner-gate.js?v=101"></script>
+<script src="js/core.js?v=102"></script>
+<script src="js/sfx.js?v=102"></script>
+<script src="js/owner-gate.js?v=102"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -12770,6 +12770,8 @@
         aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
         speedUpUntil: 0, tripleUntil: 0, guideUntil: 0, rapidUntil: 0, moveUntil: 0, moveStart: 0, bowDx: 0, built: false,
         spawnAt: 0,
+        /* 💣 v102 — 도화선이 다 타서 저절로 사라진 폭탄 수 (검증·기록용) */
+        fizzles: 0,
         scoreDir: '', scorePulse: 0, shownScore: null, bowKick: 0
       };
     }
@@ -13360,6 +13362,29 @@
       lane.shake = 1;
     }
 
+    /* 💨 v102 — 도화선이 다 탄 폭탄이 '조용히' 사라질 때의 연기·먼지
+     *   ▸ 맞혀서 터뜨린 것이 아니므로 점수·번쩍임·폭탄 소리가 없습니다. 작은 연기만 사뿐히 올라갑니다. */
+    function fizzleBalloon(lane, b, t) {
+      var p = bpos(b, t);
+      /* 6개는 잠깐 튀는 불티, 12개는 살포시 떠오르는 연기 — 소리는 없이 */
+      for (var i = 0; i < 18; i++) {
+        var spark = i < 6;
+        var a = Math.random() * Math.PI * 2;
+        var sp = spark ? 110 + Math.random() * 150 : 16 + Math.random() * 54;
+        lane.parts.push({
+          x: p.x + Math.cos(a) * b.r * (spark ? 0.5 : 0.34),
+          y: p.y + Math.sin(a) * b.r * (spark ? 0.5 : 0.34),
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (spark ? 24 : 46),
+          life: 1, decay: spark ? 2.2 + Math.random() * 0.6 : 0.72 + Math.random() * 0.3,
+          size: spark ? b.r * (0.05 + Math.random() * 0.05) : b.r * (0.13 + Math.random() * 0.15),
+          color: spark ? (i % 2 ? 'rgba(255,232,140,.95)' : 'rgba(255,190,90,.9)')
+                       : (i % 3 === 1 ? 'rgba(214,221,236,.6)' : 'rgba(150,161,186,.5)'),
+          rot: 0, vr: 0, round: true, grav: spark ? 60 : -80
+        });
+      }
+      lane.fizzles = (lane.fizzles || 0) + 1;
+    }
+
     /* ---------- 한 프레임 갱신 ---------- */
     /* 활 흔들기 — 코너 상태(aimDeg·swingDir)를 그 코너의 부채꼴 안에서 왕복시킵니다
      * 🎈 v101 — 입구에서 고른 화살 속도(느림 0.68배 · 보통 1배 · 빠름 1.5배)를 곱하고,
@@ -13429,6 +13454,23 @@
       if (!lane.loaded && t >= (lane.reloadAt || 0)) reload(lane);
       /* 💥 풍선끼리 부딪히면 옆으로 밀려나게 */
       resolveBalls(lane, G, dt);
+      /* 💣 v102 — 도화선이 다 탄 폭탄은 감점·페널티 없이 저절로 사라집니다
+       *   ▸ 맞혀서 터뜨린 것이 아니므로 점수·경고음·화면 번쩍임이 없습니다(조용히 연기만).
+       *   ▸ 빈자리는 다른 풍선과 같은 리젠 규칙(REFILL_MS 0.3초 뒤)으로 위에서 새 풍선이 내려옵니다. */
+      var fizzled = false;
+      for (var fb = 0; fb < lane.balls.length; fb++) {
+        var bombBall = lane.balls[fb];
+        if (!bombBall) continue;
+        var fuse = C.balloonBombFuse(bombBall, t, run.startAt);
+        if (!fuse || !fuse.expired) continue;
+        fizzleBalloon(lane, bombBall, t);
+        lane.balls[fb] = null;
+        fizzled = true;
+      }
+      if (fizzled) {
+        var refillAt = t + REFILL_MS;
+        lane.spawnAt = (lane.spawnAt && lane.spawnAt > t) ? Math.min(lane.spawnAt, refillAt) : refillAt;
+      }
       /* 🎈 가득 차지 않았으면 위에서 하나씩 내려옵니다 — 가득 차면 더 안 나옵니다 */
       if (t >= (lane.spawnAt || 0) && activeCount(lane) < G.count) {
         spawnOne(run, lane, G, t);
@@ -13439,7 +13481,8 @@
       for (var p = lane.parts.length - 1; p >= 0; p--) {
         var pt = lane.parts[p];
         pt.x += pt.vx * dt; pt.y += pt.vy * dt;
-        pt.vy += 900 * dt; pt.vx *= 0.99;
+        /* 💨 v102 — 연기 알갱이(pt.round)는 중력 대신 살짝 떠오르며 번집니다 */
+        pt.vy += (pt.grav === undefined ? 900 : pt.grav) * dt; pt.vx *= 0.99;
         pt.rot += pt.vr * dt;
         pt.life -= pt.decay * dt;
         if (pt.life <= 0) lane.parts.splice(p, 1);
@@ -13556,7 +13599,14 @@
           ctx.globalAlpha = Math.max(0, pt.life);
           ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
           ctx.fillStyle = pt.color;
-          ctx.fillRect(-pt.size * 0.7, -pt.size * 0.5, pt.size * 1.4, pt.size);
+          if (pt.round) {
+            /* 💨 v102 — 폭탄이 조용히 사라질 때의 둥근 연기 (사각 조각 대신 부드러운 원) */
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(1, pt.size), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-pt.size * 0.7, -pt.size * 0.5, pt.size * 1.4, pt.size);
+          }
           ctx.restore();
         }
         /* 화살 */
@@ -13751,6 +13801,10 @@
       var k = grow >= 1 ? 1 : (0.88 + 0.12 * (1 - Math.pow(1 - grow, 3)));
       var r = b.r;
       var type = b.type;
+      /* 💣 v102 — 도화선이 다 타 가는 폭탄: 마지막 1.3초는 불꽃이 커지고 테두리가 은은하게 깜박입니다 */
+      var fuse = (type.kind === 'bomb' || type.kind === 'time') ? C.balloonBombFuse(b, t, (App.run && App.run.startAt) || 0) : null;
+      var fuseWarn = !!(fuse && fuse.warning);
+      var fusePulse = fuseWarn ? (0.5 + 0.5 * Math.sin(t * 0.026)) : 0;
       ctx.save();
       ctx.translate(p.x, p.y);
       if (b.tilt) ctx.rotate(b.tilt);   /* 부딪혀 밀릴 때 살짝 기우는 느낌 */
@@ -13775,6 +13829,14 @@
         ctx.fillStyle = grd; ctx.fill();
         ctx.lineWidth = Math.max(2, r * 0.075);
         ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+        /* 💣 v102 — 도화선이 다 타 가면(마지막 1.3초) 풍선 둘레가 은은하게 금빛으로 깜박입니다 */
+        if (fuseWarn) {
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.04, r * 1.06, r * 1.04, 0, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(2, r * 0.1);
+          ctx.strokeStyle = 'rgba(255,216,61,' + (0.10 + 0.26 * fusePulse).toFixed(3) + ')';
+          ctx.stroke();
+        }
         /* 꼭지 */
         ctx.beginPath();
         ctx.moveTo(-r * 0.2, -r * 0.86); ctx.lineTo(0, -r * 1.1); ctx.lineTo(r * 0.2, -r * 0.86); ctx.closePath();
@@ -13784,13 +13846,25 @@
         ctx.moveTo(0, -r * 1.08);
         ctx.quadraticCurveTo(r * 0.3, -r * 1.42, r * 0.12, -r * 1.66);
         ctx.strokeStyle = '#b98a4b'; ctx.lineWidth = Math.max(2, r * 0.08); ctx.stroke();
-        var flick = 0.7 + Math.abs(Math.sin(t * 0.012 + b.phase)) * 0.6;
+        var flick = 0.7 + Math.abs(Math.sin(t * 0.012 + b.phase)) * 0.6 + fusePulse * 0.45;
         ctx.beginPath();
         ctx.arc(r * 0.12, -r * 1.7, r * 0.16 * flick, 0, Math.PI * 2);
         ctx.fillStyle = '#ffd83d'; ctx.fill();
         ctx.beginPath();
         ctx.arc(r * 0.12, -r * 1.7, r * 0.08 * flick, 0, Math.PI * 2);
         ctx.fillStyle = '#fff'; ctx.fill();
+        /* 💣 v102 — 곧 사라질 때는 불꽃 옆으로 작은 불티가 톡톡 톱니다 (조용한 안내) */
+        if (fuseWarn) {
+          for (var sp = 0; sp < 3; sp++) {
+            var spAng = t * 0.009 + sp * 2.1 + b.phase;
+            var spRad = r * (0.22 + 0.11 * sp) * (0.55 + 0.45 * fusePulse);
+            ctx.beginPath();
+            ctx.arc(r * 0.12 + Math.cos(spAng) * spRad, -r * 1.7 + Math.sin(spAng) * spRad * 0.8,
+              Math.max(1, r * 0.045), 0, Math.PI * 2);
+            ctx.fillStyle = sp === 0 ? '#fff6c4' : '#ffb43d';
+            ctx.fill();
+          }
+        }
         /* 빨간 글씨 */
         var pxb = fitFont(type.label, r * 1.42, r * 0.7);
         ctx.font = fontOf(pxb);
@@ -14657,6 +14731,15 @@
           reloadLeft: reloadLeft(L, now()),
           reloadMs: (now() < L.rapidUntil ? RAPID_MS : RELOAD_MS), lastSec: LAST_SEC,
           falling: L.balls.filter(Boolean).filter(function (b) { return isFalling(b, now()); }).length,
+          /* 💣 v102 — 도화선이 다 타서 저절로 사라진 폭탄 수 · 지금 불꽃이 타는 중인 폭탄 수 */
+          fizzles: L.fizzles || 0,
+          fuseWarn: L.balls.filter(Boolean).filter(function (b) {
+            var f = C.balloonBombFuse(b, now(), run.startAt); return !!(f && f.warning);
+          }).length,
+          fuseMin: L.balls.filter(Boolean).reduce(function (m, b) {
+            var f = C.balloonBombFuse(b, now(), run.startAt);
+            return f ? Math.min(m, Math.round(f.leftMs)) : m;
+          }, 1e9),
           cdLeft: S.cdLeft || 0
         };
         if (vs) {
@@ -14682,6 +14765,7 @@
           out.redBowX = g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0;
           out.blueBowX = g ? Math.round(bowXOf(B, g.lanes.blue, now())) : 0;
           out.redArrows = L.arrows.length; out.blueArrows = B.arrows.length;
+          out.redFizzles = L.fizzles || 0; out.blueFizzles = B.fizzles || 0;
           out.redLastShot = L.lastShot; out.blueLastShot = B.lastShot;
           out.split = g ? g.split : '';
         }
@@ -14697,12 +14781,15 @@
         return lane.balls.map(function (b, i) {
           if (!b) return null;
           var p = bpos(b, t);
+          var fuse = C.balloonBombFuse(b, t, App.run.startAt);
           return {
             slot: i, key: b.type.key, label: b.type.label,
             x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r),
             bx: Math.round(b.bx), by: Math.round(b.by),
             sx: Math.round(b.sx), sy: Math.round(b.sy),
-            falling: isFalling(b, t), tilt: Math.round((b.tilt || 0) * 1000) / 1000
+            falling: isFalling(b, t), tilt: Math.round((b.tilt || 0) * 1000) / 1000,
+            fuseLeft: fuse ? Math.round(fuse.leftMs) : null,
+            fuseWarn: !!(fuse && fuse.warning)
           };
         });
       },
