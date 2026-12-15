@@ -462,7 +462,7 @@ def live_site(browser):
     badge = page.evaluate("() => (document.getElementById('patchRefresh')||{}).textContent || ''")
     check("라이브 Patch 1.0.100", "Patch 1.0.100" in badge, badge)
     sw = page.evaluate("""async () => { try { const r = await fetch('sw.js?x=' + Date.now());
-        const t = await r.text(); return (t.match(/smartkick-v\\d+/) || [''])[0]; } catch (e) { return 'ERR'; } }""")
+        const t = await r.text(); return (t.match(/const CACHE = '([^']+)'/) || ['', ''])[1]; } catch (e) { return 'ERR'; } }""")
     check("라이브 sw.js = smartkick-v100", sw == "smartkick-v100", sw)
     check("라이브: 유도 화살 풍선 목록(60초)",
           page.evaluate("() => GameCore.balloonTypePool(60).some(t => t.key === 'guide')"))
@@ -485,10 +485,11 @@ def live_site(browser):
           f'guide={s["guide"]} move={s["move"]}')
     page.screenshot(path=SHOT_PLAY)
     page.evaluate("() => { const l = SK.App.run._bl.lanes.red; l.loaded = true; l.aimDeg = 0; SK.balloon.shoot('red'); }")
-    page.wait_for_timeout(500)
-    page.screenshot(path=SHOT_GUIDE)
+    page.wait_for_timeout(60)
     check("라이브: 유도 화살 비행 중 guided 화살 있음",
           page.evaluate("() => SK.balloon.state()['guidedArrows']") >= 1)
+    page.wait_for_timeout(420)
+    page.screenshot(path=SHOT_GUIDE)
     page.evaluate("() => SK.balloon.finish()")
     page.wait_for_timeout(1600)
 
