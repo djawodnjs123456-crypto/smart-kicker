@@ -2720,6 +2720,8 @@
   }
   body.balloon-board-on .bl-board{display:flex}
   .bl-board .bl-rank{flex:1 1 auto}
+  /* v97 — 순위표는 줄 바로 아래에 페이지 버튼이 붙게 (아래 빈 공간 없이) */
+  .bl-board .bl-rank-list{flex:0 1 auto}
   .bl-board-head{display:flex; align-items:baseline; justify-content:center; gap:10px; flex-wrap:wrap; text-align:center}
   .bl-board-head h3{margin:0; font-size:clamp(16px,2.6vh,28px); font-weight:900; color:#ffe67a}
   .bl-board-head p{margin:0; font-size:clamp(10px,1.4vh,14px); font-weight:800; color:#c3d2f0}
@@ -2813,6 +2815,17 @@
     border:1px solid rgba(255,216,61,.5); color:#ffe67a; font-weight:900;
     font-size:clamp(10px,1.6vh,15px); white-space:nowrap; font-variant-numeric:tabular-nums
   }
+  /* v97 — 한 페이지 10명이 스크롤 없이 한 화면에 들어오게 한 단계 조임 */
+  .bl-rank-list.fit10{gap:clamp(2px,.45vh,4px); padding-top:13px}
+  .bl-rank-list.fit10 .bl-line{padding:clamp(2px,.55vh,7px) clamp(9px,1.8vw,22px); border-radius:11px}
+  .bl-rank-list.fit10 .bl-line .bl-num{font-size:clamp(12px,2.4vh,26px)}
+  .bl-rank-list.fit10 .bl-line .bl-pt{font-size:clamp(13px,2.8vh,30px)}
+  .bl-rank-list.fit10 .bl-line .bl-nm{font-size:clamp(9.5px,1.55vh,16px)}
+  .bl-rank-list.fit10 .bl-line .bl-dur{font-size:clamp(8px,1.15vh,11px); padding:1px 7px}
+  .balloon-over.compact{gap:clamp(4px,1vh,11px)}
+  .balloon-over.compact .bl-title{font-size:clamp(17px,3.4vh,30px)}
+  .balloon-over.compact .bl-scoreline b{font-size:clamp(28px,6.2vh,72px)}
+  .balloon-over.compact .bl-sub{font-size:clamp(9.5px,1.5vh,15px)}
 
   /* ================= ⚔️ 풍선 터트리기 · 청홍 대결 ================= */
   /* 설정 화면 맨 위 모드 탭 — 👤 1인 도전 / ⚔️ 청홍 대결 */
@@ -14075,6 +14088,12 @@
         '<span class="bl-page-info">' + from + '~' + to + '등 · ' + page + '/' + pages + '</span>' +
         '<button type="button" data-bl-page="next"' + (page >= pages ? ' disabled' : '') + '>다음 ▶</button>';
     }
+    /* v97 — 한 페이지에 10명이면 스크롤 없이 다 보이도록한 단계 조입니다 */
+    var PAGE_COMPACT_FROM = 8;
+    function applyListFit(box, rows) {
+      if (!box) return;
+      box.classList.toggle('fit10', rows >= PAGE_COMPACT_FROM);
+    }
     /* 결과 화면의 순위표 — 이전/다음 페이지 */
     function rankPage(dir) {
       var run = App.run;
@@ -14134,6 +14153,7 @@
       var from = (page - 1) * PAGE_SIZE;
       var rows = board.rows.slice(from, from + PAGE_SIZE);
       box.innerHTML = rows.map(function (row) { return rankRowHtml(row, false); }).join('');
+      applyListFit(box, rows.length);
       if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + rows.length, board.rows.length);
     }
     function boardOpen() {
@@ -14200,6 +14220,9 @@
       }
       var mineInShown = (myIdx >= from && myIdx < from + shown.length) ? (myIdx - from) : -1;
       if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + shown.length, rows.length);
+      applyListFit(box, shown.length);
+      var overBox = $b('balloonOver');
+      if (overBox) overBox.classList.toggle('compact', shown.length >= PAGE_COMPACT_FROM);
       /* 처음 그릴 때는 내 줄을 맨 아래에 두고 위로 올립니다 */
       var list = shown.slice();
       var myEl = null;

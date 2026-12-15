@@ -346,7 +346,7 @@ def result_paging_check(browser):
           res["nextDisabled"] is True and res["prevDisabled"] is False, res["pagerText"])
     check("2) '1등'·'2등' 같은 N등 표기", all(n.endswith("등") for n in res["nums"] if n), str(res["nums"][:3]))
     check("결과에 내 전체 등수", "등" in res["myRank"], res["myRank"])
-    page.screenshot(path=SHOT_RESULT)
+    page.screenshot(path=os.path.join(SHOTS, "smart-kicker-v97-result-mypage-1280.png"))
 
     # 이전 페이지로 1등까지
     page.click('#balloonRankPager [data-bl-page="prev"]')
@@ -369,6 +369,13 @@ def result_paging_check(browser):
       prevDisabled: document.querySelector('#balloonRankPager [data-bl-page="prev"]').disabled })""")
     check("2) 첫 페이지 1~10등 · 첫 줄 1등", "1~10" in p3["pagerText"] and p3["first"] == "1등", str(p3))
     check("2) 첫 페이지에서 '이전' 비활성", p3["prevDisabled"] is True, str(p3))
+    # 10줄이 스크롤 없이 한 화면에 들어오는지
+    fit = page.evaluate("""() => { const l = document.getElementById('balloonRankList');
+      return { rows: l.children.length, scroll: Math.round(l.scrollHeight), client: Math.round(l.clientHeight),
+               last: Math.round(l.lastElementChild.getBoundingClientRect().bottom),
+               box: Math.round(l.getBoundingClientRect().bottom) }; }""")
+    check("2) 10줄이 스크롤 없이 다 보임", fit["scroll"] <= fit["client"] + 2, str(fit))
+    page.screenshot(path=SHOT_RESULT)
     check("E 콘솔 오류 0", not errs, "; ".join(errs[:3]))
     ctx.close()
 
@@ -436,6 +443,9 @@ def board_paging_check(browser):
     check("2) 순위표도 10명까지만", bd["rows"] <= 10, str(bd["rows"]))
     check("2) 페이지 문구 1~10등", "1~10등" in bd["pagerText"], bd["pagerText"])
     check("회귀) 학년 탭 8개 · 시간 탭 3개", bd["tabs"]["grade"] == 8 and bd["tabs"]["dur"] == 3, str(bd["tabs"]))
+    fit = page.evaluate("""() => { const l = document.getElementById('balloonBoardList');
+      return { rows: l.children.length, scroll: Math.round(l.scrollHeight), client: Math.round(l.clientHeight) }; }""")
+    check("2) 순위표 10줄도 스크롤 없이", fit["scroll"] <= fit["client"] + 2, str(fit))
     page.screenshot(path=SHOT_BOARD)
     page.click('#balloonBoardPager [data-bl-page="next"]')
     page.wait_for_timeout(300)
@@ -813,15 +823,17 @@ def live_site(browser):
     check("라이브: BGM OFF 즉시 paused", s1["bgmPaused"] is True, str({k: s1[k] for k in ("bgmPaused", "bgmCurrentTime")}))
     page.evaluate("() => document.getElementById('sndBgmSw').click()")
     page.evaluate("() => document.querySelector('#soundModal .snd-close').click()")
-    # 백그라운드
-    other = ctx.new_page()
-    other.goto("about:blank")
-    other.bring_to_front()
-    page.wait_for_timeout(500)
+    # 백그라운드(바탕화면) 이동 → 즉시 정지
+    page.evaluate("""() => {
+      window.__hid = true;
+      try { Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); } catch (e) {}
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    page.wait_for_timeout(300)
     hid = page.evaluate("() => SK.balloon.sound()")
-    check("라이브: 다른 탭 → 오디오 정지", hid["bgmPaused"] is True, str(hid["bgmPaused"]))
-    page.bring_to_front()
-    page.wait_for_timeout(500)
+    check("라이브: 바탕화면 이동 → 오디오 정지", hid["bgmPaused"] is True, str(hid["bgmPaused"]))
+    page.evaluate("""() => { window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); }""")
+    page.wait_for_timeout(600)
     page.evaluate("() => SK.stopGame()")
     check("L 콘솔 오류 0", not errs, "; ".join(errs[:3]))
     ctx.close()
