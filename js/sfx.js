@@ -11,6 +11,7 @@
   var noiseBuf = null;
   var satCurve = null;
   var enabled = true;
+  var volume = 1;                 /* 🔊 효과음 볼륨 (0~1) — 스피커 메뉴의 슬라이더 */
   var voiceOn = true;
   var koVoice = null;
   /* 팡파르 음원 (사용자가 고른 fanfare.mp3) — 미리 받아 디코딩해 두고 0ms로 재생 */
@@ -117,7 +118,7 @@
     try {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = enabled ? 1.15 : 0;
+      master.gain.value = enabled ? 1.15 * volume : 0;
       if (ctx.createDynamicsCompressor) {
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -10;
@@ -140,6 +141,13 @@
   }
 
   function now() { return ctx ? ctx.currentTime : 0; }
+
+  /* 🔊 마스터 게인 — 음소거·볼룸을 한 군데서 반영합니다 */
+  function applyMaster() {
+    if (!master) return;
+    try { master.gain.cancelScheduledValues(0); } catch (e) {}
+    try { master.gain.value = enabled ? 1.15 * volume : 0; } catch (e) {}
+  }
 
   /* 팡파르 mp3 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. */
   function loadFanfare() {
@@ -532,12 +540,15 @@
 
     setEnabled: function (v) {
       enabled = !!v;
-      if (master) {
-        try { master.gain.cancelScheduledValues(0); } catch (e) {}
-        master.gain.value = enabled ? 1.15 : 0;
-      }
+      applyMaster();
       if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); Sfx.stopResultRoll(); Sfx.stopResultGrade(); }
     },
+    /* 🔊 효과음 볼룸 (0~1) — 0.5 면 절반 크기. 음소거 상태면 그대로 무음 */
+    setVolume: function (v) {
+      volume = clamp(num(v, 1), 0, 1);
+      applyMaster();
+    },
+    getVolume: function () { return volume; },
     isEnabled: function () { return enabled; },
     /* 진단용: 지금 울리고 있는 타격음 보이스 수 · 파일 준비 여부 */
     kickInfo: function () { return { ready: !!kickBuf, voices: kickVoices.length, max: KICK_MAX_VOICES }; },

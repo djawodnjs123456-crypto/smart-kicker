@@ -133,6 +133,10 @@
   }
   .icon-btn:hover{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.3)}
   .icon-btn.off{opacity:.45}
+  /* 📖 설명 버튼 — 글자가 들어가도록 조금 넓게, 좁은 폰에서는 아이콘만 */
+  .icon-btn.help-btn{width:auto; min-width:clamp(34px,3.6vh,42px); padding:0 clamp(8px,.9vw,12px); gap:5px; font-weight:900}
+  .icon-btn.help-btn .hb-lbl{font-size:clamp(11px,1.5vh,14px); letter-spacing:-.01em}
+  @media (max-width:560px){ .icon-btn.help-btn .hb-lbl{display:none} .icon-btn.help-btn{padding:0} }
 
   /* ---------- 공통 뷰 ---------- */
   main{position:relative; z-index:2; flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
@@ -2201,6 +2205,78 @@
   .modal input:focus{border-color:var(--gold)}
   .rules li{color:#c8d2ef; font-size:clamp(11px,1.35vh,14px); line-height:1.75; margin-bottom:6px}
   .rules b{color:var(--gold)}
+  /* ================= 📖 사용 설명서 (한눈에 읽히는 짧은 도움말) ================= */
+  .help-card{
+    width:min(780px,96vw); max-height:92vh; display:flex; flex-direction:column;
+    gap:clamp(5px,1.1vh,11px); overflow:auto
+  }
+  .help-card h3{margin:0; font-size:clamp(16px,2.4vh,24px)}
+  .help-lead{margin:0 !important; font-size:clamp(10px,1.35vh,13px) !important; color:#ffe27a !important; font-weight:900}
+  .help-steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(4px,.85vh,8px)}
+  .help-steps li{
+    display:flex; align-items:center; gap:clamp(7px,1.2vw,14px);
+    padding:clamp(5px,1vh,11px) clamp(8px,1.3vw,16px); border-radius:14px;
+    border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05)
+  }
+  .help-steps li > b{flex:0 0 auto; min-width:clamp(104px,18%,156px); font-size:clamp(11px,1.7vh,17px); color:#fff}
+  .help-steps li span{font-size:clamp(10px,1.45vh,14px); color:#c3d2f0; font-weight:700; line-height:1.35}
+  .help-steps li span b{color:#ffe27a; font-size:1em; min-width:0}
+  .help-card h4{margin:clamp(1px,.5vh,5px) 0 0; font-size:clamp(11px,1.65vh,16px); color:#ffd9e8}
+  .help-sens{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(5px,1vh,10px)}
+  .help-sens div{
+    display:flex; flex-direction:column; gap:2px; padding:clamp(5px,1vh,11px); border-radius:13px;
+    border:1px solid rgba(255,216,61,.4); background:rgba(255,216,61,.10); text-align:center
+  }
+  .help-sens b{font-size:clamp(10px,1.45vh,14px); color:#ffe27a}
+  .help-sens em{font-style:normal; color:#fff}
+  .help-sens span{font-size:clamp(9px,1.2vh,12px); color:#c3d2f0; font-weight:800}
+  .help-modes{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(4px,.8vh,8px)}
+  .help-modes .hm{
+    display:flex; flex-direction:column; gap:2px; min-width:0;
+    padding:clamp(5px,.95vh,10px) clamp(6px,1vw,10px); border-radius:12px;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05)
+  }
+  .help-modes .hm b{font-size:clamp(10px,1.4vh,14px); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .help-modes .hm span{font-size:clamp(9px,1.15vh,12px); color:#a9bade; font-weight:800; line-height:1.3}
+  .help-foot{margin:2px 0 0 !important; font-size:clamp(9px,1.22vh,12px) !important; color:#8fa4cc !important; text-align:center}
+  .help-card kbd{
+    display:inline-block; padding:0 5px; border-radius:5px; border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.1); font-size:.95em
+  }
+  @media (max-width:640px){
+    .help-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .help-sens{grid-template-columns:1fr}
+    .help-steps li{flex-direction:column; align-items:flex-start; gap:1px}
+    .help-steps li > b{min-width:0}
+    .help-card{width:min(96vw,520px); padding:14px 14px 16px}
+  }
+  /* 🔊 사운드 설정 — 배경음악(BGM)과 효과음(SFX)을 따로 */
+  .snd-card{width:min(540px,94vw); display:flex; flex-direction:column; gap:clamp(7px,1.5vh,14px)}
+  .snd-row{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto; align-items:center;
+    gap:clamp(7px,1.3vw,14px); padding:clamp(8px,1.5vh,15px) clamp(9px,1.5vw,16px);
+    border-radius:16px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.04)
+  }
+  .snd-row.off{opacity:.55}
+  .snd-name{display:flex; align-items:center; gap:9px; font-size:clamp(12px,1.8vh,17px); font-weight:900; white-space:nowrap; min-width:0}
+  .snd-sw{
+    position:relative; flex:0 0 auto; width:50px; height:27px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.26); background:rgba(0,0,0,.45); padding:0
+  }
+  .snd-sw::after{content:''; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#8fa4cc; transition:.16s}
+  .snd-sw.on{background:linear-gradient(90deg,#36d399,#22a06b); border-color:transparent}
+  .snd-sw.on::after{left:26px; background:#fff}
+  .snd-range{-webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:999px; outline:none; background:linear-gradient(90deg,#ff9ecb,#7a5bff)}
+  .snd-range::-webkit-slider-thumb{-webkit-appearance:none; width:21px; height:21px; border-radius:50%; background:#fff; border:2px solid #ff3d86; box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .snd-range::-moz-range-thumb{width:19px; height:19px; border-radius:50%; background:#fff; border:2px solid #ff3d86}
+  .snd-val{font-size:clamp(11px,1.6vh,15px); font-weight:900; color:#eaf2ff; min-width:3.4em; text-align:right; font-variant-numeric:tabular-nums}
+  .snd-note{margin:0; font-size:clamp(10px,1.35vh,13px); font-weight:800; color:#8fa4cc; line-height:1.55}
+  .snd-note b{color:#ffe27a}
+  .snd-close{
+    align-self:center; margin-top:2px; padding:10px 30px; border-radius:999px; border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.08); color:#eaf2ff; font:inherit; font-weight:900; font-size:clamp(12px,1.7vh,16px)
+  }
+  .snd-close:hover{background:rgba(255,255,255,.16); color:#fff}
   .close-x{position:absolute; top:14px; right:16px; font-size:22px; color:var(--dim)}
   .modal-card{position:relative}
 
@@ -2463,13 +2539,27 @@
   @keyframes bhScorePop{0%{transform:scale(1.22)}100%{transform:scale(1)}}
   .bh-time{flex-direction:row; align-items:baseline; gap:5px; flex-wrap:nowrap; padding-left:clamp(4px,.6vw,8px); padding-right:clamp(4px,.6vw,8px)}
   .bh-time .bh-lbl{margin-right:2px}
+  /* ⏳ 남은 시간 — 점수만큼 크고 또렷하게 (멀리서도 보이게) */
+  .bh-time{gap:6px}
   .bh-time b{
-    font-size:clamp(24px,5.6vh,64px); font-weight:900; line-height:1; color:#fff;
-    font-variant-numeric:tabular-nums; text-shadow:0 0 24px rgba(120,180,255,.6)
+    font-size:clamp(34px,8.6vh,92px); font-weight:900; line-height:1; color:#fff;
+    letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+    text-shadow:0 0 26px rgba(120,180,255,.72), 0 3px 0 rgba(0,0,0,.28)
   }
-  .bh-time i{font-style:normal; font-size:clamp(12px,2vh,22px); font-weight:900; color:#9fb2d8}
-  .bh-time.warn b{color:#ff6b86; text-shadow:0 0 34px rgba(255,46,85,.9); animation:bhTimePulse .5s ease-out infinite}
-  @keyframes bhTimePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  .bh-time .bh-lbl{font-size:clamp(9px,1.5vh,15px)}
+  .bh-time i{font-style:normal; font-size:clamp(14px,2.6vh,30px); font-weight:900; color:#cfe0ff}
+  /* 🚨 마지막 3초 — 진한 빨강 + 흔들림 (거의 끝났다는 신호) */
+  .bh-time.danger{
+    background:linear-gradient(180deg,#e81633,#8c0014);
+    border:2px solid #fff;
+    box-shadow:0 0 0 3px rgba(255,60,90,.5), 0 0 52px rgba(255,26,60,.95), inset 0 0 30px rgba(0,0,0,.42);
+    animation:bhTimeShake .4s ease-in-out infinite
+  }
+  .bh-time.danger .bh-lbl{color:#ffe3e8}
+  .bh-time.danger b{color:#fff; text-shadow:0 0 26px rgba(255,255,255,.95), 0 0 64px rgba(255,60,90,.95); animation:bhTimePulse .4s ease-in-out infinite}
+  .bh-time.danger i{color:#ffd0d8}
+  @keyframes bhTimePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  @keyframes bhTimeShake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-5px) rotate(-1.5deg)}35%{transform:translateX(5px) rotate(1.5deg)}55%{transform:translateX(-4px) rotate(-.9deg)}75%{transform:translateX(4px) rotate(.9deg)}}
   .bh-mid{flex:1 1 auto; display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:2px; min-width:0}
   .bh-chips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
   .bh-chip{
@@ -2481,6 +2571,7 @@
   .bh-chip.speedup{border-color:#ff6b86; color:#ffb4c0; box-shadow:0 0 20px rgba(255,46,85,.45); animation:bhChipBlink .5s steps(2,end) infinite}
   @keyframes bhChipBlink{50%{opacity:.45}}
   .bh-chip .cd{font-variant-numeric:tabular-nums; opacity:.85}
+  .bh-chip.reload{border-color:rgba(255,255,255,.5); color:#dbe7ff; background:rgba(8,14,30,.86)}
   .bh-who{
     display:inline-flex; align-items:center; max-width:100%; padding:2px clamp(7px,1vw,11px); border-radius:999px;
     background:rgba(8,16,34,.62); border:1px solid rgba(255,255,255,.26);
@@ -2542,6 +2633,73 @@
     background:rgba(255,255,255,.06); font-size:clamp(11px,1.6vh,15px); font-weight:800; color:#c3d2f0
   }
   .bl-home:hover{background:rgba(255,255,255,.14); color:#fff}
+  /* 🧹 시작 전 설정 — 랭킹전 준비처럼 한 장의 카드로 (설명 줄 없이 학년·이름만) */
+  .bl-card{
+    width:min(1000px,97%); display:flex; flex-direction:column; gap:clamp(7px,1.4vh,16px);
+    padding:clamp(11px,2vh,26px) clamp(11px,2vw,32px); border-radius:26px;
+    border:1px solid rgba(255,158,203,.42);
+    background:linear-gradient(180deg, rgba(255,158,203,.12), rgba(8,10,20,.94));
+    box-shadow:0 30px 90px rgba(0,0,0,.55)
+  }
+  .blc-head{display:flex; align-items:center; gap:clamp(8px,1.2vw,16px)}
+  .blc-icon{font-size:clamp(24px,4.4vh,48px); line-height:1; filter:drop-shadow(0 0 18px rgba(255,158,203,.5))}
+  .blc-head h2{margin:0; font-size:clamp(17px,2.7vh,30px); font-weight:900; color:#ffd9e8; letter-spacing:-.01em}
+  .blc-head p{margin:2px 0 0; font-size:clamp(10px,1.45vh,15px); font-weight:800; color:#c3d2f0}
+  .blc-head p b{color:#ff9ecb; font-size:1.12em}
+  .blc-top{display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.2vw,14px); flex-wrap:wrap}
+  .blc-corners{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.4vw,22px); width:100%}
+  .blc-corners.solo{grid-template-columns:minmax(0,620px); justify-content:center}
+  .blc-corner{
+    border-radius:20px; padding:clamp(8px,1.5vh,18px); border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.04); min-width:0
+  }
+  .blc-corner.red{border-color:rgba(255,46,85,.5); background:linear-gradient(180deg, rgba(255,46,85,.16), rgba(255,255,255,.02))}
+  .blc-corner.blue{border-color:rgba(47,139,255,.5); background:linear-gradient(180deg, rgba(47,139,255,.16), rgba(255,255,255,.02))}
+  .blc-corner.pink{border-color:rgba(255,158,203,.5); background:linear-gradient(180deg, rgba(255,120,180,.14), rgba(255,255,255,.02))}
+  .blc-c-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:clamp(12px,1.85vh,20px); font-weight:900}
+  .blc-corner.red .blc-c-head span{color:#ff96a8}
+  .blc-corner.blue .blc-c-head span{color:#8ebcff}
+  .blc-corner.pink .blc-c-head span{color:#ff9ecb}
+  .blc-c-head em{font-style:normal; font-size:clamp(9px,1.15vh,12px); color:#8fa4cc; font-weight:700}
+  .blc-line{display:flex; gap:8px; margin-top:8px; min-width:0}
+  .blc-grade{
+    flex:0 0 clamp(84px,16%,118px); min-width:0; padding:clamp(8px,1.25vh,11px) 6px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(0,0,0,.45); color:#fff;
+    font:inherit; font-weight:900; font-size:clamp(11px,1.6vh,16px); outline:none
+  }
+  .blc-line input{
+    flex:1 1 auto; min-width:0; padding:clamp(8px,1.25vh,11px) 10px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#fff;
+    font:inherit; font-size:clamp(14px,2.1vh,22px); font-weight:900; outline:none; text-align:center
+  }
+  .blc-line input::placeholder{color:#7f92b8; font-weight:800}
+  .blc-line input:focus, .blc-grade:focus{border-color:#ff9ecb; box-shadow:0 0 0 2px rgba(255,158,203,.26)}
+  .blc-tip{
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:clamp(3px,.8vh,8px) 14px;
+    border-radius:999px; border:1px dashed rgba(255,216,61,.62); background:rgba(255,216,61,.10);
+    font-size:clamp(10px,1.5vh,15px); font-weight:900; color:#ffe27a; text-align:center; align-self:center
+  }
+  .blc-tip b{color:#fff}
+  .blc-actions{display:flex; gap:9px; align-items:center; justify-content:center; flex-wrap:wrap}
+  .blc-actions .bl-start{flex:1 1 auto; min-width:min(230px,58%)}
+  .bl-board-btn{
+    padding:clamp(9px,1.7vh,16px) clamp(14px,2.4vw,26px); border-radius:999px; border:1px solid rgba(255,216,61,.6);
+    background:rgba(255,216,61,.14); color:#ffe27a; font:inherit; font-weight:900;
+    font-size:clamp(12px,1.9vh,18px); white-space:nowrap
+  }
+  .bl-board-btn:hover{background:rgba(255,216,61,.26); color:#fff}
+  /* 🏆 순위표 보기 — 전체 · 학년별 · 시간별 (결과 화면과 따로) */
+  .bl-board{
+    position:absolute; inset:0; z-index:12; display:none; flex-direction:column; align-items:center;
+    gap:clamp(5px,1.1vh,13px); padding:clamp(9px,2vh,24px) clamp(9px,2vw,26px);
+    background:rgba(4,8,18,.94); backdrop-filter:blur(8px); overflow:hidden
+  }
+  body.balloon-board-on .bl-board{display:flex}
+  .bl-board .bl-rank{flex:1 1 auto}
+  .bl-board-head{display:flex; align-items:baseline; justify-content:center; gap:10px; flex-wrap:wrap; text-align:center}
+  .bl-board-head h3{margin:0; font-size:clamp(16px,2.6vh,28px); font-weight:900; color:#ffe67a}
+  .bl-board-head p{margin:0; font-size:clamp(10px,1.4vh,14px); font-weight:800; color:#c3d2f0}
+  .bl-rank-head h3 i{font-style:normal; font-size:.72em; font-weight:900; color:#ffe67a; margin-left:6px}
   .bl-scoreline{display:flex; align-items:baseline; gap:8px; justify-content:center}
   .bl-scoreline b{font-size:clamp(38px,9vh,104px); font-weight:900; line-height:1; letter-spacing:-.04em;
     color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 26px rgba(120,170,255,.45)}
@@ -2683,11 +2841,29 @@
     .bh-team b.bh-sc{font-size:clamp(19px,4.8vh,38px)}
     .bh-lnam{font-size:9px}
     .bh-time .bh-lbl{font-size:8px}
-    .bh-time b{font-size:clamp(19px,4.6vh,34px)}
+    .bh-time b{font-size:clamp(24px,5.8vh,40px)}
     .bh-time i{font-size:11px}
+    .blc-corners{grid-template-columns:1fr}
+    .blc-corners.solo{grid-template-columns:1fr}
+    .bl-card{padding:10px 11px; border-radius:20px; gap:6px}
+    .blc-head h2{font-size:16px}
+    .blc-head p{font-size:10px}
+    .blc-corner{padding:7px 9px; border-radius:16px}
+    .blc-c-head{font-size:12px}
+    .blc-c-head em{font-size:9px}
+    .blc-line{margin-top:6px}
+    .blc-line input{padding:7px 9px; font-size:14px}
+    .blc-grade{padding:7px 5px; font-size:11px; flex:0 0 88px}
+    .blc-actions .bl-start{min-width:100%; padding:10px 22px}
+    .bl-board-btn{font-size:11px; padding:8px 12px; white-space:nowrap}
+    .bl-home{font-size:10px; padding:7px 10px; white-space:nowrap}
+    .blc-actions{gap:6px}
+    .vs-card{padding:7px 8px; border-radius:18px}
+    .vs-card .vs-pt{font-size:clamp(28px,8.6vh,52px)}
+    .vs-card .vs-nm{font-size:clamp(13px,2.4vh,20px)}
   }
 
-  /* ⚔️ 청홍 결과판 — 홍팀 승! · 청팀 승! · 무승부! */
+  /* ⚔️ 청홍 결과판 — 두 코너가 각자의 점수·전체 등수를 나란히 (랭킹전처럼) */
   .balloon-vs-over{
     position:absolute; inset:0; z-index:10; display:none; flex-direction:column;
     align-items:center; justify-content:center; gap:clamp(6px,1.5vh,18px);
@@ -2698,36 +2874,52 @@
   .balloon-vs-over::-webkit-scrollbar{width:0; height:0}
   body.balloon-versus.balloon-over-on .balloon-vs-over{display:flex}
   body.balloon-versus.balloon-over-on .balloon-over{display:none}
-  .vs-title{
-    display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.4vw,16px); text-align:center;
-    font-size:clamp(26px,7.6vh,84px); font-weight:900; letter-spacing:-.02em; line-height:1.05; color:#fff;
-    text-shadow:0 0 34px rgba(255,255,255,.35)
+  .vs-head{
+    display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.4vw,14px); text-align:center; flex-wrap:wrap;
+    font-size:clamp(16px,3.1vh,34px); font-weight:900; letter-spacing:-.01em; line-height:1.1; color:#fff;
+    text-shadow:0 0 26px rgba(255,158,203,.5)
   }
-  body.vs-win-red .vs-title{color:#ffd7de; text-shadow:0 0 40px rgba(255,70,100,.75)}
-  body.vs-win-blue .vs-title{color:#d9e8ff; text-shadow:0 0 40px rgba(80,150,255,.75)}
-  .vs-title b{font-weight:900}
-  .vs-cards{display:flex; gap:clamp(8px,2.4vw,34px); width:100%; max-width:min(900px,96%); align-items:stretch; justify-content:center}
+  .vs-head em{
+    font-style:normal; font-size:.72em; font-weight:900; color:#ffd0de; padding:2px 11px; border-radius:999px;
+    background:rgba(255,46,85,.20); border:1px solid rgba(255,120,145,.55)
+  }
+  .vs-cards{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,2vw,28px);
+    width:100%; max-width:min(980px,97%); align-items:stretch
+  }
   .vs-card{
-    flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:clamp(2px,.5vh,6px);
-    padding:clamp(8px,2vh,24px) clamp(6px,1.6vw,20px); border-radius:24px;
+    position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; gap:clamp(2px,.55vh,7px);
+    padding:clamp(8px,1.9vh,22px) clamp(6px,1.4vw,18px); border-radius:24px;
     border:2px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); transition:.2s
   }
   .vs-card.red{border-color:rgba(255,120,145,.55); background:linear-gradient(180deg,rgba(255,70,100,.18),rgba(255,70,100,.04))}
   .vs-card.blue{border-color:rgba(120,175,255,.55); background:linear-gradient(180deg,rgba(70,120,255,.18),rgba(70,120,255,.04))}
   .vs-card.win{border-color:#ffd83d; box-shadow:0 0 40px rgba(255,216,61,.45), inset 0 0 30px rgba(255,216,61,.12)}
-  .vs-card .vs-crown{font-size:clamp(16px,3.2vh,34px); line-height:1; min-height:1em}
+  .vs-card .vs-corner{font-size:clamp(11px,1.7vh,17px); font-weight:900; white-space:nowrap; letter-spacing:.02em}
+  .vs-card.red .vs-corner{color:#ff96a8}
+  .vs-card.blue .vs-corner{color:#8ebcff}
+  .vs-card .vs-crown{position:absolute; top:clamp(3px,.6vh,8px); right:clamp(6px,1vw,12px); font-size:clamp(16px,3.2vh,34px); line-height:1; min-height:1em}
   .vs-card .vs-nm{
-    max-width:100%; font-size:clamp(13px,2.5vh,26px); font-weight:900; color:#fff;
+    max-width:100%; font-size:clamp(14px,2.7vh,30px); font-weight:900; color:#fff;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis
   }
+  .vs-card .vs-sc{display:flex; align-items:baseline; gap:4px; justify-content:center}
   .vs-card .vs-pt{
-    font-size:clamp(30px,8.4vh,92px); font-weight:900; line-height:1; letter-spacing:-.03em;
+    font-size:clamp(34px,9vh,104px); font-weight:900; line-height:1; letter-spacing:-.03em;
     font-variant-numeric:tabular-nums; color:#fff
   }
   .vs-card.red .vs-pt{color:#ffe1e7}
   .vs-card.blue .vs-pt{color:#e4efff}
   .vs-card.win .vs-pt{color:#ffd83d; text-shadow:0 0 30px rgba(255,216,61,.7)}
-  .vs-card .vs-unit{font-size:clamp(9px,1.5vh,15px); font-weight:900; color:#9fb2d8}
+  .vs-card .vs-unit{font-size:clamp(11px,1.9vh,20px); font-weight:900; color:#9fb2d8}
+  .vs-card .vs-rank{
+    display:inline-flex; align-items:baseline; gap:4px; padding:clamp(2px,.5vh,6px) clamp(9px,1.4vw,16px); border-radius:999px;
+    background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.24);
+    font-size:clamp(12px,2.05vh,21px); font-weight:900; color:#eaf2ff; white-space:nowrap
+  }
+  .vs-card .vs-rank b{color:#ffe67a; font-size:1.16em; font-variant-numeric:tabular-nums}
+  .vs-card .vs-rank.q{color:#c3d2f0; font-size:clamp(10px,1.6vh,14px); font-weight:800}
+  .vs-card .vs-sub{font-size:clamp(9px,1.4vh,13px); font-weight:800; color:#9fb2d8; white-space:nowrap}
 
   @media (max-height:560px){
     .bh-score b{font-size:clamp(22px,6.4vh,44px)}
@@ -2742,10 +2934,15 @@
     /* 청홍 대결 — 낮은 화면에서도 두 점수가 겹치지 않게 */
     .bh-team b.bh-sc{font-size:clamp(18px,5.4vh,38px)}
     .bh-lnam{font-size:clamp(8px,1.8vh,11px)}
-    .vs-title{font-size:clamp(20px,6.4vh,40px)}
+    .bh-time b{font-size:clamp(24px,6.4vh,56px)}
+    .vs-head{font-size:clamp(14px,4.6vh,24px)}
     .vs-card .vs-pt{font-size:clamp(24px,7.6vh,52px)}
     .vs-card{padding:6px 8px; border-radius:16px}
     .balloon-vs-over{gap:5px; padding:8px 12px}
+    .bl-card{gap:5px; padding:8px 12px; border-radius:18px}
+    .blc-head h2{font-size:clamp(14px,4vh,20px)}
+    .blc-line{margin-top:5px}
+    .blc-line input{padding:6px 8px; font-size:clamp(12px,3vh,16px)}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -2790,10 +2987,10 @@
         <div class="sens-note">끌거나 눌러서 맞추면 센서 폰에 바로 적용됩니다</div>
       </div>
     </div>
-    <button class="icon-btn" id="soundBtn" title="사운드 켜기/끄기 (T)">🔊</button>
+    <button class="icon-btn" id="soundBtn" title="사운드 설정 (배경음악·효과음)">🔊</button>
     <button class="icon-btn" id="fullBtn" title="전체화면 (F)">⛶</button>
     <button class="icon-btn" id="qrBtn" title="센서 폰 접속 QR">📱</button>
-    <button class="icon-btn" id="helpBtn" title="사용법">?</button>
+    <button class="icon-btn help-btn" id="helpBtn" title="사용 설명서"><span class="hb-ico">📖</span><span class="hb-lbl">설명</span></button>
   </div>
 </header>
 
@@ -3081,7 +3278,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.95 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.96 🔄</span>
   </div>
 </main>
 
@@ -3404,84 +3601,128 @@
           </div>
         </div>
 
-        <!-- ▶ 시작 전: 모드 · 시간 · 학년 · 이름 고르기 -->
+        <!-- ▶ 시작 전: 랭킹전처럼 깔끔하게 — 학년 · 이름만 넣고 시작 -->
         <div class="balloon-setup" id="balloonSetup">
-          <div class="bl-title">🎈 <em>풍선 터트리기</em></div>
-          <div class="bl-mode-row" id="balloonModeRow" role="group" aria-label="모드 선택">
-            <button type="button" class="bl-mode solo on" data-bl-mode="solo">👤 1인 도전</button>
-            <button type="button" class="bl-mode versus" data-bl-mode="versus">⚔️ 청홍 대결</button>
-          </div>
-          <div class="bl-sub" id="balloonSub">아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다</div>
-          <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
-            <span class="bl-lbl">시간</span>
-            <button type="button" class="bl-opt" data-bl-dur="10">10초</button>
-            <button type="button" class="bl-opt" data-bl-dur="30">30초</button>
-            <button type="button" class="bl-opt" data-bl-dur="60">1분</button>
-          </div>
-          <div class="bl-row" id="balloonGradeRow" role="group" aria-label="학년 선택">
-            <span class="bl-lbl">학년</span>
-            <span id="balloonGradeChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></span>
-          </div>
-          <div class="bl-inputs" id="balloonNameRow">
-            <label class="bl-input name"><span>이름</span><input id="balloonName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요" /></label>
-          </div>
-          <div class="bl-inputs" id="balloonTeamRow">
-            <label class="bl-input team red"><span>🔴 홍팀</span><input id="balloonTeamRed" maxlength="8" autocomplete="off" placeholder="홍팀" /></label>
-            <label class="bl-input team blue"><span>🔵 청팀</span><input id="balloonTeamBlue" maxlength="8" autocomplete="off" placeholder="청팀" /></label>
-          </div>
-          <div class="bl-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
-          <div class="bl-sub" style="font-size:clamp(9px,1.45vh,14px); color:#8fa4cc">
-            빨강 +300 · 파랑 +200 · 초록 +100 / 💣 폭탄(-200·-300·속도업)은 피하세요
-          </div>
-          <div class="bl-row">
-            <button type="button" class="bl-start" id="balloonStart">▶ 시작</button>
-            <button type="button" class="bl-home" id="balloonHome">← 메인 모드 선택</button>
+          <div class="bl-card">
+            <div class="blc-head">
+              <span class="blc-icon">🎈</span>
+              <div>
+                <h2>풍선 터트리기</h2>
+                <p><b id="balloonSetupDur">30초</b> 도전 · 학년과 이름을 넣고 시작하세요</p>
+              </div>
+            </div>
+            <div class="blc-top">
+              <div class="bl-mode-row" id="balloonModeRow" role="group" aria-label="모드 선택">
+                <button type="button" class="bl-mode solo on" data-bl-mode="solo">👤 1인 도전</button>
+                <button type="button" class="bl-mode versus" data-bl-mode="versus">⚔️ 청홍 대결</button>
+              </div>
+              <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
+                <button type="button" class="bl-opt sm" data-bl-dur="10">10초</button>
+                <button type="button" class="bl-opt sm" data-bl-dur="30">30초</button>
+                <button type="button" class="bl-opt sm" data-bl-dur="60">1분</button>
+              </div>
+            </div>
+            <!-- 👤 1인 도전 — 학년 + 이름 -->
+            <div class="blc-corners solo" id="balloonNameRow">
+              <div class="blc-corner pink">
+                <div class="blc-c-head"><span>👤 도전자</span><em>끝나면 이 이름으로 랭킹에 올라갑니다</em></div>
+                <div class="blc-line">
+                  <select id="balloonGrade" class="blc-grade" aria-label="학년"></select>
+                  <input id="balloonName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요" />
+                </div>
+              </div>
+            </div>
+            <!-- ⚔️ 청홍 대결 — 홍코너 / 청코너 각자 학년 + 이름 -->
+            <div class="blc-corners" id="balloonTeamRow">
+              <div class="blc-corner red">
+                <div class="blc-c-head"><span>🔴 홍코너</span><em>이름을 넣으면 랭킹에 올라갑니다</em></div>
+                <div class="blc-line">
+                  <select id="balloonGradeRed" class="blc-grade" aria-label="홍코너 학년"></select>
+                  <input id="balloonTeamRed" maxlength="8" autocomplete="off" placeholder="홍코너 이름" />
+                </div>
+              </div>
+              <div class="blc-corner blue">
+                <div class="blc-c-head"><span>🔵 청코너</span><em>이름을 넣으면 랭킹에 올라갑니다</em></div>
+                <div class="blc-line">
+                  <select id="balloonGradeBlue" class="blc-grade" aria-label="청코너 학년"></select>
+                  <input id="balloonTeamBlue" maxlength="8" autocomplete="off" placeholder="청코너 이름" />
+                </div>
+              </div>
+            </div>
+            <div class="blc-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
+            <div class="blc-actions">
+              <button type="button" class="bl-start" id="balloonStart">▶ 시작</button>
+              <button type="button" class="bl-board-btn" id="balloonBoardOpen">🏆 순위표 보기</button>
+              <button type="button" class="bl-home" id="balloonHome">← 메인 모드 선택</button>
+            </div>
           </div>
         </div>
 
         <!-- ⏰ TIME OVER -->
         <div class="bl-timeover" id="balloonTimeOver"><b>TIME OVER</b></div>
 
-        <!-- 🏆 결과 · 전체 랭킹 -->
+        <!-- 🏆 결과 · 전체 등수만 (학년별·시간별은 🏆 순위표 보기에서) -->
         <div class="balloon-over" id="balloonOver">
           <div class="bl-title" style="font-size:clamp(16px,3.2vh,34px)">🎈 풍선 터트리기 결과</div>
           <div class="bl-scoreline"><b id="balloonFinalScore">0</b><em>점</em></div>
           <div class="bl-sub" id="balloonFinalSub">30초 도전 · 이름</div>
+          <div class="bl-sub" id="balloonFinalRank" style="font-size:clamp(12px,2vh,20px); color:#ffe67a; font-weight:900">전체 1등</div>
           <div class="bl-rank">
             <div class="bl-rank-head">
-              <h3>🏆 전체 랭킹</h3>
-              <div class="bl-filters" id="balloonGradeTabs" role="group" aria-label="학년별 보기"></div>
-              <div class="bl-filters" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
+              <h3>🏆 전체 순위<i id="balloonRankDur">10초</i></h3>
             </div>
             <div class="bl-rank-list" id="balloonRankList"></div>
           </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
+            <button type="button" class="bl-home" id="balloonOverBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-home" id="balloonOverHome">← 메인 모드 선택</button>
           </div>
         </div>
 
-        <!-- ⚔️ 청홍 대결 결과 — 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! -->
+        <!-- ⚔️ 청홍 대결 결과 — 두 코너가 각자의 점수·전체 등수를 나란히 -->
         <div class="balloon-vs-over" id="balloonVsOver">
-          <div class="vs-title" id="balloonVsTitle">🔴 <b>홍팀 승!</b></div>
-          <div class="bl-sub" id="balloonVsSub">⚔️ 청홍 대결 · 30초</div>
+          <div class="vs-head" id="balloonVsTitle">🎈 풍선 터트리기 <em id="balloonVsSub">30초</em></div>
           <div class="vs-cards">
             <div class="vs-card red" id="balloonVsCardRed">
               <span class="vs-crown" id="balloonVsCrownRed"></span>
+              <span class="vs-corner">🔴 홍코너</span>
               <span class="vs-nm" id="balloonVsCardNameRed">홍팀</span>
-              <span class="vs-pt" id="balloonVsCardScoreRed">0</span>
-              <span class="vs-unit">점</span>
+              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreRed">0</span><span class="vs-unit">점</span></span>
+              <span class="vs-rank" id="balloonVsRankBoxRed">전체 <b id="balloonVsRankRed">-</b></span>
+              <span class="vs-sub" id="balloonVsCardSubRed">1학년</span>
             </div>
             <div class="vs-card blue" id="balloonVsCardBlue">
               <span class="vs-crown" id="balloonVsCrownBlue"></span>
+              <span class="vs-corner">🔵 청코너</span>
               <span class="vs-nm" id="balloonVsCardNameBlue">청팀</span>
-              <span class="vs-pt" id="balloonVsCardScoreBlue">0</span>
-              <span class="vs-unit">점</span>
+              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreBlue">0</span><span class="vs-unit">점</span></span>
+              <span class="vs-rank" id="balloonVsRankBoxBlue">전체 <b id="balloonVsRankBlue">-</b></span>
+              <span class="vs-sub" id="balloonVsCardSubBlue">1학년</span>
             </div>
           </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-start" id="balloonVsAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
+            <button type="button" class="bl-home" id="balloonVsBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-home" id="balloonVsHome">← 메인 모드 선택</button>
+          </div>
+        </div>
+
+        <!-- 🏆 순위표 보기 — 전체 · 학년별 · 시간별 (게임 끝난 뒤에도 언제든) -->
+        <div class="bl-board" id="balloonBoard">
+          <div class="bl-board-head">
+            <h3>🏆 풍선 터트리기 순위표</h3>
+            <p>전체 · 학년별 · 시간별로 볼 수 있어요</p>
+          </div>
+          <div class="bl-rank">
+            <div class="bl-rank-head">
+              <div class="bl-filters" id="balloonGradeTabs" role="group" aria-label="학년별 보기"></div>
+              <div class="bl-filters" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
+            </div>
+            <div class="bl-rank-list" id="balloonBoardList"></div>
+          </div>
+          <div class="bl-rank-foot">
+            <button type="button" class="bl-home" id="balloonBoardClose">← 닫기</button>
           </div>
         </div>
       </div>
@@ -3714,24 +3955,60 @@
   </div>
 </div>
 
-<div class="modal" id="helpModal">
-  <div class="modal-card">
+<div class="modal" id="soundModal">
+  <div class="modal-card snd-card">
     <button class="close-x" data-close>✕</button>
-    <h3>🥋 사용법 & 규칙</h3>
-    <div class="rules">
-      <p style="color:#c8d2ef;margin-top:10px"><b>1. 준비</b><br>스마트폰을 사각 미트 뒤 주머니나 복대로 고정합니다. 화면이 미트를 향하지 않아도 됩니다. (센서는 충격만 봅니다)</p>
-      <p style="color:#c8d2ef"><b>2. 연결</b><br>오른쪽 위 📱 버튼 → 홍/청 QR을 각 폰으로 찍기 → 팀 선택 → <b>센서 시작</b>. 아이폰은 동작 센서 권한을 꼭 허용하세요.</p>
-      <p style="color:#c8d2ef"><b>3. 감도</b><br>센서 폰 화면의 게이지를 보며 미트를 톡톡 쳐 보세요. 초록불이 들어오면 정상입니다. 유치부는 낮은 감도(유치부), 성인은 높은 감도(중·고등부)를 쓰세요. 전광판 오른쪽 위 <b>🔴 홍코너 / 🔵 청코너 버튼</b>을 누르면 그 자리에서 <b>슬라이더로 숫자(3.0~40.0)를 맞추거나</b> <b>유치부(7.0)·초등부(11.0)·중·고등(17.0)</b>을 고를 수 있고, 고른 감도가 미트 폰에 바로 적용됩니다. 버튼 안의 작은 <b>숫자</b>가 지금 강도입니다. <b>숫자가 낮을수록 민감</b>해요. (미트 폰에서는 왼쪽 위 <b>← 전광판</b> 으로 돌아옵니다)</p>
-      <p style="color:#c8d2ef"><b>4. 동점 규칙 (타임 어택)</b><br>연타 배틀이 무승부면 <b>타이브레이커</b> 버튼이 커집니다. 목표 시간(기본 5.00초)에 가장 가깝게 미트를 때린 코너가 이깁니다. 블라인드 모드에서는 1.5초 뒤 시간이 가려져 마음속으로 세어야 합니다.</p>
-      <p style="color:#c8d2ef"><b>5. 센서가 없을 때</b><br>키보드 <kbd>Space</kbd>/<kbd>R</kbd> = 홍코너, <kbd>B</kbd> = 청코너 타격. 하단 <b>홍 타격 / 청 타격</b> 버튼을 터치해도 됩니다.</p>
-      <p style="color:#c8d2ef"><b>🙋 1인 단독 (센서 1개)</b><br><b>⚡ 스피드 발차기 · 🎯 반응속도 · ⏱️ 타임어택</b>에서 센서 폰이 <b>1개만 연결</b>되면 홍·청 좌우 화면 대신 <b>가운데 큰 1인 화면</b>으로 자동으로 바뀝니다. 어느 코너 센서로 차든(키보드 <kbd>Space</kbd>/<kbd>R</kbd>/<kbd>B</kbd>·터치 버튼도) 그 한 사람 기록으로 들어가고, <b>2개가 다시 연결되면 2인 대결</b>로 돌아옵니다. 화면이 바뀌는 것은 <b>▶ 시작 전 대기 중</b>뿐이라 경기 중에 갑자기 바뀌지 않습니다. 아래 퀵바의 <b>자동 / 🙋 1인(단독) / 🔴🔵 2인(대결)</b>로 직접 고정할 수도 있습니다.<br>스피드는 <b>내 발차기 개수 + 남은 시간</b>(마지막 5초 빨간 펄스·카운트다운)과 연타 콤보, 끝나면 기록 요약·폭죽·팡파르. 반응속도는 <b>준비 → 초록불 → 내 반응속도</b>와 최고 기록, 타임어택은 <b>목표 시간·내 기록·오차·정밀도 평가</b>가 크게 나옵니다.</p>
-      <p style="color:#c8d2ef"><b>6. 팀 이어발차기</b><br>한 줄로 선 수련생이 차례로 나옵니다. 한 주자가 목표 발차기(예: 10개)를 채우면 <b>“N번 완료! 다음 주자!”</b> 가 뜨고 다음 주자로 넘어갑니다. 교대할 때는 <b>1.5초</b> 동안 점수가 잠시 멈추니(미트 흔들림 오인 방지), 그동안 다음 주자가 앞으로 나오면 됩니다. 상대 팀보다 <b>전원이 먼저 완주</b>하면 승리!<br><b>🤝 1팀 협동</b> — 인원을 <b>1명</b>으로 두거나 퀵바에서 <b>1팀 협동</b>을 고르면(센서가 1개만 연결돼도 자동) 홍·청 구분 없이 <b>가운데 큰 화면</b> 하나로 바뀝니다. 교대 버튼 없이 힘들면 서로 바통 터치하고 계속 차면 <b>총 개수</b>만 올라가며, 목표(<b>1~1,000개</b>)를 채우면 <b>🎉 목표 달성!</b> 폭죽과 함께 걸린 시간이 기록됩니다. 시작하면 다른 모드처럼 <b>3·2·1</b> 카운트다운 뒤 출발하고(그 전 타격은 세지 않습니다), 퀵바 <b>제한</b>이나 카드의 <b>제한 시간</b>(무제한·30초·1분·1분30초·2분·3분·5분)을 고르면 카드 가운데 <b>남은 시간</b>이 크게 뜨고 10초 이하에서는 빨갛게 맥동합니다. 제한 시간 안에 목표를 못 채우면 <b>😢 시간 초과! 실패...</b> 로 끝나고 <b>↻ 다시 하기</b>로 재도전합니다.</p>
-      <p style="color:#c8d2ef"><b>7. 🏆 랭킹 기록 (스피드 발차기)</b><br><b>⚡ 스피드 발차기</b> 카드나 경기장 아래 <b>🏆 랭킹 기록</b> 스위치를 켜면 랭킹전이 됩니다. 랭킹은 <b>10초·30초·1분</b> 세 판이고, 시작 전에 🔴홍·🔵청의 <b>학년·이름</b>을 넣습니다(학년은 유치·1~5학년·6·중고, 숫자로도 입력). 차는 동안 각 코너에 <b>전체 예상 순위</b>가 뜨고, 끝나면 이름이 있는 코너는 <b>바로 자동 저장</b>됩니다. 이름이 빈 코너만 따로 물어봅니다. 결과는 선수마다 <b>학년 등수 · 전체 등수</b> 두 칸에 <b>바로 위 · 나(👈 나) · 바로 아래</b> 3줄로 뜨고, 열리자마자 등수 칸이 <b>🎰 파친코 룰렛처럼 세로로 굴러 내려와 약 1.3초 뒤 내 등수에 딱</b> 멈춥니다(틱 소리·멈출 때 팝). 1등은 👑 멈추는 순간 팡파르·금빛, 2등 🥈, 3등 🥉은 메달 반짝임으로 빛납니다. <b>🔄 다음 도전자</b>를 누르면 이름을 비우고 이어서 시작합니다.<br><b>8. 🏆 스피드 랭킹 (순위표)</b><br>랭킹 시간대(10초·30초·1분)마다 순위표가 따로 있고, 같은 개수는 <b>공동 순위</b>(공동 1등이 둘이면 다음은 3등)입니다. 카드의 <b>🏆 순위표 보기</b>에서 <b>전체·학년 필터</b>로 나눠 보고, 각 줄에 <b>전체 순위와 학년 순위</b>가 함께 뜹니다. <b>10명씩 페이지</b>로 넘겨 보며, <b>🗑️ 랭킹 초기화</b>로 이 시간대만 또는 전부 지울 수 있습니다. <b>⚡ 랭킹전 하러 가기</b>를 누르면 랭킹 기록이 켜진 스피드 발차기로 바로 시작합니다.</p>
-      <p style="color:#c8d2ef"><b>9. 🏃 발차기 러닝</b><br>발차기 1번마다 캐릭터가 앞으로 한 걸음 달립니다. 정해 놓은 <b>목표 개수(1~1,000개)</b>를 채우면 결승선을 끊고 완주! 목표의 <b>80%</b>에 가까워지면 화면 오른쪽 멀리서 <b>체크무늬 결승선</b>이 나타나 발차기를 칠 때마다 점점 가까워지고, 통과하는 순간 팡파르·폭죽과 함께 <b>완주 배너</b>가 뜹니다. <b>센서 1개(또는 🙋 1인 선택)</b>면 넓은 한 트랙에서 혼자 달리고, <b>센서 2개(또는 🔴🔵 2인 선택)</b>면 홍·청이 위·아래 두 레인에서 동시에 달려 <b>먼저 결승선에 들어온 코너가 승리</b>합니다. 연타할수록 달리기 속도·먼지·속도선이 강해지고, 잠깐 멈추면 자연스럽게 감속합니다. 제한 시간(없음·분·초)을 정하면 그 안에 결승선을 못 끊었을 때 실패합니다.</p>
-      <p style="color:#c8d2ef"><b>10. 🎵 리듬 발차기</b><br>리듬스타 오락기처럼 <b>노래 박자가 위에서 아래로</b> 떨어집니다. 아래쪽 <b>히트 페달</b>에 닿는 순간 미트를 차면 판정! <b>PERFECT</b> ±0.11초(100점) · <b>GOOD</b> ±0.18초(50점) · 그 밖은 <b>MISS</b>로 콤보가 끊깁니다. (판정 폭은 난이도마다 달라요 — 🎵 곡 선택 화면의 난이도) 그래서 <b>너무 빨리</b>(노트가 아직 위에 있을 때) 차거나 <b>노트가 판정선을 지나간 뒤</b>에 차면 그 노트에는 붙지 않고 <b>MISS</b> 가 됩니다 — 많이 지나간 발차기는 세지 않습니다. 판정은 <b>발차기 시각</b>으로만 계산하니, 폰 신호가 늦게 도착해도 박자는 그대로예요. 한 번의 발차기는 <b>가장 가까운 노트 하나</b>만 맞추고, 빈 발차기(노트가 없는 순간)는 <b>벌점이 없습니다</b>.<br><b>🎚 난이도</b> — 노트가 떨어지는 속도는 <b>세 난이도 모두 2.0초로 똑같고</b>, 어려움은 <b>노트 개수</b>와 판정 폭으로만 어려워집니다: <b>쉬움</b>(노트 58%로 솎아 내고 PERFECT ±0.14초·GOOD ±0.22초) · <b>중간</b>(전체 노트·±0.11초/±0.18초) · <b>어려움</b>(전체 노트·±0.09초/±0.14초) 세 가지예요. 곡에 난이도별 차트가 따로 있으면(<b>실제 음원 14곡 모두</b> — 곡 선택 화면의 곡 정보에 그 난이도의 <b>박자 개수</b>가 나옵니다 · 예: <b>🚓 체포하겠어</b> 54·80·112박 · <b>👋 안녕</b> 75·133·171박 · <b>🥂 APT.</b> 61·91·123박) 솎지 않고 그 차트를 그대로 씁니다. 화면의 노트 줄은 <b>세 난이도 모두 2줄</b>로 똑같고(오른발 줄부터 시작해 번갈아 차다가 같은 발 <b>2연타·3연타</b>도 섞입니다), <b>미트는 하나</b>라서 어느 줄에서 떨어지든 <b>차는 순간</b> 가장 가까운 노트가 맞습니다. 곡 선택 화면의 앨범 표지 위 <b>★☆☆☆☆</b> 별점은 그 곡·그 난이도의 실제 밀도·판정 폭으로 매깁니다. 캐비닛 위쪽에 <b>COMBO</b>·배수(x2~x5), 오른쪽 세로 <b>FEVER 게이지</b>, 아래 <b>7자리 LED 점수판</b>이 있어요.<br><b>센서 1개(또는 🙋 1인)</b>면 가운데 캐비닛 한 대, <b>센서 2개(또는 🔴🔵 2인)</b>면 홍·청 캐비닛 두 대로 <b>같은 박자를 동시에</b> 겨룹니다. 곡은 <b>🥁 기본 비트 110</b> · <b>⚡ 빠른 비트 130</b> 데모가 바로 나오고, <b>🎵 곡 선택 화면</b>에서 <b>📁 곡 불러오기</b>를 누르면 <b>1️⃣ 노래 파일(MP3 등)</b> 과 <b>2️⃣ 박자 파일(.json)</b> 을 하나씩 고르는 창이 뜹니다(아이폰·안드로이드 모두). 둘 다 고르면 곡 목록에 <b>🎵 내 노래</b>로 바로 들어가고 <b>▶ 바로 시작</b>으로 칩니다. <b>🎙️ 가이드 박자 찍기</b>는 노래를 들으며 박자를 찍어 .json 으로 저장하는 페이지예요(노래 파일과 함께 보내 주시면 정식 곡으로 다듬어 드립니다).<br><b>⏱ 싱크</b> — 센서가 <b>늦게</b> 오면 <b>+50</b>, <b>빠르면 −50</b> 으로 맞추세요(±300ms). 한 번 맞추면 이 기기에 저장되어 다음에도 그대로 씁니다. 잘 찬 발차기가 MISS 나면 +쪽으로 50ms씩 올려 보세요. 결과 화면에는 점수·PERFECT/GOOD/MISS·최대 콤보·정확도가 나오고, 2인은 승자가 크게 뜹니다.</p>
-      <p style="color:#c8d2ef"><b>11. 시간 직접 입력</b><br><b>⚡ 스피드 발차기</b>는 아래 퀵바에서 <b>[ ]분 [ ]초</b>로 1초~10분(600초)까지 원하는 시간을 직접 넣을 수 있습니다. (🏆 랭킹전은 10초·30초·1분 고정) <b>⏱️ 타임어택</b>은 <b>[ ]초</b> 칸에 1.00~60.00초를 소수점까지 넣을 수 있습니다. 입력을 마치고 다른 곳을 누르거나 Enter를 누르면 적용되고, 경기 중에 바꾸면 다음 판부터 적용됩니다.</p>
-      <p style="color:#8e99bb;font-size:.92em">사운드와 음성은 위쪽 🔊 버튼으로 끌 수 있습니다. 전체화면은 F 키.</p>
+    <h3>🔊 사운드 설정</h3>
+    <p style="margin:0 0 2px">배경음악과 효과음을 따로 맞출 수 있어요. (게임 중에도 그대로 유지됩니다)</p>
+    <!-- 🔔 효과음 (SFX) -->
+    <div class="snd-row" id="sndSfxRow">
+      <div class="snd-name"><button type="button" class="snd-sw on" id="sndSfxSw" role="switch" aria-checked="true" aria-label="효과음 켜기/끄기"></button><span>🔔 효과음</span></div>
+      <input type="range" class="snd-range" id="sndSfxVol" min="0" max="100" step="5" value="100" aria-label="효과음 볼륨" />
+      <b class="snd-val" id="sndSfxVal">100%</b>
     </div>
+    <!-- 🎵 배경음악 (BGM) -->
+    <div class="snd-row off" id="sndBgmRow">
+      <div class="snd-name"><button type="button" class="snd-sw" id="sndBgmSw" role="switch" aria-checked="false" aria-label="배경음악 켜기/끄기"></button><span>🎵 배경음악</span></div>
+      <input type="range" class="snd-range" id="sndBgmVol" min="0" max="100" step="5" value="60" aria-label="배경음악 볼륨" />
+      <b class="snd-val" id="sndBgmVal">60%</b>
+    </div>
+    <p class="snd-note" id="sndBgmNote">🎵 배경음악 5곱은 저작권 허락을 아직 못 받아서 서버에 올리지 않았어요. 허락받고 넣어 달라고 하시면 바로 켜집니다.</p>
+    <button type="button" class="snd-close" data-close>닫기</button>
+  </div>
+</div>
+
+<div class="modal" id="helpModal">
+  <div class="modal-card help-card">
+    <button class="close-x" data-close>✕</button>
+    <h3>📖 스마트킥 사용 설명서</h3>
+    <p class="help-lead">딱 3단계면 바로 시작할 수 있어요</p>
+
+    <ol class="help-steps">
+      <li><b>① 도장코드 맞추기</b><span>전광판·센서 폰의 <b>도장코드</b>가 같아야 연결돼요 (기본 <b>0000</b>)</span></li>
+      <li><b>② 📱 센서 연결</b><span>오른쪽 위 <b>📱</b> → QR을 찍거나 링크를 열어 미트에 폰을 끼우고 <b>센서 시작</b></span></li>
+      <li><b>③ 모드 고르고 ▶ 시작</b><span><b>3·2·1</b> 뒤 시작! 센서가 없으면 <kbd>Space</kbd> 홍 · <kbd>B</kbd> 청</span></li>
+    </ol>
+
+    <h4>💡 추천 감도</h4>
+    <div class="help-sens">
+      <div><b>기본 · 대결 <em>30</em></b><span>유치 18 · 중·고등 40</span></div>
+      <div><b>🎵 리듬 발차기 <em>15~20</em></b><span>노트를 정확하게</span></div>
+      <div><b>🎈 풍선 터트리기 <em>25~30</em></b><span>타이밍 한 발</span></div>
+    </div>
+
+    <h4>🎮 모드 8가지</h4>
+    <div class="help-modes">
+      <div class="hm"><b>⚡ 스피드 발차기</b><span>제한시간 동안 더 많이 차기</span></div>
+      <div class="hm"><b>🎯 반응속도</b><span>초록불 켜지면 먼저 차기</span></div>
+      <div class="hm"><b>⏱️ 타임어택</b><span>목표 시간에 가장 가깝게</span></div>
+      <div class="hm"><b>🏃 팀 이어발차기</b><span>한 명씩 이어서 목표 채우기</span></div>
+      <div class="hm"><b>🏃 발차기 러닝</b><span>찰 때마다 앞으로 달리기</span></div>
+      <div class="hm"><b>🎵 리듬 발차기</b><span>노래 박자에 맞춰 차기</span></div>
+      <div class="hm"><b>🎈 풍선 터트리기</b><span>타이밍에 화살로 풍선 터트리기</span></div>
+      <div class="hm"><b>🏆 스피드 랭킹</b><span>학년별 순위표 보기</span></div>
+    </div>
+
+    <p class="help-foot">전체화면 <kbd>F</kbd> · 소리·배경음악 <b>🔊</b> · 화면이 예전 같으면 <b>● Patch 배지</b>를 한 번 누르세요</p>
   </div>
 </div>
 
@@ -3787,9 +4064,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=95"></script>
-<script src="js/sfx.js?v=95"></script>
-<script src="js/owner-gate.js?v=95"></script>
+<script src="js/core.js?v=96"></script>
+<script src="js/sfx.js?v=96"></script>
+<script src="js/owner-gate.js?v=96"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3826,6 +4103,8 @@
     rankSig: '',
     blDur: 30,
     blGrade: 'all',
+    blBoardDur: 30,
+    blBoardGrade: 'all',
     lastDataAt: 0,
     seq: 0,
     el: {}
@@ -3858,6 +4137,14 @@
     App.settings.balloonMode = C.sanitizeBalloonMode(App.settings.balloonMode);
     App.settings.balloonTeamRed = C.sanitizeBalloonTeam(App.settings.balloonTeamRed, '홍팀');
     App.settings.balloonTeamBlue = C.sanitizeBalloonTeam(App.settings.balloonTeamBlue, '청팀');
+    App.settings.balloonGradeRed = C.sanitizeGrade(App.settings.balloonGradeRed) || '1학년';
+    App.settings.balloonGradeBlue = C.sanitizeGrade(App.settings.balloonGradeBlue) || '1학년';
+    /* 🔊 사운드 설정 — 볼륨은 0~1, 효과음/배경음악 켜기 값은 true/false */
+    var sv = Number(App.settings.soundVolume);
+    App.settings.soundVolume = isFinite(sv) ? Math.min(1, Math.max(0, sv)) : 1;
+    var bv = Number(App.settings.bgmVolume);
+    App.settings.bgmVolume = isFinite(bv) ? Math.min(1, Math.max(0, bv)) : 0.6;
+    App.settings.bgmOn = App.settings.bgmOn !== false;
     if (App.settings.rhythmTrack === 'custom' && !(App.customRhythm && App.customRhythm.chart)) App.settings.rhythmTrack = 'basic';
     try {
       var r = localStorage.getItem(ROOM_KEY);
@@ -4050,11 +4337,89 @@
     setText($('#roomText'), s.roomCode);
     setText($('#roomBig'), s.roomCode);
     var sb = $('#soundBtn');
-    if (sb) { sb.textContent = s.sound ? '🔊' : '🔇'; sb.classList.toggle('off', !s.sound); }
+    if (sb) {
+      /* 🔊 = 효과음·배경음악이 하나라도 켜짐 · 🔇 = 둘 다 꺼짐 */
+      var anyOn = !!s.sound || (!!s.bgmOn && Bgm.available());
+      sb.textContent = anyOn ? '🔊' : '🔇';
+      sb.classList.toggle('off', !anyOn);
+    }
     Sfx.setEnabled(!!s.sound);
+    Sfx.setVolume(s.soundVolume);
     Sfx.setVoice(!!s.voice && !!s.sound);
+    Bgm.setVolume();
+    if (s.bgmOn && !Bgm.available()) { /* BGM 음원이 아직 없으면 재생할 것이 없습니다 */ }
+    syncSoundPanelUI();
     renderQuickSet();
   }
+  /* ================= 🔊 사운드 설정 (배경음악 · 효과음) =================
+   * 스피커 버튼을 누르면 음소거가 아니라 이 패널이 열립니다.
+   *   🔔 효과음(SFX) — 지금 바로 적용 (Sfx 마스터 볼륨)
+   *   🎵 배경음악(BGM) — BGM_TRACKS 가 채워지면 그때부터 실동작 (지금은 준비 중)
+   * 두 값 모두 localStorage(설정)에 저장되어 다음에도 그대로입니다. */
+  function syncSoundPanelUI() {
+    var st = App.settings;
+    var sfxOn = !!st.sound;
+    var sw = $('#sndSfxSw');
+    if (sw) { sw.classList.toggle('on', sfxOn); sw.setAttribute('aria-checked', sfxOn ? 'true' : 'false'); }
+    var row = $('#sndSfxRow');
+    if (row) row.classList.toggle('off', !sfxOn);
+    var sv = $('#sndSfxVol');
+    if (sv) sv.value = Math.round(clampVol(st.soundVolume) * 100);
+    setText($('#sndSfxVal'), Math.round(clampVol(st.soundVolume) * 100) + '%');
+
+    var bgmOn = !!st.bgmOn && Bgm.available();
+    var bw = $('#sndBgmSw');
+    if (bw) { bw.classList.toggle('on', bgmOn); bw.setAttribute('aria-checked', bgmOn ? 'true' : 'false'); }
+    var brow = $('#sndBgmRow');
+    if (brow) brow.classList.toggle('off', !bgmOn);
+    var bv = $('#sndBgmVol');
+    if (bv) bv.value = Math.round(clampVol(st.bgmVolume) * 100);
+    setText($('#sndBgmVal'), Math.round(clampVol(st.bgmVolume) * 100) + '%');
+    var note = $('#sndBgmNote');
+    if (note) {
+      note.innerHTML = Bgm.available()
+        ? '🎵 🎈 풍선 터트리기 · 🏃 발차기 러닝을 시작하면 <b>' + BGM_TRACKS.length + '곡 중 랜덤 1곡</b>이 흐르고, 끝나면 부드럽게 멈춥니다.'
+        : '🎵 배경음악 파일을 아직 못 찾았어요. (저장소 bgm/track1~5.mp3 를 확인해 주세요)';
+    }
+  }
+  function clampVol(v) {
+    var n = C.num(v, 1);
+    return Math.min(1, Math.max(0, n));
+  }
+  function openSoundPanel() {
+    syncSoundPanelUI();
+    openModal('#soundModal');
+  }
+  function setSfxOn(v) {
+    App.settings.sound = !!v;
+    if (App.settings.sound) { try { Sfx.unlock(); Sfx.beep(880, 0.1, 0.2); } catch (e) {} }
+    syncSettingsUI();
+    saveSettings();
+  }
+  function setSfxVolume(v) {
+    App.settings.soundVolume = clampVol(v);
+    Sfx.setVolume(App.settings.soundVolume);
+    syncSoundPanelUI();
+    saveSettings();
+  }
+  function setBgmOn(v) {
+    if (v && !Bgm.available()) {
+      toast('🎵 배경음악은 아직 준비 중이에요 (저작권 허락 뒤 5곡이 들어갑니다)');
+      syncSoundPanelUI();
+      return;
+    }
+    App.settings.bgmOn = !!v;
+    Bgm.onToggle(!!v);
+    syncSettingsUI();
+    saveSettings();
+  }
+  function setBgmVolume(v) {
+    App.settings.bgmVolume = clampVol(v);
+    Bgm.setVolume();
+    syncSoundPanelUI();
+    saveSettings();
+  }
+
   function renderQuickSet() {
     var box = App.el.quickSet;
     if (!box) return;
@@ -6294,7 +6659,9 @@
 
   function tick(t) {
     var run = App.run;
-    if (!run) return;
+    if (!run) { Bgm.stop(); return; }
+    /* 🎵 풍선 터트리기·발차기 러닝은 경기 동안 5곡 중 랜덤 1곡이 흐르고, 끝나면 멈춥니다 */
+    syncBgm(run);
     var remain;
 
     /* ▶ 시작 전 대기: 반응속도·타임어택·이어발차기도 진입한 것만으로는 시작하지 않습니다 */
@@ -10521,6 +10888,7 @@
   function stopGame() {
     if (!App.run && !App.rankView) return;
     Sfx.stopFanfare();
+    Bgm.stop();                       /* 🎵 배경음악도 같이 멈춥니다 */
     try { RhythmAudio.stop(); } catch (e) {}
     clearResultFx();
     cancelAnimationFrame(App.raf);
@@ -11288,6 +11656,26 @@
       $('#balloonName').addEventListener('input', function () { Balloon.setName(this.value); });
       $('#balloonName').addEventListener('change', function () { Balloon.setName(this.value); });
     }
+    /* 학년 콤보박스 — 1인 / 홍코너 / 청코너 */
+    if ($('#balloonGrade')) {
+      $('#balloonGrade').addEventListener('change', function () { Balloon.setGrade(this.value); Sfx.beep(980, 0.05, 0.18); });
+    }
+    [['balloonGradeRed', 'red'], ['balloonGradeBlue', 'blue']].forEach(function (pair) {
+      var el = $('#' + pair[0]);
+      if (el) el.addEventListener('change', function () { Balloon.setTeamGrade(pair[1], this.value); Sfx.beep(980, 0.05, 0.18); });
+    });
+    /* 🏆 순위표 보기 — 시작 화면·결과 화면 어디서든 */
+    ['balloonBoardOpen', 'balloonOverBoard', 'balloonVsBoard'].forEach(function (id) {
+      if ($('#' + id)) $('#' + id).addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        Balloon.boardOpen();
+        Sfx.beep(1040, 0.06, 0.2);
+      });
+    });
+    if ($('#balloonBoardClose')) $('#balloonBoardClose').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.boardClose();
+    });
     /* ⚔️ 청홍 대결 팀 이름 — 비우고 시작해도 홍팀·청팀으로 바로 시작 */
     if ($('#balloonTeamRed')) {
       $('#balloonTeamRed').addEventListener('input', function () { Balloon.setTeam('red', this.value); });
@@ -11310,23 +11698,21 @@
       Balloon.againToSetup();
     });
     if ($('#balloonVsHome')) $('#balloonVsHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
-    /* 🎈 결과창 랭킹 필터 (학년별 · 시간별) */
+    /* 🏆 순위표 보기 — 학년별 · 시간별 필터 */
     if ($('#balloonGradeTabs')) {
       $('#balloonGradeTabs').addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-bl-tab-grade]');
         if (!b) return;
-        App.blGrade = b.dataset.blTabGrade || 'all';
+        Balloon.boardSetGrade(b.dataset.blTabGrade || 'all');
         Sfx.beep(1040, 0.05, 0.16);
-        Balloon.touch();
       });
     }
     if ($('#balloonDurTabs')) {
       $('#balloonDurTabs').addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-bl-tab-dur]');
         if (!b) return;
-        App.blDur = C.sanitizeBalloonDuration(b.dataset.blTabDur);
+        Balloon.boardSetDur(b.dataset.blTabDur);
         Sfx.beep(1040, 0.05, 0.16);
-        Balloon.touch();
       });
     }
     $('#rbAgain').addEventListener('click', function () {
@@ -11590,12 +11976,13 @@
       if (input && !input.disabled) { input.value = b.dataset.rnname; input.focus(); }
     });
 
-    $('#soundBtn').addEventListener('click', function () {
-      App.settings.sound = !App.settings.sound;
-      if (App.settings.sound) { Sfx.unlock(); Sfx.beep(880, 0.1, 0.2); }
-      syncSettingsUI(); saveSettings();
-      toast(App.settings.sound ? '사운드 켜짐' : '사운드 꺼짐');
-    });
+    /* 🔊 스피커 버튼 = 사운드 설정 패널 (배경음악 · 효과음 따로) */
+    $('#soundBtn').addEventListener('click', function () { openSoundPanel(); });
+    /* 패널 안 조작 — 효과음은 바로 실동작, 배경음악은 준비되면 그대로 흐릅니다 */
+    if ($('#sndSfxSw')) $('#sndSfxSw').addEventListener('click', function () { setSfxOn(!App.settings.sound); });
+    if ($('#sndSfxVol')) $('#sndSfxVol').addEventListener('input', function () { setSfxVolume(C.num(this.value, 100) / 100); });
+    if ($('#sndBgmSw')) $('#sndBgmSw').addEventListener('click', function () { setBgmOn(!(App.settings.bgmOn && Bgm.available())); });
+    if ($('#sndBgmVol')) $('#sndBgmVol').addEventListener('input', function () { setBgmVolume(C.num(this.value, 60) / 100); });
     if ($('#patchRefresh')) $('#patchRefresh').addEventListener('click', function () {
       toast('최신 버전 불러오는 중…');
       var done = false;
@@ -11697,7 +12084,7 @@
       if (k === 'r' || k === 'R') { testHit('red'); return; }
       if (k === 'b' || k === 'B') { testHit('blue'); return; }
       if (k === 'f' || k === 'F') { toggleFull(); return; }
-      if (k === 't' || k === 'T') { $('#soundBtn').click(); return; }
+      if (k === 't' || k === 'T') { setSfxOn(!App.settings.sound); return; }
       if (k === 'Escape') {
         if (document.querySelector('.modal.show')) closeModals();
         else if (document.body.classList.contains('view-arena')) stopGame();
@@ -11775,22 +12162,146 @@
    * ⚔️ v95 청홍 대결 — 화면을 두 코너로 나눠 각자 활·풍선·점수를 따로 씁니다.
    *   · 화면이 가로로 길면 좌(🔴 홍) / 우(🔵 청), 세로로 길면(폰 390) 상(🔴 홍) / 하(🔵 청)
    *   · 홍 센서·홍 영역 터치 → 홍코너 발사 / 청 센서·청 영역 터치 → 청코너 발사
-   *   · 종료되면 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! 결과판
+   *   · 종료되면 두 코너가 각자의 점수·전체 등수를 나란히 보여 주는 결과판
    */
+  /* ================= 🎵 배경음악(BGM) — 5곡 랜덤 재생 =================
+   * 2026-12-15 사용자가 직접 만들어 컨펌한 **저작권 0% 오리지널 8비트 아케이드 곡 5개**:
+   *   bgm/track1.mp3 (신나는 아케이드 · 63초) · track2.mp3 (하늘 모험 · 66초)
+   *   bgm/track3.mp3 (스피드 대결 · 71초) · track4.mp3 (통통 카니발 · 63초)
+   *   track5.mp3 (챔피언 스테이지 · 73초)  ← 128kbps 로 압축해 5.2MB
+   * ▸ 🎈 풍선 터트리기 · 🏃 발차기 러닝에서 경기가 시작(3·2·1)하면 5곡 중 **랜덤 1곡**이
+   *   페이드 인으로 흐르고, 끝나거나 메인으로 나가면 페이드 아웃으로 멈춥니다.
+   * ▸ 🔊 스피커 패널의 🎵 배경음악 ON/OFF · 볼륨 슬라이더가 이 소리를 바로 조절합니다.
+   * ▸ (참고) 저작권 미허락으로 받았던 5개 영상 음원은 _bgm_staging/ 에만 있고 .gitignore 로
+   *   공개 서버에 올라가지 않습니다. 이 5곡과는 별개입니다.
+   */
+  var BGM_ENABLED = true;
+  var BGM_TRACKS = [
+    'bgm/track1.mp3', 'bgm/track2.mp3', 'bgm/track3.mp3', 'bgm/track4.mp3', 'bgm/track5.mp3'
+  ];
+  /* 배경음악을 쓰는 모드 — 풍선 터트리기 · 발차기 러닝 */
+  var BGM_MODES = { balloon: 1, run: 1 };
+  var Bgm = (function () {
+    var el = null, cur = -1, last = -1, started = false, fadeTimer = null;
+    function available() { return !!BGM_ENABLED && BGM_TRACKS.length > 0; }
+    function vol() {
+      var n = C.num(App.settings.bgmVolume, 0.6);
+      return Math.min(1, Math.max(0, n));
+    }
+    function ensureEl() {
+      if (el || !available()) return el;
+      try { el = new Audio(); el.loop = true; el.preload = 'auto'; } catch (e) { el = null; }
+      return el;
+    }
+    function clearFade() {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    }
+    function fadeTo(target, ms, onEnd) {
+      clearFade();
+      if (!el) return;
+      var from = C.num(el.volume, 0);
+      var steps = Math.max(1, Math.round((ms || 300) / 40));
+      var n = 0;
+      fadeTimer = setInterval(function () {
+        n++;
+        var v = from + (target - from) * (n / steps);
+        try { el.volume = Math.min(1, Math.max(0, v)); } catch (e) {}
+        if (n >= steps) {
+          clearFade();
+          if (typeof onEnd === 'function') onEnd();
+        }
+      }, 40);
+    }
+    /* 매 경기 새 곡 — 바로 전 곡은 피해서 뽑습니다 */
+    function pick() {
+      if (BGM_TRACKS.length <= 1) return 0;
+      var i = Math.floor(Math.random() * BGM_TRACKS.length);
+      if (i === last) i = (i + 1) % BGM_TRACKS.length;
+      return i;
+    }
+    function start() {
+      if (!available() || started) return false;
+      if (!App.settings.bgmOn) return false;
+      ensureEl();
+      if (!el) return false;
+      cur = pick();
+      last = cur;
+      try {
+        el.src = BGM_TRACKS[cur];
+        el.currentTime = 0;
+        el.volume = 0;
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) { return false; }
+      started = true;
+      fadeTo(vol(), 420);
+      return true;
+    }
+    function stop() {
+      if (!el) return;
+      if (!started) { clearFade(); return; }
+      started = false;
+      /* 게임이 끝나면 '뚝' 끊지 않고 0.35초 동안 서서히 줄입니다 */
+      fadeTo(0, 350, function () { try { el.pause(); } catch (e) {} });
+    }
+    function applyVol() { if (el) { clearFade(); try { el.volume = vol(); } catch (e) {} } }
+    return {
+      available: available,
+      start: start,
+      stop: stop,
+      setVolume: applyVol,
+      onToggle: function (v) { if (v) start(); else stop(); },
+      playing: function () { return !!(started && el && !el.paused); },
+      track: function () { return cur >= 0 ? BGM_TRACKS[cur] : ''; },
+      trackIndex: function () { return cur + 1; },
+      elVolume: function () { return el ? el.volume : 0; },
+      enabled: function () { return BGM_ENABLED; },
+      tracks: function () { return BGM_TRACKS.slice(); }
+    };
+  })();
+
+  /* 🎵 지금 모드·단계에 맞춰 배경음악을 켜고 끕니다 (매 프레임 불러도 안전) */
+  function syncBgm(run) {
+    if (!run || !BGM_MODES[run.mode]) { Bgm.stop(); return; }
+    if (run.phase === C.PHASE.COUNTDOWN || run.phase === C.PHASE.RUNNING) Bgm.start();
+    else Bgm.stop();
+  }
+
   var Balloon = (function () {
     var cv = null, ctx = null, dpr = 1, W = 0, H = 0, g = null;
     var NAME_KEY = 'sk_balloon_name_v1';
-    var TEAM_KEY = 'sk_balloon_teams_v1';
+    var TEAM_KEY = 'sk_balloon_teams_v2';   /* { red:{name,grade}, blue:{name,grade} } */
     var playerName = '';
     var teamNames = { red: '홍팀', blue: '청팀' };
+    var teamGrades = { red: '1학년', blue: '1학년' };
+    var teamNamed = { red: false, blue: false };   /* 이름을 직접 적었는지 — 둘 다 랭킹에 쌓지 않으려고 */
     try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    function saveTeams() {
+      try {
+        localStorage.setItem(TEAM_KEY, JSON.stringify({
+          red: { name: teamNames.red, grade: teamGrades.red },
+          blue: { name: teamNames.blue, grade: teamGrades.blue }
+        }));
+      } catch (e) {}
+    }
     try {
       var savedTeams = JSON.parse(localStorage.getItem(TEAM_KEY) || '{}');
       if (savedTeams && typeof savedTeams === 'object') {
-        teamNames.red = C.sanitizeBalloonTeam(savedTeams.red, '홍팀');
-        teamNames.blue = C.sanitizeBalloonTeam(savedTeams.blue, '청팀');
+        [['red', '홍팀'], ['blue', '청팀']].forEach(function (pair) {
+          var k = pair[0], fb = pair[1], s = savedTeams[k];
+          if (s && typeof s === 'object') {
+            teamNames[k] = C.sanitizeBalloonTeam(s.name, fb);
+            teamGrades[k] = C.sanitizeGrade(s.grade) || '1학년';
+            teamNamed[k] = !!String(s.name || '').trim();
+          } else if (typeof s === 'string') {
+            teamNames[k] = C.sanitizeBalloonTeam(s, fb);   /* 예전(v1) 이름만 저장한 형식 */
+          }
+        });
       }
     } catch (e) {}
+    /* 학년 기본값 — 기기에 저장된 설정이 있으면 그 값을 씁니다 */
+    teamGrades.red = C.sanitizeGrade(App.settings.balloonGradeRed) || teamGrades.red;
+    teamGrades.blue = C.sanitizeGrade(App.settings.balloonGradeBlue) || teamGrades.blue;
 
     function $b(id) { return document.getElementById(id); }
     function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -11973,10 +12484,12 @@
 
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
+    var RELOAD_MS = C.BALLOON_RELOAD_MS || 500;   /* 발사 뒤 재장전까지 — 연타 방지 */
+    var LAST_SEC = 3;                             /* 마지막 3초부터 음성·빨간 흔들림 */
     /* 코너 하나의 상태 — 1인 도전은 이 코너(red) 하나만 씁니다 */
     function laneState() {
       return {
-        score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0,
+        score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0, reloadAt: 0,
         aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
         speedUpUntil: 0, tripleUntil: 0, built: false,
         scoreDir: '', scorePulse: 0, shownScore: null, bowKick: 0
@@ -11991,7 +12504,8 @@
           seen: {}, built: false, lastT: 0,
           over: false, timeover: false, entryId: '', winner: '',
           cheerDone: false, lastSetupSync: 0, lastMeas: 0, lastT2: 0,
-          builtW: 0, builtH: 0, lastVsFill: ''
+          builtW: 0, builtH: 0, lastVsFill: '',
+          cdLeft: 0, vsNamed: { red: false, blue: false }, vsRanks: { red: 0, blue: 0 }, vsTotal: 0
         };
         /* 두 코너 활이 서로 어긋나게 시작 — 같은 각도로 나란히 흔들리면 한 판처럼 보입니다 */
         if (vs) run._bl.lanes.blue.aimDeg = -45;
@@ -12014,6 +12528,9 @@
       var S = stateOf(run);
       return S.lanes[key === 'blue' ? 'blue' : 'red'] || S.lanes.red;
     }
+    /* 🎈 새 풍선은 제자리에 '위윅' 나타나지 않고 화면 위쪽 밖에서 바람을 타고 내려옵니다.
+     *   sx·sy = 화면 위쪽 밖에서 시작한 자리 · bx·by = 내려와 떨어질 목표 자리
+     *   fallDur = 내려오는 시간(ms) · sway = 떨어지며 흔들리는 폭 */
     function makeBalloon(run, lane, G, i, t) {
       var others = [];
       for (var k = 0; k < lane.balls.length; k++) {
@@ -12022,9 +12539,16 @@
       var r = G.r * (0.88 + Math.random() * 0.12);
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
       var p = pickSpot(G, others, r);
+      /* 바람에 밀려 들어오는 느낌 — 목표 자리에서 좌우로 조금 벗어난 곳에서 시작 */
+      var sx = p.x + (Math.random() - 0.5) * Math.min(G.w * 0.55, G.r * 6);
+      sx = clampN(sx, G.x0 + G.padX, Math.max(G.x0 + G.padX, G.x0 + G.w - G.padX));
       return {
         slot: i, type: C.balloonPickType(Math.random(), durOf(run)),
         bx: p.x, by: p.y,
+        sx: sx, sy: G.y0 - r * (1.5 + Math.random() * 2.2),
+        fallDur: 780 + Math.random() * 620,
+        sway: G.r * (0.20 + Math.random() * 0.22),
+        tilt: 0, vx: 0,
         r: r,
         phase: Math.random() * Math.PI * 2,
         jx: 2 + Math.random() * 2, jy: 1.6 + Math.random() * 1.8,
@@ -12033,45 +12557,86 @@
     }
     function buildBalls(run, lane, G, t) {
       lane.balls = [];
-      for (var i = 0; i < G.count; i++) lane.balls.push(makeBalloon(run, lane, G, i, t));
+      var t0 = t || 0;
+      for (var i = 0; i < G.count; i++) {
+        /* 한꺼번에 쏟아지지 않게 조금씩 시차를 두고 내려오게 */
+        lane.balls.push(makeBalloon(run, lane, G, i, t0 + i * 70));
+      }
       lane.built = true;
+    }
+    /* 💥 풍선끼리 부딪히면 서로 옆으로 밀려나게 (내려오는 중도 포함)
+     *   겹친 만큼을 반씩 나눠 가로로 크게, 세로로는 조금만 밀고, 밀린 방향으로 살짝 기울입니다. */
+    function resolveBalls(lane, G, dt) {
+      var list = lane.balls.filter(Boolean);
+      if (list.length < 2) return;
+      var z = posZone(G);
+      var x0 = z.x0, x1 = z.x1, y0 = z.y0, y1 = z.y1;
+      for (var pass = 0; pass < 2; pass++) {
+        for (var i = 0; i < list.length; i++) {
+          for (var j = i + 1; j < list.length; j++) {
+            var a = list[i], b = list[j];
+            var dx = b.bx - a.bx, dy = b.by - a.by;
+            var d = Math.sqrt(dx * dx + dy * dy) || 0.001;
+            var minD = needGap(G, a.r, b.r) * 0.94;
+            if (d >= minD) continue;
+            var push = (minD - d) * 0.5;
+            var ux = dx / d, uy = dy / d;
+            a.bx -= ux * push * 1.3; b.bx += ux * push * 1.3;
+            a.by -= uy * push * 0.34; b.by += uy * push * 0.34;
+            /* 밀린 쪽으로 살짝 기우는 연출 */
+            a.tilt = clampN((a.tilt || 0) - ux * push * 0.010, -0.20, 0.20);
+            b.tilt = clampN((b.tilt || 0) + ux * push * 0.010, -0.20, 0.20);
+          }
+        }
+      }
+      var damp = Math.min(1, (dt || 0.016) * 7);
+      for (var k = 0; k < list.length; k++) {
+        var o = list[k];
+        o.bx = clampN(o.bx, x0, x1);
+        o.by = clampN(o.by, y0, y1);
+        o.tilt = (o.tilt || 0) * (1 - damp);
+      }
     }
 
     /* ---------- 시작 전 설정 ---------- */
-    function buildGradeChips() {
-      var box = $b('balloonGradeChips');
-      if (!box || box.dataset.built === '1') return;
-      box.dataset.built = '1';
-      box.innerHTML = C.GRADES.map(function (gr) {
-        return '<button type="button" class="bl-opt grade sm" data-bl-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
-      }).join('');
+    /* 학년은 칩 대신 콤보박스(1인·홍코너·청코너) — 랭킹전 준비와 같은 모양 */
+    function buildGradeSelects() {
+      ['balloonGrade', 'balloonGradeRed', 'balloonGradeBlue'].forEach(function (id) {
+        var sel = $b(id);
+        if (!sel || sel.dataset.built === '1') return;
+        sel.dataset.built = '1';
+        sel.innerHTML = C.GRADES.map(function (gr) {
+          return '<option value="' + escHtml(gr) + '">' + escHtml(gr) + '</option>';
+        }).join('');
+      });
     }
     function syncSetup() {
       var run = App.run;
       var vs = !!(run && run.mode === 'balloon') && isVs(run);
-      buildGradeChips();
+      buildGradeSelects();
       document.body.classList.toggle('balloon-versus', vs);
       var d = C.sanitizeBalloonDuration(App.settings.balloonDuration);
       $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
         b.classList.toggle('on', C.num(b.dataset.blDur, 0) === d);
       });
-      var grNow = C.sanitizeGrade(App.settings.balloonGrade) || '1학년';
-      $$('#balloonGradeChips [data-bl-grade]').forEach(function (b) {
-        b.classList.toggle('on', b.dataset.blGrade === grNow);
-      });
+      setText($b('balloonSetupDur'), C.balloonDurationLabel(d));
+      var grSolo = $b('balloonGrade');
+      if (grSolo) grSolo.value = C.sanitizeGrade(App.settings.balloonGrade) || '1학년';
+      var grRed = $b('balloonGradeRed');
+      if (grRed) grRed.value = teamGrades.red;
+      var grBlue = $b('balloonGradeBlue');
+      if (grBlue) grBlue.value = teamGrades.blue;
       var mNow = C.sanitizeBalloonMode(run && run.mode === 'balloon' ? run.balloonMode : App.settings.balloonMode);
       $$('#balloonModeRow [data-bl-mode]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.blMode === mNow);
       });
       if (vs) {
         var rin = $b('balloonTeamRed'), bin = $b('balloonTeamBlue');
-        if (rin && document.activeElement !== rin && rin.value !== teamNames.red) rin.value = teamNames.red;
-        if (bin && document.activeElement !== bin && bin.value !== teamNames.blue) bin.value = teamNames.blue;
-        setText($b('balloonSub'), '좌우(폰은 위아래)로 코너를 나눠 — 각자 활로 겨루고, 끝나면 승패를 가려요');
+        if (rin && document.activeElement !== rin && rin.value !== teamNames.red) rin.value = teamNamed.red ? teamNames.red : '';
+        if (bin && document.activeElement !== bin && bin.value !== teamNames.blue) bin.value = teamNamed.blue ? teamNames.blue : '';
       } else {
         var inp = $b('balloonName');
         if (inp && document.activeElement !== inp) inp.value = playerName;
-        setText($b('balloonSub'), '아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다');
       }
       setText($b('mvBalloon'), (vs ? '⚔️ ' : '') + C.balloonDurationLabel(d));
       $$('[data-set="balloonDuration"] .opt').forEach(function (b) {
@@ -12091,6 +12656,16 @@
     }
     function setGrade(gr) {
       App.settings.balloonGrade = C.sanitizeGrade(gr) || '1학년';
+      saveSettings();
+      syncSetup();
+    }
+    /* ⚔️ 청홍 코너 학년 (홍/청 각자) — 끝나면 그 학년으로 랭킹에 올라갑니다 */
+    function setTeamGrade(key, v) {
+      var k = key === 'blue' ? 'blue' : 'red';
+      teamGrades[k] = C.sanitizeGrade(v) || '1학년';
+      if (k === 'red') App.settings.balloonGradeRed = teamGrades.red;
+      else App.settings.balloonGradeBlue = teamGrades.blue;
+      saveTeams();
       saveSettings();
       syncSetup();
     }
@@ -12123,13 +12698,16 @@
       var inp = $b('balloonName');
       if (inp) inp.value = '';
     }
+    /* ↻ 청홍 다시 하기 — 이전 팀 이름은 유지, 이름칸은 그대로 둡니다 */
     function setTeam(key, v) {
       var k = key === 'blue' ? 'blue' : 'red';
-      var nm = C.sanitizeBalloonTeam(v, k === 'red' ? '홍팀' : '청팀');
-      teamNames[k] = nm;
-      try { localStorage.setItem(TEAM_KEY, JSON.stringify(teamNames)); } catch (e) {}
+      var typed = String(v || '').replace(/[<>]/g, '').trim();
+      /* 비워 두면 기본 이름(홍팀·청팀)으로 시작하되, 랭킹에는 쌓지 않습니다 */
+      teamNamed[k] = !!typed;
+      teamNames[k] = C.sanitizeBalloonTeam(typed, k === 'red' ? '홍팀' : '청팀');
+      saveTeams();
       var el = $b(k === 'red' ? 'balloonTeamRed' : 'balloonTeamBlue');
-      if (el && document.activeElement !== el && el.value !== nm) el.value = nm;
+      if (el && document.activeElement !== el && el.value !== teamNames[k]) el.value = teamNames[k];
       if (App.run && App.run.mode === 'balloon') syncHud(App.run, now());
     }
 
@@ -12149,14 +12727,17 @@
           if (inp) { try { inp.focus(); } catch (e) {} }
           return;
         }
+        var gsel = $b('balloonGrade');
+        if (gsel) App.settings.balloonGrade = C.sanitizeGrade(gsel.value) || '1학년';
       } else {
-        /* 팀 이름은 비어 있어도 기본값(홍팀·청팀)으로 바로 시작합니다 */
+        /* 팀 이름·학년을 그대로 읽어 시작 — 비워 둔 코너는 기본 이름으로만 쓰고 랭킹에는 안 쌓습니다 */
         var rin = $b('balloonTeamRed'), bin = $b('balloonTeamBlue');
+        var rgr = $b('balloonGradeRed'), bgr = $b('balloonGradeBlue');
         if (rin) setTeam('red', rin.value);
         if (bin) setTeam('blue', bin.value);
-        teamNames.red = C.sanitizeBalloonTeam(teamNames.red, '홍팀');
-        teamNames.blue = C.sanitizeBalloonTeam(teamNames.blue, '청팀');
-        try { localStorage.setItem(TEAM_KEY, JSON.stringify(teamNames)); } catch (e) {}
+        if (rgr) teamGrades.red = C.sanitizeGrade(rgr.value) || '1학년';
+        if (bgr) teamGrades.blue = C.sanitizeGrade(bgr.value) || '1학년';
+        saveTeams();
       }
       if (App.settings.balloonGrade) saveSettings();
       startGame('balloon', {
@@ -12224,11 +12805,18 @@
         });
       }
       lane.loaded = false;
+      /* 💥 맞히든 빗나가든 발사 뒤 0.5초는 무조건 기다립니다 — 연타·더블탭 방지 */
+      lane.reloadAt = t + RELOAD_MS;
       lane.bowKick = 1;
       Sfx.arrowShot();
       return true;
     }
     function reload(lane) { lane.loaded = true; lane.loadedAt = now(); }
+    /* 장전 대기 중인지 (HUD '장전 중…' 표시용) — 남은 ms */
+    function reloadLeft(lane, t) {
+      if (lane.loaded) return 0;
+      return Math.max(0, Math.ceil((lane.reloadAt || 0) - t));
+    }
 
     /* 센서 타격 — 청홍은 자기 코너로, 1인은 홍·청 어느 센서든 한 사람 코너로 */
     function consumeSensorHits(run, t) {
@@ -12309,9 +12897,12 @@
       if (label) {
         lane.pops.push({ x: hitX, y: hitY - b.r * 0.4, vy: -78, life: 1, text: label, color: col, size: clampN(b.r * 0.72, 16, 54) });
       }
-      /* 터진 자리에 새 풍선 리젠 */
+      /* 터진 자리에 새 풍선 리젠 — 위에서 바람 타고 다시 내려옵니다 */
       lane.balls[b.slot] = makeBalloon(run, lane, G, b.slot, t);
-      reload(lane);
+      /* 재장전 쿨다운은 **발사한 순간**에 정해집니다 — 맞힌 순간에 다시 세지 않습니다.
+       * (검증용으로 shoot 없이 popBalloon 을 부를 때만 여기서 한 번 잡아 줍니다) */
+      lane.loaded = false;
+      if (!lane.reloadAt) lane.reloadAt = t + RELOAD_MS;
       return type;
     }
 
@@ -12377,8 +12968,10 @@
         }
         alive++;
       }
-      /* 화면 밖으로 다 나갔으면 다시 장전 */
-      if (!lane.loaded && !alive && !lane.arrows.length) reload(lane);
+      /* 장전 — 발사 후 RELOAD_MS(0.5초)가 지나야 다시 쏩니다 */
+      if (!lane.loaded && t >= (lane.reloadAt || 0)) reload(lane);
+      /* 💥 풍선끼리 부딪히면 옆으로 밀려나게 */
+      resolveBalls(lane, G, dt);
 
       /* 조각·점수 글씨 */
       for (var p = lane.parts.length - 1; p >= 0; p--) {
@@ -12401,18 +12994,50 @@
       if (S.over) return;
       var dt = clampN((t - (S.lastT || t)) / 1000, 0, 0.06);
       S.lastT = t;
+      /* 🎵 배경음악은 tick() 의 syncBgm 이 켜고 끕니다 */
       consumeSensorHits(run, t);
       var keys = laneKeys(run);
       for (var i = 0; i < keys.length; i++) tickLane(run, keys[i], t, dt);
+      /* 🚨 마지막 3초 — '삼·이·일' 음성 (박스 빨강·흔들림은 syncHud 가 클래스로) */
+      speakLastSeconds(run, t);
       /* 시간 종료 */
       if (run.endsAt && t >= run.endsAt) finish(run, t);
     }
 
+    /* 🚨 남은 시간 3·2·1초에 한 번씩 한국어 음성 — '삼' '이' '일'
+     *   ▸ -3초 폭탄으로 시간이 갑자기 줄어도 같은 숫자를 두 번 읽지 않습니다. */
+    function speakLastSeconds(run, t) {
+      var S = stateOf(run);
+      if (run.phase !== C.PHASE.RUNNING || !run.endsAt) { S.cdLeft = 0; return; }
+      var left = Math.max(0, Math.ceil((run.endsAt - t) / 1000));
+      if (left > LAST_SEC) { S.cdLeft = 0; return; }
+      if (left <= 0 || S.cdLeft === left) return;
+      S.cdLeft = left;
+      var word = left === 3 ? '삼' : (left === 2 ? '이' : '일');
+      try { Sfx.finalCountdown(left); } catch (e) {}
+      try { Sfx.speak(word, { interrupt: true, rate: 1.28, pitch: 1.06 }); } catch (e) {}
+    }
+
+    /* 풍선의 지금 자리 — 아직 내려오는 중이면 위에서 바람 타고 내려오는 곡선,
+     * 자리를 잡으면 예전처럼 둥실둥실 떠 있습니다. */
     function bpos(b, t) {
+      var age = (t || 0) - (b.born || 0);
+      var fd = b.fallDur || 0;
+      if (fd > 0 && age < fd) {
+        var p = clampN(age / fd, 0, 1);
+        var e = 1 - Math.pow(1 - p, 2.6);                     /* 처음엔 빠르게, 끝에서 사뿐히 */
+        var sway = Math.sin(p * Math.PI * 2.4 + b.phase) * b.sway * (1 - e * 0.72);
+        return { x: b.sx + (b.bx - b.sx) * e + sway, y: b.sy + (b.by - b.sy) * e };
+      }
       return {
         x: b.bx + Math.sin(t * 0.0011 + b.phase) * b.jx,
         y: b.by + Math.cos(t * 0.0009 + b.phase * 1.7) * b.jy
       };
+    }
+    /* 내려오는 중인지 (검증용) */
+    function isFalling(b, t) {
+      var fd = b.fallDur || 0;
+      return fd > 0 && ((t || 0) - (b.born || 0)) < fd;
     }
 
     /* ---------- 그리기 ---------- */
@@ -12446,7 +13071,7 @@
 
       /* 배경 장식: 해·구름·초록 언덕 */
       drawClouds(t);
-      if (vs) drawLanes(t);
+      if (vs) drawLaneTints(t);
 
       for (var k2 = 0; k2 < keys.length; k2++) {
         var lane = laneOf(run, keys[k2]), G = geoOf(run, keys[k2]);
@@ -12492,6 +13117,9 @@
         if (G.vs) ctx.restore();
       }
 
+      /* 🖤 청홍 구분선은 맨 위에 — 풍선이 걸쳐도 경계가 또렷하게 */
+      if (vs) drawDivider();
+
       /* 카운트다운 숫자 — 밝은 낮 하늘 위에서도 또렷하게 (어두운 원 + 흰 숫자) */
       if (run.phase === C.PHASE.COUNTDOWN) {
         var n = Math.max(1, Math.ceil((run.startAt - t) / 1000));
@@ -12519,30 +13147,41 @@
       syncOverlays(run);
     }
 
-    /* ⚔️ 두 코너 — 코너 색 기운 + 가운데 구분선 + 코너 이름표 */
-    function drawLanes(t) {
+    /* ⚔️ 두 코너 — 좌우(모바일은 위아래)를 한눈에 알 수 있게 코너 색을 확실히 */
+    function drawLaneTints(t) {
       if (!g || !g.versus) return;
       var lr = g.lanes.red, lb = g.lanes.blue;
       ctx.save();
-      /* 위쪽(먼 쪽)에 옅은 코너 색 */
-      var gr = ctx.createLinearGradient(0, lr.y0, 0, lr.y0 + lr.h * 0.75);
-      gr.addColorStop(0, 'rgba(255,70,100,.16)');
-      gr.addColorStop(1, 'rgba(255,70,100,0)');
-      ctx.fillStyle = gr; ctx.fillRect(lr.x0, lr.y0, lr.w, lr.h * 0.75);
-      var gb2 = ctx.createLinearGradient(0, lb.y0, 0, lb.y0 + lb.h * 0.75);
-      gb2.addColorStop(0, 'rgba(50,120,255,.16)');
+      var gr = ctx.createLinearGradient(0, lr.y0, 0, lr.y0 + lr.h);
+      gr.addColorStop(0, 'rgba(255,60,95,.30)');
+      gr.addColorStop(0.55, 'rgba(255,60,95,.13)');
+      gr.addColorStop(1, 'rgba(255,60,95,0)');
+      ctx.fillStyle = gr; ctx.fillRect(lr.x0, lr.y0, lr.w, lr.h);
+      var gb2 = ctx.createLinearGradient(0, lb.y0, 0, lb.y0 + lb.h);
+      gb2.addColorStop(0, 'rgba(50,120,255,.30)');
+      gb2.addColorStop(0.55, 'rgba(50,120,255,.13)');
       gb2.addColorStop(1, 'rgba(50,120,255,0)');
-      ctx.fillStyle = gb2; ctx.fillRect(lb.x0, lb.y0, lb.w, lb.h * 0.75);
-
-      /* 가운데 구분선 */
-      ctx.beginPath();
-      if (g.split === 'v') { ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); }
-      else { ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); }
-      ctx.setLineDash([12, 10]);
-      ctx.strokeStyle = 'rgba(10,28,60,.32)';
-      ctx.lineWidth = 4;
+      ctx.fillStyle = gb2; ctx.fillRect(lb.x0, lb.y0, lb.w, lb.h);
+      ctx.restore();
+    }
+    /* 🖤 가운데 구분선 — 두꺼운 검은 실선(8px) + 양옆 얇은 흰 테두리 */
+    function drawDivider() {
+      if (!g || !g.versus) return;
+      var vertical = g.split === 'v';
+      var x0 = vertical ? W / 2 : 0, y0 = vertical ? 0 : H / 2;
+      var x1 = vertical ? W / 2 : W, y1 = vertical ? H : H / 2;
+      ctx.save();
+      ctx.lineCap = 'butt';
+      /* 양옆 흰 테두리 */
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.strokeStyle = 'rgba(255,255,255,.96)';
+      ctx.lineWidth = 14;
       ctx.stroke();
-      ctx.setLineDash([]);
+      /* 가운데 두꺼운 검은 실선 */
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 8;
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -12646,12 +13285,13 @@
 
     function drawBalloon(b, t) {
       var p = bpos(b, t);
-      var grow = clampN((t - b.born) / 260, 0, 1);
-      var k = grow >= 1 ? 1 : (0.62 + 0.38 * (1 - Math.pow(1 - grow, 3)));
+      var grow = clampN((t - b.born) / 160, 0, 1);
+      var k = grow >= 1 ? 1 : (0.88 + 0.12 * (1 - Math.pow(1 - grow, 3)));
       var r = b.r;
       var type = b.type;
       ctx.save();
       ctx.translate(p.x, p.y);
+      if (b.tilt) ctx.rotate(b.tilt);   /* 부딪혀 밀릴 때 살짝 기우는 느낌 */
       ctx.scale(k, k);
 
       /* 줄 — 밝은 하늘에서도 보이게 은은한 남색 실 */
@@ -12953,7 +13593,8 @@
       var boxEl = $b('balloonTimeBox');
       var left = run.endsAt ? Math.max(0, Math.ceil((run.endsAt - t) / 1000)) : durOf(run);
       if (timeEl) setText(timeEl, left);
-      if (boxEl) boxEl.classList.toggle('warn', left <= 5 && run.phase === C.PHASE.RUNNING);
+      /* 🚨 마지막 3초는 진한 빨강 + 흔들림 */
+      if (boxEl) boxEl.classList.toggle('danger', left <= LAST_SEC && run.phase === C.PHASE.RUNNING);
       var chipBox = $b('balloonChips');
       if (chipBox) {
         var html = '';
@@ -12962,6 +13603,10 @@
         if (tr > 0) html += '<span class="bh-chip triple">🏹 3발 화살 <i class="cd">' + tr + '초</i></span>';
         if (sp > 0) html += '<span class="bh-chip speedup">⚡ 속도업 <i class="cd">' + sp + '초</i></span>';
         if (lane.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
+        else {
+          var rl = reloadLeft(lane, t);
+          html += '<span class="bh-chip reload">🏹 장전 중… <i class="cd">' + (rl / 1000).toFixed(1) + '초</i></span>';
+        }
         if (chipBox._sig !== html) { chipBox.innerHTML = html; chipBox._sig = html; }
       }
       var who = $b('balloonWho');
@@ -12992,6 +13637,7 @@
           var tr = Math.ceil((lane.tripleUntil - t) / 1000);
           var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
           var h = (tr > 0 ? '🏹' + tr + '초 ' : '') + (sp > 0 ? '⚡' + sp + '초' : '');
+          if (!lane.loaded && !h) h = '🏹 장전 중…';
           if (chip._sig !== h) { chip.textContent = h; chip._sig = h; }
         }
       });
@@ -12999,7 +13645,7 @@
       var boxEl = $b('balloonVsTimeBox');
       var left = run.endsAt ? Math.max(0, Math.ceil((run.endsAt - t) / 1000)) : durOf(run);
       if (timeEl) setText(timeEl, left);
-      if (boxEl) boxEl.classList.toggle('warn', left <= 5 && run.phase === C.PHASE.RUNNING);
+      if (boxEl) boxEl.classList.toggle('danger', left <= LAST_SEC && run.phase === C.PHASE.RUNNING);
     }
 
     function syncOverlays(run) {
@@ -13065,9 +13711,13 @@
       for (var i = 0; i < keys.length; i++) laneOf(run, keys[i]).arrows.length = 0;
       Sfx.buzzer();
       if (isVs(run)) {
-        /* ⚔️ 청홍 대결 — 승패를 가리고 결과판을 채워 둡니다 (랭킹에는 쌓지 않음) */
+        /* ⚔️ 청홍 대결 — 두 코너 모두 자기 점수·전체 등수를 보여 주고,
+         *   이름을 적은 코너는 각자 랭킹에 기록합니다 (기본 이름 홍팀·청팀은 저장 안 함) */
         var red = laneOf(run, 'red').score, blue = laneOf(run, 'blue').score;
         S.winner = C.balloonWinner(red, blue);
+        S.vsNamed = { red: !!teamNamed.red, blue: !!teamNamed.blue };
+        if (S.vsNamed.red) { try { saveEntry(teamNames.red, teamGrades.red, red, durOf(run)); } catch (e) {} }
+        if (S.vsNamed.blue) { try { saveEntry(teamNames.blue, teamGrades.blue, blue, durOf(run)); } catch (e) {} }
         Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
         fillVsResult(run);
         pushState();
@@ -13075,6 +13725,8 @@
           App.roomRef.child('result').set({
             mode: 'balloon', versus: true, winner: S.winner,
             red: red, blue: blue, redName: teamNames.red, blueName: teamNames.blue,
+            redGrade: teamGrades.red, blueGrade: teamGrades.blue,
+            redRank: S.vsRanks.red || 0, blueRank: S.vsRanks.blue || 0,
             duration: durOf(run), endedAt: t
           });
         } catch (e) {}
@@ -13089,9 +13741,14 @@
         } catch (e) { S.entryId = ''; }
         App.blDur = durOf(run);
         App.blGrade = 'all';
-        setText($b('balloonFinalScore'), lane.score);
+        setText($b('balloonFinalScore'), C.balloonScoreText(lane.score));
         setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
           (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
+        /* 🏆 내 전체 등수 — 이름이 있는 기록만 쌓입니다 */
+        var myRows = C.balloonLeaderboard(balloonEntries(durOf(run)), {});
+        setText($b('balloonFinalRank'), '전체 ' + C.balloonRankText(C.balloonRankOf(balloonEntries(durOf(run)), lane.score)) +
+          ' / ' + myRows.total + '명 중');
+        setText($b('balloonRankDur'), C.balloonDurationLabel(durOf(run)));
         pushState();
         try {
           App.roomRef.child('result').set({
@@ -13112,24 +13769,35 @@
       }, 1450);
     }
 
-    /* ⚔️ 결과판 — 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! + 두 팀 점수 */
+    /* ⚔️ 청홍 결과판 — 두 코너가 각자의 점수와 **전체 등수**를 나란히 (랭킹전 결과처럼)
+     *   이긴 코너에만 👑 + 금색 테두리, 나머지는 자기 점수·등수를 그대로 보여 줍니다. */
     function fillVsResult(run) {
       var S = stateOf(run);
+      var dur = durOf(run);
       var red = laneOf(run, 'red').score, blue = laneOf(run, 'blue').score;
       var w = S.winner || C.balloonWinner(red, blue);
       S.winner = w;
-      var title = $b('balloonVsTitle');
-      if (title) {
-        var html = w === 'red' ? '🔴 <b>' + escHtml(teamNames.red) + ' 승!</b>'
-          : w === 'blue' ? '🔵 <b>' + escHtml(teamNames.blue) + ' 승!</b>'
-          : '🤝 <b>무승부!</b>';
-        if (title._sig !== html) { title.innerHTML = html; title._sig = html; }
-      }
-      setText($b('balloonVsSub'), '🔴🔵 청홍 대결 · ' + C.balloonDurationLabel(durOf(run)));
+      var entries = balloonEntries(dur);
+      var board = C.balloonLeaderboard(entries, {});
+      S.vsTotal = board.total;
+      var named = S.vsNamed || { red: false, blue: false };
+      S.vsRanks = {
+        red: named.red ? C.balloonRankOf(entries, red) : 0,
+        blue: named.blue ? C.balloonRankOf(entries, blue) : 0
+      };
+      setText($b('balloonVsSub'), '🔴🔵 청홍 대결 · ' + C.balloonDurationLabel(dur));
       setText($b('balloonVsCardNameRed'), teamNames.red);
       setText($b('balloonVsCardNameBlue'), teamNames.blue);
-      setText($b('balloonVsCardScoreRed'), red);
-      setText($b('balloonVsCardScoreBlue'), blue);
+      setText($b('balloonVsCardScoreRed'), C.balloonScoreText(red));
+      setText($b('balloonVsCardScoreBlue'), C.balloonScoreText(blue));
+      setText($b('balloonVsCardSubRed'), teamGrades.red + (named.red ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
+      setText($b('balloonVsCardSubBlue'), teamGrades.blue + (named.blue ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
+      /* 등수 칸 — 이름을 안 적은 코너는 '—' */
+      var boxR = $b('balloonVsRankBoxRed'), boxB = $b('balloonVsRankBoxBlue');
+      setText($b('balloonVsRankRed'), named.red ? C.balloonRankText(S.vsRanks.red) : '—');
+      setText($b('balloonVsRankBlue'), named.blue ? C.balloonRankText(S.vsRanks.blue) : '—');
+      if (boxR) boxR.classList.toggle('q', !named.red);
+      if (boxB) boxB.classList.toggle('q', !named.blue);
       var cr = $b('balloonVsCardRed'), cb = $b('balloonVsCardBlue');
       if (cr) cr.classList.toggle('win', w === 'red');
       if (cb) cb.classList.toggle('win', w === 'blue');
@@ -13157,20 +13825,22 @@
       }
     }
 
+    /* 등수는 '1등', 점수는 '3,500점' — 숫자만 붙어 헷갈리지 않게 */
     function rankRowHtml(row, mine) {
       var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
       return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
-        '<span class="bl-num">' + row.rank + '</span>' +
-        '<span class="bl-pt">' + row.score + '</span>' +
+        '<span class="bl-num">' + C.balloonRankText(row.rank) + '</span>' +
+        '<span class="bl-pt">' + C.balloonScoreText(row.score) + '점</span>' +
         '<span class="bl-nm">' + escHtml(row.name) + (row.grade ? '<i>' + escHtml(row.grade) + '</i>' : '') + '</span>' +
         '<span class="bl-dur">' + C.balloonDurationLabel(row.duration) + '</span>' +
         '</div>';
     }
 
+    /* 🏆 순위표 보기 탭 — 전체 / 학년별, 10초·30초·1분 */
     function renderTabs() {
       var gb = $b('balloonGradeTabs'), db = $b('balloonDurTabs');
       if (gb) {
-        var gcur = App.blGrade || 'all';
+        var gcur = App.blBoardGrade || 'all';
         var gh = '<button type="button" class="bl-opt sm' + (gcur === 'all' ? ' on' : '') + '" data-bl-tab-grade="all">전체</button>';
         C.GRADES.forEach(function (gr) {
           gh += '<button type="button" class="bl-opt grade sm' + (gcur === gr ? ' on' : '') + '" data-bl-tab-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
@@ -13178,7 +13848,7 @@
         if (gb._sig !== gh) { gb.innerHTML = gh; gb._sig = gh; }
       }
       if (db) {
-        var dcur = C.sanitizeBalloonDuration(App.blDur);
+        var dcur = C.sanitizeBalloonDuration(App.blBoardDur);
         var dh = '';
         C.BALLOON_DURATIONS.forEach(function (d) {
           dh += '<button type="button" class="bl-opt sm' + (dcur === d ? ' on' : '') + '" data-bl-tab-dur="' + d + '">' + C.balloonDurationLabel(d) + '</button>';
@@ -13187,6 +13857,30 @@
       }
     }
 
+    /* 🏆 순위표 판 — 학년·시간을 골라 전체 목록을 쭉 봅니다 (결과 화면과 별도) */
+    function renderBoard() {
+      var box = $b('balloonBoardList');
+      if (!box) return;
+      renderTabs();
+      var grade = (App.blBoardGrade && App.blBoardGrade !== 'all') ? App.blBoardGrade : '';
+      var dur = C.sanitizeBalloonDuration(App.blBoardDur);
+      var board = C.balloonLeaderboard(balloonEntries(dur), { grade: grade });
+      if (!board.rows.length) {
+        box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
+        return;
+      }
+      box.innerHTML = board.rows.map(function (row) { return rankRowHtml(row, false); }).join('');
+    }
+    function boardOpen() {
+      document.body.classList.add('balloon-board-on');
+      renderBoard();
+    }
+    function boardClose() {
+      document.body.classList.remove('balloon-board-on');
+    }
+    function boardSetGrade(v) { App.blBoardGrade = v || 'all'; renderBoard(); }
+    function boardSetDur(v) { App.blBoardDur = C.sanitizeBalloonDuration(v); renderBoard(); }
+
     /* 결과창의 전체 랭킹 — 내 점수가 아래에서 한 칸씩 위로 올라와 제자리에 섭니다 */
     function renderRank(animate) {
       var box = $b('balloonRankList');
@@ -13194,10 +13888,11 @@
       var run = App.run;
       if (!run || run.mode !== 'balloon') return;
       var S = stateOf(run);
-      renderTabs();
       var myId = S.entryId || '';
-      var grade = (App.blGrade && App.blGrade !== 'all') ? App.blGrade : '';
-      var board = C.balloonLeaderboard(balloonEntries(App.blDur), { grade: grade });
+      /* 🏆 결과 발표는 '전체 등수'만 — 학년별·시간별은 🏆 순위표 보기에서 */
+      App.blDur = durOf(run);
+      var board = C.balloonLeaderboard(balloonEntries(App.blDur), {});
+      setText($b('balloonRankDur'), C.balloonDurationLabel(App.blDur));
       var rows = board.rows;
       var MAX = 12;
       var myIdx = -1;
@@ -13305,7 +14000,10 @@
       setMode: setMode,
       mode: function () { return C.sanitizeBalloonMode(App.run && App.run.mode === 'balloon' ? App.run.balloonMode : App.settings.balloonMode); },
       setTeam: setTeam,
+      setTeamGrade: setTeamGrade,
       teamName: function (k) { return teamNames[k === 'blue' ? 'blue' : 'red']; },
+      teamGrade: function (k) { return teamGrades[k === 'blue' ? 'blue' : 'red']; },
+      teamNamed: function (k) { return !!teamNamed[k === 'blue' ? 'blue' : 'red']; },
       setName: setName,
       clearName: clearName,
       name: function () { return playerName; },
@@ -13313,6 +14011,11 @@
       laneAt: laneAt,
       finish: finish,
       renderRank: renderRank,
+      renderBoard: renderBoard,
+      boardOpen: boardOpen,
+      boardClose: boardClose,
+      boardSetGrade: boardSetGrade,
+      boardSetDur: boardSetDur,
       entries: balloonEntries,
       saveEntry: saveEntry,
       /* 검증용 */
@@ -13333,7 +14036,11 @@
           types: L.balls.filter(Boolean).map(function (b) { return b.type.key; }),
           labels: L.balls.filter(Boolean).map(function (b) { return b.type.label; }),
           winner: S.winner || '',
-          teamNames: { red: teamNames.red, blue: teamNames.blue }
+          teamNames: { red: teamNames.red, blue: teamNames.blue },
+          teamGrades: { red: teamGrades.red, blue: teamGrades.blue },
+          reloadLeft: reloadLeft(L, now()), reloadMs: RELOAD_MS, lastSec: LAST_SEC,
+          falling: L.balls.filter(Boolean).filter(function (b) { return isFalling(b, now()); }).length,
+          cdLeft: S.cdLeft || 0
         };
         if (vs) {
           var B = laneOf(run, 'blue');
@@ -13365,7 +14072,9 @@
           return {
             slot: i, key: b.type.key, label: b.type.label,
             x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r),
-            bx: Math.round(b.bx), by: Math.round(b.by)
+            bx: Math.round(b.bx), by: Math.round(b.by),
+            sx: Math.round(b.sx), sy: Math.round(b.sy),
+            falling: isFalling(b, t), tilt: Math.round((b.tilt || 0) * 1000) / 1000
           };
         });
       },
@@ -13419,7 +14128,26 @@
         if (!G) return;
         laneOf(run, team).aimDeg = clampN(C.num(deg, 0), -G.maxDeg, G.maxDeg);
       },
-      touch: function () { renderTabs(); renderRank(false); }
+      touch: function () { renderBoard(); renderRank(false); },
+      /* 🚨 남은 시간 3초 이하 표시(빨강·흔들림) 켜졌는지 (검증용) */
+      timeDanger: function () {
+        var el = document.body.classList.contains('balloon-versus')
+          ? document.getElementById('balloonVsTimeBox') : document.getElementById('balloonTimeBox');
+        return !!(el && el.classList.contains('danger'));
+      },
+      timeBox: function () {
+        var pick = document.body.classList.contains('balloon-versus')
+          ? document.getElementById('balloonVsTimeBox') : document.getElementById('balloonTimeBox');
+        if (!pick) return null;
+        var cs = getComputedStyle(pick);
+        return {
+          danger: pick.classList.contains('danger'),
+          animation: cs.animationName,
+          background: cs.backgroundColor || cs.backgroundImage,
+          fontSize: (pick.querySelector('b') ? getComputedStyle(pick.querySelector('b')).fontSize : ''),
+          value: (pick.querySelector('b') || {}).textContent || ''
+        };
+      }
     };
   })();
 
@@ -13448,7 +14176,16 @@
       setMode: Balloon.setMode,
       mode: Balloon.mode,
       setTeam: Balloon.setTeam,
+      setTeamGrade: Balloon.setTeamGrade,
       teamName: Balloon.teamName,
+      teamGrade: Balloon.teamGrade,
+      renderBoard: Balloon.renderBoard,
+      boardOpen: Balloon.boardOpen,
+      boardClose: Balloon.boardClose,
+      boardSetGrade: Balloon.boardSetGrade,
+      boardSetDur: Balloon.boardSetDur,
+      timeBox: Balloon.timeBox,
+      timeDanger: Balloon.timeDanger,
       setName: Balloon.setName,
       clearName: Balloon.clearName,
       name: Balloon.name,
@@ -13485,7 +14222,42 @@
           hudRedName: (document.getElementById('balloonVsNameRed') || {}).textContent || '',
           hudBlueName: (document.getElementById('balloonVsNameBlue') || {}).textContent || '',
           visible: !!document.body.classList.contains('balloon-over-on') && !!document.body.classList.contains('balloon-versus'),
-          timeText: (document.getElementById('balloonVsTime') || {}).textContent || ''
+          timeText: (document.getElementById('balloonVsTime') || {}).textContent || '',
+          redRank: (document.getElementById('balloonVsRankRed') || {}).textContent || '',
+          blueRank: (document.getElementById('balloonVsRankBlue') || {}).textContent || '',
+          redSub: (document.getElementById('balloonVsCardSubRed') || {}).textContent || '',
+          blueSub: (document.getElementById('balloonVsCardSubBlue') || {}).textContent || '',
+          hasWinBanner: /승!|무승부/.test(t ? t.textContent : '')
+        };
+      },
+      /* 🔊 사운드 설정 패널 · BGM 엔진 상태 (검증용) */
+      sound: function () {
+        return {
+          panelOpen: !!(document.getElementById('soundModal') || {}).classList && document.getElementById('soundModal').classList.contains('show'),
+          sfxOn: !!App.settings.sound,
+          sfxVol: App.settings.soundVolume,
+          sfxIcon: (document.getElementById('soundBtn') || {}).textContent || '',
+          bgmSwitchOn: !!(document.getElementById('sndBgmSw') || {}).classList && document.getElementById('sndBgmSw').classList.contains('on'),
+          bgmRowOff: !!(document.getElementById('sndBgmRow') || {}).classList && document.getElementById('sndBgmRow').classList.contains('off'),
+          bgmEnabled: Bgm.enabled(), bgmAvailable: Bgm.available(), bgmTracks: Bgm.tracks().length,
+          bgmPlaying: Bgm.playing(), bgmVolume: App.settings.bgmVolume, bgmOn: !!App.settings.bgmOn,
+          bgmTrack: Bgm.track(), bgmTrackIndex: Bgm.trackIndex(), bgmElVolume: Bgm.elVolume()
+        };
+      },
+      board: function () {
+        var box = document.getElementById('balloonBoardList');
+        return {
+          on: document.body.classList.contains('balloon-board-on'),
+          rows: box ? Array.prototype.map.call(box.children, function (el) {
+            return (el.querySelector('.bl-num') || {}).textContent + ' | ' + (el.querySelector('.bl-pt') || {}).textContent;
+          }) : [],
+          tabs: (function () {
+            var gb = document.getElementById('balloonGradeTabs'), db = document.getElementById('balloonDurTabs');
+            return {
+              grade: gb ? Array.prototype.map.call(gb.children, function (b) { return b.textContent + (b.classList.contains('on') ? '*' : ''); }) : [],
+              dur: db ? Array.prototype.map.call(db.children, function (b) { return b.textContent + (b.classList.contains('on') ? '*' : ''); }) : []
+            };
+          })()
         };
       },
       modeChips: function () {
@@ -13497,10 +14269,19 @@
         return {
           nameRow: (function () { var e = document.getElementById('balloonNameRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
           teamRow: (function () { var e = document.getElementById('balloonTeamRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
-          gradeRow: (function () { var e = document.getElementById('balloonGradeRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
+          gradeRow: (function () { var e = document.getElementById('balloonGrade'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
           name: (document.getElementById('balloonName') || {}).value || '',
           teamRed: (document.getElementById('balloonTeamRed') || {}).value || '',
-          teamBlue: (document.getElementById('balloonTeamBlue') || {}).value || ''
+          teamBlue: (document.getElementById('balloonTeamBlue') || {}).value || '',
+          grade: (document.getElementById('balloonGrade') || {}).value || '',
+          gradeRed: (document.getElementById('balloonGradeRed') || {}).value || '',
+          gradeBlue: (document.getElementById('balloonGradeBlue') || {}).value || '',
+          boardBtn: !!(document.getElementById('balloonBoardOpen')),
+          modeLabel: (function () { var e = document.querySelector('#balloonModeRow .bl-mode.on'); return e ? e.textContent.trim() : ''; })(),
+          durOn: (function () {
+            var e = document.querySelector('#balloonDurRow [data-bl-dur].on');
+            return e ? e.textContent.trim() : '';
+          })()
         };
       },
       scoreText: function () { var e = document.getElementById('balloonScore'); return e ? e.textContent : ''; },

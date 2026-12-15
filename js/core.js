@@ -83,6 +83,12 @@
     balloonMode: 'solo',
     balloonTeamRed: '홍팀',
     balloonTeamBlue: '청팀',
+    balloonGradeRed: '1학년',
+    balloonGradeBlue: '1학년',
+    /* 🔊 사운드 — 효과음(SFX)과 배경음악(BGM)을 따로 맞춥니다 */
+    soundVolume: 1,
+    bgmOn: true,
+    bgmVolume: 0.6,
     soloLock: '',
     rankingDuration: 30,
     rankingCorner: 'red',
@@ -774,6 +780,19 @@
     var n = sanitizeBalloonScore(v);
     return (n > 0 ? '+' : '') + n;
   }
+  /* 랭킹용 점수 글씨 — 3500 → '3,500' · -300 → '-300' (천 단위 쉼표) */
+  function balloonScoreText(v) {
+    var n = sanitizeBalloonScore(v);
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (n < 0 ? '-' : '') + s;
+  }
+  /* 등수 글씨 — 1 → '1등' (점수와 붙어 '1 3500' 처럼 헷갈리지 않게) */
+  function balloonRankText(rank) {
+    var n = Math.max(1, Math.round(num(rank, 1)));
+    return n + '등';
+  }
+  /* 발사 뒤 재장전까지 기다리는 시간 — 풍선을 맞혀도 바로 연타되지 않게 */
+  var BALLOON_RELOAD_MS = 500;
   /* ⚔️ 청홍 대결 — 화면을 좌(홍)/우(청) 두 코너로 나눠 서로 따로 쏩니다.
    * 모드는 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) 둘뿐입니다. */
   var BALLOON_MODES = ['solo', 'versus'];
@@ -2548,6 +2567,8 @@
     sanitizeBalloonDuration: sanitizeBalloonDuration, balloonDurationLabel: balloonDurationLabel,
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
+    balloonScoreText: balloonScoreText, balloonRankText: balloonRankText,
+    BALLOON_RELOAD_MS: BALLOON_RELOAD_MS,
     balloonTripleAngles: balloonTripleAngles, normalizeBalloonEntries: normalizeBalloonEntries,
     BALLOON_MODES: BALLOON_MODES, sanitizeBalloonMode: sanitizeBalloonMode,
     balloonModeLabel: balloonModeLabel, sanitizeBalloonTeam: sanitizeBalloonTeam,
