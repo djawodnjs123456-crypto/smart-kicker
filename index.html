@@ -12849,6 +12849,7 @@
     function popBalloon(run, key, lane, t, b, hitX, hitY) {
       var S = stateOf(run);
       var G = geoOf(run, key);
+      var wasLoaded = !!lane.loaded;   /* 발사 없이(터치·검증) 맞힌 경우에도 재장전을 기다리게 */
       var type = b.type;
       var color = type.color || '#9aa6c4';
       /* 터지는 조각 */
@@ -12902,7 +12903,7 @@
       /* 재장전 쿨다운은 **발사한 순간**에 정해집니다 — 맞힌 순간에 다시 세지 않습니다.
        * (검증용으로 shoot 없이 popBalloon 을 부를 때만 여기서 한 번 잡아 줍니다) */
       lane.loaded = false;
-      if (!lane.reloadAt) lane.reloadAt = t + RELOAD_MS;
+      if (wasLoaded || !lane.reloadAt || lane.reloadAt < t) lane.reloadAt = t + RELOAD_MS;
       return type;
     }
 
@@ -13872,6 +13873,9 @@
       box.innerHTML = board.rows.map(function (row) { return rankRowHtml(row, false); }).join('');
     }
     function boardOpen() {
+      /* 방금 한 판과 같은 시간대(10초·30초·1분) 순위표를 먼저 보여 줍니다 */
+      var run = App.run;
+      if (run && run.mode === 'balloon') App.blBoardDur = durOf(run);
       document.body.classList.add('balloon-board-on');
       renderBoard();
     }
@@ -14246,11 +14250,16 @@
       },
       board: function () {
         var box = document.getElementById('balloonBoardList');
+        var real = box ? Array.prototype.filter.call(box.children, function (el) {
+          return !el.classList.contains('empty');
+        }) : [];
         return {
           on: document.body.classList.contains('balloon-board-on'),
-          rows: box ? Array.prototype.map.call(box.children, function (el) {
+          empty: !!(box && box.querySelector('.bl-line.empty')),
+          rowCount: real.length,
+          rows: real.map(function (el) {
             return (el.querySelector('.bl-num') || {}).textContent + ' | ' + (el.querySelector('.bl-pt') || {}).textContent;
-          }) : [],
+          }),
           tabs: (function () {
             var gb = document.getElementById('balloonGradeTabs'), db = document.getElementById('balloonDurTabs');
             return {
