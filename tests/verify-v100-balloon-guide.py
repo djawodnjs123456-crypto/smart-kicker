@@ -411,21 +411,16 @@ def rapid_fire_check(browser):
     page.wait_for_timeout(150)
     s2 = page.evaluate("() => SK.balloon.state()")
     check("속사: 150ms 뒤 이미 장전됨", s2["loaded"] is True, f'loaded={s2["loaded"]} left={s2["reloadLeft"]}')
-    shots = page.evaluate("""() => {
-      const l = SK.App.run._bl.lanes.red; l.arrows.length = 0; l.loaded = true;
-      let ok = 0;
-      return new Promise(res => {
-        let n = 0;
-        const id = setInterval(() => {
-          l.aimDeg = 0;
-          if (SK.balloon.shoot('red')) ok++;
-          if (++n >= 4) { clearInterval(id); res({ ok: ok, arrows: l.arrows.length }); }
-        }, 120);
-      });
-    }""")
-    print("    120ms 간격 4번 시도:", json.dumps(shots))
-    check("속사: 120ms 간격으로 4번 모두 발사됨", shots["ok"] == 4, str(shots))
-    check("속사: 화살이 여러 발 떠 있음", shots["arrows"] >= 3, str(shots["arrows"]))
+    shots = page.evaluate("""() => { const l = SK.App.run._bl.lanes.red; l.arrows.length = 0; l.loaded = true; return true; }""")
+    ok = 0
+    for _ in range(4):
+        page.wait_for_timeout(120)
+        fired = page.evaluate("() => { const l = SK.App.run._bl.lanes.red; l.aimDeg = 0; return SK.balloon.shoot('red'); }")
+        ok += 1 if fired else 0
+    arrows = page.evaluate("() => SK.balloon.state()['arrows']")
+    print(f"    120ms 간격 4번 시도: ok={ok} arrows={arrows}")
+    check("속사: 120ms 간격으로 4번 모두 발사됨", ok == 4, f"ok={ok}")
+    check("속사: 화살이 여러 발 떠 있음", arrows >= 3, str(arrows))
 
     # 여러 버프가 같이 켜져도 칩이 나란히
     page.evaluate("() => SK.balloon.hit('guide')")
