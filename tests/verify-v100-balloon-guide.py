@@ -124,7 +124,7 @@ def implementation_check():
           and "C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid)" in html)
     check("1) 맞히면 8초 유도 모드 + HUD 칩",
           "lane.guideUntil = t + C.num(type.seconds, 8) * 1000;" in html
-          and "🎯 유도 화살 <i class=\"cd\">" in html)
+          and "bh-chip guide\">🎯 <span class=\"lbl\">유도 화살</span>" in html)
     check("1) 3발 화살과 별개 (tripleUntil 그대로)", "lane.tripleUntil = t + C.num(type.seconds, 8) * 1000;" in html)
 
     # 2) 유도 비행
@@ -149,7 +149,7 @@ def implementation_check():
     check("3) 발사대가 실제로 좌우로 (bowOffset · drawBow/shoot 공통)",
           "function bowOffset(lane, G, t)" in html and "var lx = bowXOf(lane, G, t);" in html
           and "var ox = bowXOf(lane, G, t);" in html)
-    check("3) HUD '↔ 좌우 이동 N초'", "↔ 좌우 이동 <i class=\"cd\">" in html)
+    check("3) HUD '↔ 좌우 이동 N초'", "bh-chip move\">↔ <span class=\"lbl\">좌우 이동</span>" in html)
 
     # 4) ⚡ 속사
     check("4) core: rapid 타입 (kind item · 무게 2 · 7초 · '속사')",
@@ -163,7 +163,7 @@ def implementation_check():
           "if (t - lane.lastShot < (rapid ? 30 : 90)) return false;" in html)
     check("4) 맞히면 7초 속사 + HUD 칩",
           "lane.rapidUntil = t + C.num(type.seconds, 7) * 1000;" in html
-          and "⚡ 속사 <i class=\"cd\">" in html)
+          and "bh-chip rapid\">⚡ <span class=\"lbl\">속사</span>" in html)
     check("4) 속사 풍선도 화면에 동시 1개", "var hasTriple = false, hasGuide = false, hasRapid = false;" in html
           and "!hasGuide, !hasRapid" in html)
 
