@@ -12824,7 +12824,7 @@
         if (others[q].type.key === 'triple') hasTriple = true;
         if (others[q].type.key === 'guide') hasGuide = true;
         if (others[q].type.key === 'rapid') hasRapid = true;
-        if (others[q].type.kind === 'bomb') bombs++;
+        if (C.balloonBombish(others[q].type)) bombs++;
       }
       var bombCap = C.balloonBombMax(isVs(run) ? 'versus' : 'solo');
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
@@ -14638,7 +14638,7 @@
           swingMult: C.balloonSwingMult(App.settings.balloonSwing),
           swingDegPerSec: g ? Math.round(g.lanes.red.swingDegPerSec * C.balloonSwingMult(App.settings.balloonSwing)) : 0,
           bombMax: C.balloonBombMax(modeOf(run)),
-          bombs: L.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length,
+          bombs: L.balls.filter(Boolean).filter(function (b) { return C.balloonBombish(b.type); }).length,
           bowX: g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0,
           bowDx: g ? Math.round(bowOffset(L, g.lanes.red, now())) : 0,
           speedUp: Math.max(0, Math.ceil((L.speedUpUntil - now()) / 1000)),
@@ -14676,8 +14676,8 @@
           out.blueRapid = Math.max(0, Math.ceil((B.rapidUntil - now()) / 1000));
           out.redMove = Math.max(0, Math.ceil((L.moveUntil - now()) / 1000));
           out.blueMove = Math.max(0, Math.ceil((B.moveUntil - now()) / 1000));
-          out.redBombs = L.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length;
-          out.blueBombs = B.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length;
+          out.redBombs = L.balls.filter(Boolean).filter(function (b) { return C.balloonBombish(b.type); }).length;
+          out.blueBombs = B.balls.filter(Boolean).filter(function (b) { return C.balloonBombish(b.type); }).length;
           out.bombMax = C.balloonBombMax('versus');
           out.redBowX = g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0;
           out.blueBowX = g ? Math.round(bowXOf(B, g.lanes.blue, now())) : 0;

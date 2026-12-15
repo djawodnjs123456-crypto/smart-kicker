@@ -1653,8 +1653,12 @@
     for (var i = 0; i < 4000; i++) seen[C.balloonPickType(Math.random(), 60, true, true, true, false).key] = 1;
     ok('v101 allowBomb=false 면 폭탄(-200·-300·속도업·좌우로!)이 한 번도 안 나옴',
       !Object.keys(seen).some(function (k) { return BOMBS[k]; }), Object.keys(seen).join(','));
+    ok('v101 allowBomb=false 면 -3초도 안 나옴 (같은 상한으로 세)', !seen.timebomb, Object.keys(seen).join(','));
     ok('v101 allowBomb=false 여도 점수·아이템은 나옴',
       Object.keys(seen).some(function (k) { return !HINDER[k]; }), Object.keys(seen).join(','));
+    ok('v101 balloonBombish: -3초도 폭탄으로 세', C.balloonBombish(C.balloonType('timebomb'))
+      && C.balloonBombish(C.balloonType('movebomb')) && !C.balloonBombish(C.balloonType('triple'))
+      && !C.balloonBombish(C.balloonType('green')));
     var back = C.balloonPickType(0.999, 60, true, true, true, true);
     ok('v101 allowBomb=true 면 폭탄도 다시 나옴 (pool 끝값은 -3초)', back.key === 'timebomb', back.key);
   })();

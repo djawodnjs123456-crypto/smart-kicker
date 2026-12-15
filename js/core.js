@@ -782,6 +782,9 @@
   function balloonBombMax(mode) {
     return sanitizeBalloonMode(mode) === 'versus' ? BALLOON_BOMB_MAX.versus : BALLOON_BOMB_MAX.solo;
   }
+  /* 동시 개수 상한에 함께 세는 '방해 풍선' — 검은 폭탄(감점·속도업·좌우로!)과 -3초.
+   *   화면에 까만 폭탄이 몇 개씩 쌓이던 문제라, 눈에 폭탄으로 보이는 것은 다 함께 셉니다. */
+  function balloonBombish(t) { return !!t && (t.kind === 'bomb' || t.kind === 'time'); }
   /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄·유도 화살은 30초 이상 판에서만) */
   function balloonTypePool(duration) {
     var d = sanitizeBalloonDuration(duration);
@@ -809,7 +812,7 @@
       if (!allow && pool[i].key === 'triple') continue;
       if (!allowG && pool[i].key === 'guide') continue;
       if (!allowR && pool[i].key === 'rapid') continue;
-      if (!allowB && pool[i].kind === 'bomb') continue;
+      if (!allowB && balloonBombish(pool[i])) continue;
       usable.push(pool[i]);
     }
     if (!usable.length) return pool[pool.length - 1];
@@ -2621,7 +2624,7 @@
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
     BALLOON_SWINGS: BALLOON_SWINGS, BALLOON_SWING_MULT: BALLOON_SWING_MULT, BALLOON_BOMB_MAX: BALLOON_BOMB_MAX,
     sanitizeBalloonSwing: sanitizeBalloonSwing, balloonSwingMult: balloonSwingMult,
-    balloonSwingLabel: balloonSwingLabel, balloonBombMax: balloonBombMax,
+    balloonSwingLabel: balloonSwingLabel, balloonBombMax: balloonBombMax, balloonBombish: balloonBombish,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
     balloonScoreText: balloonScoreText, balloonRankText: balloonRankText,
     BALLOON_RELOAD_MS: BALLOON_RELOAD_MS, BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS,

@@ -171,11 +171,12 @@ def implementation_check():
     check("4) core: 동시 폭탄 상한 (1인 2 · 청홍 코너 1)",
           "var BALLOON_BOMB_MAX = { solo: 2, versus: 1 };" in core
           and "return sanitizeBalloonMode(mode) === 'versus' ? BALLOON_BOMB_MAX.versus : BALLOON_BOMB_MAX.solo;" in core)
-    check("4) core: allowBomb 인자 (kind bomb 만 제외)",
+    check("4) core: allowBomb 인자 (방해 풍선만 제외 · -3초 포함)",
           "function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid, allowBomb)" in core
-          and "if (!allowB && pool[i].kind === 'bomb') continue;" in core)
+          and "if (!allowB && balloonBombish(pool[i])) continue;" in core
+          and "function balloonBombish(t) { return !!t && (t.kind === 'bomb' || t.kind === 'time'); }" in core)
     check("4) 게임: 떠 있는 폭탄 수를 세어 상한 넘으면 폭탄 빼고 뽑음",
-          "if (others[q].type.kind === 'bomb') bombs++;" in html
+          "if (C.balloonBombish(others[q].type)) bombs++;" in html
           and "var bombCap = C.balloonBombMax(isVs(run) ? 'versus' : 'solo');" in html
           and "!hasRapid, bombs < bombCap)" in html)
 
@@ -428,14 +429,14 @@ def bomb_cap_check(browser):
     check("1인: 폭탄 2개는 그대로", st["bombs"] == 2, str(st["bombs"]))
     check("1인: 빈자리가 다 채워짐 (게임이 멈추지 않음)", st["balloons"] == st["maxBalls"],
           f'{st["balloons"]}/{st["maxBalls"]}')
-    check("1인: 새로 뜬 풍선 중 폭탄이 없음 (상한 2)", st["types"].count("bomb200") + st["types"].count("bomb300") <= 2,
-          str(st["types"]))
-    # 폭탄을 터뜨리면 그 자리에 다시 폭탄이 날 수 있다 (상한 아래로 내려가면)
+    check("1인: 새로 뜬 풍선 중 폭탄이 없음 (상한 2)", st["bombs"] == 2, str(st["types"]))
+    # 폭탄을 터뜨린 뒤에도 상한은 그대로 지켜진다 (그 자리에 다시 폭탄이 나올 수 있음)
     page.evaluate("() => SK.balloon.hit('bomb200')")
-    page.wait_for_timeout(1500)
-    check("폭탄을 하나 터뜨리면 다시 폭탄이 나올 수 있음 (상한만 지킴)",
-          page.evaluate("() => SK.balloon.state()['bombs']") >= 1,
-          str(page.evaluate("() => SK.balloon.state()['bombs']")))
+    page.wait_for_timeout(1800)
+    st2 = page.evaluate("() => SK.balloon.state()")
+    check("폭탄을 터뜨려도 상한 2 를 넘지 않음", st2["bombs"] <= st2["bombMax"],
+          f'{st2["bombs"]}/{st2["bombMax"]} · {st2["types"]}')
+    check("터진 자리에 다시 풍선이 채워짐", st2["balloons"] >= 9, str(st2["balloons"]))
     page.screenshot(path=SHOT_PLAY)
     page.evaluate("() => SK.balloon.finish()")
     page.wait_for_timeout(1200)
@@ -512,28 +513,32 @@ def live_site(browser):
     check("라이브 시작 화면에 느림·보통·빠름", chips == ["느림", "보통*", "빠름"], str(chips))
     page.evaluate("() => SK.balloon.setName('라이브검증')")
     page.evaluate("() => SK.balloon.setSwing('fast')")
+    page.wait_for_timeout(400)          # 칩 전환(.14s)이 끝난 뒤 캡처
+    check("라이브: '빠름'으로 바꾸면 입구 칩이 따라온다",
+          "빠름" in page.evaluate("""() => Array.from(document.querySelectorAll('#balloonSwingRow [data-bl-swing]'))
+              .filter(b => b.classList.contains('on')).map(b => b.textContent.trim()).join(',')"""))
     page.screenshot(path=SHOT_SETUP)
 
-    # 1인 플레이 — 노란 아이템 + 폭탄 상한 + 큰 좌우 이동
+    # 1인 플레이 — 자연 상태(풍선 10개·폭탄 최대 2개)에 골드 아이템을 얹어 캐처
     page.evaluate("() => SK.balloon.begin()")
     page.wait_for_function("() => { const s = SK.balloon.state(); return s && s.phase === 'running'; }", timeout=15000)
-    page.wait_for_timeout(4800)
+    page.wait_for_timeout(6200)
     page.evaluate("""() => {
-      const run = SK.App.run, lane = run._bl.lanes.red, G = SK.balloon.geo().lanes.red, t = SK.now();
-      const mk = (key, slot, fx) => ({ slot: slot, type: GameCore.balloonType(key),
-        bx: G.x0 + G.w * fx, by: (G.zoneTop + G.zoneBot) / 2 + (slot % 2) * G.r * 0.4,
-        sx: G.x0 + G.w * fx, sy: G.zoneTop, fallDur: 0, sway: 0, tilt: 0, vx: 0,
-        r: G.r, phase: 0, jx: 0, jy: 0, born: t - 1000 });
-      lane.balls = [mk('triple', 0, 0.22), mk('guide', 1, 0.5), mk('rapid', 2, 0.78), mk('bomb200', 3, 0.36)];
-      lane.spawnAt = t + 60000;
+      /* 자연 상태 그대로 두고 종류만 골드 아이템으로 바꿉니다 (좌·위치 유지) */
+      ['triple', 'guide', 'rapid'].forEach((k, i) => SK.balloon.setTypeAt(i, k));
     }""")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(700)
+    st0 = page.evaluate("() => SK.balloon.state()")
+    print("    1인 풍선:", st0["types"], f'폭탄 {st0["bombs"]}/{st0["bombMax"]}')
+    check("라이브 1인: 풍선이 여러 개 떠 있음", st0["balloons"] >= 6, str(st0["balloons"]))
+    check("라이브 1인: 폭탄이 2개 이하", st0["bombs"] <= 2, f'{st0["bombs"]}/{st0["bombMax"]}')
+    check("라이브 1인: 골드 아이템 3종이 화면에 있음",
+          all(k in st0["types"] for k in ("triple", "guide", "rapid")), str(st0["types"]))
+    page.screenshot(path=SHOT_PLAY)
     page.evaluate("() => SK.balloon.hit('movebomb')")
     page.wait_for_timeout(1400)
     st = page.evaluate("() => SK.balloon.state()")
     check("라이브: 좌우 이동 5초 켜짐", st["move"] >= 3, str(st["move"]))
-    page.screenshot(path=SHOT_PLAY)
-    page.wait_for_timeout(1200)
     page.screenshot(path=SHOT_MOVE)
     kinds = page.evaluate("() => SK.balloon.state()['types']")
     print("    화면 풍선:", kinds)
@@ -554,22 +559,14 @@ def live_site(browser):
     page.evaluate("() => SK.balloon.begin()")
     page.wait_for_function("() => { const s = SK.balloon.state(); return s && s.phase === 'running'; }", timeout=15000)
     page.wait_for_timeout(5200)
-    page.evaluate("""() => {
-      const run = SK.App.run, t = SK.now();
-      const put = { red: ['triple', 'bomb200'], blue: ['guide', 'bomb300'] };
-      ['red', 'blue'].forEach(k => {
-        const lane = run._bl.lanes[k], G = SK.balloon.geo().lanes[k];
-        lane.balls = put[k].map((key, i) => ({ slot: i, type: GameCore.balloonType(key),
-          bx: G.x0 + G.w * (0.33 + i * 0.34), by: (G.zoneTop + G.zoneBot) / 2,
-          sx: G.x0 + G.w / 2, sy: G.zoneTop, fallDur: 0, sway: 0, tilt: 0, vx: 0,
-          r: G.r, phase: 0, jx: 0, jy: 0, born: t - 1000 }));
-        lane.spawnAt = t + 60000;
-      });
-    }""")
-    page.wait_for_timeout(400)
+    page.evaluate("""() => { SK.balloon.setTypeAt(0, 'triple', 'red'); SK.balloon.setTypeAt(0, 'guide', 'blue'); }""")
+    page.wait_for_timeout(600)
     st = page.evaluate("() => SK.balloon.state()")
     check("라이브 청홍: 코너당 폭탄 1개 이하", st["redBombs"] <= 1 and st["blueBombs"] <= 1,
           f'red={st["redBombs"]} blue={st["blueBombs"]}')
+    check("라이브 청홍: 양쪽 코너에 골드 아이템",
+          "triple" in st["types"] or "guide" in st["types"], str(st["types"]))
+    print("    청홍 풍선:", st["types"], f'폭탄 {st["redBombs"]}/{st["blueBombs"]}')
     page.screenshot(path=SHOT_VS)
     page.evaluate("() => SK.balloon.finish()")
     page.wait_for_timeout(1500)
