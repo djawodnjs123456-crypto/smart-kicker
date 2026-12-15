@@ -274,6 +274,8 @@ def layout_bg_check():
     check("각도 안내선 = 흰 테두리 + 주황 점선", "rgba(255,168,20,.92)" in js)
     check("활·화살에 진한 테두리(밝은 배경에서도 보임)", "rgba(92,60,26,.75)" in js and "rgba(72,44,18,.72)" in js)
     check("풍선 줄이 밝은 배경에서도 보임(남색 실)", "rgba(58,86,124,.52)" in js)
+    check("카운트다운 숫자도 어두운 원 + 흰 숫자로 또렷", "rgba(10,26,54,.74)" in js and
+          "ctx.strokeStyle = 'rgba(255,196,20,.95)'" in js)
 
 
 # ------------------------------------------------------------------ C
@@ -477,7 +479,7 @@ def board_check(browser):
 
     # --- 맞히면: 즉시 재장전 + 점수 + 새 풍선
     before = st(page)
-    slot, aim, key = page.evaluate("""() => {
+    slot, aim, key, _best = page.evaluate("""() => {
       const bs = SK.balloon.balls();
       const g = SK.balloon.geo();
       let best = [-1, 0, '', 999];

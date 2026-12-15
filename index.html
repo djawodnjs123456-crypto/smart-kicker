@@ -12076,20 +12076,26 @@
         ctx.fillText(po.text, po.x, po.y);
         ctx.restore();
       }
-      /* 카운트다운 숫자 */
+      /* 카운트다운 숫자 — 밝은 낮 하늘 위에서도 또렷하게 (어두운 원 + 흰 숫자) */
       if (run.phase === C.PHASE.COUNTDOWN) {
         var n = Math.max(1, Math.ceil((run.startAt - t) / 1000));
-        var k = 1 - ((run.startAt - t) % 1000) / 1000;
+        var frac = 1 - ((run.startAt - t) % 1000) / 1000;
+        var ncx = W / 2, ncy = H * 0.46;
+        var npx = Math.min(H * 0.42, W * 0.42);
+        var discR = npx * 0.62 * (0.92 + 0.12 * frac);
         ctx.save();
-        ctx.globalAlpha = 0.92;
-        ctx.font = fontOf(Math.min(H * 0.42, W * 0.42));
-        ctx.fillStyle = 'rgba(8,12,26,.55)';
-        ctx.fillText(String(n), W / 2, H * 0.46);
-        ctx.fillStyle = '#fff';
-        ctx.strokeStyle = 'rgba(255,216,61,.85)';
-        ctx.lineWidth = 6;
-        ctx.strokeText(String(n), W / 2, H * 0.46);
-        ctx.fillText(String(n), W / 2, H * 0.46);
+        ctx.globalAlpha = 0.95;
+        var dg = ctx.createRadialGradient(ncx, ncy, discR * 0.25, ncx, ncy, discR);
+        dg.addColorStop(0, 'rgba(10,26,54,.74)');
+        dg.addColorStop(1, 'rgba(10,26,54,.30)');
+        ctx.fillStyle = dg;
+        ctx.beginPath(); ctx.arc(ncx, ncy, discR, 0, Math.PI * 2); ctx.fill();
+        ctx.font = fontOf(npx);
+        ctx.lineWidth = Math.max(5, npx * 0.085);
+        ctx.strokeStyle = 'rgba(255,196,20,.95)';
+        ctx.strokeText(String(n), ncx, ncy);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(n), ncx, ncy);
         ctx.restore();
       }
 
