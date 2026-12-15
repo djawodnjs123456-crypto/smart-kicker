@@ -11662,10 +11662,10 @@
       var y1 = Math.max(y0 + 1, g.zoneBot);
       return { x0: x0, x1: x1, y0: y0, y1: y1 };
     }
-    /* 두 풍선 가운데 사이 최소 간격 — 서로 붙지 않게 (반지름×2.1 이상 + 둥실거림 여유) */
+    /* 두 풍선 가운데 사이 최소 간격 — 서로 붙지 않게 (반지름×2.2 이상 + 둥실거림 여유) */
     function needGap(a, b) {
-      /* 둥실거림(jx·jy 최대 7px씩)까지 감안해 반지름×2.1 보다 조금 더 띄웁니다 */
-      return Math.max(g.r * 2.1, (a + b) * 1.06) + 14;
+      /* 둥실거림(jx·jy 최대 4px·3.4px)까지 감안해 반지름×2.1 보다 조금 더 띄웁니다 */
+      return Math.max(g.r * 2.2, (a + b) * 1.06) + 12;
     }
     /* 빈 자리를 랜덤으로 뽑습니다.
      *  1) 위에서부터 최소 간격을 넘는 자리가 나올 때까지 rejection sampling (최대 72번)
@@ -11728,7 +11728,7 @@
         bx: p.x, by: p.y,
         r: r,
         phase: Math.random() * Math.PI * 2,
-        jx: 3 + Math.random() * 4, jy: 3 + Math.random() * 3.5,
+        jx: 2 + Math.random() * 2, jy: 1.6 + Math.random() * 1.8,
         born: t || 0
       };
     }
@@ -12777,7 +12777,8 @@
         return S.balls.map(function (b, i) {
           if (!b) return null;
           var p = bpos(b, t);
-          return { slot: i, key: b.type.key, label: b.type.label, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r) };
+          return { slot: i, key: b.type.key, label: b.type.label, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r),
+                   bx: Math.round(b.bx), by: Math.round(b.by) };
         });
       },
       aimFor: function (slot) {

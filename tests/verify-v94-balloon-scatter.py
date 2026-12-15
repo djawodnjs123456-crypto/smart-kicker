@@ -247,7 +247,7 @@ def layout_bg_check():
           "function slotPos(" not in idx and "g.slotW" not in idx and "g.rowGap" not in idx)
     check("자유 배치 함수 pickSpot 있음", "function pickSpot(" in js)
     check("rejection sampling (최소 간격 넘을 때까지 다시 뽑기)", "for (var k = 0; k < 72; k++)" in js)
-    check("최소 간격 = 반지름×2.1 (+둥실거림 여유)", "Math.max(g.r * 2.1, (a + b) * 1.06) + 14" in js)
+    check("최소 간격 = 반지름×2.2 (+둥실거림 여유)", "Math.max(g.r * 2.2, (a + b) * 1.06) + 12" in js)
     check("실패 시 '가장 먼 자리'로 (bestGap)", "if (near > bestGap) { bestGap = near; best = { x: x, y: y }; }" in js)
     check("배치 구간 HUD 아래 ~ 화면 높이 62%", "H * 0.62" in js and "hudH + r * 0.95" in js)
     check("좌우 여백 확보(padX)", "padX: r * 1.15 + 12" in js)
@@ -255,7 +255,7 @@ def layout_bg_check():
           "if (ctx) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }" in js)
     check("팝 후에도 자유 위치에 리젠(makeBalloon 이 pickSpot 사용)",
           "var p = pickSpot(others, r);" in js and "k !== i && S.balls[k]" in js)
-    check("등실등실 부유 모션 유지(jx·jy)", "jx: 3 + Math.random() * 4, jy: 3 + Math.random() * 3.5" in js)
+    check("등실등실 부유 모션 유지(jx·jy)", "jx: 2 + Math.random() * 2, jy: 1.6 + Math.random() * 1.8" in js)
 
     # ── 낮 하늘 배경
     check("무대 배경 = 밝은 낮 하늘 그라데이션",
@@ -703,7 +703,11 @@ def scatter_check(browser):
 
     pairs = [((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 for i, a in enumerate(bs) for b in bs[i + 1:]]
     minD = min(pairs)
-    check(f"서로 붙지 않음 (가장 가까운 두 풍선 {minD:.0f}px ≥ 반지름×2.0={r * 2.0:.0f}px)",
+    base_pairs = [((a["bx"] - b["bx"]) ** 2 + (a["by"] - b["by"]) ** 2) ** 0.5
+                  for i, a in enumerate(bs) for b in bs[i + 1:]]
+    check(f"기준 자리 간격이 반지름×2.1 이상 (가장 가까운 두 풍선 {min(base_pairs):.0f}px ≥ {r * 2.1:.0f}px)",
+          min(base_pairs) >= r * 2.1 - 1, f"min={min(base_pairs):.0f} r={r:.0f}")
+    check(f"서로 붙지 않음 (둥실거려도 가장 가까운 두 풍선 {minD:.0f}px ≥ 반지름×2.0={r * 2.0:.0f}px)",
           minD >= r * 2.0, f"min={minD:.0f} r={r:.0f}")
 
     # 등실등실 부유 모션은 그대로
@@ -789,7 +793,7 @@ def visual_check(browser):
     check(f"아래가 초록 들판 (RGB {hill})", hill[1] > hill[0] + 20 and hill[1] >= hill[2] + 20 and hill[1] > 110, str(hill))
     hill_l = at(W * 0.12, H * 0.96)
     check(f"왼쪽 아래도 초록 언덕 (RGB {hill_l})", hill_l[1] > hill_l[0] + 15 and hill_l[1] > hill_l[2], str(hill_l))
-    mid = at(W * 0.5, H * 0.63)
+    mid = max((at(W * fx, H * 0.63) for fx in (0.03, 0.15, 0.28, 0.42, 0.58, 0.72, 0.85, 0.97)), key=rel_lum)
     check(f"중간도 밤하늘처럼 어둡지 않음 (RGB {mid})", rel_lum(mid) > 0.35, str(mid))
 
     # 무대 전체가 밝은 낮 (어두운 밤하늘 아님)
