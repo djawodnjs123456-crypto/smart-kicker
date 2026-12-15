@@ -267,6 +267,15 @@
   .mode-card.ranking .mv-line{font-size:clamp(13px,2.1vh,24px)}
   @media (max-height:820px){ .mode-card.ranking .mv-big{display:none} }
   .mc-note{position:relative; font-size:clamp(9px,1.15vh,12px); color:var(--dim)}
+  /* 💡 추천 감도 안내 — 홈 카드·입구 화면에서 눈에 띄게 */
+  .mc-tip{
+    position:relative; display:flex; align-items:center; gap:6px;
+    padding:5px 10px; border-radius:11px; line-height:1.3;
+    border:1px dashed rgba(255,216,61,.62); background:rgba(255,216,61,.11);
+    font-size:clamp(9.5px,1.32vh,13px); font-weight:900; color:#ffe27a
+  }
+  .mc-tip b{color:#fff}
+  @media (max-width:900px), (max-height:560px){ .mc-tip{flex:1 1 100%; justify-content:center} }
   .home-foot{
     margin-top:0;
     display:flex; gap:clamp(10px,1.4vw,22px); flex-wrap:wrap; align-items:center;
@@ -1366,6 +1375,13 @@
     flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:clamp(5px,.9vw,12px);
     flex-wrap:wrap; width:100%; max-width:min(1080px,98%)
   }
+  /* 💡 리듬 입구 추천 감도 안내 */
+  .rs-senstip{
+    display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px;
+    border:1px dashed rgba(255,216,61,.66); background:rgba(255,216,61,.12);
+    font-size:clamp(9px,1.3vh,13px); font-weight:900; color:#ffe27a; white-space:nowrap
+  }
+  .rs-senstip b{color:#fff}
   .rs-mode{display:flex; gap:2px; padding:2px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16)}
   .rs-mode button{
     border:0; background:transparent; color:#c6d0ea; font-weight:900; cursor:pointer;
@@ -2382,6 +2398,232 @@
     .rkv-tools .ctl{flex:1 1 auto; justify-content:center}
     .rk-foot .rk-go{flex:1 1 100%; justify-content:center}
   }
+  /* ================= 🎈 풍선 터트리기 ================= */
+  .mode-card.balloon{--tint:rgba(255,120,180,.28); --accent:#ff9ecb}
+  body.mode-balloon .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
+  body.mode-balloon .side{display:none}
+  body.mode-balloon .center{position:relative; overflow:hidden; padding:0; border-radius:24px; grid-column:1; grid-row:1}
+  body.mode-balloon .center > .c-mode,
+  body.mode-balloon .center > .c-main,
+  body.mode-balloon .center > .c-unit,
+  body.mode-balloon .center > .c-status,
+  body.mode-balloon .center > .c-diff,
+  body.mode-balloon .center > .c-extra{display:none}
+  body.mode-balloon #rankLive{display:none}
+  .balloon-stage{
+    display:none; position:absolute; inset:0; overflow:hidden; border-radius:24px;
+    background:
+      radial-gradient(70% 46% at 50% 0%, rgba(90,150,255,.30), transparent 72%),
+      radial-gradient(46% 34% at 8% 96%, rgba(53,224,138,.16), transparent 72%),
+      radial-gradient(46% 34% at 92% 96%, rgba(255,106,160,.16), transparent 72%),
+      linear-gradient(180deg,#0a1a3e 0%,#153a6b 34%,#2a6ea5 58%,#1c4a3a 74%,#0d2a20 100%);
+  }
+  body.mode-balloon .balloon-stage{display:block}
+  #balloonCanvas{
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent
+  }
+  /* 폭탄 피격 — 화면 전체가 연한 빨강으로 1.2초 번쩍 */
+  .balloon-bombflash{
+    position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0;
+    background:radial-gradient(120% 90% at 50% 50%, rgba(255,60,90,.42), rgba(255,20,60,.26) 70%, rgba(255,0,40,.12));
+    box-shadow:inset 0 0 120px rgba(255,40,80,.75)
+  }
+  .balloon-bombflash.on{animation:balloonBombFlash 1.25s ease-out 1}
+  @keyframes balloonBombFlash{
+    0%{opacity:0} 8%{opacity:1} 20%{opacity:.25} 34%{opacity:.95} 48%{opacity:.18} 62%{opacity:.8} 78%{opacity:.12} 100%{opacity:0}
+  }
+  /* 상단 HUD — 점수 · 효과 칩 · 남은 시간 */
+  .balloon-hud{
+    position:absolute; left:0; right:0; top:0; z-index:7; pointer-events:none;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    padding:clamp(6px,1.3vh,14px) clamp(8px,1.4vw,20px) 0
+  }
+  body.balloon-setup-on .balloon-hud{opacity:.25}
+  body.balloon-over-on .balloon-hud,
+  body.balloon-timeover-on .balloon-hud{opacity:0}
+  /* 결과창·TIME OVER·시작 전 설정에서는 아래 컨트롤 바를 감춰 무대를 넓게 */
+  body.balloon-over-on .ctlbar,
+  body.balloon-setup-on .ctlbar,
+  body.balloon-timeover-on .ctlbar{display:none}
+  .bh-box{
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+    padding:clamp(4px,.9vh,9px) clamp(10px,1.6vw,20px); border-radius:16px;
+    background:rgba(5,10,22,.66); border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 22px rgba(255,255,255,.04)
+  }
+  .bh-lbl{font-size:clamp(8px,1.25vh,13px); font-weight:900; letter-spacing:.13em; color:#9fb2d8; white-space:nowrap}
+  .bh-score b{
+    font-size:clamp(38px,9.4vh,104px); font-weight:900; line-height:1; letter-spacing:-.03em;
+    color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 22px rgba(255,216,61,.42)
+  }
+  .bh-score b.up{color:#8dffbe; text-shadow:0 0 30px rgba(53,224,138,.85)}
+  .bh-score b.down{color:#ff8fa3; text-shadow:0 0 30px rgba(255,46,85,.85)}
+  .bh-score b.pop{animation:bhScorePop .26s ease-out}
+  @keyframes bhScorePop{0%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .bh-time{flex-direction:row; align-items:baseline; gap:5px; flex-wrap:nowrap; padding-left:clamp(4px,.6vw,8px); padding-right:clamp(4px,.6vw,8px)}
+  .bh-time .bh-lbl{margin-right:2px}
+  .bh-time b{
+    font-size:clamp(24px,5.6vh,64px); font-weight:900; line-height:1; color:#fff;
+    font-variant-numeric:tabular-nums; text-shadow:0 0 24px rgba(120,180,255,.6)
+  }
+  .bh-time i{font-style:normal; font-size:clamp(12px,2vh,22px); font-weight:900; color:#9fb2d8}
+  .bh-time.warn b{color:#ff6b86; text-shadow:0 0 34px rgba(255,46,85,.9); animation:bhTimePulse .5s ease-out infinite}
+  @keyframes bhTimePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  .bh-mid{flex:1 1 auto; display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:2px; min-width:0}
+  .bh-chips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+  .bh-chip{
+    display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.3); background:rgba(8,14,28,.72);
+    font-size:clamp(10px,1.6vh,15px); font-weight:900; color:#fff; white-space:nowrap
+  }
+  .bh-chip.triple{border-color:#ffd83d; color:#ffe27a; box-shadow:0 0 20px rgba(255,216,61,.45)}
+  .bh-chip.speedup{border-color:#ff6b86; color:#ffb4c0; box-shadow:0 0 20px rgba(255,46,85,.45); animation:bhChipBlink .5s steps(2,end) infinite}
+  @keyframes bhChipBlink{50%{opacity:.45}}
+  .bh-chip .cd{font-variant-numeric:tabular-nums; opacity:.85}
+  .bh-who{font-size:clamp(9px,1.4vh,14px); font-weight:900; color:#c9d8ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+
+  /* 시작 전 설정 · 결과 판 */
+  .balloon-setup, .balloon-over{
+    position:absolute; inset:0; z-index:9; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:clamp(6px,1.4vh,16px);
+    padding:clamp(10px,2.4vh,30px) clamp(10px,2.4vw,30px);
+    background:rgba(4,8,18,.90); backdrop-filter:blur(8px);
+    overflow-x:hidden; overflow-y:auto; scrollbar-width:none
+  }
+  .balloon-setup::-webkit-scrollbar, .balloon-over::-webkit-scrollbar{width:0; height:0}
+  body.balloon-setup-on .balloon-setup{display:flex}
+  body.balloon-over-on .balloon-over{display:flex}
+  .bl-title{font-size:clamp(22px,5vh,52px); font-weight:900; letter-spacing:-.02em; text-align:center; line-height:1.1}
+  .bl-title em{font-style:normal; color:#ff9ecb}
+  .bl-sub{font-size:clamp(10px,1.7vh,17px); font-weight:800; color:#c3d2f0; text-align:center; line-height:1.45}
+  .bl-row{display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap}
+  .bl-lbl{font-size:clamp(11px,1.7vh,16px); font-weight:900; color:#9fb2d8; white-space:nowrap}
+  .bl-opt{
+    padding:clamp(6px,1.3vh,12px) clamp(12px,2vw,22px); border-radius:13px; border:1px solid var(--line);
+    background:rgba(255,255,255,.05); font-size:clamp(11px,1.9vh,19px); font-weight:900; color:var(--dim);
+    transition:.14s; white-space:nowrap
+  }
+  .bl-opt:hover{border-color:rgba(255,255,255,.36); color:#fff}
+  .bl-opt.on{background:linear-gradient(180deg,#ff86bb,#ff4d92); color:#25060f; border-color:transparent; box-shadow:0 0 24px rgba(255,120,180,.5)}
+  .bl-opt.grade.on{background:linear-gradient(180deg,#9ec5ff,#4f8cff); color:#04122b; box-shadow:0 0 22px rgba(79,140,255,.5)}
+  .bl-opt.sm{padding:5px 11px; font-size:clamp(10px,1.5vh,14px); border-radius:11px}
+  .bl-inputs{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; max-width:560px}
+  .bl-input{
+    display:flex; align-items:center; gap:8px; padding:0 12px; height:clamp(38px,6.4vh,54px);
+    border-radius:14px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.34); min-width:0
+  }
+  .bl-input span{font-size:clamp(10px,1.5vh,14px); font-weight:900; color:#9fb2d8; white-space:nowrap}
+  .bl-input input{
+    width:clamp(70px,22vw,170px); background:transparent; border:0; outline:0; color:#fff;
+    font:inherit; font-size:clamp(13px,2.2vh,22px); font-weight:900; text-align:center
+  }
+  .bl-input.name{flex:1 1 180px}
+  /* 💡 추천 감도 안내 — 눈에 잘 띄게 */
+  .bl-tip{
+    display:inline-flex; align-items:center; gap:8px; padding:clamp(6px,1.2vh,11px) clamp(12px,2vw,22px);
+    border-radius:999px; border:1px dashed rgba(255,216,61,.7); background:rgba(255,216,61,.12);
+    font-size:clamp(11px,1.8vh,17px); font-weight:900; color:#ffe27a; text-align:center; line-height:1.35
+  }
+  .bl-tip b{color:#fff}
+  .bl-start{
+    padding:clamp(10px,1.9vh,18px) clamp(26px,5vw,54px); border-radius:999px; font-weight:900;
+    font-size:clamp(15px,2.8vh,28px); letter-spacing:.02em; border:0;
+    background:linear-gradient(180deg,#ff9ecb,#ff3d86); color:#25060f;
+    box-shadow:0 14px 40px rgba(255,61,134,.45)
+  }
+  .bl-start:hover{filter:brightness(1.08)}
+  .bl-home{
+    padding:clamp(7px,1.2vh,11px) 18px; border-radius:999px; border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.06); font-size:clamp(11px,1.6vh,15px); font-weight:800; color:#c3d2f0
+  }
+  .bl-home:hover{background:rgba(255,255,255,.14); color:#fff}
+  .bl-scoreline{display:flex; align-items:baseline; gap:8px; justify-content:center}
+  .bl-scoreline b{font-size:clamp(38px,9vh,104px); font-weight:900; line-height:1; letter-spacing:-.04em;
+    color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 26px rgba(120,170,255,.45)}
+  .bl-scoreline em{font-style:normal; font-size:clamp(13px,2.2vh,22px); font-weight:900; color:#9fb2d8; align-self:flex-end; padding-bottom:.35em}
+
+  /* ⏰ TIME OVER */
+  .bl-timeover{
+    position:absolute; inset:0; z-index:11; display:none; align-items:center; justify-content:center;
+    background:rgba(4,7,16,.72); backdrop-filter:blur(3px); pointer-events:none
+  }
+  body.balloon-timeover-on .bl-timeover{display:flex}
+  .bl-timeover b{
+    font-size:clamp(44px,15vh,190px); font-weight:900; letter-spacing:.03em; line-height:1; color:#fff;
+    text-shadow:0 0 40px rgba(255,255,255,.7), 0 0 120px rgba(255,216,61,.7);
+    animation:blTimeOverIn .55s cubic-bezier(.2,1.5,.5,1) both
+  }
+  @keyframes blTimeOverIn{0%{transform:scale(.55); opacity:0}60%{transform:scale(1.1); opacity:1}100%{transform:scale(1)} }
+
+  /* 🏆 전체 랭킹 판 — 손그림처럼 화면을 넓게 */
+  .bl-rank{
+    width:100%; max-width:min(1100px,96%); display:flex; flex-direction:column;
+    gap:clamp(4px,1vh,10px); min-height:0; flex:1 1 auto
+  }
+  .bl-rank-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center}
+  .bl-rank-head h3{margin:0; font-size:clamp(14px,2.4vh,26px); font-weight:900; letter-spacing:-.01em}
+  .bl-rank-head .bl-filters{display:flex; gap:5px; flex-wrap:wrap; justify-content:center}
+  .bl-rank-list{
+    position:relative; display:flex; flex-direction:column; gap:clamp(3px,.8vh,7px);
+    overflow-y:auto; overflow-x:hidden; scrollbar-width:none; padding:17px 2px 2px;
+    flex:1 1 auto; min-height:0
+  }
+  .bl-rank-list::-webkit-scrollbar{width:0; height:0}
+  /* 한 줄 = 순위 | 점수 | 이름 | 시간 — 넓게 시원하게 */
+  .bl-line{
+    position:relative; display:flex; align-items:center; gap:clamp(6px,1.4vw,20px);
+    padding:clamp(4px,1.05vh,12px) clamp(10px,2vw,26px); border-radius:14px;
+    border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.045);
+    font-weight:900; color:#fff; white-space:nowrap
+  }
+  .bl-line .bl-num{
+    flex:0 0 auto; min-width:1.6em; text-align:right; font-size:clamp(16px,3.3vh,40px);
+    font-variant-numeric:tabular-nums; color:#cfe0ff; line-height:1
+  }
+  .bl-line .bl-pt{
+    flex:0 1 auto; font-size:clamp(18px,3.9vh,46px); letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums; line-height:1.05; color:#fff
+  }
+  .bl-line .bl-nm{
+    flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
+    font-size:clamp(11px,1.95vh,21px); color:#dfe8ff
+  }
+  .bl-line .bl-nm i{font-style:normal; font-size:.82em; font-weight:800; color:#8fa4cc; margin-left:5px}
+  .bl-line .bl-dur{
+    flex:0 0 auto; padding:2px 9px; border-radius:999px; font-size:clamp(9px,1.5vh,14px);
+    background:rgba(255,255,255,.09); color:#b9c9ea; border:1px solid rgba(255,255,255,.1)
+  }
+  .bl-line.gold{border-color:rgba(255,216,61,.7); background:linear-gradient(90deg,rgba(255,216,61,.24),rgba(255,216,61,.06))}
+  .bl-line.gold .bl-num,.bl-line.gold .bl-pt{color:#ffd83d}
+  .bl-line.silver .bl-num,.bl-line.silver .bl-pt{color:#e8f1ff}
+  .bl-line.bronze .bl-num,.bl-line.bronze .bl-pt{color:#ffb27a}
+  /* 내 점수 — 은색·흰색 테두리로 한눈에 */
+  .bl-line.me{
+    border:2px solid #ffffff; box-shadow:0 0 0 2px rgba(190,205,230,.55), 0 12px 34px rgba(0,0,0,.5), 0 0 34px rgba(255,255,255,.22);
+    background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(150,175,215,.12));
+    z-index:3
+  }
+  .bl-line.me::after{
+    content:'나'; position:absolute; right:7px; top:-13px; padding:1px 9px; border-radius:999px;
+    background:#fff; color:#0a1020; font-size:clamp(9px,1.4vh,13px); font-weight:900; letter-spacing:.02em; z-index:5
+  }
+  .bl-line.me.settled{animation:blMeSettle .5s ease-out}
+  @keyframes blMeSettle{0%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .bl-line.empty{justify-content:center; color:#8fa4cc; font-size:clamp(11px,1.8vh,17px); padding:clamp(10px,3vh,26px)}
+  .bl-rank-foot{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:2px}
+
+  @media (max-height:560px){
+    .bh-score b{font-size:clamp(22px,6.4vh,44px)}
+    .bh-time b{font-size:clamp(20px,5.4vh,38px)}
+    .balloon-setup, .balloon-over{gap:5px; padding:8px 12px}
+    .bl-title{font-size:clamp(17px,5vh,30px)}
+    .bl-sub{font-size:clamp(9px,1.9vh,13px)}
+    .bl-input{height:34px}
+    .bl-start{padding:7px 22px; font-size:clamp(13px,3vh,19px)}
+    .bl-line .bl-pt{font-size:clamp(15px,4.4vh,26px)}
+    .bl-line .bl-num{font-size:clamp(13px,3.6vh,22px)}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
   }
@@ -2437,7 +2679,7 @@
   <div class="hero">
     <div>
       <h1>발차기 한 방에 <span>승부가 갈린다</span></h1>
-      <p><b>아래 7개 모드 중 하나를 누르고 ▶ 시작을 누르면 3·2·1 뒤 시작합니다.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
+      <p><b>아래 8개 모드 중 하나를 누르고 ▶ 시작을 누르면 3·2·1 뒤 시작합니다.</b> 미트에 폰을 넣고 차면, TV 전광판에 점수가 실시간으로 터집니다. 센서 폰이 없어도 키보드로 테스트할 수 있어요.</p>
     </div>
     <div class="roundcode">도장 코드 <b id="roomBig">0000</b> <span style="color:var(--dim)">· 미트 폰과 같은 코드</span></div>
   </div>
@@ -2646,6 +2888,7 @@
       <div class="mc-set rhythm-tools">
         <button class="mc-go maker" id="btnRhythmMaker" title="노래를 들으며 박자를 찍어 .json 으로 저장합니다">🎙️ 가이드 박자 찍기</button>
       </div>
+      <div class="mc-tip" id="rhythmSensTip">💡 추천 감도: <b>15~20</b> (낮게 설정)</div>
       <div class="mc-set rhythm-sync-row" title="센서가 늦게 오면 +, 빠르면 − 로 맞추면 잘 찬 발차기가 MISS 되지 않아요">
         <span class="st-label">싱크</span>
         <button type="button" class="opt st-btn" data-step-key="rhythmSync" data-step="-1" aria-label="싱크 50ms 줄이기" title="센서가 빠를 때 −">−</button>
@@ -2655,6 +2898,33 @@
       </div>
       <button class="mc-go" data-start="rhythm">시작 ▶</button>
       <div class="mc-note">데모 비트는 바로 재생 · 내 노래는 ▶ 시작 후 재생 · 싱크 보정은 아래 퀵바에서</div>
+    </div>
+
+    <div class="mode-card balloon" data-mode="balloon">
+      <div class="mc-head">
+        <span class="mc-icon">🎈</span>
+        <div><h2>풍선 터트리기</h2><p>타이밍에 맞춰 차면 화살이 날아가요!</p></div>
+      </div>
+      <div class="mc-body">
+        <ul>
+          <li>아래 화살대가 좌우로 흔들려요 — 각도 맞춰 발차기!</li>
+          <li><b style="color:#5ef2a8">+100</b> · <b style="color:#69b4ff">+200</b> · <b style="color:#ff6b86">+300</b> 풍선을 터뜨려요</li>
+          <li class="star">💣 폭탄(-200·-300·속도업)은 피하고, 🏹 3발 화살을 써요!</li>
+        </ul>
+      </div>
+      <div class="mc-visual">
+        <div class="mv-big">🎈</div>
+        <div class="mv-line" id="mvBalloon">30초</div>
+        <div class="mv-hint">타이밍 맞춰 발사</div>
+      </div>
+      <div class="mc-set" data-set="balloonDuration">
+        <button class="opt" data-v="10">10초</button>
+        <button class="opt" data-v="30">30초</button>
+        <button class="opt" data-v="60">1분</button>
+      </div>
+      <div class="mc-tip" id="balloonSensTip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
+      <button class="mc-go" data-start="balloon">시작 ▶</button>
+      <div class="mc-note">이름·학년을 적고 도전! 시간은 10초·30초·1분 중에 골라요</div>
     </div>
 
     <div class="mode-card ranking" data-mode="ranking">
@@ -2688,7 +2958,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.92 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.93 🔄</span>
   </div>
 </main>
 
@@ -2832,6 +3102,7 @@
             </div>
             <button type="button" class="rs-chip rs-life" id="rselLife" title="미스가 이 개수만큼 나면 그 코너는 FAIL! (누르면 5 → 10 → 15 → 20 → 무제한 순서로 바뀝니다)">❤️ 생명 <b data-rhythm-life>10미스</b></button>
             <button type="button" class="rs-chip" id="rselSync" title="4번째 박자마다 차서 싱크를 자동으로 맞춥니다">🎯 싱크 <b data-rhythm-sync>0ms</b></button>
+            <span class="rs-senstip" id="rselSensTip" title="리듬은 노트에 딱 맞춰 차야 해서, 센서 감도를 낮게(민감하게) 두는 편이 좋습니다">💡 추천 감도: <b>15~20</b> (낮게 설정)</span>
             <button type="button" class="rs-chip" id="rselLoad" title="내 노래 파일(MP3) + 박자 파일(.json) 불러오기">📁 곡 불러오기</button>
             <button type="button" class="rs-start" id="rselStart">▶ 게임 시작</button>
           </div>
@@ -2977,6 +3248,71 @@
       <div class="c-rank" id="rankLive"></div>
       <div class="c-diff" id="cDiff"></div>
       <div class="c-extra" id="cExtra"></div>
+
+      <!-- 🎈 풍선 터트리기: 하단 화살대 + 떠 있는 풍선 + 60fps 캔버스 -->
+      <div class="balloon-stage" id="balloonStage">
+        <canvas id="balloonCanvas" aria-label="풍선 터트리기 게임 화면"></canvas>
+        <div class="balloon-bombflash" id="balloonBombFlash" aria-hidden="true"></div>
+
+        <!-- 상단 HUD: 점수 · 효과 칩 · 남은 시간 -->
+        <div class="balloon-hud" id="balloonHud">
+          <div class="bh-box bh-score"><span class="bh-lbl">SCORE</span><b id="balloonScore">0</b></div>
+          <div class="bh-mid">
+            <div class="bh-chips" id="balloonChips"></div>
+            <div class="bh-who" id="balloonWho"></div>
+          </div>
+          <div class="bh-box bh-time" id="balloonTimeBox"><span class="bh-lbl">남은 시간</span><b id="balloonTime">30</b><i>초</i></div>
+        </div>
+
+        <!-- ▶ 시작 전: 시간·학년·이름 고르기 -->
+        <div class="balloon-setup" id="balloonSetup">
+          <div class="bl-title">🎈 <em>풍선 터트리기</em></div>
+          <div class="bl-sub">아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다</div>
+          <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
+            <span class="bl-lbl">시간</span>
+            <button type="button" class="bl-opt" data-bl-dur="10">10초</button>
+            <button type="button" class="bl-opt" data-bl-dur="30">30초</button>
+            <button type="button" class="bl-opt" data-bl-dur="60">1분</button>
+          </div>
+          <div class="bl-row" id="balloonGradeRow" role="group" aria-label="학년 선택">
+            <span class="bl-lbl">학년</span>
+            <span id="balloonGradeChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></span>
+          </div>
+          <div class="bl-inputs">
+            <label class="bl-input name"><span>이름</span><input id="balloonName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요" /></label>
+          </div>
+          <div class="bl-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
+          <div class="bl-sub" style="font-size:clamp(9px,1.45vh,14px); color:#8fa4cc">
+            빨강 +300 · 파랑 +200 · 초록 +100 / 💣 폭탄(-200·-300·속도업)은 피하세요
+          </div>
+          <div class="bl-row">
+            <button type="button" class="bl-start" id="balloonStart">▶ 시작</button>
+            <button type="button" class="bl-home" id="balloonHome">← 메인 모드 선택</button>
+          </div>
+        </div>
+
+        <!-- ⏰ TIME OVER -->
+        <div class="bl-timeover" id="balloonTimeOver"><b>TIME OVER</b></div>
+
+        <!-- 🏆 결과 · 전체 랭킹 -->
+        <div class="balloon-over" id="balloonOver">
+          <div class="bl-title" style="font-size:clamp(16px,3.2vh,34px)">🎈 풍선 터트리기 결과</div>
+          <div class="bl-scoreline"><b id="balloonFinalScore">0</b><em>점</em></div>
+          <div class="bl-sub" id="balloonFinalSub">30초 도전 · 이름</div>
+          <div class="bl-rank">
+            <div class="bl-rank-head">
+              <h3>🏆 전체 랭킹</h3>
+              <div class="bl-filters" id="balloonGradeTabs" role="group" aria-label="학년별 보기"></div>
+              <div class="bl-filters" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
+            </div>
+            <div class="bl-rank-list" id="balloonRankList"></div>
+          </div>
+          <div class="bl-rank-foot">
+            <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
+            <button type="button" class="bl-home" id="balloonOverHome">← 메인 모드 선택</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="side blue" id="sideBlue">
@@ -3279,9 +3615,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=92"></script>
-<script src="js/sfx.js?v=92"></script>
-<script src="js/owner-gate.js?v=92"></script>
+<script src="js/core.js?v=93"></script>
+<script src="js/sfx.js?v=93"></script>
+<script src="js/owner-gate.js?v=93"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3291,6 +3627,7 @@
   var LS_KEY = 'sk_settings_v1';
   var ROOM_KEY = 'sk_room_v1';
   var RANK_KEY = 'sk_rankings_v1';
+  var BALLOON_KEY = 'sk_balloon_ranks_v1';
   var SOLO_BEST_KEY = 'sk_solo_best_v1';
   var RANK_MAX_ROWS = 6;
 
@@ -3302,8 +3639,8 @@
     rankPage: 0,
     instant: { ids: [], filter: 'all', page: 0 },
     db: null, roomRef: null, online: false, offset: 0, clockSynced: false,
-    data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {} },
-    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {}, soloBest: {} },
+    data: { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {}, balloonRanks: {} },
+    local: { hits: { red: {}, blue: {} }, reaction: { red: null, blue: null }, target: { red: null, blue: null }, rankings: {}, balloon: {}, soloBest: {} },
     run: null,
     /* 🕐 폰 시계 오차 보정 — 방에 새로 도착한 '살아 있는' 센서 타격의 시각을
      * 폰 시계(t) 대신 전광판이 받은 시각(now)으로 바꿔 둡니다.
@@ -3315,6 +3652,8 @@
     sensOpen: '',                          /* 열려 있는 감도 팝오버 코너 */
     rankView: false,
     rankSig: '',
+    blDur: 30,
+    blGrade: 'all',
     lastDataAt: 0,
     seq: 0,
     el: {}
@@ -3406,6 +3745,7 @@
       result: raw.result || {},
       settings: raw.settings || {},
       rankings: raw.rankings || {},
+      balloonRanks: raw.balloonRanks || {},
       trigger: raw.trigger || {}
     };
     App.lastDataAt = Date.now();
@@ -3488,6 +3828,10 @@
     });
     $$('[data-set="rankingDuration"] .opt').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.v) === C.num(rankingDuration()));
+    });
+    /* 🎈 풍선 터트리기 시간대 (10초·30초·1분) */
+    $$('[data-set="balloonDuration"] .opt').forEach(function (b) {
+      b.classList.toggle('on', C.num(b.dataset.v) === C.sanitizeBalloonDuration(s.balloonDuration));
     });
     var rt = $('#rankToggleCard');
     if (rt) {
@@ -3631,6 +3975,13 @@
         html += '<button class="opt' + (rlife === mm ? ' on' : '') + '" data-quick="rhythmMaxMiss" data-v="' + mm + '" title="' +
           (mm ? 'MISS ' + mm + '개면 그 코너 FAIL' : '무제한 — 생명이 달지 않습니다') + '">' +
           (mm ? mm : '∞') + '</button>';
+      });
+    } else if (mode === 'balloon') {
+      /* 🎈 풍선 터트리기: 시간은 10초·30초·1분 세 가지만 (학년·이름은 시작 전 화면에서) */
+      var bdur = C.sanitizeBalloonDuration(App.settings.balloonDuration);
+      html += '<span class="ctl-label">시간</span>';
+      C.BALLOON_DURATIONS.forEach(function (d) {
+        html += '<button class="opt' + (bdur === d ? ' on' : '') + '" data-quick="balloonDuration" data-v="' + d + '">' + C.balloonDurationLabel(d) + '</button>';
       });
     } else if (mode === 'relay') {
       /* 🤝 1팀 협동: 센서 1개로 다 같이 / 🔴🔵 2팀 대결: 한 주자씩 교대
@@ -4009,6 +4360,7 @@
     document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('mode-run', 'run-solo', 'run-done', 'run-counting');
     document.body.classList.remove('mode-rhythm', 'rhythm-solo', 'rhythm-done', 'rhythm-counting', 'rhythm-running', 'rhythm-selecting');
+    document.body.classList.remove('mode-balloon', 'balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on');
     document.body.classList.remove('focus-play');
     App._playFocus = false;
     syncTestStop();
@@ -4262,6 +4614,16 @@
       var raw = JSON.parse(localStorage.getItem(RANK_KEY) || '{}');
       App.local.rankings = (raw && typeof raw === 'object') ? raw : {};
     } catch (e) { App.local.rankings = {}; }
+  }
+  /* 🎈 풍선 터트리기 랭킹 — 도장 코드 + 시간대별. 스피드 랭킹과 섞이지 않게 따로 쌓습니다. */
+  function persistBalloonRanks() {
+    try { localStorage.setItem(BALLOON_KEY, JSON.stringify(App.local.balloon || {})); } catch (e) {}
+  }
+  function loadBalloonRanks() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(BALLOON_KEY) || '{}');
+      App.local.balloon = (raw && typeof raw === 'object') ? raw : {};
+    } catch (e) { App.local.balloon = {}; }
   }
   function rankingDuration() { return C.sanitizeRankingDuration(App.settings.rankingDuration); }
   function rankRecordOn() { return C.sanitizeRankRecord(App.settings.rankRecord); }
@@ -5347,6 +5709,20 @@
       run.endsAt = run.startAt + C.num(chart.durationMs, 30000) + 400;
       run.finishedAt = 0;
       run.phase = C.PHASE.COUNTDOWN;
+    } else if (run.mode === 'balloon') {
+      /* 🎈 풍선: 고른 시간(10·30·1분)만큼 */
+      run.balloonDuration = C.sanitizeBalloonDuration(run.balloonDuration);
+      run.endsAt = run.startAt + run.balloonDuration * 1000;
+      run.finishedAt = 0;
+      if (run._bl) {
+        run._bl.score = 0; run._bl.loaded = true; run._bl.arrows.length = 0;
+        run._bl.parts.length = 0; run._bl.pops.length = 0;
+        run._bl.tripleUntil = 0; run._bl.speedUpUntil = 0;
+        run._bl.over = false; run._bl.timeover = false; run._bl.cheerDone = false;
+        run._bl.entryId = ''; run._bl.lastHitAt = 0; run._bl.lastShot = 0;
+        run._bl.scoreDir = ''; run._bl.shownScore = null;
+      }
+      run.phase = C.PHASE.COUNTDOWN;
     } else {
       run.endsAt = run.startAt + (run.targetTime + 3) * 1000;
       run.phase = C.PHASE.COUNTDOWN;
@@ -5406,6 +5782,8 @@
       rhythmLanes: C.sanitizeRhythmLanes(s.rhythmLanes),
       rhythmMaxMiss: C.sanitizeRhythmMaxMiss(s.rhythmMaxMiss),
       rhythmSolo: false, rhythmAuto: true, rhythmSelect: false,
+      /* 🎈 풍선 터트리기: 시간(10·30·60) · 학년 */
+      balloonDuration: C.sanitizeBalloonDuration(opts.duration !== undefined ? opts.duration : s.balloonDuration),
       /* 🎵 곡 시계 구간 — 일시정지했다 이어서 해도 점수·노트가 그대로 이어집니다 */
       _rhythmSegs: [], _rhythmPauseSongMs: 0,
       lastHitT: { red: 0, blue: 0, coop: 0 }, winner: null, finishedAt: 0
@@ -5456,6 +5834,11 @@
       run.runSolo = (opts.runSolo !== undefined) ? !!opts.runSolo : runSoloWanted();
       run.runAuto = (opts.runSolo === undefined);
       run.phase = C.PHASE.IDLE;
+    } else if (mode === 'balloon') {
+      /* 🎈 풍선 터트리기: 시간(10·30·60)만 고르고, ▶ 시작 전 대기에서 이름·학년을 적습니다 */
+      run.balloonDuration = C.sanitizeBalloonDuration(opts.duration !== undefined ? opts.duration : s.balloonDuration);
+      if (opts.grade) s.balloonGrade = C.sanitizeGrade(opts.grade) || s.balloonGrade;
+      run.phase = C.PHASE.IDLE;
     } else if (mode === 'rhythm') {
       /* 🎵 리듬 발차기: 고른 곡(또는 내 노래 차트) + 싱크 + 1인/2인 레인 */
       run.rhythmTrack = C.sanitizeRhythmTrack(opts.track || s.rhythmTrack);
@@ -5504,6 +5887,8 @@
     document.body.classList.toggle('run-counting', false);
     document.body.classList.toggle('run-done', false);
     document.body.classList.toggle('mode-rhythm', mode === 'rhythm');
+    document.body.classList.toggle('mode-balloon', mode === 'balloon');
+    document.body.classList.remove('balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on');
     document.body.classList.toggle('rhythm-solo', mode === 'rhythm' && !!run.rhythmSolo);
     document.body.classList.toggle('rhythm-counting', false);
     document.body.classList.toggle('rhythm-running', false);
@@ -5521,8 +5906,9 @@
     setText($('#cMode'), mode === 'speed' && run.rankOn
       ? '⚡ 스피드 발차기 · 🏆 ' + C.rankDurationLabel(run.duration) + ' 랭킹'
       : (mode === 'run' ? '🏃 발차기 러닝 · 목표 ' + run.runGoal + '개'
-        : (mode === 'rhythm' ? '🎵 리듬 발차기 · ' + (run.rhythmChart ? run.rhythmChart.title : '데모 비트')
-          : C.modeLabel(mode))));
+        : (mode === 'balloon' ? '🎈 풍선 터트리기 · ' + C.balloonDurationLabel(run.balloonDuration)
+          : (mode === 'rhythm' ? '🎵 리듬 발차기 · ' + (run.rhythmChart ? run.rhythmChart.title : '데모 비트')
+            : C.modeLabel(mode)))));
     setText($('#rbAgain'), '↻ 다시 하기');
     $('#rbRankSave').classList.add('hidden');
     clearRankBadges();
@@ -5619,6 +6005,7 @@
       rhythmSync: C.sanitizeRhythmSync(run.rhythmSync),
       rhythmLanes: C.sanitizeRhythmLanes(run.rhythmLanes),
       rhythmDurationMs: run.rhythmChart ? C.num(run.rhythmChart.durationMs, 30000) : 30000,
+      balloonDuration: C.sanitizeBalloonDuration(run.balloonDuration),
       solo: !!run.solo,
       rankOn: !!run.rankOn,
       /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
@@ -5736,6 +6123,7 @@
       if (run.mode === 'relay') { maybeAutoCoop(run); renderRelay(t); }
       if (run.mode === 'run') { maybeAutoRun(run); renderRun(run, t); }
       if (run.mode === 'rhythm') { maybeAutoRhythm(run); renderRhythm(run, t); }
+      if (run.mode === 'balloon') { Balloon.render(run, t); renderSensors(); return; }
       renderIdleArena(run);
       if (run.solo) renderSolo(run, t);
       renderSensors();
@@ -5982,6 +6370,31 @@
       }
       if (App.run === run) {
         renderRhythm(run, t);
+        renderSensors();
+        return;
+      }
+    } else if (run.mode === 'balloon') {
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        remain = run.startAt - t;
+        var nBl = Math.ceil(remain / 1000);
+        if (nBl > 0 && nBl <= 3 && !run.flags['beep' + nBl]) {
+          Sfx.countdown(nBl);
+          Sfx.speak(String(nBl), { interrupt: true, rate: 1.15 });
+          run.flags['beep' + nBl] = 1;
+        }
+        if (remain <= 0) {
+          run.phase = C.PHASE.RUNNING;
+          run._blStart = t;
+          pushState();
+          Sfx.go();
+          Sfx.speak('시작!', { interrupt: true, rate: 1.15 });
+          Effects.flash();
+        }
+      } else if (run.phase === C.PHASE.RUNNING) {
+        Balloon.playTick(run, t);
+      }
+      if (App.run === run) {
+        Balloon.render(run, t);
         renderSensors();
         return;
       }
@@ -9902,6 +10315,10 @@
         run.pauseRemainMs = Math.max(200, run.endsAt - t);
       } else if (run.mode === 'speed' && run.phase === C.PHASE.COUNTDOWN) {
         run.pauseRemainMs = run.duration * 1000;
+      } else if (run.mode === 'balloon' && run.phase === C.PHASE.RUNNING) {
+        run.pauseRemainMs = Math.max(200, run.endsAt - t);
+      } else if (run.mode === 'balloon' && run.phase === C.PHASE.COUNTDOWN) {
+        run.pauseRemainMs = C.sanitizeBalloonDuration(run.balloonDuration) * 1000;
       }
       run.paused = true;
       run.phase = C.PHASE.IDLE;
@@ -9984,6 +10401,13 @@
           renderRhythm(App.run, now());
           setStartBtnLabel('▶ 시작');
         }
+        if (App.run.mode === 'balloon') {
+          /* 🎈 ▶ 시작 전 리셋 — 풍선·점수를 새로 깔고 이름 입력 화면으로 */
+          App.run._bl = null;
+          App.run.endsAt = 0;
+          document.body.classList.remove('balloon-over-on', 'balloon-timeover-on');
+          Balloon.render(App.run, now());
+        }
         pushState();
         renderIdleArena(App.run);
         toast('리셋 완료 · ▶ 시작을 누르면 시작합니다');
@@ -10027,6 +10451,13 @@
         setStartBtnLabel('▶ 시작');
       }
       else { App.run.startAt = now(); App.run.signalAt = now() + C.pickSignalDelay(); }
+      if (App.run.mode === 'balloon') {
+        /* 🎈 풍선: 0점으로 처음부터 — 풍선·화살·점수 모두 새로 */
+        App.run._bl = null;
+        App.run.endsAt = App.run.startAt + C.sanitizeBalloonDuration(App.run.balloonDuration) * 1000;
+        App.run.flags = {};
+        document.body.classList.remove('balloon-over-on', 'balloon-timeover-on', 'balloon-setup-on');
+      }
       App.run.phase = App.run.mode === 'reaction' ? C.PHASE.WAITING : C.PHASE.RUNNING;
         pushState();
       }
@@ -10110,6 +10541,11 @@
       }
       if (App.db) pushOwnHit(team, tR);
       else App.local.hits[team]['l' + (++App.seq)] = { t: tR };
+    } else if (run.mode === 'balloon') {
+      /* 🎈 풍선: 홍·청 어느 센서·키를 눌러도 한 사람의 발차기로 칩니다 */
+      if (run.phase !== C.PHASE.RUNNING) return;
+      if (App.db) pushOwnHit(team, t);
+      else App.local.hits[team]['l' + (++App.seq)] = { t: t };
     }
   }
 
@@ -10517,6 +10953,8 @@
       if (k === 'rhythmSyncReset') { setRhythmSync(0); return; }
       if (k === 'rhythmLoad') { openRhythmLoad(); return; }
       if (k === 'rhythmSyncTest') { syncTestOpen(); return; }
+      if (k === 'balloonDuration') { Balloon.setDur(b.dataset.v); return; }
+      if (k === 'balloonGrade') { Balloon.setGrade(b.dataset.v); return; }
       if (k === 'relayAuto') switchRelayMode(false, true);
       if (k === 'relayCoop') switchRelayMode(b.dataset.v === '1', false);
       if (k === 'soloAuto') switchSoloMode(false, true);
@@ -10545,6 +10983,8 @@
 
     $('#btnStart').addEventListener('click', function () {
       var run = App.run;
+      /* 🎈 풍선 터트리기는 이름 확인이 필요해서 여기서 먼저 가로챕니다 */
+      if (run && run.mode === 'balloon' && Balloon.onStartPress(run)) return;
       if (run && run.setup) { beginRun(); return; }
       if (run && run.phase === C.PHASE.IDLE) {
         /* 🎵 리듬은 ■ 정지한 그 자리에서 이어서 (점수·콤보·생명·노트 그대로) */
@@ -10626,6 +11066,66 @@
         testHit(team);
       });
     });
+    /* 🎈 풍선 터트리기 — 화면(캔버스)을 누르면 발차기와 똑같이 화살이 날아갑니다 */
+    var blStage = $('#balloonStage');
+    if (blStage) {
+      blStage.addEventListener('pointerdown', function (ev) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon' || run.phase !== C.PHASE.RUNNING) return;
+        if (ev.button !== undefined && ev.button > 0) return;
+        if (ev.target && ev.target.closest && ev.target.closest(TAP_SKIP)) return;
+        ev.preventDefault();
+        Balloon.tapShoot(run, ev);
+      }, { passive: false });
+    }
+    /* 🎈 시작 전 설정: 시간 · 학년 · 이름 */
+    $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        Balloon.setDur(b.dataset.blDur);
+        Sfx.beep(1180, 0.06, 0.2);
+      });
+    });
+    if ($('#balloonGradeChips')) {
+      $('#balloonGradeChips').addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-bl-grade]');
+        if (!b) return;
+        ev.stopPropagation();
+        Balloon.setGrade(b.dataset.blGrade);
+        Sfx.beep(980, 0.06, 0.2);
+      });
+    }
+    if ($('#balloonName')) {
+      $('#balloonName').addEventListener('input', function () { Balloon.setName(this.value); });
+      $('#balloonName').addEventListener('change', function () { Balloon.setName(this.value); });
+    }
+    if ($('#balloonStart')) $('#balloonStart').addEventListener('click', function (ev) { ev.stopPropagation(); Balloon.begin(); });
+    if ($('#balloonHome')) $('#balloonHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
+    if ($('#balloonOverHome')) $('#balloonOverHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
+    if ($('#balloonAgain')) $('#balloonAgain').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var run = App.run;
+      startGame('balloon', { immediate: true, duration: run ? run.balloonDuration : App.settings.balloonDuration });
+    });
+    /* 🎈 결과창 랭킹 필터 (학년별 · 시간별) */
+    if ($('#balloonGradeTabs')) {
+      $('#balloonGradeTabs').addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-bl-tab-grade]');
+        if (!b) return;
+        App.blGrade = b.dataset.blTabGrade || 'all';
+        Sfx.beep(1040, 0.05, 0.16);
+        Balloon.touch();
+      });
+    }
+    if ($('#balloonDurTabs')) {
+      $('#balloonDurTabs').addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-bl-tab-dur]');
+        if (!b) return;
+        App.blDur = C.sanitizeBalloonDuration(b.dataset.blTabDur);
+        Sfx.beep(1040, 0.05, 0.16);
+        Balloon.touch();
+      });
+    }
     $('#rbAgain').addEventListener('click', function () {
       var run = App.run;
       var mode = run ? run.mode : 'speed';
@@ -11017,7 +11517,7 @@
   }
 
   function rebindRoom() {
-    App.data = { state: {}, red: {}, blue: {}, result: {}, settings: {} };
+    App.data = { state: {}, red: {}, blue: {}, result: {}, settings: {}, rankings: {}, balloonRanks: {} };
     if (App.db) bindRoom();
   }
 
@@ -11025,6 +11525,7 @@
   function boot() {
     loadSettings();
     loadLocalRankings();
+    loadBalloonRanks();
     loadSoloBests();
     fillGradeSelects();
     var hasSavedRoom = false;
@@ -11047,6 +11548,7 @@
     App.room = App.settings.roomCode;
     bind();
     Effects.init();
+    Balloon.init();
     syncSettingsUI();
     showHome();
     renderConn();
@@ -11055,9 +11557,1164 @@
     setInterval(renderSensors, 1500);
   }
 
+  /* ================= 🎈 풍선 터트리기 =================
+   * 하단 화살대가 좌우 부채꼴로 왔다 갔다 흔들립니다. 타이밍에 맞춰 발차기(센서 타격·화면 터치)를 하면
+   * 그 각도로 화살이 날아갑니다.
+   *  - 못 맞히면: 화살이 화면 위로 지나가 밖으로 나간 뒤 다시 장전 (비행 중 중복 발사 없음)
+   *  - 맞히면: 풍선이 터지면서 즉시 다시 장전 · 빈 자리에 새 풍선 리젠
+   *  - 폭탄(-200 · -300 · 속도업 · -3초): 경고음 + 화면 전체 연한 빨강 점멸(1.25초)
+   *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사
+   *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
+   * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
+   */
+  var Balloon = (function () {
+    var cv = null, ctx = null, dpr = 1, W = 0, H = 0, g = null;
+    var NAME_KEY = 'sk_balloon_name_v1';
+    var playerName = '';
+    try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+
+    function $b(id) { return document.getElementById(id); }
+    function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function fontOf(px) { return '900 ' + px + 'px NanumSquareRound, "Apple SD Gothic Neo", system-ui, sans-serif'; }
+
+    /* ---------- 색 도우미 (amt > 0 밝게 · < 0 어둡게) ---------- */
+    function shade(hex, amt) {
+      var h = String(hex || '#888888').replace('#', '');
+      if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+      var r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), bb = parseInt(h.slice(4, 6), 16);
+      if (!isFinite(r) || !isFinite(gg) || !isFinite(bb)) { r = 136; gg = 136; bb = 136; }
+      var f = function (v) { return Math.round(clampN(v + 255 * amt, 0, 255)); };
+      return 'rgb(' + f(r) + ',' + f(gg) + ',' + f(bb) + ')';
+    }
+
+    /* ---------- 크기 · 자리 ---------- */
+    function measure() {
+      if (!cv) initCanvas();
+      if (!cv) return false;
+      var host = $b('balloonStage');
+      if (!host) return false;
+      var w = Math.max(1, Math.round(host.clientWidth || host.offsetWidth || 1));
+      var h = Math.max(1, Math.round(host.clientHeight || host.offsetHeight || 1));
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      var changed = (w !== W || h !== H);
+      W = w; H = h;
+      layout();
+      return changed;
+    }
+    function layout() {
+      var r = clampN(Math.min(W * 0.078, H * 0.072), 26, 72);
+      var cols = clampN(Math.round(W / (r * 3.05)), 3, 7);
+      var rows = (H / W) > 1.15 ? 3 : 2;
+      var hudH = clampN(H * 0.15, 52, 98);
+      var hudEl = $b('balloonHud');
+      if (hudEl) {
+        var hh = hudEl.offsetHeight || 0;
+        if (hh > 0) hudH = hh;
+      }
+      var margin = Math.max(r * 0.8, 6);
+      var slotW = (W - margin * 2) / cols;
+      var zoneTop = hudH + r * 0.42;
+      var zoneBot = H * 0.575;
+      if (zoneBot - zoneTop < r * 2 + 14) zoneBot = zoneTop + r * 2 + 14;
+      var rowGap = rows > 1 ? (zoneBot - zoneTop - r * 2) / (rows - 1) : 0;
+      g = {
+        r: r, cols: cols, rows: rows, total: cols * rows,
+        margin: margin, slotW: slotW,
+        zoneTop: zoneTop, zoneBot: zoneBot, rowGap: rowGap,
+        lx: W / 2, ly: H - Math.max(30, H * 0.062),
+        armLen: clampN(H * 0.105, 38, 104),
+        arrowSpeed: Math.max(780, H * 1.55),
+        maxDeg: 72,
+        swingDegPerSec: 96
+      };
+    }
+    function slotPos(i) {
+      var col = i % g.cols, row = Math.floor(i / g.cols);
+      return { x: g.margin + (col + 0.5) * g.slotW, y: g.zoneTop + g.r + row * g.rowGap };
+    }
+
+    function initCanvas() {
+      cv = $b('balloonCanvas');
+      if (!cv) return;
+      try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
+      if (ctx) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
+      measure();
+    }
+
+    /* ---------- 판 상태 ---------- */
+    function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
+    function stateOf(run) {
+      if (!run._bl) {
+        run._bl = {
+          score: 0, loaded: true, lastShot: 0, lastHitAt: 0,
+          aimDeg: 0, swingDir: 1,
+          arrows: [], balls: [], parts: [], pops: [],
+          speedUpUntil: 0, tripleUntil: 0,
+          seen: {}, built: false, lastT: 0,
+          scoreDir: '', scorePulse: 0, shownScore: null,
+          over: false, timeover: false, entryId: '', best: null, cheerDone: false
+        };
+      }
+      return run._bl;
+    }
+    function makeBalloon(run, i, t) {
+      var p = slotPos(i);
+      return {
+        slot: i, type: C.balloonPickType(Math.random(), durOf(run)),
+        bx: p.x, by: p.y,
+        r: g.r * (0.88 + Math.random() * 0.12),
+        phase: Math.random() * Math.PI * 2,
+        jx: 3 + Math.random() * 4, jy: 3 + Math.random() * 3.5,
+        born: t || 0
+      };
+    }
+    function buildBalls(run, t) {
+      var S = stateOf(run);
+      S.balls = [];
+      for (var i = 0; i < g.total; i++) S.balls.push(makeBalloon(run, i, t));
+      S.built = true;
+    }
+
+    /* ---------- 시작 전 설정 ---------- */
+    function buildGradeChips() {
+      var box = $b('balloonGradeChips');
+      if (!box || box.dataset.built === '1') return;
+      box.dataset.built = '1';
+      box.innerHTML = C.GRADES.map(function (gr) {
+        return '<button type="button" class="bl-opt grade sm" data-bl-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
+      }).join('');
+    }
+    function syncSetup() {
+      buildGradeChips();
+      var d = C.sanitizeBalloonDuration(App.settings.balloonDuration);
+      $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
+        b.classList.toggle('on', C.num(b.dataset.blDur, 0) === d);
+      });
+      var grNow = C.sanitizeGrade(App.settings.balloonGrade) || '1학년';
+      $$('#balloonGradeChips [data-bl-grade]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.blGrade === grNow);
+      });
+      var inp = $b('balloonName');
+      if (inp && document.activeElement !== inp) inp.value = playerName;
+      setText($b('mvBalloon'), C.balloonDurationLabel(d));
+      $$('[data-set="balloonDuration"] .opt').forEach(function (b) {
+        b.classList.toggle('on', C.num(b.dataset.v, 0) === d);
+      });
+    }
+
+    function setDur(v) {
+      App.settings.balloonDuration = C.sanitizeBalloonDuration(v);
+      saveSettings();
+      syncSetup();
+      var run = App.run;
+      if (run && run.mode === 'balloon' && run.phase === C.PHASE.IDLE) {
+        run.balloonDuration = App.settings.balloonDuration;
+      }
+      renderQuickSet();
+    }
+    function setGrade(gr) {
+      App.settings.balloonGrade = C.sanitizeGrade(gr) || '1학년';
+      saveSettings();
+      syncSetup();
+    }
+    function setName(v) {
+      playerName = String(v || '').replace(/[<>]/g, '').trim().slice(0, 12);
+      try { localStorage.setItem(NAME_KEY, playerName); } catch (e) {}
+      var inp = $b('balloonName');
+      if (inp && inp.value !== playerName && document.activeElement !== inp) inp.value = playerName;
+    }
+
+    /* ▶ 시작 — 이름이 비어 있으면 먼저 물어봅니다 (랭킹에 '이름없음'이 쌓이지 않게) */
+    function begin() {
+      var run = App.run;
+      if (!run || run.mode !== 'balloon') return;
+      var inp = $b('balloonName');
+      if (inp) {
+        var raw = String(inp.value || '').trim();
+        if (raw) setName(raw);
+      }
+      if (!playerName) {
+        toast('✍️ 이름을 먼저 적어 주세요 (랭킹에 기록됩니다)');
+        if (inp) { try { inp.focus(); } catch (e) {} }
+        return;
+      }
+      if (App.settings.balloonGrade) saveSettings();
+      startGame('balloon', { immediate: true, duration: App.settings.balloonDuration, grade: App.settings.balloonGrade });
+    }
+    /* 컨트롤 바의 ▶ 시작을 가로챕니다. true = 여기서 처리함 */
+    function onStartPress(run) {
+      if (!run || run.mode !== 'balloon') return false;
+      if (run.phase === C.PHASE.IDLE) {
+        if (run.paused && run.pauseRemainMs) {
+          var rem = Math.max(200, run.pauseRemainMs);
+          run.paused = false;
+          run.pauseRemainMs = 0;
+          run.endsAt = now() + rem;
+          run.phase = C.PHASE.RUNNING;
+          pushState();
+          Sfx.beep(1046, 0.1, 0.24);
+          return true;
+        }
+        begin();
+        return true;
+      }
+      if (run.phase === C.PHASE.ENDED) return false;   /* 다시 하기는 restart 로 */
+      return true;                                     /* 경기 중에는 무시 */
+    }
+
+    /* ---------- 발사 · 판정 ---------- */
+    function shoot(run, t) {
+      var S = stateOf(run);
+      if (S.over) return false;
+      if (!S.loaded) return false;
+      if (t - S.lastShot < 90) return false;
+      S.lastShot = t;
+      var triple = t < S.tripleUntil;
+      var degs = triple ? C.balloonTripleAngles(S.aimDeg) : [S.aimDeg];
+      for (var i = 0; i < degs.length; i++) {
+        var a = degs[i] * Math.PI / 180;
+        S.arrows.push({
+          x: g.lx + Math.sin(a) * g.armLen * 0.9,
+          y: g.ly - Math.cos(a) * g.armLen * 0.9,
+          vx: Math.sin(a) * g.arrowSpeed,
+          vy: -Math.cos(a) * g.arrowSpeed,
+          deg: degs[i], alive: true, tail: []
+        });
+      }
+      S.loaded = false;
+      S.bowKick = 1;
+      Sfx.arrowShot();
+      return true;
+    }
+    function reload(S) { S.loaded = true; S.loadedAt = now(); }
+
+    function consumeSensorHits(run, t) {
+      var S = stateOf(run);
+      var list = [];
+      ['red', 'blue'].forEach(function (team) {
+        var hits = teamHits(team) || {};
+        Object.keys(hits).forEach(function (k) {
+          var key = team + ':' + k;
+          if (S.seen[key]) return;
+          S.seen[key] = 1;
+          var ht = C.num(hits[k] && hits[k].t, NaN);
+          if (!isFinite(ht)) return;
+          if (ht < run.startAt - 40) return;   /* 지난 판·지난 모드의 타격 */
+          if (ht > t + 1500) return;
+          list.push(ht);
+        });
+      });
+      list.sort(function (a, b) { return a - b; });
+      for (var i = 0; i < list.length; i++) {
+        /* 한 번의 발차기가 두 번(센서 반동·두 센서) 찍혀도 화살은 한 발 */
+        if (S.lastHitAt && list[i] - S.lastHitAt < 150) continue;
+        S.lastHitAt = list[i];
+        shoot(run, t);
+      }
+    }
+
+    function popBalloon(run, t, b, hitX, hitY) {
+      var S = stateOf(run);
+      var type = b.type;
+      var color = type.color || '#9aa6c4';
+      /* 터지는 조각 */
+      for (var i = 0; i < 12; i++) {
+        var a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 260;
+        S.parts.push({
+          x: hitX, y: hitY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+          life: 1, decay: 1.6 + Math.random(), size: 2 + Math.random() * 4, color: color, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12
+        });
+      }
+      var label = '', col = '#fff';
+      if (type.kind === 'score') {
+        S.score = C.sanitizeBalloonScore(S.score + type.score);
+        S.scoreDir = 'up'; S.scorePulse = 1;
+        Sfx.pop(type.score >= 300 ? 1 : (type.score >= 200 ? 0.7 : 0.4));
+        label = C.balloonScoreLabel(type.score);
+        col = color;
+      } else if (type.kind === 'bomb') {
+        if (type.score) {
+          S.score = C.sanitizeBalloonScore(S.score + type.score);
+          S.scoreDir = 'down'; S.scorePulse = 1;
+          label = C.balloonScoreLabel(type.score);
+          col = '#ff5c78';
+        }
+        if (type.key === 'speedup') {
+          S.speedUpUntil = t + C.num(type.seconds, 6) * 1000;
+          label = '속도업!'; col = '#ff9ecb';
+          Sfx.speedUp();
+        } else {
+          Sfx.bombWarn();
+        }
+        bombFlash(run);
+      } else if (type.kind === 'time') {
+        var cut = C.num(type.seconds, 3) * 1000;
+        if (run.endsAt && run.endsAt - cut > t + 700) run.endsAt -= cut;
+        label = '-3초'; col = '#ffd83d';
+        Sfx.timeBomb();
+        bombFlash(run);
+        pushState();
+      } else if (type.kind === 'item') {
+        S.tripleUntil = t + C.num(type.seconds, 8) * 1000;
+        label = '3발 화살!'; col = '#ffe27a';
+        Sfx.tripleGet();
+      }
+      /* 맞힌 자리에 점수 글씨 */
+      if (label) {
+        S.pops.push({ x: hitX, y: hitY - b.r * 0.4, vy: -78, life: 1, text: label, color: col, size: clampN(b.r * 0.72, 18, 54) });
+      }
+      /* 터진 자리에 새 풍선 리젠 */
+      S.balls[b.slot] = makeBalloon(run, b.slot, t);
+      reload(S);
+      return type;
+    }
+
+    function bombFlash(run) {
+      var el = $b('balloonBombFlash');
+      if (!el) return;
+      el.classList.remove('on');
+      void el.offsetWidth;
+      el.classList.add('on');
+      var S = stateOf(run);
+      S.shake = 1;
+    }
+
+    /* ---------- 한 프레임 갱신 ---------- */
+    function playTick(run, t) {
+      var S = stateOf(run);
+      if (S.over) return;
+      var dt = clampN((t - (S.lastT || t)) / 1000, 0, 0.06);
+      S.lastT = t;
+      consumeSensorHits(run, t);
+
+      /* 화살대 흔들기 (일정한 속도로 좌우 부채꼴) */
+      var speedy = t < S.speedUpUntil ? C.BALLOON_SPEEDUP_MULT : 1;
+      S.aimDeg += S.swingDir * g.swingDegPerSec * speedy * dt;
+      if (S.aimDeg >= g.maxDeg) { S.aimDeg = g.maxDeg; S.swingDir = -1; }
+      if (S.aimDeg <= -g.maxDeg) { S.aimDeg = -g.maxDeg; S.swingDir = 1; }
+
+      /* 화살 — 조금씩 나눠 옮기며 풍선과 부딪히는지 봅니다 (빠른 화살도 뚫고 지나가지 않게) */
+      var alive = 0;
+      for (var i = S.arrows.length - 1; i >= 0; i--) {
+        var a = S.arrows[i];
+        if (!a.alive) { S.arrows.splice(i, 1); continue; }
+        var dist = Math.sqrt(a.vx * a.vx + a.vy * a.vy) * dt;
+        var steps = Math.max(1, Math.ceil(dist / Math.max(8, g.r * 0.45)));
+        var hit = null;
+        for (var s2 = 0; s2 < steps && !hit; s2++) {
+          a.x += a.vx * dt / steps;
+          a.y += a.vy * dt / steps;
+          for (var j = 0; j < S.balls.length; j++) {
+            var b = S.balls[j];
+            if (!b) continue;
+            var bp = bpos(b, t);
+            var dx = a.x - bp.x, dy = a.y - bp.y;
+            var rr = b.r * 0.95;
+            if (dx * dx + dy * dy <= rr * rr) { hit = b; break; }
+          }
+        }
+        if (hit) {
+          a.alive = false;
+          popBalloon(run, t, hit, a.x, a.y);
+          S.arrows.splice(i, 1);
+          continue;
+        }
+        a.tail.push({ x: a.x, y: a.y });
+        if (a.tail.length > 7) a.tail.shift();
+        if (a.x < -80 || a.x > W + 80 || a.y < -80) {
+          a.alive = false;
+          S.arrows.splice(i, 1);
+          continue;
+        }
+        alive++;
+      }
+      /* 화면 밖으로 다 나갔으면 다시 장전 */
+      if (!S.loaded && !alive && !S.arrows.length) reload(S);
+
+      /* 조각·점수 글씨 */
+      for (var p = S.parts.length - 1; p >= 0; p--) {
+        var pt = S.parts[p];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        pt.vy += 900 * dt; pt.vx *= 0.99;
+        pt.rot += pt.vr * dt;
+        pt.life -= pt.decay * dt;
+        if (pt.life <= 0) S.parts.splice(p, 1);
+      }
+      for (var q = S.pops.length - 1; q >= 0; q--) {
+        var po = S.pops[q];
+        po.y += po.vy * dt; po.vy *= 0.96;
+        po.life -= 1.15 * dt;
+        if (po.life <= 0) S.pops.splice(q, 1);
+      }
+
+      /* 시간 종료 */
+      if (run.endsAt && t >= run.endsAt) finish(run, t);
+    }
+
+    function bpos(b, t) {
+      return {
+        x: b.bx + Math.sin(t * 0.0011 + b.phase) * b.jx,
+        y: b.by + Math.cos(t * 0.0009 + b.phase * 1.7) * b.jy
+      };
+    }
+
+    /* ---------- 그리기 ---------- */
+    function render(run, t) {
+      if (!run || run.mode !== 'balloon') return;
+      if (!cv) initCanvas();
+      if (!cv || !ctx) return;
+      var S = stateOf(run);
+      if (!S.lastMeas || t - S.lastMeas > 220) { S.lastMeas = t; measure(); }
+      if (!S.built || S.builtW !== W || S.builtH !== H) { buildBalls(run, t); S.builtW = W; S.builtH = H; }
+
+      var dtx = clampN((t - (S.lastT2 || t)) / 1000, 0, 0.06);
+      S.lastT2 = t;
+      /* 대기·카운트다운 화면에서도 화살대는 계속 흔들립니다 */
+      if (!S.over && run.phase !== C.PHASE.RUNNING) {
+        S.aimDeg += S.swingDir * g.swingDegPerSec * dtx;
+        if (S.aimDeg >= g.maxDeg) { S.aimDeg = g.maxDeg; S.swingDir = -1; }
+        if (S.aimDeg <= -g.maxDeg) { S.aimDeg = -g.maxDeg; S.swingDir = 1; }
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      /* 배경 장식: 구름 */
+      drawClouds(t);
+      /* 풍선 */
+      for (var i = 0; i < S.balls.length; i++) {
+        if (S.balls[i]) drawBalloon(S.balls[i], t);
+      }
+      /* 조각 */
+      for (var p = 0; p < S.parts.length; p++) {
+        var pt = S.parts[p];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(-pt.size * 0.7, -pt.size * 0.5, pt.size * 1.4, pt.size);
+        ctx.restore();
+      }
+      /* 화살 */
+      for (var a = 0; a < S.arrows.length; a++) drawArrow(S.arrows[a]);
+      /* 발사대 */
+      drawBow(t, run, S);
+      /* 점수 글씨 */
+      for (var q = 0; q < S.pops.length; q++) {
+        var po = S.pops[q];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, po.life));
+        ctx.font = fontOf(po.size);
+        ctx.lineWidth = Math.max(3, po.size * 0.2);
+        ctx.strokeStyle = 'rgba(6,10,24,.85)';
+        ctx.strokeText(po.text, po.x, po.y);
+        ctx.fillStyle = po.color;
+        ctx.fillText(po.text, po.x, po.y);
+        ctx.restore();
+      }
+      /* 카운트다운 숫자 */
+      if (run.phase === C.PHASE.COUNTDOWN) {
+        var n = Math.max(1, Math.ceil((run.startAt - t) / 1000));
+        var k = 1 - ((run.startAt - t) % 1000) / 1000;
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        ctx.font = fontOf(Math.min(H * 0.42, W * 0.42));
+        ctx.fillStyle = 'rgba(8,12,26,.55)';
+        ctx.fillText(String(n), W / 2, H * 0.46);
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = 'rgba(255,216,61,.85)';
+        ctx.lineWidth = 6;
+        ctx.strokeText(String(n), W / 2, H * 0.46);
+        ctx.fillText(String(n), W / 2, H * 0.46);
+        ctx.restore();
+      }
+
+      syncHud(run, t);
+      syncOverlays(run);
+    }
+
+    function drawClouds(t) {
+      if (!g) return;
+      ctx.save();
+      ctx.globalAlpha = 0.10;
+      ctx.fillStyle = '#ffffff';
+      var drift = (t * 0.006) % (W + 260);
+      var spots = [[0.14, 0.16, 1.0], [0.62, 0.09, 0.8], [0.82, 0.30, 1.15], [0.30, 0.40, 0.7]];
+      for (var i = 0; i < spots.length; i++) {
+        var cx = ((spots[i][0] * W - drift + W + 260) % (W + 260)) - 130;
+        var cy = spots[i][1] * H;
+        var rr = g.r * spots[i][2] * 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rr * 0.6, 0, Math.PI * 2);
+        ctx.arc(cx + rr * 0.62, cy + rr * 0.1, rr * 0.45, 0, Math.PI * 2);
+        ctx.arc(cx - rr * 0.6, cy + rr * 0.14, rr * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function fitFont(text, maxW, wantPx) {
+      var px = wantPx;
+      ctx.font = fontOf(px);
+      var w = ctx.measureText(text).width;
+      if (w > maxW && w > 0) px = Math.max(8, Math.floor(px * maxW / w));
+      ctx.font = fontOf(px);
+      return px;
+    }
+
+    function drawBalloon(b, t) {
+      var p = bpos(b, t);
+      var grow = clampN((t - b.born) / 260, 0, 1);
+      var k = grow >= 1 ? 1 : (0.62 + 0.38 * (1 - Math.pow(1 - grow, 3)));
+      var r = b.r;
+      var type = b.type;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(k, k);
+
+      /* 줄 */
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,255,255,.42)';
+      ctx.lineWidth = Math.max(1, r * 0.045);
+      ctx.moveTo(0, r * 1.0);
+      ctx.quadraticCurveTo(r * 0.16, r * 1.35, r * 0.02, r * 1.75);
+      ctx.stroke();
+
+      if (type.kind === 'bomb' || type.kind === 'time') {
+        /* 💣 폭탄 모양 — 어두운 몸통 + 심지 + 불꽃 */
+        var grd = ctx.createRadialGradient(-r * 0.3, -r * 0.34, r * 0.12, 0, 0, r * 1.2);
+        grd.addColorStop(0, shade(type.color, 0.22));
+        grd.addColorStop(0.6, type.color || '#272c42');
+        grd.addColorStop(1, shade(type.color || '#272c42', -0.16));
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.04, r * 0.94, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.fillStyle = grd; ctx.fill();
+        ctx.lineWidth = Math.max(2, r * 0.075);
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+        /* 꼭지 */
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.2, -r * 0.86); ctx.lineTo(0, -r * 1.1); ctx.lineTo(r * 0.2, -r * 0.86); ctx.closePath();
+        ctx.fillStyle = shade(type.color || '#272c42', 0.1); ctx.fill();
+        /* 심지 + 불꽃 */
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.08);
+        ctx.quadraticCurveTo(r * 0.3, -r * 1.42, r * 0.12, -r * 1.66);
+        ctx.strokeStyle = '#b98a4b'; ctx.lineWidth = Math.max(2, r * 0.08); ctx.stroke();
+        var flick = 0.7 + Math.abs(Math.sin(t * 0.012 + b.phase)) * 0.6;
+        ctx.beginPath();
+        ctx.arc(r * 0.12, -r * 1.7, r * 0.16 * flick, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd83d'; ctx.fill();
+        ctx.beginPath();
+        ctx.arc(r * 0.12, -r * 1.7, r * 0.08 * flick, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        /* 빨간 글씨 */
+        var pxb = fitFont(type.label, r * 1.42, r * 0.7);
+        ctx.font = fontOf(pxb);
+        ctx.lineWidth = Math.max(2, pxb * 0.22);
+        ctx.strokeStyle = 'rgba(255,255,255,.92)';
+        ctx.strokeText(type.label, 0, r * 0.06);
+        ctx.fillStyle = '#ff2b4a';
+        ctx.fillText(type.label, 0, r * 0.06);
+      } else {
+        /* 일반·아이템 풍선 */
+        var grd2 = ctx.createRadialGradient(-r * 0.32, -r * 0.4, r * 0.08, 0, 0, r * 1.16);
+        grd2.addColorStop(0, shade(type.color, 0.34));
+        grd2.addColorStop(0.52, type.color);
+        grd2.addColorStop(1, shade(type.color, -0.22));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.94, r, 0, 0, Math.PI * 2);
+        ctx.fillStyle = grd2; ctx.fill();
+        ctx.lineWidth = Math.max(2, r * 0.07);
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
+        /* 꼭지 */
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.17, r * 0.95); ctx.lineTo(0, r * 1.16); ctx.lineTo(r * 0.17, r * 0.95); ctx.closePath();
+        ctx.fillStyle = shade(type.color, -0.14); ctx.fill();
+        /* 하이라이트 */
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.33, -r * 0.4, r * 0.2, r * 0.3, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.restore();
+        /* 점수 (큼직하게) */
+        var px = fitFont(type.label, r * 1.34, r * 0.82);
+        ctx.font = fontOf(px);
+        ctx.lineWidth = Math.max(2, px * 0.2);
+        if (type.kind === 'item') {
+          ctx.strokeStyle = 'rgba(255,255,255,.85)';
+          ctx.strokeText(type.label, 0, r * 0.02);
+          ctx.fillStyle = '#3a2400';
+          ctx.fillText(type.label, 0, r * 0.02);
+        } else {
+          ctx.strokeStyle = 'rgba(8,12,26,.62)';
+          ctx.strokeText(type.label, 0, r * 0.02);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(type.label, 0, r * 0.02);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawArrow(a) {
+      var ang = Math.atan2(a.vy, a.vx);
+      var len = Math.max(26, g.r * 0.95);
+      ctx.save();
+      /* 잔상 */
+      if (a.tail.length > 1) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,.30)';
+        ctx.lineWidth = 3;
+        ctx.moveTo(a.tail[0].x, a.tail[0].y);
+        for (var i = 1; i < a.tail.length; i++) ctx.lineTo(a.tail[i].x, a.tail[i].y);
+        ctx.stroke();
+      }
+      ctx.translate(a.x, a.y);
+      ctx.rotate(ang + Math.PI / 2);
+      /* 몸통 */
+      ctx.beginPath();
+      ctx.moveTo(0, -len * 0.95);
+      ctx.lineTo(0, len * 0.5);
+      ctx.strokeStyle = '#c89b62';
+      ctx.lineWidth = Math.max(3, g.r * 0.1);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      /* 촉 */
+      ctx.beginPath();
+      ctx.moveTo(0, -len * 1.16);
+      ctx.lineTo(len * 0.18, -len * 0.82);
+      ctx.lineTo(-len * 0.18, -len * 0.82);
+      ctx.closePath();
+      ctx.fillStyle = '#e8eefc'; ctx.fill();
+      /* 깃 */
+      ctx.beginPath();
+      ctx.moveTo(0, len * 0.5);
+      ctx.lineTo(len * 0.22, len * 0.24);
+      ctx.lineTo(len * 0.22, len * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = '#ff6b86'; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, len * 0.5);
+      ctx.lineTo(-len * 0.22, len * 0.24);
+      ctx.lineTo(-len * 0.22, len * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBow(t, run, S) {
+      var lx = g.lx, ly = g.ly;
+      var aim = S.aimDeg * Math.PI / 180;
+      var armLen = g.armLen;
+      var dx = Math.sin(aim), dy = -Math.cos(aim);
+      var px = -dy, py = dx;   /* aim 에 수직 */
+      var tipL = { x: lx + px * armLen + dx * armLen * 0.2, y: ly + py * armLen + dy * armLen * 0.2 };
+      var tipR = { x: lx - px * armLen + dx * armLen * 0.2, y: ly - py * armLen + dy * armLen * 0.2 };
+      var drawBack = S.loaded ? armLen * 0.34 : armLen * 0.04;
+      var nock = { x: lx - dx * drawBack, y: ly - dy * drawBack };
+
+      ctx.save();
+      /* 조준 부채꼴 (점선) */
+      ctx.beginPath();
+      var arcR = armLen * 2.5;
+      ctx.arc(lx, ly, arcR, -Math.PI / 2 - g.maxDeg * Math.PI / 180, -Math.PI / 2 + g.maxDeg * Math.PI / 180);
+      ctx.setLineDash([4, 9]);
+      ctx.strokeStyle = 'rgba(255,255,255,.20)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      /* 지금 각도 안내선 */
+      var far = Math.max(W, H) * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(lx + dx * armLen, ly + dy * armLen);
+      ctx.lineTo(lx + dx * far, ly + dy * far);
+      ctx.setLineDash([7, 12]);
+      ctx.strokeStyle = S.loaded ? 'rgba(255,216,61,.42)' : 'rgba(255,255,255,.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* 받침대 (축 아래로 좌우가 넓게 퍼지는 나무 대) */
+      var bw = armLen * 0.56, bh = armLen * 0.58;
+      ctx.beginPath();
+      ctx.moveTo(lx - bw * 0.42, ly - armLen * 0.02);
+      ctx.lineTo(lx + bw * 0.42, ly - armLen * 0.02);
+      ctx.lineTo(lx + bw, ly + bh);
+      ctx.lineTo(lx - bw, ly + bh);
+      ctx.closePath();
+      var bg = ctx.createLinearGradient(lx, ly, lx, ly + bh);
+      bg.addColorStop(0, '#8a5c34'); bg.addColorStop(0.55, '#6a431f'); bg.addColorStop(1, '#3a2413');
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,225,180,.35)'; ctx.lineWidth = 2; ctx.stroke();
+      /* 나무 줄눈 */
+      ctx.beginPath();
+      ctx.moveTo(lx - bw * 0.55, ly + bh * 0.55);
+      ctx.lineTo(lx + bw * 0.55, ly + bh * 0.55);
+      ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2; ctx.stroke();
+
+      /* 활 몸통 — 축에서 두 팔이 뻗은 모양 */
+      ctx.strokeStyle = '#e6c795';
+      ctx.lineWidth = Math.max(4, armLen * 0.13);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lx, ly); ctx.lineTo(tipL.x, tipL.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(lx, ly); ctx.lineTo(tipR.x, tipR.y);
+      ctx.stroke();
+
+      /* 축(피벗) — 활이 받침대에 붙어 보이게, 팔을 덮는 원 */
+      ctx.beginPath();
+      ctx.arc(lx, ly, Math.max(6, armLen * 0.17), 0, Math.PI * 2);
+      var hub = ctx.createRadialGradient(lx - armLen * 0.05, ly - armLen * 0.06, 1, lx, ly, armLen * 0.2);
+      hub.addColorStop(0, '#fff2d0'); hub.addColorStop(1, '#9a6b3a');
+      ctx.fillStyle = hub; ctx.fill();
+      ctx.strokeStyle = 'rgba(60,38,16,.9)'; ctx.lineWidth = 2; ctx.stroke();
+
+      /* 활시위 (장전 중이면 뒤로 당겨짐) */
+      ctx.beginPath();
+      ctx.moveTo(tipL.x, tipL.y);
+      ctx.lineTo(nock.x, nock.y);
+      ctx.lineTo(tipR.x, tipR.y);
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.lineWidth = Math.max(1.2, armLen * 0.03);
+      ctx.stroke();
+      /* 당긴 매듬 */
+      if (S.loaded) {
+        ctx.beginPath();
+        ctx.arc(nock.x, nock.y, Math.max(2.5, armLen * 0.05), 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe9a8'; ctx.fill();
+      }
+
+      /* 장전된 화살 */
+      if (S.loaded) {
+        var alen = armLen * 1.02;
+        var hx = nock.x + dx * alen, hy = nock.y + dy * alen;
+        ctx.beginPath();
+        ctx.moveTo(nock.x, nock.y);
+        ctx.lineTo(hx, hy);
+        ctx.strokeStyle = '#c89b62';
+        ctx.lineWidth = Math.max(3, armLen * 0.09);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(hx + dx * armLen * 0.2, hy + dy * armLen * 0.2);
+        ctx.lineTo(hx + px * armLen * 0.15, hy + py * armLen * 0.15);
+        ctx.lineTo(hx - px * armLen * 0.15, hy - py * armLen * 0.15);
+        ctx.closePath();
+        ctx.fillStyle = '#eef4ff'; ctx.fill();
+        if (t < (run.startAt || 0) + 2800 && run.phase === C.PHASE.RUNNING) {
+          ctx.save();
+          ctx.font = fontOf(clampN(g.r * 0.66, 12, 34));
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(8,12,26,.7)';
+          ctx.strokeText('차거나 화면 터치!', lx, ly - armLen * 1.9);
+          ctx.fillStyle = '#ffe27a';
+          ctx.fillText('차거나 화면 터치!', lx, ly - armLen * 1.9);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    /* ---------- HUD ---------- */
+    function syncHud(run, t) {
+      var S = stateOf(run);
+      var scoreEl = $b('balloonScore');
+      if (scoreEl) {
+        if (S.shownScore !== S.score) {
+          scoreEl.textContent = String(S.score);
+          scoreEl.classList.toggle('up', S.scoreDir === 'up');
+          scoreEl.classList.toggle('down', S.scoreDir === 'down');
+          scoreEl.classList.remove('pop');
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add('pop');
+          S.shownScore = S.score;
+        }
+      }
+      var timeEl = $b('balloonTime');
+      var boxEl = $b('balloonTimeBox');
+      var left = run.endsAt ? Math.max(0, Math.ceil((run.endsAt - t) / 1000)) : durOf(run);
+      if (timeEl) setText(timeEl, left);
+      if (boxEl) boxEl.classList.toggle('warn', left <= 5 && run.phase === C.PHASE.RUNNING);
+      var chipBox = $b('balloonChips');
+      if (chipBox) {
+        var html = '';
+        var tr = Math.ceil((S.tripleUntil - t) / 1000);
+        var sp = Math.ceil((S.speedUpUntil - t) / 1000);
+        if (tr > 0) html += '<span class="bh-chip triple">🏹 3발 화살 <i class="cd">' + tr + '초</i></span>';
+        if (sp > 0) html += '<span class="bh-chip speedup">⚡ 속도업 <i class="cd">' + sp + '초</i></span>';
+        if (S.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
+        if (chipBox._sig !== html) { chipBox.innerHTML = html; chipBox._sig = html; }
+      }
+      var who = $b('balloonWho');
+      if (who) {
+        var nm = playerName || '이름없음';
+        var gr = C.sanitizeGrade(App.settings.balloonGrade);
+        setText(who, nm + (gr ? ' · ' + gr : ''));
+      }
+    }
+
+    function syncOverlays(run) {
+      var S = stateOf(run);
+      var t = now();
+      document.body.classList.toggle('balloon-setup-on', run.phase === C.PHASE.IDLE && !S.over && !S.timeover);
+      document.body.classList.toggle('balloon-timeover-on', !!S.timeover && !S.over);
+      document.body.classList.toggle('balloon-over-on', !!S.over);
+      /* 설정 화면에서는 퀵바의 값이 바뀔 수 있어 가끔(0.4초마다) 다시 맞춥니다 */
+      if (run.phase === C.PHASE.IDLE && (!S.lastSetupSync || t - S.lastSetupSync > 400)) {
+        S.lastSetupSync = t;
+        syncSetup();
+      }
+    }
+
+    /* ---------- 랭킹 ---------- */
+    function balloonEntries(dur) {
+      var d = String(C.sanitizeBalloonDuration(dur));
+      var remote = (App.data.balloonRanks && App.data.balloonRanks[d]) || {};
+      var bucket = App.local.balloon && App.local.balloon[App.room];
+      var local = (bucket && bucket[d]) || {};
+      var hasR = Object.keys(remote).length > 0, hasL = Object.keys(local).length > 0;
+      if (hasR && hasL) return Object.assign({}, remote, local);
+      return hasR ? remote : local;
+    }
+    function saveEntry(name, grade, score, dur) {
+      var d = String(C.sanitizeBalloonDuration(dur));
+      var id = 'b' + now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var entry = {
+        name: String(name || '').replace(/[<>]/g, '').trim().slice(0, 12) || '이름없음',
+        grade: C.normalizeGrade(grade),
+        score: C.sanitizeBalloonScore(score),
+        duration: Number(d),
+        at: now()
+      };
+      var toDb = !!(App.db && App.roomRef);
+      if (toDb) {
+        try { App.roomRef.child('balloonRanks/' + d + '/' + id).set(entry); } catch (e) { toDb = false; }
+      }
+      if (!toDb) {
+        App.local.balloon = App.local.balloon || {};
+        App.local.balloon[App.room] = App.local.balloon[App.room] || {};
+        App.local.balloon[App.room][d] = App.local.balloon[App.room][d] || {};
+        App.local.balloon[App.room][d][id] = entry;
+        persistBalloonRanks();
+      }
+      return { id: id, entry: entry, stored: toDb ? 'db' : 'local' };
+    }
+
+    /* ---------- 종료 ---------- */
+    function finish(run, t) {
+      var S = stateOf(run);
+      if (S.over || S.timeover) return;
+      run.phase = C.PHASE.ENDED;
+      S.timeover = true;
+      S.timeoverAt = t;
+      S.arrows.length = 0;
+      run.finishedAt = t;
+      S.best = { score: S.score };
+      Sfx.buzzer();
+      Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
+      /* 기록 저장 */
+      try {
+        var saved = saveEntry(playerName, App.settings.balloonGrade, S.score, durOf(run));
+        S.entryId = saved.id;
+      } catch (e) { S.entryId = ''; }
+      App.blDur = durOf(run);
+      App.blGrade = 'all';
+      setText($b('balloonFinalScore'), S.score);
+      setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
+        (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
+      pushState();
+      try {
+        App.roomRef.child('result').set({
+          mode: 'balloon', score: S.score, name: playerName || '이름없음',
+          grade: C.sanitizeGrade(App.settings.balloonGrade),
+          duration: durOf(run), endedAt: t
+        });
+      } catch (e) {}
+      setTimeout(function () {
+        if (App.run !== run) return;
+        S.timeover = false;
+        S.over = true;
+        S.overAt = now();
+        renderRank(true);
+        syncOverlays(run);
+      }, 1450);
+    }
+
+    function rankRowHtml(row, mine) {
+      var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
+      return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
+        '<span class="bl-num">' + row.rank + '</span>' +
+        '<span class="bl-pt">' + row.score + '</span>' +
+        '<span class="bl-nm">' + escHtml(row.name) + (row.grade ? '<i>' + escHtml(row.grade) + '</i>' : '') + '</span>' +
+        '<span class="bl-dur">' + C.balloonDurationLabel(row.duration) + '</span>' +
+        '</div>';
+    }
+
+    function renderTabs() {
+      var gb = $b('balloonGradeTabs'), db = $b('balloonDurTabs');
+      if (gb) {
+        var gcur = App.blGrade || 'all';
+        var gh = '<button type="button" class="bl-opt sm' + (gcur === 'all' ? ' on' : '') + '" data-bl-tab-grade="all">전체</button>';
+        C.GRADES.forEach(function (gr) {
+          gh += '<button type="button" class="bl-opt grade sm' + (gcur === gr ? ' on' : '') + '" data-bl-tab-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
+        });
+        if (gb._sig !== gh) { gb.innerHTML = gh; gb._sig = gh; }
+      }
+      if (db) {
+        var dcur = C.sanitizeBalloonDuration(App.blDur);
+        var dh = '';
+        C.BALLOON_DURATIONS.forEach(function (d) {
+          dh += '<button type="button" class="bl-opt sm' + (dcur === d ? ' on' : '') + '" data-bl-tab-dur="' + d + '">' + C.balloonDurationLabel(d) + '</button>';
+        });
+        if (db._sig !== dh) { db.innerHTML = dh; db._sig = dh; }
+      }
+    }
+
+    /* 결과창의 전체 랭킹 — 내 점수가 아래에서 한 칸씩 위로 올라와 제자리에 섭니다 */
+    function renderRank(animate) {
+      var box = $b('balloonRankList');
+      if (!box) return;
+      var run = App.run;
+      if (!run || run.mode !== 'balloon') return;
+      var S = stateOf(run);
+      renderTabs();
+      var myId = S.entryId || '';
+      var grade = (App.blGrade && App.blGrade !== 'all') ? App.blGrade : '';
+      var board = C.balloonLeaderboard(balloonEntries(App.blDur), { grade: grade });
+      var rows = board.rows;
+      var MAX = 12;
+      var myIdx = -1;
+      for (var i = 0; i < rows.length; i++) { if (myId && rows[i].id === myId) { myIdx = i; break; } }
+      var shown = rows;
+      if (rows.length > MAX) {
+        shown = (myIdx >= MAX) ? rows.slice(0, MAX - 1).concat([rows[myIdx]]) : rows.slice(0, MAX);
+      }
+      var mineInShown = -1;
+      for (var k = 0; k < shown.length; k++) { if (myId && shown[k].id === myId) { mineInShown = k; break; } }
+      if (!shown.length) {
+        box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
+        return;
+      }
+      /* 처음 그릴 때는 내 줄을 맨 아래에 두고 위로 올립니다 */
+      var list = shown.slice();
+      var myEl = null;
+      box.innerHTML = '';
+      var order = list;
+      if (animate && mineInShown >= 0) {
+        order = list.slice(0, mineInShown).concat(list.slice(mineInShown + 1)).concat([list[mineInShown]]);
+      }
+      order.forEach(function (row) {
+        var div = document.createElement('div');
+        div.innerHTML = rankRowHtml(row, !!(myId && row.id === myId));
+        var el = div.firstChild;
+        box.appendChild(el);
+        if (myId && row.id === myId) myEl = el;
+      });
+      if (!animate || !myEl || mineInShown < 0) {
+        if (myEl) myEl.classList.add('settled');
+        if (!animate) cheer(run, mineInShown >= 0 ? shown[mineInShown] : null);
+        return;
+      }
+      /* 한 칸씩 올리기 */
+      var step = 0;
+      var total = order.length - 1 - mineInShown;
+      var go = function () {
+        if (App.run !== run || !S.over) return;
+        var idx = Array.prototype.indexOf.call(box.children, myEl);
+        if (idx <= mineInShown) {
+          myEl.classList.add('settled');
+          try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+          cheer(run, shown[mineInShown]);
+          return;
+        }
+        box.insertBefore(myEl, box.children[idx - 1]);
+        Sfx.climbTick(step++);
+        try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        setTimeout(go, total > 7 ? 85 : 110);
+      };
+      setTimeout(go, 160);
+    }
+
+    /* 순위별 차등 연출 — 1등 팡파르 · 2등 중간 · 3등 가벼움 · 4등 이하 종료음 */
+    function cheer(run, row) {
+      var S = run._bl || {};
+      if (S.cheerDone) return;
+      S.cheerDone = true;
+      var place = row ? row.rank : 99;
+      Sfx.cheer(place);
+      if (place === 1) {
+        Effects.burst('center', 1.5);
+        setTimeout(function () { Effects.burst('center', 1.1); }, 340);
+        setTimeout(function () { Effects.burst('center', 1.3); }, 720);
+      } else if (place === 2) {
+        setTimeout(function () { Effects.burst('center', 0.8); }, 260);
+      } else if (place === 3) {
+        setTimeout(function () { Effects.burst('center', 0.5); }, 300);
+      }
+    }
+
+    /* 화면 탭으로도 발사 */
+    function tapShoot(run, ev) {
+      if (!run || run.mode !== 'balloon') return false;
+      if (run.phase !== C.PHASE.RUNNING) return false;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('button, a, input, select, textarea, label, .modal')) return false;
+      return shoot(run, now());
+    }
+
+    return {
+      init: function () { initCanvas(); syncSetup(); },
+      render: render,
+      playTick: playTick,
+      begin: begin,
+      onStartPress: onStartPress,
+      setDur: setDur,
+      setGrade: setGrade,
+      setName: setName,
+      name: function () { return playerName; },
+      tapShoot: tapShoot,
+      finish: finish,
+      renderRank: renderRank,
+      entries: balloonEntries,
+      saveEntry: saveEntry,
+      /* 검증용 */
+      state: function () {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon') return null;
+        var S = stateOf(run);
+        return {
+          phase: run.phase, score: S.score, loaded: !!S.loaded, aimDeg: Math.round(S.aimDeg * 10) / 10,
+          arrows: S.arrows.length, balloons: S.balls.filter(Boolean).length,
+          triple: Math.max(0, Math.ceil((S.tripleUntil - now()) / 1000)),
+          speedUp: Math.max(0, Math.ceil((S.speedUpUntil - now()) / 1000)),
+          over: !!S.over, timeover: !!S.timeover, entryId: S.entryId || '',
+          duration: durOf(run), endsIn: run.endsAt ? Math.max(0, Math.round(run.endsAt - now())) : 0,
+          types: S.balls.filter(Boolean).map(function (b) { return b.type.key; }),
+          labels: S.balls.filter(Boolean).map(function (b) { return b.type.label; })
+        };
+      },
+      geo: function () { return g ? JSON.parse(JSON.stringify(g)) : null; },
+      /* 지금 떠 있는 풍선의 자리·종류 (검증용) */
+      balls: function () {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon' || !g) return [];
+        var S = stateOf(run);
+        var t = now();
+        return S.balls.map(function (b, i) {
+          if (!b) return null;
+          var p = bpos(b, t);
+          return { slot: i, key: b.type.key, label: b.type.label, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r) };
+        });
+      },
+      aimFor: function (slot) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon' || !g) return 0;
+        var S = stateOf(run);
+        var b = S.balls[slot];
+        if (!b) return 0;
+        var p = bpos(b, now());
+        return Math.atan2(p.x - g.lx, g.ly - p.y) * 180 / Math.PI;
+      },
+      shoot: function () { return shoot(App.run, now()); },
+      /* 검증용: 특정 종류 풍선을 지정해 맞히기 */
+      hit: function (key) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon') return null;
+        var S = stateOf(run);
+        var idx = -1;
+        if (key) {
+          for (var i = 0; i < S.balls.length; i++) { if (S.balls[i] && S.balls[i].type.key === key) { idx = i; break; } }
+          if (idx < 0) { S.balls[0] = makeBalloon(run, 0, now()); S.balls[0].type = C.balloonType(key); idx = 0; }
+        } else {
+          for (var j = 0; j < S.balls.length; j++) { if (S.balls[j]) { idx = j; break; } }
+        }
+        if (idx < 0) return null;
+        var b = S.balls[idx];
+        var p = bpos(b, now());
+        popBalloon(run, now(), b, p.x, p.y);
+        return { key: b.type.key, score: S.score };
+      },
+      setTypeAt: function (i, key) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon') return false;
+        var S = stateOf(run);
+        if (!S.balls[i]) return false;
+        S.balls[i].type = C.balloonType(key);
+        return true;
+      },
+      setAim: function (deg) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon') return;
+        stateOf(run).aimDeg = clampN(C.num(deg, 0), -g.maxDeg, g.maxDeg);
+      },
+      touch: function () { renderTabs(); renderRank(false); }
+    };
+  })();
+
   window.SK = {
     App: App, startGame: startGame, testHit: testHit, stopGame: stopGame,
     resetGame: resetGame, startTiebreaker: startTiebreaker, now: now,
+    /* 🎈 풍선 터트리기 검증용 */
+    balloon: {
+      active: function () { return !!(App.run && App.run.mode === 'balloon'); },
+      state: Balloon.state,
+      geo: Balloon.geo,
+      balls: Balloon.balls,
+      aimFor: Balloon.aimFor,
+      start: function (dur, opts) {
+        if (dur) App.settings.balloonDuration = C.sanitizeBalloonDuration(dur);
+        startGame('balloon', Object.assign({ duration: App.settings.balloonDuration, immediate: true }, opts || {}));
+      },
+      enter: function (dur) {
+        if (dur) App.settings.balloonDuration = C.sanitizeBalloonDuration(dur);
+        startGame('balloon', { duration: App.settings.balloonDuration });
+      },
+      begin: Balloon.begin,
+      setDur: Balloon.setDur,
+      setGrade: Balloon.setGrade,
+      setName: Balloon.setName,
+      name: Balloon.name,
+      shoot: Balloon.shoot,
+      hit: Balloon.hit,
+      setTypeAt: Balloon.setTypeAt,
+      setAim: Balloon.setAim,
+      finish: function () { if (App.run && App.run.mode === 'balloon') Balloon.finish(App.run, now()); },
+      rank: Balloon.renderRank,
+      entries: Balloon.entries,
+      saveEntry: Balloon.saveEntry,
+      setupOn: function () { return document.body.classList.contains('balloon-setup-on'); },
+      overOn: function () { return document.body.classList.contains('balloon-over-on'); },
+      timeoverOn: function () { return document.body.classList.contains('balloon-timeover-on'); },
+      scoreText: function () { var e = document.getElementById('balloonScore'); return e ? e.textContent : ''; },
+      timeText: function () { var e = document.getElementById('balloonTime'); return e ? e.textContent : ''; },
+      chips: function () { var e = document.getElementById('balloonChips'); return e ? e.textContent : ''; },
+      rows: function () {
+        var box = document.getElementById('balloonRankList');
+        if (!box) return [];
+        return Array.prototype.map.call(box.children, function (el) {
+          return {
+            rank: (el.querySelector('.bl-num') || {}).textContent || '',
+            score: (el.querySelector('.bl-pt') || {}).textContent || '',
+            name: (el.querySelector('.bl-nm') || {}).textContent || '',
+            dur: (el.querySelector('.bl-dur') || {}).textContent || '',
+            me: el.classList.contains('me'),
+            settled: el.classList.contains('settled'),
+            border: el.classList.contains('me') ? getComputedStyle(el).borderTopColor + ' / ' + getComputedStyle(el).borderTopWidth : ''
+          };
+        });
+      },
+      tabs: function () {
+        var gb = document.getElementById('balloonGradeTabs'), db = document.getElementById('balloonDurTabs');
+        return {
+          grade: gb ? Array.prototype.map.call(gb.children, function (b) { return b.textContent + (b.classList.contains('on') ? '*' : ''); }) : [],
+          dur: db ? Array.prototype.map.call(db.children, function (b) { return b.textContent + (b.classList.contains('on') ? '*' : ''); }) : []
+        };
+      }
+    },
     /* 🏃 발차기 러닝 검증용 */
     run: {
       active: function () { return !!(App.run && App.run.mode === 'run'); },

@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RUN: 'run', RHYTHM: 'rhythm', RANKING: 'ranking' };  
+  var MODE = { SPEED: 'speed', REACTION: 'reaction', TARGET: 'target', RELAY: 'relay', RUN: 'run', RHYTHM: 'rhythm', BALLOON: 'balloon', RANKING: 'ranking' };  
   var PHASE = {
     IDLE: 'idle',
     COUNTDOWN: 'countdown',
@@ -18,7 +18,7 @@
     RUNNING: 'running',
     ENDED: 'ended'
   };
-  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RUN, MODE.RHYTHM, MODE.RANKING];
+  var MODE_LIST = [MODE.SPEED, MODE.REACTION, MODE.TARGET, MODE.RELAY, MODE.RUN, MODE.RHYTHM, MODE.BALLOON, MODE.RANKING];
 
   var SPEED_DURATIONS = [10, 15, 20, 30, 45, 60, 90];
   /* ⚡ 스피드 발차기 시간은 프리셋(10~90초) 말고도 [ ]분 [ ]초 로 직접 넣을 수 있습니다.
@@ -57,6 +57,7 @@
     relay: '🏃 팀 이어발차기',
     run: '🏃 발차기 러닝',
     rhythm: '🎵 리듬 발차기',
+    balloon: '🎈 풍선 터트리기',
     ranking: '🏆 스피드 랭킹'
   };
   var TEAM_LABEL = { red: '홍코너', blue: '청코너' };
@@ -76,6 +77,8 @@
     relayTeamSize: 5,
     relayHits: 10,
     relayTimeLimit: 0,
+    balloonDuration: 30,
+    balloonGrade: '1학년',
     soloLock: '',
     rankingDuration: 30,
     rankingCorner: 'red',
@@ -695,6 +698,151 @@
         g + '개' + time;
     }
     return '🏁 완주! ' + g + '개' + time;
+  }
+
+  /* ---------- 🎈 풍선 터트리기 ---------
+   * 하단 화살대가 좌우로 흔들리고, 발차기(센서·화면 터치) 타이밍에 그 각도로 화살이 날아갑니다.
+   * 풍선마다 점수가 적혀 있고, 폭탄 풍선은 감점·속도업 같은 방해를 답니다.
+   * 시간은 관리하기 쉽게 10초·30초·1분 세 가지만 씁니다. 결과는 시간대별 랭킹으로 쌓입니다.
+   */
+  var BALLOON_DURATIONS = [10, 30, 60];
+  var BALLOON_SCORE_MIN = -100000;
+  var BALLOON_SCORE_MAX = 100000;
+  /* 풍선 종류 표
+   *   kind  score = 점수 풍선 · bomb = 폭탄(감점·속도업) · item = 3발 화살 · time = 시간 감소
+   *   weight = 나올 확률 무게 · seconds = 효과가 이어지는 시간
+   * 폭탄은 풍선 위에 빨간 글씨로 적습니다. (감점 -200/-300, 방해 '속도업') */
+  var BALLOON_TYPES = {
+    green:    { key: 'green',    kind: 'score', score: 100,  weight: 26, label: '+100',    color: '#35e08a' },
+    blue:     { key: 'blue',     kind: 'score', score: 200,  weight: 22, label: '+200',    color: '#2f8bff' },
+    red:      { key: 'red',      kind: 'score', score: 300,  weight: 18, label: '+300',    color: '#ff2e55' },
+    bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 8,  label: '-200',    color: '#2a2f45', seconds: 0 },
+    bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 6,  label: '-300',    color: '#20243a', seconds: 0 },
+    speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 7,  label: '속도업',  color: '#2a2f45', seconds: 6 },
+    triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 6,  label: '3발 화살', color: '#f0b400', seconds: 8 },
+    timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 4,  label: '-3초',    color: '#20243a', seconds: 3 }
+  };
+  var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'triple', 'timebomb'];
+  /* 속도업일 때 화살대가 흔들리는 배속 */
+  var BALLOON_SPEEDUP_MULT = 2.0;
+  /* -3초 폭탄은 30초·1분 판에서만 나옵니다 (10초 판에서는 3초가 너무 큽니다) */
+  var BALLOON_TIME_BOMB_MIN_DUR = 30;
+
+  function sanitizeBalloonDuration(v) {
+    if (v === undefined || v === null || v === '') return DEFAULTS.balloonDuration;
+    return pickAllowed(BALLOON_DURATIONS, v, DEFAULTS.balloonDuration);
+  }
+  function balloonDurationLabel(sec) {
+    var n = sanitizeBalloonDuration(sec);
+    return n === 60 ? '1분' : n + '초';
+  }
+  function balloonType(key) { return BALLOON_TYPES[key] || BALLOON_TYPES.green; }
+  /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄은 30초 이상 판에서만) */
+  function balloonTypePool(duration) {
+    var d = sanitizeBalloonDuration(duration);
+    var out = [];
+    for (var i = 0; i < BALLOON_TYPE_ORDER.length; i++) {
+      var t = BALLOON_TYPES[BALLOON_TYPE_ORDER[i]];
+      if (t.key === 'timebomb' && d < BALLOON_TIME_BOMB_MIN_DUR) continue;
+      out.push(t);
+    }
+    return out;
+  }
+  /* rand(0~1) 하나로 풍선 종류를 뽑습니다 — 같은 rand 면 언제나 같은 종류(검증용) */
+  function balloonPickType(rand, duration) {
+    var pool = balloonTypePool(duration);
+    var total = 0, i;
+    for (i = 0; i < pool.length; i++) total += pool[i].weight;
+    var r = clamp(num(rand, 0), 0, 0.9999999) * total;
+    for (i = 0; i < pool.length; i++) {
+      r -= pool[i].weight;
+      if (r < 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+  /* 점수는 마이너스까지 내려갈 수 있습니다 (폭탄 감점) */
+  function sanitizeBalloonScore(v) {
+    var n = num(v, 0);
+    if (!isFinite(n)) return 0;
+    return clamp(Math.round(n), BALLOON_SCORE_MIN, BALLOON_SCORE_MAX);
+  }
+  function balloonScoreLabel(v) {
+    var n = sanitizeBalloonScore(v);
+    return (n > 0 ? '+' : '') + n;
+  }
+  /* 3발 화살이 퍼지는 각도(도) — 너무 넓지 않게 ±9도 */
+  var BALLOON_TRIPLE_SPREAD_DEG = 9;
+  function balloonTripleAngles(baseDeg) {
+    var b = num(baseDeg, 0);
+    return [b - BALLOON_TRIPLE_SPREAD_DEG, b, b + BALLOON_TRIPLE_SPREAD_DEG];
+  }
+
+  /* 🎈 랭킹 기록 한 줄 — 이름·학년·점수·시도한 시간·시각 */
+  function normalizeBalloonEntries(entries) {
+    var out = [];
+    if (!entries || typeof entries !== 'object') return out;
+    function push(key, item) {
+      if (!item || typeof item !== 'object') return;
+      var sc = finiteOrNull(item.score);
+      if (sc === null) sc = finiteOrNull(item.hits);
+      if (sc === null) return;
+      var name = String(item.name === undefined || item.name === null ? '' : item.name).trim();
+      out.push({
+        id: String(item.id || key || ('#' + out.length)),
+        name: name.slice(0, 12) || '이름없음',
+        grade: sanitizeGrade(item.grade),
+        score: sanitizeBalloonScore(sc),
+        duration: sanitizeBalloonDuration(item.duration),
+        at: num(item.at, 0)
+      });
+    }
+    if (Object.prototype.toString.call(entries) === '[object Array]') {
+      for (var i = 0; i < entries.length; i++) push('#' + i, entries[i]);
+    } else {
+      Object.keys(entries).forEach(function (k) { push(k, entries[k]); });
+    }
+    return out;
+  }
+  /* 점수 높은 순 → 먼저 기록한 순. 같은 점수는 '공동 순위'(1,1,3,4…) */
+  function balloonLeaderboard(entries, opts) {
+    var o = opts || {};
+    var grade = sanitizeGrade(o.grade);
+    var rows = normalizeBalloonEntries(entries);
+    if (grade) rows = rows.filter(function (r) { return r.grade === grade; });
+    rows.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.at !== b.at) return a.at - b.at;
+      if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+      return 0;
+    });
+    var out = [], i = 0;
+    while (i < rows.length) {
+      var start = i; i++;
+      while (i < rows.length && rows[i].score === rows[start].score) i++;
+      for (var j = start; j < i; j++) {
+        out.push({
+          id: rows[j].id, name: rows[j].name, grade: rows[j].grade, score: rows[j].score,
+          duration: rows[j].duration, at: rows[j].at,
+          rank: start + 1, medal: medalForRank(start + 1), shared: (i - start) > 1, tieCount: i - start
+        });
+      }
+    }
+    var limit = Math.max(0, Math.floor(num(o.limit, 0)));
+    return {
+      rows: limit > 0 ? out.slice(0, limit) : out,
+      total: out.length,
+      topScore: out.length ? out[0].score : 0,
+      grade: grade
+    };
+  }
+  /* 내 점수가 전체에서 몇 등인지 (동점이면 그 등수) */
+  function balloonRankOf(entries, score, opts) {
+    var board = balloonLeaderboard(entries, opts);
+    var s = sanitizeBalloonScore(score);
+    for (var i = 0; i < board.rows.length; i++) {
+      if (board.rows[i].score <= s) return board.rows[i].rank;
+    }
+    return board.rows.length + 1;
   }
 
   /* ---------- 스피드 랭킹 ----------
@@ -2363,6 +2511,16 @@
     sanitizeRunGoal: sanitizeRunGoal, runGoalStep: runGoalStep, runFinishAt: runFinishAt,
     runProgress: runProgress, runFinishFrac: runFinishFrac, runSpeedLevel: runSpeedLevel,
     runWinner: runWinner, describeRun: describeRun,
+    /* 🎈 풍선 터트리기 */
+    BALLOON_DURATIONS: BALLOON_DURATIONS, BALLOON_TYPES: BALLOON_TYPES,
+    BALLOON_TYPE_ORDER: BALLOON_TYPE_ORDER, BALLOON_SPEEDUP_MULT: BALLOON_SPEEDUP_MULT,
+    BALLOON_TIME_BOMB_MIN_DUR: BALLOON_TIME_BOMB_MIN_DUR, BALLOON_TRIPLE_SPREAD_DEG: BALLOON_TRIPLE_SPREAD_DEG,
+    BALLOON_SCORE_MIN: BALLOON_SCORE_MIN, BALLOON_SCORE_MAX: BALLOON_SCORE_MAX,
+    sanitizeBalloonDuration: sanitizeBalloonDuration, balloonDurationLabel: balloonDurationLabel,
+    balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
+    sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
+    balloonTripleAngles: balloonTripleAngles, normalizeBalloonEntries: normalizeBalloonEntries,
+    balloonLeaderboard: balloonLeaderboard, balloonRankOf: balloonRankOf,
     comboLabel: comboLabel, countHits: countHits, speedWinner: speedWinner,
     targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
     reactionWinner: reactionWinner, describeReaction: describeReaction,

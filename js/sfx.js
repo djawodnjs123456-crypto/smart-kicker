@@ -935,6 +935,90 @@
       if (!enabled) return;
       tone({ type: 'square', freq: num(freq, 1600), dur: 0.03, gain: num(gain, 0.09) });
     },
+    /* ---------- 🎈 풍선 터트리기 ---------- */
+    /* 풍선 '팡!' — 공기 터지는 소리 + 살짝 올라가는 종소리.
+     * pitch(0~1)로 풍선 점수마다 음높이를 다르게 해서 연타해도 지겹지 않게 합니다. */
+    pop: function (pitch) {
+      if (!enabled) return;
+      var p = clamp(num(pitch, 0.5), 0, 1);
+      var f = 620 + p * 640;
+      noise({ freq: 3400, to: 700, dur: 0.07, gain: 0.32, filter: 'bandpass', q: 1.4 });
+      tone({ type: 'triangle', freq: f, to: f * 1.9, dur: 0.1, gain: 0.3, glide: 0.05 });
+      tone({ type: 'sine', freq: f * 2.4, dur: 0.08, gain: 0.1, delay: 0.02 });
+    },
+    /* 화살 발사 '슉!' */
+    arrowShot: function () {
+      if (!enabled) return;
+      noise({ freq: 900, to: 4200, dur: 0.1, gain: 0.2, filter: 'highpass' });
+      tone({ type: 'sawtooth', freq: 380, to: 90, dur: 0.09, gain: 0.1 });
+    },
+    /* 💣 폭탄 경고음 — 화면이 빨갛게 번쩍일 때 나는 '삐- 삐- 붕' */
+    bombWarn: function () {
+      if (!enabled) return;
+      tone({ type: 'square', freq: 300, to: 208, dur: 0.16, gain: 0.3, filter: 'lowpass', filterFreq: 1500 });
+      tone({ type: 'square', freq: 244, to: 164, dur: 0.16, gain: 0.3, filter: 'lowpass', filterFreq: 1500, delay: 0.2 });
+      tone({ type: 'sawtooth', freq: 130, dur: 0.4, gain: 0.2, filter: 'lowpass', filterFreq: 700, delay: 0.02 });
+      noise({ freq: 420, dur: 0.34, gain: 0.15, filter: 'lowpass' });
+    },
+    /* 🏹 3발 화살 아이템 — 반짝 올라가는 4음 */
+    tripleGet: function () {
+      if (!enabled) return;
+      var notes = [784, 988, 1175, 1568];
+      for (var i = 0; i < notes.length; i++) {
+        tone({ type: 'triangle', freq: notes[i], dur: 0.13, gain: 0.22, delay: i * 0.06 });
+        tone({ type: 'sine', freq: notes[i] * 2, dur: 0.08, gain: 0.06, delay: i * 0.06 });
+      }
+    },
+    /* ⚡ 속도업 — 빨라지는 느낌의 상승음 */
+    speedUp: function () {
+      if (!enabled) return;
+      tone({ type: 'sawtooth', freq: 260, to: 1240, dur: 0.42, gain: 0.2, glide: 0.36 });
+      tone({ type: 'square', freq: 520, to: 1660, dur: 0.3, gain: 0.12, glide: 0.26, delay: 0.06 });
+    },
+    /* ⏰ 시간 감소 폭탄 '뚜뚜-' */
+    timeBomb: function () {
+      if (!enabled) return;
+      tone({ type: 'triangle', freq: 900, dur: 0.09, gain: 0.26 });
+      tone({ type: 'triangle', freq: 700, dur: 0.12, gain: 0.26, delay: 0.11 });
+      tone({ type: 'square', freq: 150, dur: 0.24, gain: 0.18, filter: 'lowpass', filterFreq: 800, delay: 0.02 });
+    },
+    /* 순위별 결과 연출 — 1등은 사용자가 고른 팡파르(아주 화려), 2등은 그보다 가볍게, 3등은 더 가볍게, 4등 이하는 종료음 */
+    cheer: function (place) {
+      if (!enabled) return false;
+      var p = Math.max(1, Math.round(num(place, 4)));
+      if (p === 1) {
+        Sfx.fanfare();
+        tone({ type: 'triangle', freq: 1046, dur: 0.3, gain: 0.18, delay: 0.9 });
+        tone({ type: 'triangle', freq: 1568, dur: 0.4, gain: 0.16, delay: 1.0 });
+        return true;
+      }
+      if (p === 2) {
+        var up2 = [784, 988, 1175, 1568];
+        for (var i = 0; i < up2.length; i++) {
+          tone({ type: 'triangle', freq: up2[i], dur: 0.16, gain: 0.22, delay: i * 0.11 });
+          tone({ type: 'sine', freq: up2[i] * 2, dur: 0.1, gain: 0.06, delay: i * 0.11 });
+        }
+        noise({ freq: 6000, dur: 0.4, gain: 0.05, filter: 'highpass', delay: 0.1 });
+        return true;
+      }
+      if (p === 3) {
+        var up3 = [659, 880];
+        for (var j = 0; j < up3.length; j++) {
+          tone({ type: 'triangle', freq: up3[j], dur: 0.15, gain: 0.2, delay: j * 0.12 });
+        }
+        return true;
+      }
+      /* 4등 이하 — 가벼운 종료음 */
+      tone({ type: 'triangle', freq: 523, dur: 0.18, gain: 0.2 });
+      tone({ type: 'sine', freq: 392, dur: 0.28, gain: 0.16, delay: 0.14 });
+      return false;
+    },
+    /* 랭킹 한 칸이 올라올 때 '톡' */
+    climbTick: function (step) {
+      if (!enabled) return;
+      var n = Math.max(0, Math.round(num(step, 0)));
+      tone({ type: 'square', freq: 900 + Math.min(10, n) * 70, dur: 0.045, gain: 0.1 });
+    },
     /* ---------- 🎵 리듬 결과 연출 (펌프 잇 업식 순차 공개) ---------- */
     /* '탁!' — 한 줄이 튀어나올 때의 청량하고 단단한 아케이드 타격음.
      * 줄마다 반음씩 올라가서 아래로 갈수록 기분 좋게 쌓입니다. */
