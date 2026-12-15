@@ -3335,7 +3335,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.97 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.98 🔄</span>
   </div>
 </main>
 
@@ -4121,9 +4121,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=97"></script>
-<script src="js/sfx.js?v=97"></script>
-<script src="js/owner-gate.js?v=97"></script>
+<script src="js/core.js?v=98"></script>
+<script src="js/sfx.js?v=98"></script>
+<script src="js/owner-gate.js?v=98"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -12565,8 +12565,8 @@
         r = clampN(Math.min(w * 0.078, h * 0.072), 26, 72);
         cols = clampN(Math.round(w / (r * 3.05)), 3, 7);
         rows = (h / w) > 1.15 ? 3 : 2;
-        /* 🎈 v97 — 풍선이 너무 많고 빽빽했습니다. 화면당 6~7개만 (좁은 폰은 6) */
-        count = (w < 620) ? 6 : 7;
+        /* 🎈 v98 — 조금 더 넉넉하게: 1인 도전 최대 9~10개 (좁은 폰은 8, TV·PC 는 10) */
+        count = (w < 520) ? 8 : (w < 900 ? 9 : 10);
         armLen = clampN(h * 0.105, 38, 104);
         lyL = h - Math.max(30, h * 0.062);
         padTop = hudHeight(false);
@@ -12577,8 +12577,8 @@
         r = clampN(Math.min(w * 0.10, h * 0.10), 15, 52);
         cols = clampN(Math.round(w / (r * 3.35)), 2, 5);
         rows = (h / w) > 1.3 ? 3 : 2;
-        /* 🎈 v97 — 청홍 코너당 4~5개만 */
-        count = (w < 620) ? 4 : 5;
+        /* 🎈 v98 — 청홍 대결 코너당 6개 (폰처럼 좁은 코너는 4~5개) */
+        count = (w < 430) ? 4 : (w < 560 ? 5 : 6);
         armLen = clampN(Math.min(w * 0.24, h * 0.15), 20, 76);
         lyL = h - Math.max(18, h * 0.07);
         /* 상단 HUD 는 화면 맨 위 — 위쪽 코너(모바일은 홍코너)만 HUD 아래에서 시작합니다 */
@@ -12701,7 +12701,7 @@
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
     var RELOAD_MS = C.BALLOON_RELOAD_MS || 500;   /* 발사 뒤 재장전까지 — 연타 방지 */
-    var START_BALLOONS = 3;                       /* v97 — 시작할 때 먼저 내려오는 풍선 수 (2~3개) */
+    var START_BALLOONS = 3;                       /* v98 — 시작할 때 먼저 내려오는 풍선 수 (3개) */
     var SPAWN_MS = 420;                           /* v97 — 하나씩 추가로 내려오는 간격 */
     var REFILL_MS = 300;                          /* v97 — 터진 자리를 채우는 간격 */
     var LAST_SEC = 3;                             /* 마지막 3초부터 음성·빨간 흔들림 */
@@ -12758,13 +12758,18 @@
         if (k !== i && lane.balls[k]) others.push(lane.balls[k]);
       }
       var r = G.r * (0.88 + Math.random() * 0.12);
+      /* 🏹 v98 — 3발 화살은 화면에 하나만: 다른 풍선에 3발 화살이 떠 있으면 빼고 뽑습니다 */
+      var hasTriple = false;
+      for (var q = 0; q < others.length; q++) {
+        if (others[q] && others[q].type && others[q].type.key === 'triple') { hasTriple = true; break; }
+      }
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
       var p = pickSpot(G, others, r);
       /* 바람에 밀려 들어오는 느낌 — 목표 자리에서 좌우로 조금 벗어난 곳에서 시작 */
       var sx = p.x + (Math.random() - 0.5) * Math.min(G.w * 0.55, G.r * 6);
       sx = clampN(sx, G.x0 + G.padX, Math.max(G.x0 + G.padX, G.x0 + G.w - G.padX));
       return {
-        slot: i, type: C.balloonPickType(Math.random(), durOf(run)),
+        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple),
         bx: p.x, by: p.y,
         sx: sx, sy: G.y0 - r * (1.5 + Math.random() * 2.2),
         fallDur: 780 + Math.random() * 620,
@@ -12777,8 +12782,8 @@
       };
     }
     function buildBalls(run, lane, G, t) {
-      /* 🎈 v97 — 처음부터 가득 채우지 않습니다.
-       *   처음엔 2~3개만 내려오고 → 짧은 간격으로 하나씩 추가 → 가득 차면 대기 → 터지면 보충 */
+      /* 🎈 v98 — 처음부터 가득 채우지 않습니다.
+       *   처음엔 3개만 내려오고 → 짧은 간격으로 하나씩 추가 → 가득 차면 대기 → 터지면 보충 */
       lane.balls = [];
       var t0 = t || 0;
       for (var i = 0; i < G.count; i++) lane.balls.push(null);
@@ -13691,31 +13696,50 @@
       var nock = { x: lx - dx * drawBack, y: ly - dy * drawBack };
 
       ctx.save();
-      /* 조준 부채꼴 (점선) — 밝은 하늘 위에서도 보이게 흰 테두리 + 진한 남색 점선 */
+      /* 🏹 v98 — 조준선 시인성 강화 — 진한 어두운 테두리 + 선명한 노랑·빨강 점선.
+       *   밝은 낮 하늘 위에서도 TV·PC 멀리서 조준 방향이 한눈에 보이도록 두껍게 그립니다. */
+      var lwCore = Math.max(4, G.r * 0.20);              /* 노랑·빨강 점선 두께 */
+      var lwEdge = lwCore + Math.max(4, G.r * 0.10);     /* 어두운 외곽선 두께 */
+      var dashOn = lwCore * 1.45, dashOff = lwCore * 1.6;
+      var onColor = lane.loaded ? '#ffd400' : 'rgba(255,212,0,.45)';
+      var hotColor = lane.loaded ? 'rgba(255,42,72,.96)' : 'rgba(255,60,90,.36)';
+      var edgeColor = lane.loaded ? 'rgba(9,16,32,.88)' : 'rgba(9,16,32,.58)';
+      /* 조준 부채꼴 (점선) — 어두운 테두리 + 노랑 점선 */
       ctx.beginPath();
       var arcR = armLen * 2.5;
       ctx.arc(lx, ly, arcR, -Math.PI / 2 - G.maxDeg * Math.PI / 180, -Math.PI / 2 + G.maxDeg * Math.PI / 180);
-      ctx.setLineDash([4, 9]);
-      ctx.strokeStyle = 'rgba(255,255,255,.50)';
-      ctx.lineWidth = 6;
+      ctx.setLineDash([lwCore * 1.1, lwCore * 1.5]);
+      ctx.strokeStyle = 'rgba(9,16,32,.55)';
+      ctx.lineWidth = lwEdge * 0.85;
       ctx.stroke();
-      ctx.strokeStyle = key === 'blue' ? 'rgba(20,50,110,.5)' : 'rgba(24,56,96,.58)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = lane.loaded ? 'rgba(255,226,61,.95)' : 'rgba(255,226,61,.42)';
+      ctx.lineWidth = Math.max(2.5, lwCore * 0.55);
       ctx.stroke();
       ctx.setLineDash([]);
-      /* 지금 각도 안내선 */
+      /* 지금 각도 안내선 — 끊기지 않는 검은 레일 위에 노랑·빨강 점선이 번갈아 박힘 */
       var far = Math.max(W, H) * 1.1;
+      ctx.lineCap = 'butt';
       ctx.beginPath();
-      ctx.moveTo(lx + dx * armLen, ly + dy * armLen);
+      ctx.moveTo(lx + dx * armLen * 0.9, ly + dy * armLen * 0.9);
       ctx.lineTo(lx + dx * far, ly + dy * far);
-      ctx.setLineDash([7, 12]);
-      ctx.strokeStyle = 'rgba(255,255,255,.62)';
-      ctx.lineWidth = 6;
+      /* 어두운 외곽선은 실선 — 점선 사이 빈틈에서도 방향이 보입니다 */
+      ctx.setLineDash([]);
+      ctx.strokeStyle = edgeColor;
+      ctx.lineWidth = lwEdge;
       ctx.stroke();
-      ctx.strokeStyle = lane.loaded ? 'rgba(255,168,20,.92)' : 'rgba(40,72,112,.34)';
-      ctx.lineWidth = 2.6;
+      /* 노랑 점선 */
+      ctx.setLineDash([dashOn, dashOff]);
+      ctx.lineDashOffset = 0;
+      ctx.strokeStyle = onColor;
+      ctx.lineWidth = lwCore;
+      ctx.stroke();
+      /* 노랑 점선 사이 빈틈을 빨강으로 메워 노랑·빨강이 번갈아 또렷하게 */
+      ctx.lineDashOffset = dashOn;
+      ctx.strokeStyle = hotColor;
+      ctx.lineWidth = lwCore * 0.92;
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
 
       /* 받침대 (축 아래로 좌우가 넓게 퍼지는 나무 대) */
       var bw = armLen * 0.56, bh = armLen * 0.58;
@@ -14354,6 +14378,8 @@
           duration: durOf(run), endsIn: run.endsAt ? Math.max(0, Math.round(run.endsAt - now())) : 0,
           types: L.balls.filter(Boolean).map(function (b) { return b.type.key; }),
           labels: L.balls.filter(Boolean).map(function (b) { return b.type.label; }),
+          tripleBalls: L.balls.filter(Boolean).filter(function (b) { return b.type.key === 'triple'; }).length,
+          maxBalls: g ? g.count : 0,
           winner: S.winner || '',
           teamNames: { red: teamNames.red, blue: teamNames.blue },
           teamGrades: { red: teamGrades.red, blue: teamGrades.blue },

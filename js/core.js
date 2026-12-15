@@ -731,7 +731,8 @@
     bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 8,  label: '-200',    color: '#2a2f45', seconds: 0 },
     bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 6,  label: '-300',    color: '#20243a', seconds: 0 },
     speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 7,  label: '속도업',  color: '#2a2f45', seconds: 6 },
-    triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 6,  label: '3발 화살', color: '#f0b400', seconds: 8 },
+    /* 🏹 v98 — 3발 화살이 너무 자주 나와 보너스 느낌이 없었습니다. 무게 6(약 6%) → 2(약 2%, 1/3 수준) */
+    triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 2,  label: '3발 화살', color: '#f0b400', seconds: 8 },
     timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 4,  label: '-3초',    color: '#20243a', seconds: 3 }
   };
   var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'triple', 'timebomb'];
@@ -760,17 +761,25 @@
     }
     return out;
   }
-  /* rand(0~1) 하나로 풍선 종류를 뽑습니다 — 같은 rand 면 언제나 같은 종류(검증용) */
-  function balloonPickType(rand, duration) {
+  /* rand(0~1) 하나로 풍선 종류를 뽑습니다 — 같은 rand 면 언제나 같은 종류(검증용)
+   * 🏹 v98 — allowTriple=false 면 3발 화살을 빼고 뽑습니다.
+   *   화면에 3발 화살이 이미 떠 있을 때 부르면 한 번에 2개 이상 뜨지 않습니다. */
+  function balloonPickType(rand, duration, allowTriple) {
     var pool = balloonTypePool(duration);
-    var total = 0, i;
-    for (i = 0; i < pool.length; i++) total += pool[i].weight;
-    var r = clamp(num(rand, 0), 0, 0.9999999) * total;
+    var usable = [], total = 0, i;
+    var allow = allowTriple !== false;
     for (i = 0; i < pool.length; i++) {
-      r -= pool[i].weight;
-      if (r < 0) return pool[i];
+      if (!allow && pool[i].key === 'triple') continue;
+      usable.push(pool[i]);
     }
-    return pool[pool.length - 1];
+    if (!usable.length) return pool[pool.length - 1];
+    for (i = 0; i < usable.length; i++) total += usable[i].weight;
+    var r = clamp(num(rand, 0), 0, 0.9999999) * total;
+    for (i = 0; i < usable.length; i++) {
+      r -= usable[i].weight;
+      if (r < 0) return usable[i];
+    }
+    return usable[usable.length - 1];
   }
   /* 점수는 마이너스까지 내려갈 수 있습니다 (폭탄 감점) */
   function sanitizeBalloonScore(v) {
