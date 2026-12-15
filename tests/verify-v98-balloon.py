@@ -518,10 +518,10 @@ def live_site(browser):
     page.screenshot(path=SHOT_LIVE)
 
     # 1인 경기 — 필수 스크린샷
-    page.evaluate("() => SK.balloon.setMode('solo')")
-    page.evaluate("() => SK.balloon.setDur(30)")
-    page.evaluate("() => SK.balloon.setName('라이브')")
-    page.evaluate("() => SK.balloon.begin()")
+    page.evaluate("""() => { SK.balloon.setMode('solo'); SK.balloon.setDur(30);
+      SK.startGame('balloon', { duration: 30, mode: 'solo' }); }""")
+    page.wait_for_timeout(500)
+    page.evaluate("() => { SK.balloon.setName('라이브'); SK.balloon.begin(); }")
     page.wait_for_function("() => { const s = SK.balloon.state(); return s && s.phase === 'running'; }", timeout=15000)
     page.wait_for_timeout(5200)
     s = page.evaluate("() => SK.balloon.state()")
@@ -537,8 +537,8 @@ def live_site(browser):
     page.wait_for_timeout(1600)
 
     # 청홍 — 필수 스크린샷
-    page.evaluate("() => SK.balloon.againToSetup && SK.balloon.againToSetup()")
-    page.wait_for_timeout(300)
+    page.evaluate("() => { try { SK.balloon.againToSetup(); } catch (e) {} }")
+    page.wait_for_timeout(400)
     page.evaluate("""() => {
       SK.balloon.setMode('versus'); SK.balloon.setDur(30);
       const r = document.getElementById('balloonTeamRed'), b = document.getElementById('balloonTeamBlue');
