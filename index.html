@@ -2598,6 +2598,15 @@
   .bh-chip.speedup{border-color:#ff6b86; color:#ffb4c0; box-shadow:0 0 20px rgba(255,46,85,.45); animation:bhChipBlink .5s steps(2,end) infinite}
   @keyframes bhChipBlink{50%{opacity:.45}}
   .bh-chip .cd{font-variant-numeric:tabular-nums; opacity:.85}
+  .bh-chip .sht{display:none}
+  /* 폰처럼 좁은 화면에서는 아이템 칩을 짧은 이름으로 바꾸고, 점수·시간 사이에 끼우지 않고
+     HUD 바로 아래 한 줄 띄로 펼쳐 화면을 가리지 않게 합니다. */
+  @media (max-width: 520px){
+    .bh-chips{position:absolute; left:0; right:0; top:100%; padding:0 6px; gap:4px}
+    .bh-chip{padding:2px 8px; gap:3px; font-size:10px}
+    .bh-chip .lbl{display:none}
+    .bh-chip .sht{display:inline}
+  }
   .bh-chip.reload{border-color:rgba(255,255,255,.5); color:#dbe7ff; background:rgba(8,14,30,.86)}
   .bh-who{
     display:inline-flex; align-items:center; max-width:100%; padding:2px clamp(7px,1vw,11px); border-radius:999px;
@@ -14051,11 +14060,11 @@
         var rp = Math.ceil((lane.rapidUntil - t) / 1000);
         var mv = Math.ceil((lane.moveUntil - t) / 1000);
         var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
-        if (tr > 0) html += '<span class="bh-chip triple">🏹 3발 화살 <i class="cd">' + tr + '초</i></span>';
-        if (gd > 0) html += '<span class="bh-chip guide">🎯 유도 화살 <i class="cd">' + gd + '초</i></span>';
-        if (rp > 0) html += '<span class="bh-chip rapid">⚡ 속사 <i class="cd">' + rp + '초</i></span>';
-        if (mv > 0) html += '<span class="bh-chip move">↔ 좌우 이동 <i class="cd">' + mv + '초</i></span>';
-        if (sp > 0) html += '<span class="bh-chip speedup">⚡ 속도업 <i class="cd">' + sp + '초</i></span>';
+        if (tr > 0) html += '<span class="bh-chip triple">🏹 <span class="lbl">3발 화살</span><span class="sht">3발</span> <i class="cd">' + tr + '초</i></span>';
+        if (gd > 0) html += '<span class="bh-chip guide">🎯 <span class="lbl">유도 화살</span><span class="sht">유도</span> <i class="cd">' + gd + '초</i></span>';
+        if (rp > 0) html += '<span class="bh-chip rapid">⚡ <span class="lbl">속사</span><span class="sht">속사</span> <i class="cd">' + rp + '초</i></span>';
+        if (mv > 0) html += '<span class="bh-chip move">↔ <span class="lbl">좌우 이동</span><span class="sht">좌우</span> <i class="cd">' + mv + '초</i></span>';
+        if (sp > 0) html += '<span class="bh-chip speedup">⚡ <span class="lbl">속도업</span><span class="sht">속도</span> <i class="cd">' + sp + '초</i></span>';
         if (lane.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
         else {
           var rl = reloadLeft(lane, t);
