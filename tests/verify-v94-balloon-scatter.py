@@ -247,7 +247,7 @@ def layout_bg_check():
           "function slotPos(" not in idx and "g.slotW" not in idx and "g.rowGap" not in idx)
     check("자유 배치 함수 pickSpot 있음", "function pickSpot(" in js)
     check("rejection sampling (최소 간격 넘을 때까지 다시 뽑기)", "for (var k = 0; k < 72; k++)" in js)
-    check("최소 간격 = 반지름×2.1", "Math.max(g.r * 2.1, (a + b) * 1.06 + 8)" in js)
+    check("최소 간격 = 반지름×2.1 (+둥실거림 여유)", "Math.max(g.r * 2.1, (a + b) * 1.06) + 14" in js)
     check("실패 시 '가장 먼 자리'로 (bestGap)", "if (near > bestGap) { bestGap = near; best = { x: x, y: y }; }" in js)
     check("배치 구간 HUD 아래 ~ 화면 높이 62%", "H * 0.62" in js and "hudH + r * 0.95" in js)
     check("좌우 여백 확보(padX)", "padX: r * 1.15 + 12" in js)
@@ -480,16 +480,25 @@ def board_check(browser):
     slot, aim, key = page.evaluate("""() => {
       const bs = SK.balloon.balls();
       const g = SK.balloon.geo();
-      const rowH = g.rowGap;
-      let best = [-1, 0, ''];
-      for (const b of bs) { if (!b) continue; const a = SK.balloon.aimFor(b.slot); if (Math.abs(a) < 60) best = [b.slot, a, b.key]; }
+      let best = [-1, 0, '', 999];
+      for (const b of bs) {
+        if (!b) continue;
+        const a = SK.balloon.aimFor(b.slot);
+        /* 수직에 가까운(짧게 날아가는) 풍선을 고릅니다 — 가짜 시선을 기다리지 않게 */
+        if (Math.abs(a) < 55 && Math.abs(a) < Math.abs(best[3])) best = [b.slot, a, b.key, a];
+      }
       return best;
     }""")
     check("조준 가능한 풍선을 찾음", slot >= 0, str(slot))
     page.evaluate("([s, a]) => { SK.balloon.setTypeAt(s, 'red'); SK.balloon.setAim(a); SK.balloon.shoot(); }", [slot, aim])
-    page.wait_for_timeout(460)
     after = st(page)
-    delta = after["score"] - before["score"]
+    delta = 0
+    for _ in range(16):
+        page.wait_for_timeout(100)
+        after = st(page)
+        delta = after["score"] - before["score"]
+        if delta:
+            break
     check(f"화살이 풍선을 맞히면 점수가 오름 ({delta:+d})", delta in (100, 200, 300), f"{before['score']} → {after['score']}")
     check("명중 즉시 다시 장전", after["loaded"] is True, str(after["loaded"]))
     newkey = page.evaluate("(s) => { const b = SK.balloon.balls()[s]; return b ? b.key : ''; }", slot)
