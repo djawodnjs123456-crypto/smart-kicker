@@ -13,6 +13,9 @@
   var enabled = true;
   var volume = 1;                 /* 🔊 효과음 볼륨 (0~1) — 스피커 메뉴의 슬라이더 */
   var voiceOn = true;
+  /* 🌙 v97 — 화면 밖(바탕화면·다른 탭·다른 앱)으로 나가면 모든 소리를 끕니다.
+   *   WebAudio 는 suspend 로 한 번에 멈추고, <audio> 로 내는 소리는 하나씩 pause() 합니다. */
+  var bgMuted = false;
   var koVoice = null;
   /* 팡파르 음원 (사용자가 고른 fanfare.mp3) — 미리 받아 디코딩해 두고 0ms로 재생 */
   var FANFARE_URL = 'audio/fanfare.mp3';
@@ -109,6 +112,7 @@
   }
 
   function ensure() {
+    if (bgMuted) return ctx;          /* 화면 밖에서는 오디오를 깨우지 않습니다 */
     if (ctx) {
       if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
       return ctx;
@@ -455,7 +459,7 @@
   }
 
   function tone(o) {
-    if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
+    if (!enabled || bgMuted) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
     var c = ensure();
     if (!c) return;
     var t = now() + num(o.delay, 0);
@@ -488,7 +492,7 @@
   }
 
   function noise(o) {
-    if (!enabled) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
+    if (!enabled || bgMuted) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
     var c = ensure();
     if (!c || !noiseBuf) return;
     var t = now() + num(o.delay, 0);
@@ -543,6 +547,27 @@
       applyMaster();
       if (!enabled) { Sfx.cancelSpeech(); Sfx.stopFanfare(); Sfx.stopResultRoll(); Sfx.stopResultGrade(); }
     },
+    /* 🌙 v97 — 화면 밖(바탕화면)으로 나갔을 때 / 돌아왔을 때.
+     *   true: 음성·팡파르·결과음·타격음까지 전부 즉시 멈춤 (AudioContext suspend)
+     *   false: 다시 소리를 낼 수 있게 풀어 줌 (WebAudio resume) — 음악 재개는 화면 쪽에서 판단 */
+    backgroundMute: function (on) {
+      bgMuted = !!on;
+      if (!bgMuted) {
+        if (ctx && ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+        return;
+      }
+      Sfx.cancelSpeech();
+      Sfx.stopFanfare();
+      Sfx.stopResultRoll();
+      Sfx.stopResultGrade();
+      [fanfareEl, rollEl, gradeEl, failEl, swipeEl, diffEl].forEach(function (el) {
+        if (!el) return;
+        try { el.pause(); el.currentTime = 0; el.volume = 1; } catch (e) {}
+      });
+      kickVoices.length = 0; swipeVoices.length = 0; diffVoices.length = 0;
+      if (ctx && ctx.suspend && ctx.state === 'running') { try { ctx.suspend(); } catch (e) {} }
+    },
+    isBackgroundMuted: function () { return bgMuted; },
     /* 🔊 효과음 볼룸 (0~1) — 0.5 면 절반 크기. 음소거 상태면 그대로 무음 */
     setVolume: function (v) {
       volume = clamp(num(v, 1), 0, 1);
@@ -556,7 +581,7 @@
     /* 💿 곡 선택 스와이프 — 사용자가 고른 heavy '위잉-칙!' swipe.mp3 를 0ms로 재생.
      * 아직 디코딩 전/실패하면 <audio> 폴백으로 바로 내고, 그것도 안 되면 조용히 넘어갑니다. */
     swipe: function () {
-      if (!enabled) return false;                 /* 음소거면 무음 */
+      if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
       var c = ensure();
       if (c && swipeBuf) { if (playSwipeBuffer(c)) return true; }
       else if (c) loadSwipe();
@@ -577,7 +602,7 @@
     /* 🟢🔵🔴 난이도 선택 — 쉬움·중간·어려움(1·2·3 키)을 누를 때마다 diff-select.mp3 를 0ms로 재생.
      * 음소거(Sfx.setEnabled(false))면 조용히 넘어갑니다. */
     diffSelect: function () {
-      if (!enabled) return false;                 /* 음소거면 무음 */
+      if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
       var c = ensure();
       if (c && diffBuf) { if (playDiffBuffer(c)) return true; }
       else if (c) { loadDiff(); }
@@ -599,7 +624,7 @@
      * ▸ v80: 집계 연출이 2.8초로 길어지면서, 1.66초 짜리 클립이 중간에 끊기고 침묵하던 문제가 있었습니다.
      *   이제 loop 로 이어서 재생해 집계가 끝날 때까지 '또로로롱~'이 계속 깔립니다(등급 순간 140ms 페이드아웃). */
     resultRoll: function (opts) {
-      if (!enabled) return false;                 /* 음소거면 무음 */
+      if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
       var loop = !(opts && opts.once === true);   /* 기본은 반복 — 긴 집계 동안 끊김 없음 */
       Sfx.stopResultRoll();
       var c = ensure();
@@ -686,7 +711,7 @@
     /* 🏅 등급 배지 '띠리링~' — S/A/B/C/D 가 '쾅' 박히는 순간 0ms로 재생합니다.
      * ▸ 점수 합산은 resultRoll(또로로롱~), 등급은 resultGrade(띠리링~) 로 자리가 나뉩니다 (v79). */
     resultGrade: function () {
-      if (!enabled) return false;                 /* 음소거면 무음 */
+      if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
       Sfx.stopResultGrade();
       var c = ensure();
       if (c && gradeBuf) {
@@ -871,10 +896,23 @@
       noise({ freq: 300, dur: 0.4, gain: 0.16, filter: 'lowpass' });
     },
 
+    /* ⏰ TIME OVER — 심판 호루라기 '삑-!' (v97)
+     *   높은 휘슬(2.9~3.2kHz)에 빠른 떨림(콩 완두알 트릴)을 얹어 진짜 호루라기처럼,
+     *   끝에 공기가 빠지는 '쉬익' 을 붙입니다. 바로 뒤에 '타임오버!' 음성이 이어집니다. */
+    timeoverWhistle: function () {
+      if (!enabled || bgMuted) return false;
+      for (var i = 0; i < 7; i++) {
+        tone({ type: 'sine', freq: 2880 + (i % 2) * 230, to: 3120, dur: 0.055, gain: 0.2, glide: 0.045, delay: i * 0.048 });
+      }
+      tone({ type: 'sine', freq: 3100, to: 2350, dur: 0.3, gain: 0.2, glide: 0.26, delay: 0.33 });
+      noise({ freq: 3200, to: 1500, dur: 0.34, gain: 0.06, filter: 'bandpass', q: 5, delay: 0.3 });
+      return true;
+    },
+
     /* 승리 팡파르 — 사용자가 고른 fanfare.mp3 를 0ms 딜레이로 즉시 재생
      * ▸ v72: 음원이 작게 마스터돼 있어도 또렷하게 들리도록 최대 진폭을 0.9 로 맞춤 게인(fanfareGain)을 씁니다. */
     fanfare: function (winner) {
-      if (!enabled) return false;           /* 음소거면 무음 */
+      if (!enabled || bgMuted) return false;           /* 음소거면 무음 */
       var c = ensure();
       if (c) {
         if (fanfareBuf) {
@@ -947,15 +985,23 @@
       tone({ type: 'square', freq: num(freq, 1600), dur: 0.03, gain: num(gain, 0.09) });
     },
     /* ---------- 🎈 풍선 터트리기 ---------- */
-    /* 풍선 '팡!' — 공기 터지는 소리 + 살짝 올라가는 종소리.
-     * pitch(0~1)로 풍선 점수마다 음높이를 다르게 해서 연타해도 지겹지 않게 합니다. */
+    /* 풍선 '빵!/펑!' — 진짜 고무풍선이 터지는 소리 (v97)
+     *   1) 짧은 화이트노이즈 버스트 — 공기가 '빵' 하고 터지는 부분
+     *   2) 저음 펀치 — 배에 '퍽' 하고 오는 힘
+     *   3) 빠른 피치 하강 — 고무가 쫘아악 찢어지는 잔향
+     * pitch(0~1)로 풍선 점수마다 조금씩 다르게 해서 연타해도 지겹지 않게 합니다. */
     pop: function (pitch) {
-      if (!enabled) return;
+      if (!enabled || bgMuted) return;
       var p = clamp(num(pitch, 0.5), 0, 1);
-      var f = 620 + p * 640;
-      noise({ freq: 3400, to: 700, dur: 0.07, gain: 0.32, filter: 'bandpass', q: 1.4 });
-      tone({ type: 'triangle', freq: f, to: f * 1.9, dur: 0.1, gain: 0.3, glide: 0.05 });
-      tone({ type: 'sine', freq: f * 2.4, dur: 0.08, gain: 0.1, delay: 0.02 });
+      /* 1) 터지는 순간의 '빵!' — 넓은 대역 노이즈가 순식간에 낮게 내려앉습니다 */
+      noise({ freq: 2300 + p * 1100, to: 260, dur: 0.075, gain: 0.34, filter: 'bandpass', q: 0.7 });
+      noise({ freq: 6000, dur: 0.035, gain: 0.12, filter: 'highpass' });
+      /* 2) 저음 펀치 — 가슴에 오는 '퍽' */
+      tone({ type: 'sine', freq: 168 + p * 46, to: 58, dur: 0.15, gain: 0.28, glide: 0.09 });
+      /* 3) 고무가 찢어지는 빠른 피치 하강 */
+      tone({ type: 'square', freq: 1500 + p * 500, to: 190, dur: 0.1, gain: 0.11, glide: 0.08, filter: 'lowpass', filterFreq: 4200 });
+      /* 4) 작은 '칩' 잔향 — 터진 조각이 흩어지는 느낌 */
+      noise({ freq: 5200, dur: 0.05, gain: 0.07, filter: 'highpass', delay: 0.03 });
     },
     /* 화살 발사 '슉!' */
     arrowShot: function () {
@@ -995,7 +1041,7 @@
     },
     /* 순위별 결과 연출 — 1등은 사용자가 고른 팡파르(아주 화려), 2등은 그보다 가볍게, 3등은 더 가볍게, 4등 이하는 종료음 */
     cheer: function (place) {
-      if (!enabled) return false;
+      if (!enabled || bgMuted) return false;
       var p = Math.max(1, Math.round(num(place, 4)));
       if (p === 1) {
         Sfx.fanfare();
@@ -1087,7 +1133,7 @@
     },
     /* 실패(시간 초과) — 사용자가 고른 브라스 fail.mp3 재생 (폴백: 하강음) */
     fail: function () {
-      if (!enabled) return false;
+      if (!enabled || bgMuted) return false;
       var c = ensure();
       if (c) {
         if (failBuf) {
@@ -1140,7 +1186,7 @@
     },
     speak: function (text, opts) {
       opts = opts || {};
-      if (!enabled || !voiceOn || !text) return false;   /* 음소거면 음성도 내지 않습니다 */
+      if (!enabled || !voiceOn || bgMuted || !text) return false;   /* 음소거·화면 밖이면 음성도 내지 않습니다 */
       var ss = root.speechSynthesis;
       if (!ss || typeof root.SpeechSynthesisUtterance !== 'function') return false;
       try {
@@ -1160,11 +1206,16 @@
           u.onerror = done;
         }
         /* Windows Chrome/Edge에서 cancel 직후 바로 speak하면 첫 글자가 씹히는 문제 방지 */
-        if (wasBusy && opts.interrupt !== false) {
-          setTimeout(function () { try { ss.speak(u); } catch (e) {} }, 45);
-        } else {
-          ss.speak(u);
-        }
+        var fire = function () {
+          if (wasBusy && opts.interrupt !== false) {
+            setTimeout(function () { try { ss.speak(u); } catch (e) {} }, 45);
+          } else {
+            try { ss.speak(u); } catch (e) {}
+          }
+        };
+        /* delayMs — 호루라기 같은 효과음이 끝난 뒤에 말하도록 시작을 늦춥니다 */
+        var wait = clamp(num(opts.delayMs, 0), 0, 2500);
+        if (wait > 0) setTimeout(fire, wait); else fire();
         return true;
       } catch (e) { return false; }
     },

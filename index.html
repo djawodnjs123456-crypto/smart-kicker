@@ -255,6 +255,9 @@
     .mv-big{font-size:clamp(34px,5.2vh,58px)}
     .mc-visual{min-height:36px}
     .mc-head h2{font-size:clamp(15px,2.05vh,22px)}
+    /* v97 — 뱃지 옆에서 제목이 두 줄로 찢어지지 않게 */
+    .mode-card .mc-head h2{white-space:nowrap}
+    .mode-card .mc-head > div{min-width:0}
     .mc-body{font-size:clamp(10px,1.26vh,13px); line-height:1.42}
     .mc-body li{margin:1px 0}
     .mc-go{padding:clamp(8px,1.2vh,12px) 14px; font-size:clamp(12px,1.6vh,16px); border-radius:13px}
@@ -2390,8 +2393,16 @@
     .mode-card .mc-head{flex:0 0 auto}
     .mode-card .mc-body{flex:1 1 220px}
     .mode-card .mc-set{flex:1 1 100%}
+    /* v97 — 풍선 카드의 [시작 ▶ | 🏆 순위표] 줄은 카드 폭을 다 씁니다 */
+    .mode-card .mc-go-row{flex:1 1 100%; margin:0}
+    .mode-card .mc-head .mc-tip{flex:0 0 auto; justify-content:flex-start}
     .mc-go{margin:0; flex:0 0 auto; padding:12px 20px}
     .mc-note{display:none}
+  }
+  /* 좁은 폰에서는 감도 뱃지의 꼬리말을 빼서 상단이 두 줄이 되지 않게 */
+  @media (max-width:640px){
+    .mode-card .mc-head .mc-tip{padding:2px 7px; font-size:clamp(8.5px,1.6vw,10.5px)}
+    .mode-card .mc-head h2{white-space:nowrap}
   }
   @media (max-width:520px){
     .modes{gap:10px}
@@ -2476,6 +2487,19 @@
   }
   /* ================= 🎈 풍선 터트리기 ================= */
   .mode-card.balloon{--tint:rgba(255,120,180,.28); --accent:#ff9ecb}
+  /* v97 — 💡 추천 감도는 카드 오른쪽 위 작은 뱃지로 (가로 한 줄을 다 차지하지 않게) */
+  .mode-card .mc-head .mc-tip{
+    margin-left:auto; align-self:flex-start; flex:0 0 auto; white-space:nowrap;
+    gap:4px; padding:3px 9px; border-radius:999px;
+    font-size:clamp(9px,1.14vh,11.5px); font-weight:900; line-height:1.25
+  }
+  /* 꼬리말 '(타이밍 한 발)' 은 카드가 넓을 때만 — 좌은 4열 카드에서는 뱃지만 */
+  .mode-card .mc-head .mc-tip .tip-note{display:none; opacity:.82; font-weight:800}
+  @media (min-width:1561px){ .mode-card .mc-head .mc-tip .tip-note{display:inline} }
+  /* v97 — 시작 ▶ 옆에 🏆 순위표 */
+  .mode-card.balloon .mc-go-row{margin-top:auto}
+  .mode-card.balloon .mc-go-row .mc-go.start{flex:1 1 auto; min-width:0}
+  .mode-card.balloon .mc-go-row .mc-go.view{flex:0 1 auto; white-space:nowrap; padding-left:clamp(8px,1.6vw,16px); padding-right:clamp(8px,1.6vw,16px)}
   body.mode-balloon .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
   body.mode-balloon .side{display:none}
   body.mode-balloon .center{position:relative; overflow:hidden; padding:0; border-radius:24px; grid-column:1; grid-row:1}
@@ -2774,6 +2798,21 @@
   @keyframes blMeSettle{0%{transform:scale(1.05)}100%{transform:scale(1)}}
   .bl-line.empty{justify-content:center; color:#8fa4cc; font-size:clamp(11px,1.8vh,17px); padding:clamp(10px,3vh,26px)}
   .bl-rank-foot{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:2px}
+  /* 🏆 v97 — 순위표를 10명씩 끊어서 (1~10등 · 11~20등) */
+  .bl-pager{display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; padding:2px 0}
+  .bl-pager:empty{display:none}
+  .bl-pager button{
+    padding:clamp(4px,.9vh,9px) clamp(10px,1.6vw,18px); border-radius:999px; border:1px solid rgba(255,255,255,.26);
+    background:rgba(255,255,255,.07); color:#dfe8ff; font:inherit; font-weight:900;
+    font-size:clamp(10px,1.6vh,15px); white-space:nowrap; transition:.14s
+  }
+  .bl-pager button:hover:not([disabled]){background:rgba(255,255,255,.18); color:#fff}
+  .bl-pager button[disabled]{opacity:.32}
+  .bl-pager .bl-page-info{
+    padding:3px 12px; border-radius:999px; background:rgba(255,216,61,.14);
+    border:1px solid rgba(255,216,61,.5); color:#ffe67a; font-weight:900;
+    font-size:clamp(10px,1.6vh,15px); white-space:nowrap; font-variant-numeric:tabular-nums
+  }
 
   /* ================= ⚔️ 풍선 터트리기 · 청홍 대결 ================= */
   /* 설정 화면 맨 위 모드 탭 — 👤 1인 도전 / ⚔️ 청홍 대결 */
@@ -3224,6 +3263,8 @@
       <div class="mc-head">
         <span class="mc-icon">🎈</span>
         <div><h2>풍선 터트리기</h2><p>타이밍에 맞춰 차면 화살이 날아가요!</p></div>
+        <!-- v97 — 길게 한 줄 차지하던 감도 안내를 카드 오른쪽 위 작은 뱃지로 -->
+        <div class="mc-tip in-head" id="balloonSensTip">💡 추천 감도 <b>25~30</b><span class="tip-note"> (타이밍 한 발)</span></div>
       </div>
       <div class="mc-body">
         <ul>
@@ -3242,8 +3283,11 @@
         <button class="opt" data-v="30">30초</button>
         <button class="opt" data-v="60">1분</button>
       </div>
-      <div class="mc-tip" id="balloonSensTip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
-      <button class="mc-go" data-start="balloon">시작 ▶</button>
+      <!-- v97 — 시작 옆에 🏆 순위표 (누르면 풍선 순위표 판이 바로 열립니다) -->
+      <div class="mc-go-row balloon-go">
+        <button class="mc-go start" data-start="balloon">시작 ▶</button>
+        <button class="mc-go view" id="btnBalloonBoard" title="풍선 터트리기 순위표를 엽니다">🏆 순위표</button>
+      </div>
       <div class="mc-note">이름·학년을 적고 도전! 시간은 10초·30초·1분 중에 골라요</div>
     </div>
 
@@ -3278,7 +3322,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.96 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.97 🔄</span>
   </div>
 </main>
 
@@ -3672,10 +3716,10 @@
               <h3>🏆 전체 순위<i id="balloonRankDur">10초</i></h3>
             </div>
             <div class="bl-rank-list" id="balloonRankList"></div>
+            <div class="bl-pager" id="balloonRankPager"></div>
           </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
-            <button type="button" class="bl-home" id="balloonOverBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-home" id="balloonOverHome">← 메인 모드 선택</button>
           </div>
         </div>
@@ -3703,7 +3747,6 @@
           </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-start" id="balloonVsAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
-            <button type="button" class="bl-home" id="balloonVsBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-home" id="balloonVsHome">← 메인 모드 선택</button>
           </div>
         </div>
@@ -3720,6 +3763,7 @@
               <div class="bl-filters" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
             </div>
             <div class="bl-rank-list" id="balloonBoardList"></div>
+            <div class="bl-pager" id="balloonBoardPager"></div>
           </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-home" id="balloonBoardClose">← 닫기</button>
@@ -3969,8 +4013,8 @@
     <!-- 🎵 배경음악 (BGM) -->
     <div class="snd-row off" id="sndBgmRow">
       <div class="snd-name"><button type="button" class="snd-sw" id="sndBgmSw" role="switch" aria-checked="false" aria-label="배경음악 켜기/끄기"></button><span>🎵 배경음악</span></div>
-      <input type="range" class="snd-range" id="sndBgmVol" min="0" max="100" step="5" value="60" aria-label="배경음악 볼륨" />
-      <b class="snd-val" id="sndBgmVal">60%</b>
+      <input type="range" class="snd-range" id="sndBgmVol" min="0" max="100" step="5" value="35" aria-label="배경음악 볼륨" />
+      <b class="snd-val" id="sndBgmVal">35%</b>
     </div>
     <p class="snd-note" id="sndBgmNote">🎵 배경음악 5곱은 저작권 허락을 아직 못 받아서 서버에 올리지 않았어요. 허락받고 넣어 달라고 하시면 바로 켜집니다.</p>
     <button type="button" class="snd-close" data-close>닫기</button>
@@ -4064,9 +4108,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=96"></script>
-<script src="js/sfx.js?v=96"></script>
-<script src="js/owner-gate.js?v=96"></script>
+<script src="js/core.js?v=97"></script>
+<script src="js/sfx.js?v=97"></script>
+<script src="js/owner-gate.js?v=97"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -4143,7 +4187,13 @@
     var sv = Number(App.settings.soundVolume);
     App.settings.soundVolume = isFinite(sv) ? Math.min(1, Math.max(0, sv)) : 1;
     var bv = Number(App.settings.bgmVolume);
-    App.settings.bgmVolume = isFinite(bv) ? Math.min(1, Math.max(0, bv)) : 0.6;
+    App.settings.bgmVolume = isFinite(bv) ? Math.min(1, Math.max(0, bv)) : 0.35;
+    /* v97 — BGM 이 효과음·음성을 묻지 않게 기본을 35% 로 낮첬습니다.
+     * 예전 기본값(60%)이 저장된 기기는 한 번만 35% 로 내립니다 (그 뒤에 직접 올린 값은 그대로). */
+    if (!App.settings.bgmVolV97) {
+      App.settings.bgmVolV97 = 1;
+      if (App.settings.bgmVolume > 0.35) App.settings.bgmVolume = 0.35;
+    }
     App.settings.bgmOn = App.settings.bgmOn !== false;
     if (App.settings.rhythmTrack === 'custom' && !(App.customRhythm && App.customRhythm.chart)) App.settings.rhythmTrack = 'basic';
     try {
@@ -4378,7 +4428,7 @@
     var note = $('#sndBgmNote');
     if (note) {
       note.innerHTML = Bgm.available()
-        ? '🎵 🎈 풍선 터트리기 · 🏃 발차기 러닝을 시작하면 <b>' + BGM_TRACKS.length + '곡 중 랜덤 1곡</b>이 흐르고, 끝나면 부드럽게 멈춥니다.'
+        ? '🎵 🎈 풍선 터트리기 · 🏃 발차기 러닝을 시작하면 <b>' + BGM_TRACKS.length + '곡 중 랜덤 1곡</b>이 흐르고, 끝나면 멈춥니다. 효과음·음성이 묻히지 않게 <b>기본 35%</b> 로 은은하게 깔리고, 말소리 동안은 더 작아집니다.'
         : '🎵 배경음악 파일을 아직 못 찾았어요. (저장소 bgm/track1~5.mp3 를 확인해 주세요)';
     }
   }
@@ -4418,6 +4468,47 @@
     Bgm.setVolume();
     syncSoundPanelUI();
     saveSettings();
+  }
+
+  /* ================= 🌙 화면 밖으로 나가면 소리를 끄기 (v97) =================
+   * 피드백: 바탕화면·다른 앱·다른 탭으로 나갔는데도 풍선 BGM·효과음·음성이 계속 나왔습니다.
+   *   ▸ visibilitychange(document.hidden) · pagehide · blur 세 가지를 모두 지켜봅니다.
+   *   ▸ 나갈 때: BGM 즉시 정지(pause + currentTime=0) + 효과음·음성까지 전부 멈춤.
+   *   ▸ 돌아올 때: 경기 중이고 배경음악을 켜 둔 상태면 BGM 만 다시 흐릅니다. */
+  function silenceForBackground(hide) {
+    var on = !!hide;
+    if (on === App.bgSilent) return;
+    App.bgSilent = on;
+    try { Bgm.block(on); } catch (e) {}
+    try { Sfx.backgroundMute(on); } catch (e) {}
+    /* BGM 은 지금 손으로 테스트하는 화면에서도 바로 확인할 수 있게 표시 */
+    document.documentElement.classList.toggle('bg-silent', on);
+    if (!on) {
+      var run = App.run;
+      if (run && BGM_MODES[run.mode] && App.settings.bgmOn &&
+          (run.phase === C.PHASE.COUNTDOWN || run.phase === C.PHASE.RUNNING)) {
+        try { Bgm.start(); } catch (e) {}
+      }
+    }
+  }
+  function watchBackground() {
+    var blurTimer = null;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { clearTimeout(blurTimer); silenceForBackground(true); }
+      else silenceForBackground(false);
+    });
+    window.addEventListener('pagehide', function () { clearTimeout(blurTimer); silenceForBackground(true); });
+    window.addEventListener('blur', function () {
+      /* 주소창·개발자도구처럼 잠깐 포커스만 잃는 경우까지 끄지 않게 0.15초 뒤에 확인 */
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(function () {
+        if (document.hidden || !document.hasFocus()) silenceForBackground(true);
+      }, 150);
+    });
+    window.addEventListener('focus', function () {
+      clearTimeout(blurTimer);
+      if (!document.hidden) silenceForBackground(false);
+    });
   }
 
   function renderQuickSet() {
@@ -6659,7 +6750,7 @@
 
   function tick(t) {
     var run = App.run;
-    if (!run) { Bgm.stop(); return; }
+    if (!run) { Bgm.hardStop(); return; }
     /* 🎵 풍선 터트리기·발차기 러닝은 경기 동안 5곡 중 랜덤 1곡이 흐르고, 끝나면 멈춥니다 */
     syncBgm(run);
     var remain;
@@ -10888,7 +10979,7 @@
   function stopGame() {
     if (!App.run && !App.rankView) return;
     Sfx.stopFanfare();
-    Bgm.stop();                       /* 🎵 배경음악도 같이 멈춥니다 */
+    Bgm.hardStop();                   /* 🎵 v97 — 메인으로 나가면 배경음악 즉시 정지 */
     try { RhythmAudio.stop(); } catch (e) {}
     clearResultFx();
     cancelAnimationFrame(App.raf);
@@ -11335,6 +11426,11 @@
         if (key === 'targetTime') App.settings.targetTime = C.num(b.dataset.v, 5);
         if (key === 'bestOf') App.settings.bestOf = C.num(b.dataset.v, 1);
         if (key === 'rankingDuration') App.settings.rankingDuration = C.sanitizeRankingDuration(b.dataset.v);
+        /* 🎈 홈 카드의 10초·30초·1분 — 이 분기가 없어서 눌러도 아무 반응이 없었습니다 (v97) */
+        if (key === 'balloonDuration') {
+          Balloon.setDur(b.dataset.v);
+          return;
+        }
         if (key === 'rhythmLanes') {
           setRhythmLanes(b.dataset.v);
           return;
@@ -11531,7 +11627,7 @@
 
     $('#btnStart').addEventListener('click', function () {
       var run = App.run;
-      /* 🎵 발차기 러닝·풍선은 이 클릭(사용자 손짓) 안에서 BGM 을 켜야 모바일에서도 재생됩니다 */
+      /* 🎵 시작을 누를 때마다 매번 새 곡으로 — 이전에 꺼졌던 el 도 확실히 다시 재생합니다 */
       if (run && BGM_MODES[run.mode]) { try { Bgm.start(); } catch (e) {} }
       /* 🎈 풍선 터트리기는 이름 확인이 필요해서 여기서 먼저 가로챕니다 */
       if (run && run.mode === 'balloon' && Balloon.onStartPress(run)) return;
@@ -11667,7 +11763,7 @@
       if (el) el.addEventListener('change', function () { Balloon.setTeamGrade(pair[1], this.value); Sfx.beep(980, 0.05, 0.18); });
     });
     /* 🏆 순위표 보기 — 시작 화면·결과 화면 어디서든 */
-    ['balloonBoardOpen', 'balloonOverBoard', 'balloonVsBoard'].forEach(function (id) {
+    ['balloonBoardOpen'].forEach(function (id) {
       if ($('#' + id)) $('#' + id).addEventListener('click', function (ev) {
         ev.stopPropagation();
         Balloon.boardOpen();
@@ -11677,6 +11773,27 @@
     if ($('#balloonBoardClose')) $('#balloonBoardClose').addEventListener('click', function (ev) {
       ev.stopPropagation();
       Balloon.boardClose();
+    });
+    /* 🏆 메인 카드의 [순위표] — 풍선 화면으로 들어가 순위표 판을 바로 엽니다 */
+    if ($('#btnBalloonBoard')) $('#btnBalloonBoard').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.openBoardFromHome();
+      Sfx.beep(1040, 0.06, 0.2);
+    });
+    /* 🏆 순위표 10명씩 — 이전 · 다음 페이지 */
+    if ($('#balloonRankPager')) $('#balloonRankPager').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-bl-page]');
+      if (!b || b.disabled) return;
+      ev.stopPropagation();
+      Balloon.rankPage(b.dataset.blPage === 'next' ? 1 : -1);
+      Sfx.beep(1040, 0.05, 0.16);
+    });
+    if ($('#balloonBoardPager')) $('#balloonBoardPager').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-bl-page]');
+      if (!b || b.disabled) return;
+      ev.stopPropagation();
+      Balloon.boardPage(b.dataset.blPage === 'next' ? 1 : -1);
+      Sfx.beep(1040, 0.05, 0.16);
     });
     /* ⚔️ 청홍 대결 팀 이름 — 비우고 시작해도 홍팀·청팀으로 바로 시작 */
     if ($('#balloonTeamRed')) {
@@ -11980,11 +12097,13 @@
 
     /* 🔊 스피커 버튼 = 사운드 설정 패널 (배경음악 · 효과음 따로) */
     $('#soundBtn').addEventListener('click', function () { openSoundPanel(); });
+    /* 🌙 바탕화면·다른 앱으로 나가면 소리 끄기 */
+    watchBackground();
     /* 패널 안 조작 — 효과음은 바로 실동작, 배경음악은 준비되면 그대로 흐릅니다 */
     if ($('#sndSfxSw')) $('#sndSfxSw').addEventListener('click', function () { setSfxOn(!App.settings.sound); });
     if ($('#sndSfxVol')) $('#sndSfxVol').addEventListener('input', function () { setSfxVolume(C.num(this.value, 100) / 100); });
     if ($('#sndBgmSw')) $('#sndBgmSw').addEventListener('click', function () { setBgmOn(!(App.settings.bgmOn && Bgm.available())); });
-    if ($('#sndBgmVol')) $('#sndBgmVol').addEventListener('input', function () { setBgmVolume(C.num(this.value, 60) / 100); });
+    if ($('#sndBgmVol')) $('#sndBgmVol').addEventListener('input', function () { setBgmVolume(C.num(this.value, 35) / 100); });
     if ($('#patchRefresh')) $('#patchRefresh').addEventListener('click', function () {
       toast('최신 버전 불러오는 중…');
       var done = false;
@@ -12185,11 +12304,17 @@
   var BGM_MODES = { balloon: 1, run: 1 };
   var Bgm = (function () {
     var el = null, cur = -1, last = -1, started = false, fadeTimer = null;
+    var blocked = false;   /* v97 — 화면 밖(바탕화면·다른 탭)에서는 절대 소리 X */
+    var duckFactor = 1;    /* v97 — 음성(TTS)이 나는 동안 BGM 을 잠깐 더 낮춥니다 */
+    var BGM_GAIN_MAX = 0.45;   /* 슬라이더 100% = audio.volume 0.45 (효과음 마스터보다 한 단계 아래) */
     function available() { return !!BGM_ENABLED && BGM_TRACKS.length > 0; }
+    /* 슬라이더 값(0~1) → 실제 audio.volume (0~0.45). 기본 35% ≒ 0.16 */
     function vol() {
-      var n = C.num(App.settings.bgmVolume, 0.6);
-      return Math.min(1, Math.max(0, n));
+      var n = C.num(App.settings.bgmVolume, 0.35);
+      return Math.min(1, Math.max(0, n)) * BGM_GAIN_MAX;
     }
+    /* 지금 상태에 맞는 목표 볼륨 (음성 ducking 반영) */
+    function targetVol() { return Math.min(1, Math.max(0, vol() * duckFactor)); }
     function ensureEl() {
       if (el || !available()) return el;
       try { el = new Audio(); el.loop = true; el.preload = 'auto'; } catch (e) { el = null; }
@@ -12224,6 +12349,7 @@
     function start() {
       if (!available() || started) return false;
       if (!App.settings.bgmOn) return false;
+      if (blocked) return false;   /* 화면 밖에서는 켜지 않습니다 */
       ensureEl();
       if (!el) return false;
       cur = pick();
@@ -12236,38 +12362,110 @@
         if (p && p.catch) p.catch(function () {});
       } catch (e) { return false; }
       started = true;
-      fadeTo(vol(), 420);
+      fadeTo(targetVol(), 420);
       return true;
     }
     function stop() {
       if (!el) return;
-      if (!started) { clearFade(); return; }
+      /* 이미 멈췄거나 멈추는 중이면 페이드를 건드리지 않습니다
+       * (예전엔 clearFade() 로 페이드를 취소해 버려서 볼륨만 줄고 재생이 안 끝났습니다 — v97) */
+      if (!started) return;
       started = false;
       /* 게임이 끝나면 '뚝' 끊지 않고 0.35초 동안 서서히 줄입니다 */
-      fadeTo(0, 350, function () { try { el.pause(); } catch (e) {} });
+      fadeTo(0, 350, function () { try { el.pause(); el.currentTime = 0; } catch (e) {} });
     }
-    function applyVol() { if (el) { clearFade(); try { el.volume = vol(); } catch (e) {} } }
+    /* v97 — 즉시 정지 (배경음악 스위치 OFF · 바탕화면 이동) : 페이드 없이 바로 */
+    function hardStop() {
+      clearFade();
+      started = false;
+      if (!el) return;
+      try { el.pause(); el.currentTime = 0; el.volume = 0; } catch (e) {}
+    }
+    function block(v) {
+      blocked = !!v;
+      if (blocked) hardStop();
+    }
+    function applyVol() { if (el) { clearFade(); try { el.volume = targetVol(); } catch (e) {} } }
+    /* 🎙 v97 — 음성(TTS)이 나는 동안 BGM 만 살짝 낮춥니다 (효과음 볼륨은 그대로) */
+    function duck(on) {
+      var f = on ? 0.4 : 1;
+      if (f === duckFactor) return;
+      duckFactor = f;
+      if (started && el) fadeTo(targetVol(), on ? 90 : 260);
+    }
     return {
       available: available,
       start: start,
       stop: stop,
       setVolume: applyVol,
-      onToggle: function (v) { if (v) start(); else stop(); },
+      onToggle: function (v) { if (v) start(); else hardStop(); },
+      hardStop: hardStop,
+      block: block,
+      duck: duck,
+      ducking: function () { return duckFactor < 1; },
+      gainMax: function () { return BGM_GAIN_MAX; },
+      blocked: function () { return blocked; },
+      state: function () { return el ? { paused: el.paused, currentTime: Math.round(el.currentTime * 100) / 100, volume: el.volume, src: el.src, started: started } : null; },
       playing: function () { return !!(started && el && !el.paused); },
       track: function () { return cur >= 0 ? BGM_TRACKS[cur] : ''; },
       trackIndex: function () { return cur + 1; },
       elVolume: function () { return el ? el.volume : 0; },
+      /* v97 — 실제 <audio> 상태 (배경음악이 정말 멈췄는지 검증용) */
+      paused: function () { return el ? el.paused : null; },
+      currentTime: function () { return el ? el.currentTime : 0; },
       enabled: function () { return BGM_ENABLED; },
       tracks: function () { return BGM_TRACKS.slice(); }
     };
   })();
 
-  /* 🎵 지금 모드·단계에 맞춰 배경음악을 켜고 끕니다 (매 프레임 불러도 안전) */
+  /* 🎵 지금 모드·단계에 맞춰 배경음악을 켜고 끕니다 (매 프레임 불러도 안전)
+   * ▸ v97: 경기 중일 때만 음악이 흐르고, 끝·정지·리셋·메인 복귀에서는 '즉시' 멈춥니다. */
   function syncBgm(run) {
-    if (!run || !BGM_MODES[run.mode]) { Bgm.stop(); return; }
+    if (!run || !BGM_MODES[run.mode]) { Bgm.hardStop(); return; }
     if (run.phase === C.PHASE.COUNTDOWN || run.phase === C.PHASE.RUNNING) Bgm.start();
-    else Bgm.stop();
+    else Bgm.hardStop();
   }
+
+  /* 🎙 v97 — 음성(TTS: 삼·이·일 · 타임오버! · 시작! 등)이 나는 동안 BGM 을 살짝 낮춥니다.
+   *   ▸ 효과음(SFX) 볼륨은 그대로 — BGM 만 부드럽게 깔립니다.
+   *   ▸ 음성이 끝나면(onEnd/onerror) 원래 볼륨으로 되돌리고,
+   *     일부 기기에서 onEnd 가 안 오는 경우를 대비해 길이에 맞춘 안전 타이머도 둡니다. */
+  var _voiceDuck = { n: 0, timer: null };
+  function duckBgmOn() {
+    _voiceDuck.n++;
+    if (_voiceDuck.timer) { clearTimeout(_voiceDuck.timer); _voiceDuck.timer = null; }
+    try { Bgm.duck(true); } catch (e) {}
+  }
+  function duckBgmOff(wait) {
+    _voiceDuck.n = Math.max(0, _voiceDuck.n - 1);
+    if (_voiceDuck.timer) clearTimeout(_voiceDuck.timer);
+    _voiceDuck.timer = setTimeout(function () {
+      _voiceDuck.timer = null;
+      if (_voiceDuck.n > 0) return;
+      try { Bgm.duck(false); } catch (e) {}
+    }, Math.max(40, C.num(wait, 80)));
+  }
+  (function wrapSpeakForDucking() {
+    if (typeof Sfx === 'undefined' || typeof Sfx.speak !== 'function') return;
+    var orig = Sfx.speak;
+    Sfx.speak = function (text, opts) {
+      var o = {};
+      if (opts && typeof opts === 'object') {
+        for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      }
+      var userEnd = o.onEnd;
+      var released = false;
+      var release = function () { if (released) return; released = true; duckBgmOff(80); };
+      o.onEnd = function () { try { if (typeof userEnd === 'function') userEnd(); } finally { release(); } };
+      var ok = false;
+      try { ok = orig.call(Sfx, text, o); } catch (e) { ok = false; }
+      if (!ok) return ok;
+      duckBgmOn();
+      var len = String(text == null ? '' : text).length;
+      setTimeout(release, Math.max(700, len * 260 + 600) + C.num(o.delayMs, 0));
+      return ok;
+    };
+  })();
 
   var Balloon = (function () {
     var cv = null, ctx = null, dpr = 1, W = 0, H = 0, g = null;
@@ -12354,7 +12552,8 @@
         r = clampN(Math.min(w * 0.078, h * 0.072), 26, 72);
         cols = clampN(Math.round(w / (r * 3.05)), 3, 7);
         rows = (h / w) > 1.15 ? 3 : 2;
-        count = clampN(cols * rows, 8, 24);
+        /* 🎈 v97 — 풍선이 너무 많고 빽빽했습니다. 화면당 6~7개만 (좁은 폰은 6) */
+        count = (w < 620) ? 6 : 7;
         armLen = clampN(h * 0.105, 38, 104);
         lyL = h - Math.max(30, h * 0.062);
         padTop = hudHeight(false);
@@ -12365,7 +12564,8 @@
         r = clampN(Math.min(w * 0.10, h * 0.10), 15, 52);
         cols = clampN(Math.round(w / (r * 3.35)), 2, 5);
         rows = (h / w) > 1.3 ? 3 : 2;
-        count = clampN(cols * rows, 4, 10);
+        /* 🎈 v97 — 청홍 코너당 4~5개만 */
+        count = (w < 620) ? 4 : 5;
         armLen = clampN(Math.min(w * 0.24, h * 0.15), 20, 76);
         lyL = h - Math.max(18, h * 0.07);
         /* 상단 HUD 는 화면 맨 위 — 위쪽 코너(모바일은 홍코너)만 HUD 아래에서 시작합니다 */
@@ -12448,10 +12648,11 @@
       var y1 = Math.max(y0 + 1, G.zoneBot);
       return { x0: x0, x1: x1, y0: y0, y1: y1 };
     }
-    /* 두 풍선 가운데 사이 최소 간격 — 서로 붙지 않게 (반지름×2.2 이상 + 둥실거림 여유) */
+    /* 두 풍선 가운데 사이 최소 간격 — 서로 붙지 않게 (반지름×2.9 + 둥실거림 여유)
+     * v97 — 풍선끼리 너무 가까이 몰려 있었습니다. 간격을 넉넉하게 넓혔습니다. */
     function needGap(G, a, b) {
-      var extra = G.vs ? 8 : 12;
-      return Math.max(G.r * 2.2, (a + b) * 1.06) + extra;
+      var extra = G.vs ? 10 : 16;
+      return Math.max(G.r * 2.9, (a + b) * 1.28) + extra;
     }
     /* 빈 자리를 랜덤으로 뽑습니다.
      *  1) 위에서부터 최소 간격을 넘는 자리가 나올 때까지 rejection sampling (최대 72번)
@@ -12487,6 +12688,9 @@
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
     var RELOAD_MS = C.BALLOON_RELOAD_MS || 500;   /* 발사 뒤 재장전까지 — 연타 방지 */
+    var START_BALLOONS = 3;                       /* v97 — 시작할 때 먼저 내려오는 풍선 수 (2~3개) */
+    var SPAWN_MS = 420;                           /* v97 — 하나씩 추가로 내려오는 간격 */
+    var REFILL_MS = 300;                          /* v97 — 터진 자리를 채우는 간격 */
     var LAST_SEC = 3;                             /* 마지막 3초부터 음성·빨간 흔들림 */
     /* 코너 하나의 상태 — 1인 도전은 이 코너(red) 하나만 씁니다 */
     function laneState() {
@@ -12494,6 +12698,7 @@
         score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0, reloadAt: 0,
         aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
         speedUpUntil: 0, tripleUntil: 0, built: false,
+        spawnAt: 0,
         scoreDir: '', scorePulse: 0, shownScore: null, bowKick: 0
       };
     }
@@ -12507,7 +12712,8 @@
           over: false, timeover: false, entryId: '', winner: '',
           cheerDone: false, lastSetupSync: 0, lastMeas: 0, lastT2: 0,
           builtW: 0, builtH: 0, lastVsFill: '',
-          cdLeft: 0, vsNamed: { red: false, blue: false }, vsRanks: { red: 0, blue: 0 }, vsTotal: 0
+          cdLeft: 0, vsNamed: { red: false, blue: false }, vsRanks: { red: 0, blue: 0 }, vsTotal: 0,
+          rankPage: 1
         };
         /* 두 코너 활이 서로 어긋나게 시작 — 같은 각도로 나란히 흔들리면 한 판처럼 보입니다 */
         if (vs) run._bl.lanes.blue.aimDeg = -45;
@@ -12558,13 +12764,30 @@
       };
     }
     function buildBalls(run, lane, G, t) {
+      /* 🎈 v97 — 처음부터 가득 채우지 않습니다.
+       *   처음엔 2~3개만 내려오고 → 짧은 간격으로 하나씩 추가 → 가득 차면 대기 → 터지면 보충 */
       lane.balls = [];
       var t0 = t || 0;
-      for (var i = 0; i < G.count; i++) {
-        /* 한꺼번에 쏟아지지 않게 조금씩 시차를 두고 내려오게 */
-        lane.balls.push(makeBalloon(run, lane, G, i, t0 + i * 70));
-      }
+      for (var i = 0; i < G.count; i++) lane.balls.push(null);
+      var first = Math.min(START_BALLOONS, G.count);
+      for (var j = 0; j < first; j++) lane.balls[j] = makeBalloon(run, lane, G, j, t0 + j * 110);
+      lane.spawnAt = t0 + first * 110 + SPAWN_MS;
       lane.built = true;
+    }
+    function activeCount(lane) {
+      var n = 0;
+      for (var i = 0; i < lane.balls.length; i++) if (lane.balls[i]) n++;
+      return n;
+    }
+    /* 빈자리에 위에서 하나 내려오게 (가득 차 있으면 그대로 둡니다) */
+    function spawnOne(run, lane, G, t) {
+      if (activeCount(lane) >= G.count) return false;
+      for (var i = 0; i < lane.balls.length; i++) {
+        if (lane.balls[i]) continue;
+        lane.balls[i] = makeBalloon(run, lane, G, i, t);
+        return true;
+      }
+      return false;
     }
     /* 💥 풍선끼리 부딪히면 서로 옆으로 밀려나게 (내려오는 중도 포함)
      *   겹친 만큼을 반씩 나눠 가로로 크게, 세로로는 조금만 밀고, 밀린 방향으로 살짝 기울입니다. */
@@ -12902,8 +13125,12 @@
       if (label) {
         lane.pops.push({ x: hitX, y: hitY - b.r * 0.4, vy: -78, life: 1, text: label, color: col, size: clampN(b.r * 0.72, 16, 54) });
       }
-      /* 터진 자리에 새 풍선 리젠 — 위에서 바람 타고 다시 내려옵니다 */
-      lane.balls[b.slot] = makeBalloon(run, lane, G, b.slot, t);
+      /* 터진 자리는 잠시 비워 두고, 그 빈자리에 새 풍선이 위에서 내려옵니다 (v97)
+       *   ▸ 가득 차 있을 때만 기다리고, 터진 만큼만 다시 채워집니다. */
+      lane.balls[b.slot] = null;
+      var wantSpawn = t + REFILL_MS;
+      /* 이미 예약된 보충이 더 빠르면 그대로, 지난 시각이면 지금부터 REFILL_MS 뒤에 */
+      lane.spawnAt = (lane.spawnAt && lane.spawnAt > t) ? Math.min(lane.spawnAt, wantSpawn) : wantSpawn;
       /* 재장전 쿨다운은 **발사한 순간**에 정해집니다 — 맞힌 순간에 다시 세지 않습니다.
        * (검증용으로 shoot 없이 popBalloon 을 부를 때만 여기서 한 번 잡아 줍니다) */
       lane.loaded = false;
@@ -12977,6 +13204,11 @@
       if (!lane.loaded && t >= (lane.reloadAt || 0)) reload(lane);
       /* 💥 풍선끼리 부딪히면 옆으로 밀려나게 */
       resolveBalls(lane, G, dt);
+      /* 🎈 가득 차지 않았으면 위에서 하나씩 내려옵니다 — 가득 차면 더 안 나옵니다 */
+      if (t >= (lane.spawnAt || 0) && activeCount(lane) < G.count) {
+        spawnOne(run, lane, G, t);
+        lane.spawnAt = t + SPAWN_MS;
+      }
 
       /* 조각·점수 글씨 */
       for (var p = lane.parts.length - 1; p >= 0; p--) {
@@ -13714,7 +13946,9 @@
       run.finishedAt = t;
       var keys = laneKeys(run);
       for (var i = 0; i < keys.length; i++) laneOf(run, keys[i]).arrows.length = 0;
-      Sfx.buzzer();
+      /* 🎵 v97 — 경기가 끝나면 배경음악은 '즉시' 꺼집니다 (타임오버 효과음이 주인공) */
+      try { Bgm.hardStop(); } catch (e) {}
+      try { Sfx.timeoverWhistle(); } catch (e) {}
       if (isVs(run)) {
         /* ⚔️ 청홍 대결 — 두 코너 모두 자기 점수·전체 등수를 보여 주고,
          *   이름을 적은 코너는 각자 랭킹에 기록합니다 (기본 이름 홍팀·청팀은 저장 안 함) */
@@ -13723,7 +13957,8 @@
         S.vsNamed = { red: !!teamNamed.red, blue: !!teamNamed.blue };
         if (S.vsNamed.red) { try { saveEntry(teamNames.red, teamGrades.red, red, durOf(run)); } catch (e) {} }
         if (S.vsNamed.blue) { try { saveEntry(teamNames.blue, teamGrades.blue, blue, durOf(run)); } catch (e) {} }
-        Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
+        /* ⏰ 호루라기 '삑-!' 뒤에 '타임오버!' 한국어 음성 (효과음 ON 일 때) */
+        Sfx.speak('타임오버!', { interrupt: true, rate: 1.05, delayMs: 260 });
         fillVsResult(run);
         pushState();
         try {
@@ -13738,7 +13973,8 @@
       } else {
         var lane = laneOf(run, 'red');
         S.best = { score: lane.score };
-        Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
+        /* ⏰ 호루라기 '삑-!' 뒤에 '타임오버!' 한국어 음성 (효과음 ON 일 때) */
+        Sfx.speak('타임오버!', { interrupt: true, rate: 1.05, delayMs: 260 });
         /* 기록 저장 */
         try {
           var saved = saveEntry(playerName, App.settings.balloonGrade, lane.score, durOf(run));
@@ -13831,6 +14067,22 @@
     }
 
     /* 등수는 '1등', 점수는 '3,500점' — 숫자만 붙어 헷갈리지 않게 */
+    var PAGE_SIZE = 10;   /* 🏆 v97 — 순위는 한 화면에 10명까지만 (1~10등 · 11~20등 …) */
+    /* 순위표 아래 [◀ 이전 | 1~10등 · 1/3 | 다음 ▶] */
+    function pagerHtml(page, pages, from, to, total) {
+      if (pages <= 1) return '';
+      return '<button type="button" data-bl-page="prev"' + (page <= 1 ? ' disabled' : '') + '>◀ 이전</button>' +
+        '<span class="bl-page-info">' + from + '~' + to + '등 · ' + page + '/' + pages + '</span>' +
+        '<button type="button" data-bl-page="next"' + (page >= pages ? ' disabled' : '') + '>다음 ▶</button>';
+    }
+    /* 결과 화면의 순위표 — 이전/다음 페이지 */
+    function rankPage(dir) {
+      var run = App.run;
+      if (!run || run.mode !== 'balloon') return;
+      var S = stateOf(run);
+      S.rankPage = Math.max(1, C.num(S.rankPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
+      renderRank(false);
+    }
     function rankRowHtml(row, mine) {
       var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
       return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
@@ -13862,9 +14114,10 @@
       }
     }
 
-    /* 🏆 순위표 판 — 학년·시간을 골라 전체 목록을 쭉 봅니다 (결과 화면과 별도) */
+    /* 🏆 순위표 판 — 학년·시간을 골라 10명씩 끊어 봅니다 (결과 화면과 별도) */
     function renderBoard() {
       var box = $b('balloonBoardList');
+      var pager = $b('balloonBoardPager');
       if (!box) return;
       renderTabs();
       var grade = (App.blBoardGrade && App.blBoardGrade !== 'all') ? App.blBoardGrade : '';
@@ -13872,49 +14125,81 @@
       var board = C.balloonLeaderboard(balloonEntries(dur), { grade: grade });
       if (!board.rows.length) {
         box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
+        if (pager) pager.innerHTML = '';
         return;
       }
-      box.innerHTML = board.rows.map(function (row) { return rankRowHtml(row, false); }).join('');
+      var pages = Math.max(1, Math.ceil(board.rows.length / PAGE_SIZE));
+      var page = clampN(C.num(App.blBoardPage, 1), 1, pages);
+      App.blBoardPage = page;
+      var from = (page - 1) * PAGE_SIZE;
+      var rows = board.rows.slice(from, from + PAGE_SIZE);
+      box.innerHTML = rows.map(function (row) { return rankRowHtml(row, false); }).join('');
+      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + rows.length, board.rows.length);
     }
     function boardOpen() {
       /* 방금 한 판과 같은 시간대(10초·30초·1분) 순위표를 먼저 보여 줍니다 */
       var run = App.run;
       if (run && run.mode === 'balloon') App.blBoardDur = durOf(run);
+      App.blBoardPage = 1;
       document.body.classList.add('balloon-board-on');
       renderBoard();
     }
     function boardClose() {
       document.body.classList.remove('balloon-board-on');
     }
-    function boardSetGrade(v) { App.blBoardGrade = v || 'all'; renderBoard(); }
-    function boardSetDur(v) { App.blBoardDur = C.sanitizeBalloonDuration(v); renderBoard(); }
+    function boardSetGrade(v) { App.blBoardGrade = v || 'all'; App.blBoardPage = 1; renderBoard(); }
+    function boardSetDur(v) { App.blBoardDur = C.sanitizeBalloonDuration(v); App.blBoardPage = 1; renderBoard(); }
+    /* 🏆 순위표 10명씩 — 다음/이전 페이지 */
+    function boardPage(dir) {
+      App.blBoardPage = Math.max(1, C.num(App.blBoardPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
+      renderBoard();
+    }
+    /* 🏆 메인 카드의 [순위표] — 풍선 화면(시작 전 설정)으로 들어가 순위표 판을 엽니다 */
+    function openBoardFromHome() {
+      var run = App.run;
+      if (!run || run.mode !== 'balloon') {
+        startGame('balloon', {
+          duration: App.settings.balloonDuration,
+          mode: C.sanitizeBalloonMode(App.settings.balloonMode)
+        });
+        run = App.run;
+      }
+      App.blBoardDur = (run && run.mode === 'balloon') ? durOf(run) : C.sanitizeBalloonDuration(App.settings.balloonDuration);
+      App.blBoardGrade = App.blBoardGrade || 'all';
+      App.blBoardPage = 1;
+      boardOpen();
+    }
 
     /* 결과창의 전체 랭킹 — 내 점수가 아래에서 한 칸씩 위로 올라와 제자리에 섭니다 */
     function renderRank(animate) {
       var box = $b('balloonRankList');
+      var pager = $b('balloonRankPager');
       if (!box) return;
       var run = App.run;
       if (!run || run.mode !== 'balloon') return;
       var S = stateOf(run);
       var myId = S.entryId || '';
-      /* 🏆 결과 발표는 '전체 등수'만 — 학년별·시간별은 🏆 순위표 보기에서 */
+      /* 🏆 결과 발표는 '전체 등수'만 — 학년별·시간별은 🏆 순위표에서 */
       App.blDur = durOf(run);
       var board = C.balloonLeaderboard(balloonEntries(App.blDur), {});
       setText($b('balloonRankDur'), C.balloonDurationLabel(App.blDur));
       var rows = board.rows;
-      var MAX = 12;
       var myIdx = -1;
       for (var i = 0; i < rows.length; i++) { if (myId && rows[i].id === myId) { myIdx = i; break; } }
-      var shown = rows;
-      if (rows.length > MAX) {
-        shown = (myIdx >= MAX) ? rows.slice(0, MAX - 1).concat([rows[myIdx]]) : rows.slice(0, MAX);
-      }
-      var mineInShown = -1;
-      for (var k = 0; k < shown.length; k++) { if (myId && shown[k].id === myId) { mineInShown = k; break; } }
+      /* 10명씩 — 결과 화면은 내 기록이 있는 페이지부터 (11등이면 11~20등) */
+      var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (animate && myIdx >= 0) S.rankPage = Math.floor(myIdx / PAGE_SIZE) + 1;
+      var page = clampN(C.num(S.rankPage, 1), 1, pages);
+      S.rankPage = page;
+      var from = (page - 1) * PAGE_SIZE;
+      var shown = rows.slice(from, from + PAGE_SIZE);
       if (!shown.length) {
         box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
+        if (pager) pager.innerHTML = '';
         return;
       }
+      var mineInShown = (myIdx >= from && myIdx < from + shown.length) ? (myIdx - from) : -1;
+      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + shown.length, rows.length);
       /* 처음 그릴 때는 내 줄을 맨 아래에 두고 위로 올립니다 */
       var list = shown.slice();
       var myEl = null;
@@ -14020,6 +14305,9 @@
       finish: finish,
       renderRank: renderRank,
       renderBoard: renderBoard,
+      rankPage: rankPage,
+      boardPage: boardPage,
+      openBoardFromHome: openBoardFromHome,
       boardOpen: boardOpen,
       boardClose: boardClose,
       boardSetGrade: boardSetGrade,
@@ -14188,6 +14476,9 @@
       teamName: Balloon.teamName,
       teamGrade: Balloon.teamGrade,
       renderBoard: Balloon.renderBoard,
+      rankPage: Balloon.rankPage,
+      boardPage: Balloon.boardPage,
+      openBoardFromHome: Balloon.openBoardFromHome,
       boardOpen: Balloon.boardOpen,
       boardClose: Balloon.boardClose,
       boardSetGrade: Balloon.boardSetGrade,
@@ -14249,7 +14540,10 @@
           bgmRowOff: !!(document.getElementById('sndBgmRow') || {}).classList && document.getElementById('sndBgmRow').classList.contains('off'),
           bgmEnabled: Bgm.enabled(), bgmAvailable: Bgm.available(), bgmTracks: Bgm.tracks().length,
           bgmPlaying: Bgm.playing(), bgmVolume: App.settings.bgmVolume, bgmOn: !!App.settings.bgmOn,
-          bgmTrack: Bgm.track(), bgmTrackIndex: Bgm.trackIndex(), bgmElVolume: Bgm.elVolume()
+          bgmTrack: Bgm.track(), bgmTrackIndex: Bgm.trackIndex(), bgmElVolume: Bgm.elVolume(),
+          bgmPaused: Bgm.paused(), bgmCurrentTime: Bgm.currentTime(),
+          bgmDucking: Bgm.ducking(), bgmGainMax: Bgm.gainMax(),
+          bgSilent: !!App.bgSilent, sfxBgMuted: (typeof Sfx.isBackgroundMuted === 'function' ? Sfx.isBackgroundMuted() : null)
         };
       },
       board: function () {

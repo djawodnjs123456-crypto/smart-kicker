@@ -85,10 +85,12 @@
     balloonTeamBlue: '청팀',
     balloonGradeRed: '1학년',
     balloonGradeBlue: '1학년',
-    /* 🔊 사운드 — 효과음(SFX)과 배경음악(BGM)을 따로 맞춥니다 */
+    /* 🔊 사운드 — 효과음(SFX)과 배경음악(BGM)을 따로 맞춥니다
+     * ▸ v97: BGM 기본 35% — 슬라이더 100% 도 실제 audio.volume 0.45 까지만 올라가
+     *   효과음·음성(풍선 팝·호루라기·삼이일·타임오버)이 항상 위로 들립니다. */
     soundVolume: 1,
     bgmOn: true,
-    bgmVolume: 0.6,
+    bgmVolume: 0.35,
     soloLock: '',
     rankingDuration: 30,
     rankingCorner: 'red',
