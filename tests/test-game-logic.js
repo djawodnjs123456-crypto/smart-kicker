@@ -152,7 +152,7 @@
   ok('모드 이름 3종', C.MODE_LABEL.speed && C.MODE_LABEL.reaction && C.MODE_LABEL.target);
 
   /* ---------------- 팀 이어발차기 ---------------- */
-  eq('모드 목록 7종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,run,rhythm,ranking');
+  eq('모드 목록 8종', C.MODE_LIST.join(','), 'speed,reaction,target,relay,run,rhythm,balloon,ranking');
   eq('relay 모드 허용', C.sanitizeMode('relay'), 'relay');
   ok('relay 모드 이름', /이어발차기/.test(C.MODE_LABEL.relay), C.MODE_LABEL.relay);
   eq('relay 기본 인원', C.DEFAULTS.relayTeamSize, 5);
@@ -1615,6 +1615,49 @@
   ok('생명: 10미스는 5번 미스로 아웃 아님', !C.rhythmFailed(10, 5));
   ok('생명: 무제한은 아웃 없음', !C.rhythmFailed(0, 99));
   eq('생명: 선택지 5·10·15·20·무제한', C.RHYTHM_MAX_MISS_OPTIONS.slice().sort(function (a, b) { return a - b; }).join(','), '0,5,10,15,20');
+
+  /* ---------------- 🎈 v101 — 화살 속도 · 폭탄 밸런스 ---------------- */
+  eq('v101 화살 속도 기본 = 보통', C.sanitizeBalloonSwing(undefined), 'normal');
+  eq('v101 화살 속도 slow', C.sanitizeBalloonSwing('slow'), 'slow');
+  eq('v101 화살 속도 fast', C.sanitizeBalloonSwing('fast'), 'fast');
+  eq('v101 화살 속도 이상한 값은 보통', C.sanitizeBalloonSwing('turbo'), 'normal');
+  eq('v101 느림 배율 0.68', Math.round(C.balloonSwingMult('slow') * 100), 68);
+  eq('v101 보통 배율 1', C.balloonSwingMult('normal'), 1);
+  eq('v101 빠름 배율 1.5', C.balloonSwingMult('fast'), 1.5);
+  eq('v101 속도 이름 느림', C.balloonSwingLabel('slow'), '느림');
+  eq('v101 속도 이름 보통', C.balloonSwingLabel('normal'), '보통');
+  eq('v101 속도 이름 빠름', C.balloonSwingLabel('fast'), '빠름');
+  eq('v101 좌우로! 5초', C.balloonType('movebomb').seconds, 5);
+  eq('v101 아이템 3종 모두 같은 골드색',
+    [C.balloonType('triple').color, C.balloonType('guide').color, C.balloonType('rapid').color].join(','),
+    '#f0b400,#f0b400,#f0b400');
+  eq('v101 아이템 이모지 구분',
+    [C.balloonType('triple').icon, C.balloonType('guide').icon, C.balloonType('rapid').icon].join(','),
+    '🏹,🎯,⚡');
+  eq('v101 동시 폭탄 상한 1인 2개', C.balloonBombMax('solo'), 2);
+  eq('v101 동시 폭탄 상한 청홍 코너 1개', C.balloonBombMax('versus'), 1);
+  (function () {
+    var BOMBS = { bomb200: 1, bomb300: 1, speedup: 1, movebomb: 1 };
+    var HINDER = { bomb200: 1, bomb300: 1, speedup: 1, movebomb: 1, timebomb: 1 };
+    function bombShare(dur) {
+      var pool = C.balloonTypePool(dur), total = 0, bomb = 0;
+      pool.forEach(function (t) { total += t.weight; if (HINDER[t.key]) bomb += t.weight; });
+      return bomb / total * 100;
+    }
+    var s10 = bombShare(10), s30 = bombShare(30), s60 = bombShare(60);
+    ok('v101 1분판 폭탄 비중 15~20%', s60 >= 15 && s60 <= 20, s60.toFixed(1) + '%');
+    ok('v101 30초판 폭탄 비중 15~20%', s30 >= 15 && s30 <= 20, s30.toFixed(1) + '%');
+    ok('v101 10초판 폭탄 비중 15~20%', s10 >= 15 && s10 <= 20, s10.toFixed(1) + '%');
+    ok('v101 v100(31%)보다 폭탄이 확실히 줄어듦', s60 < 25, s60.toFixed(1) + '%');
+    var seen = {};
+    for (var i = 0; i < 4000; i++) seen[C.balloonPickType(Math.random(), 60, true, true, true, false).key] = 1;
+    ok('v101 allowBomb=false 면 폭탄(-200·-300·속도업·좌우로!)이 한 번도 안 나옴',
+      !Object.keys(seen).some(function (k) { return BOMBS[k]; }), Object.keys(seen).join(','));
+    ok('v101 allowBomb=false 여도 점수·아이템은 나옴',
+      Object.keys(seen).some(function (k) { return !HINDER[k]; }), Object.keys(seen).join(','));
+    var back = C.balloonPickType(0.999, 60, true, true, true, true);
+    ok('v101 allowBomb=true 면 폭탄도 다시 나옴 (pool 끝값은 -3초)', back.key === 'timebomb', back.key);
+  })();
 
   /* ---------------- 집계 ---------------- */
   var pass = 0, fail = 0, fails = [];

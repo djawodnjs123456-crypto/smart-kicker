@@ -194,6 +194,10 @@
   .mc-body li{margin:3px 0}
   .mc-body .star{color:var(--gold); font-weight:800}
   .mc-set{display:flex; flex-wrap:wrap; gap:6px; position:relative}
+  /* 🎈 v101 — 홈 카드의 화살 속도 한 줄: 작은 글자 + 칩 3개 */
+  .mc-set.swing-row{align-items:center; gap:5px}
+  .mc-set.swing-row .st-label{color:var(--dim); font-size:clamp(10px,1.2vh,12px)}
+  .mc-set.swing-row .opt{padding:5px 9px; font-size:clamp(9.5px,1.2vh,12px)}
   .opt{
     padding:7px 12px; border-radius:11px; border:1px solid var(--line);
     background:rgba(255,255,255,.04); font-size:clamp(10px,1.3vh,13px); font-weight:800; color:var(--dim);
@@ -3297,9 +3301,9 @@
           <li>아래 화살대가 좌우로 흔들려요 — 각도 맞춰 발차기!</li>
           <li><b style="color:#5ef2a8">+100</b> · <b style="color:#69b4ff">+200</b> · <b style="color:#ff6b86">+300</b> 풍선을 터뜨려요</li>
           <li class="star">💣 폭탄(-200·-300·속도업·좌우로!)은 피하고, 🏹 3발 화살을 써요!</li>
-          <li>🎯 <b style="color:#7ef0ff">유도 화살</b>을 터뜨리면 8초 동안 폭탄을 피해 목표 풍선으로 화살이 돌아가요</li>
-          <li>↔ <b style="color:#ffb3d1">좌우로!</b> 폭탄을 맞으면 6초 동안 발사대가 좌우로 움직여요</li>
-          <li>⚡ <b style="color:#d4ff6a">속사</b>를 터뜨리면 7초 동안 쉬지 않고 연속 발사!</li>
+          <li>🎯 <b style="color:#ffd83d">유도 화살</b>을 터뜨리면 8초 동안 폭탄을 피해 목표 풍선으로 화살이 돌아가요</li>
+          <li>↔ <b style="color:#ffb3d1">좌우로!</b> 폭탄을 맞으면 5초 동안 발사대가 크게 좌우로 움직여요</li>
+          <li>⚡ <b style="color:#ffd83d">속사</b>를 터뜨리면 7초 동안 쉬지 않고 연속 발사! (아이템 풍선은 모두 노란색)</li>
         </ul>
       </div>
       <div class="mc-visual">
@@ -3311,6 +3315,13 @@
         <button class="opt" data-v="10">10초</button>
         <button class="opt" data-v="30">30초</button>
         <button class="opt" data-v="60">1분</button>
+      </div>
+      <!-- 🎈 v101 — 화살대 좌우 흔들림 속도 (느림 · 보통 · 빠름) -->
+      <div class="mc-set swing-row" data-set="balloonSwing" title="화살대가 좌우로 흔들리는 속도를 고릅니다">
+        <span class="st-label">화살</span>
+        <button class="opt" data-v="slow">느림</button>
+        <button class="opt" data-v="normal">보통</button>
+        <button class="opt" data-v="fast">빠름</button>
       </div>
       <!-- v97 — 시작 옆에 🏆 순위표 (누르면 풍선 순위표 판이 바로 열립니다) -->
       <div class="mc-go-row balloon-go">
@@ -3351,7 +3362,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.100 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.101 🔄</span>
   </div>
 </main>
 
@@ -3693,6 +3704,13 @@
                 <button type="button" class="bl-opt sm" data-bl-dur="10">10초</button>
                 <button type="button" class="bl-opt sm" data-bl-dur="30">30초</button>
                 <button type="button" class="bl-opt sm" data-bl-dur="60">1분</button>
+              </div>
+              <!-- v101 — 화살 회전(좌우 흔들림) 속도: 느림 · 보통 · 빠름 -->
+              <div class="bl-row" id="balloonSwingRow" role="group" aria-label="화살 속도 선택">
+                <span class="bl-lbl">화살</span>
+                <button type="button" class="bl-opt sm" data-bl-swing="slow">느림</button>
+                <button type="button" class="bl-opt sm" data-bl-swing="normal">보통</button>
+                <button type="button" class="bl-opt sm" data-bl-swing="fast">빠름</button>
               </div>
             </div>
             <!-- 👤 1인 도전 — 학년 + 이름 -->
@@ -4137,9 +4155,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=100"></script>
-<script src="js/sfx.js?v=100"></script>
-<script src="js/owner-gate.js?v=100"></script>
+<script src="js/core.js?v=101"></script>
+<script src="js/sfx.js?v=101"></script>
+<script src="js/owner-gate.js?v=101"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -4208,6 +4226,8 @@
     App.settings.rhythmMaxMiss = C.sanitizeRhythmMaxMiss(App.settings.rhythmMaxMiss);
     App.settings.rhythmTrack = C.sanitizeRhythmTrack(App.settings.rhythmTrack);
     App.settings.balloonMode = C.sanitizeBalloonMode(App.settings.balloonMode);
+    App.settings.balloonDuration = C.sanitizeBalloonDuration(App.settings.balloonDuration);
+    App.settings.balloonSwing = C.sanitizeBalloonSwing(App.settings.balloonSwing);
     App.settings.balloonTeamRed = C.sanitizeBalloonTeam(App.settings.balloonTeamRed, '홍팀');
     App.settings.balloonTeamBlue = C.sanitizeBalloonTeam(App.settings.balloonTeamBlue, '청팀');
     App.settings.balloonGradeRed = C.sanitizeGrade(App.settings.balloonGradeRed) || '1학년';
@@ -4373,6 +4393,10 @@
     /* 🎈 풍선 터트리기 시간대 (10초·30초·1분) */
     $$('[data-set="balloonDuration"] .opt').forEach(function (b) {
       b.classList.toggle('on', C.num(b.dataset.v) === C.sanitizeBalloonDuration(s.balloonDuration));
+    });
+    /* 🎈 v101 풍선 터트리기 화살 속도 (느림·보통·빠름) */
+    $$('[data-set="balloonSwing"] .opt').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.v === C.sanitizeBalloonSwing(s.balloonSwing));
     });
     var rt = $('#rankToggleCard');
     if (rt) {
@@ -11461,6 +11485,11 @@
           Balloon.setDur(b.dataset.v);
           return;
         }
+        /* 🎈 v101 — 홈 카드의 느림·보통·빠름 */
+        if (key === 'balloonSwing') {
+          Balloon.setSwing(b.dataset.v);
+          return;
+        }
         if (key === 'rhythmLanes') {
           setRhythmLanes(b.dataset.v);
           return;
@@ -11769,6 +11798,14 @@
         ev.stopPropagation();
         Balloon.setDur(b.dataset.blDur);
         Sfx.beep(1180, 0.06, 0.2);
+      });
+    });
+    /* 🎈 v101 — 입구의 화살 속도 칩 (느림 · 보통 · 빠름) */
+    $$('#balloonSwingRow [data-bl-swing]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        Balloon.setSwing(b.dataset.blSwing);
+        Sfx.beep(b.dataset.blSwing === 'fast' ? 1320 : (b.dataset.blSwing === 'slow' ? 880 : 1100), 0.06, 0.2);
       });
     });
     if ($('#balloonGradeChips')) {
@@ -12779,21 +12816,24 @@
         if (k !== i && lane.balls[k]) others.push(lane.balls[k]);
       }
       var r = G.r * (0.88 + Math.random() * 0.12);
-      /* 🏹 v98 · 🎯 v100 — 3발 화살·유도 화살은 화면에 하나만: 이미 떠 있으면 빼고 뽑습니다 */
-      var hasTriple = false, hasGuide = false, hasRapid = false;
+      /* 🏹 v98 · 🎯 v100 — 3발 화살·유도 화살은 화면에 하나만: 이미 떠 있으면 빼고 뽑습니다
+       * 💣 v101 — 폭탄도 화면에 정해진 수까지만: 1인 2개 · 청홍 코너당 1개 */
+      var hasTriple = false, hasGuide = false, hasRapid = false, bombs = 0;
       for (var q = 0; q < others.length; q++) {
         if (!others[q] || !others[q].type) continue;
         if (others[q].type.key === 'triple') hasTriple = true;
         if (others[q].type.key === 'guide') hasGuide = true;
         if (others[q].type.key === 'rapid') hasRapid = true;
+        if (others[q].type.kind === 'bomb') bombs++;
       }
+      var bombCap = C.balloonBombMax(isVs(run) ? 'versus' : 'solo');
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
       var p = pickSpot(G, others, r);
       /* 바람에 밀려 들어오는 느낌 — 목표 자리에서 좌우로 조금 벗어난 곳에서 시작 */
       var sx = p.x + (Math.random() - 0.5) * Math.min(G.w * 0.55, G.r * 6);
       sx = clampN(sx, G.x0 + G.padX, Math.max(G.x0 + G.padX, G.x0 + G.w - G.padX));
       return {
-        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid),
+        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid, bombs < bombCap),
         bx: p.x, by: p.y,
         sx: sx, sy: G.y0 - r * (1.5 + Math.random() * 2.2),
         fallDur: 780 + Math.random() * 620,
@@ -12886,6 +12926,14 @@
       $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
         b.classList.toggle('on', C.num(b.dataset.blDur, 0) === d);
       });
+      /* 🎈 v101 — 화살 속도 칩 (입구 + 홈 카드 모두) */
+      var sw = C.sanitizeBalloonSwing(App.settings.balloonSwing);
+      $$('#balloonSwingRow [data-bl-swing]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.blSwing === sw);
+      });
+      $$('[data-set="balloonSwing"] .opt').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.v === sw);
+      });
       setText($b('balloonSetupDur'), C.balloonDurationLabel(d));
       var grSolo = $b('balloonGrade');
       if (grSolo) grSolo.value = C.sanitizeGrade(App.settings.balloonGrade) || '1학년';
@@ -12925,6 +12973,13 @@
       App.settings.balloonGrade = C.sanitizeGrade(gr) || '1학년';
       saveSettings();
       syncSetup();
+    }
+    /* 🎈 v101 — 화살(좌우 흔들림) 속도 — 'slow' · 'normal' · 'fast' 를 골라 저장합니다 */
+    function setSwing(v) {
+      App.settings.balloonSwing = C.sanitizeBalloonSwing(v);
+      saveSettings();
+      syncSetup();
+      return App.settings.balloonSwing;
     }
     /* ⚔️ 청홍 코너 학년 (홍/청 각자) — 끝나면 그 학년으로 랭킹에 올라갑니다 */
     function setTeamGrade(key, v) {
@@ -13052,16 +13107,19 @@
     }
 
     /* ↔ v100 '좌우로!' 폭탄 — 발사대(활)가 바닥에서 좌우로 왕복합니다
-     *   1.5바퀴로 시작과 끝이 가운데(0)를 지나므로 끝나면 자연스럽게 제자리로 돌아옵니다. */
+     * ↔ v101 — '깔짝'이던 이동 폭을 코너 가로 폭의 약 37%(양쪽 끝 근처)까지 크게 키우고,
+     *   5초에 1.5바퀴로 천천히 크게 흔듭니다. 1.5바퀴라 시작과 끝이 가운데(0)를 지나
+     *   끝나면 자연스럽게 제자리로 돌아옵니다. */
     function bowOffset(lane, G, t) {
       if (!lane || !G || !lane.moveUntil || t >= lane.moveUntil) return 0;
-      var start = lane.moveStart || (lane.moveUntil - C.num(C.balloonType('movebomb').seconds, 6) * 1000);
+      var secs = Math.max(1, C.num(C.balloonType('movebomb').seconds, 5));
+      var start = lane.moveStart || (lane.moveUntil - secs * 1000);
       var el = Math.max(0, (t - start) / 1000);
-      var amp = Math.min(G.w * 0.17, G.r * 2.2);
-      /* 처음·끝 0.5조는 진폭을 부드럽게 */
-      var ramp = clampN(Math.min(el / 0.5, (lane.moveUntil - t) / 500), 0, 1);
-      var k = clampN(ramp, 0, 1);
-      return Math.sin(el * Math.PI * 3) * amp * (0.35 + 0.65 * k);
+      /* 반폭(진폭) — 스테이지·코너 여백을 뺀 가로 폭의 약 37%까지 (양쪽 끝 근처) */
+      var amp = Math.min(G.w * 0.37, Math.max(0, G.w / 2 - G.padX * 0.85));
+      /* 처음·끝 0.45초는 진폭을 부드럽게 — 시작과 끝의 뚝 끊김을 없압니다 */
+      var ramp = clampN(Math.min(el / 0.45, (lane.moveUntil - t) / 450), 0, 1);
+      return Math.sin(el * Math.PI * 3 / secs) * amp * (0.18 + 0.82 * ramp);
     }
     function bowXOf(lane, G, t) { return G.lx + bowOffset(lane, G, t); }
     /* ---------- 발사 · 판정 ---------- */
@@ -13239,8 +13297,8 @@
           label = '속도업!'; col = '#ff9ecb';
           Sfx.speedUp();
         } else if (type.key === 'movebomb') {
-          /* ↔ '좌우로!' — 6초 동안 발사대가 바닥에서 좌우로 왕복합니다 */
-          lane.moveUntil = t + C.num(type.seconds, 6) * 1000;
+          /* ↔ '좌우로!' — 5초 동안 발사대가 바닥에서 크게 좌우로 왕복합니다 */
+          lane.moveUntil = t + C.num(type.seconds, 5) * 1000;
           lane.moveStart = t;
           label = '좌우로!'; col = '#ffd83d';
           Sfx.bombWarn();
@@ -13303,13 +13361,16 @@
     }
 
     /* ---------- 한 프레임 갱신 ---------- */
-    /* 활 흔들기 — 코너 상태(aimDeg·swingDir)를 그 코너의 부채꼴 안에서 왕복시킵니다 */
+    /* 활 흔들기 — 코너 상태(aimDeg·swingDir)를 그 코너의 부채꼴 안에서 왕복시킵니다
+     * 🎈 v101 — 입구에서 고른 화살 속도(느림 0.68배 · 보통 1배 · 빠름 1.5배)를 곱하고,
+     *   '속도업' 폭탄은 그 위에 다시 2배를 곱합니다. */
     function swing(run, key, dt) {
       if (!g) return;
       var G = g.lanes[key === 'blue' ? 'blue' : 'red'] || g.lanes.red;
       var lane = laneOf(run, key);
       var speedy = now() < lane.speedUpUntil ? C.BALLOON_SPEEDUP_MULT : 1;
-      lane.aimDeg += lane.swingDir * G.swingDegPerSec * speedy * dt;
+      var chosen = C.balloonSwingMult(App.settings.balloonSwing);
+      lane.aimDeg += lane.swingDir * G.swingDegPerSec * chosen * speedy * dt;
       if (lane.aimDeg >= G.maxDeg) { lane.aimDeg = G.maxDeg; lane.swingDir = -1; }
       if (lane.aimDeg <= -G.maxDeg) { lane.aimDeg = -G.maxDeg; lane.swingDir = 1; }
     }
@@ -13765,12 +13826,14 @@
         ctx.font = fontOf(px);
         ctx.lineWidth = Math.max(2, px * 0.2);
         if (type.kind === 'item') {
-          /* ⚡ 속사는 번개 표시를 글자 위에 */
-          var isRapid = type.key === 'rapid';
-          var ty = isRapid ? r * 0.36 : r * 0.02;
-          if (isRapid) {
-            ctx.font = fontOf(r * 0.52);
-            ctx.fillText('⚡', 0, -r * 0.24);
+          /* 🎁 v101 — 아이템 풍선은 모두 같은 골드색이라 이모지·글씨로 구분합니다
+           *   🏹 3발 화살 · 🎯 유도 화살 · ⚡ 속사 */
+          var ty = r * 0.02;
+          if (type.icon) {
+            ty = r * 0.40;
+            ctx.font = fontOf(r * 0.54);
+            ctx.fillStyle = '#3a2400';
+            ctx.fillText(type.icon, 0, -r * 0.34);
             ctx.font = fontOf(px);
           }
           ctx.strokeStyle = 'rgba(255,255,255,.85)';
@@ -14530,6 +14593,7 @@
       againToSetup: againToSetup,
       onStartPress: onStartPress,
       setDur: setDur,
+      setSwing: setSwing,
       setGrade: setGrade,
       setMode: setMode,
       mode: function () { return C.sanitizeBalloonMode(App.run && App.run.mode === 'balloon' ? App.run.balloonMode : App.settings.balloonMode); },
@@ -14570,6 +14634,11 @@
           guide: Math.max(0, Math.ceil((L.guideUntil - now()) / 1000)),
           rapid: Math.max(0, Math.ceil((L.rapidUntil - now()) / 1000)),
           move: Math.max(0, Math.ceil((L.moveUntil - now()) / 1000)),
+          swing: C.sanitizeBalloonSwing(App.settings.balloonSwing),
+          swingMult: C.balloonSwingMult(App.settings.balloonSwing),
+          swingDegPerSec: g ? Math.round(g.lanes.red.swingDegPerSec * C.balloonSwingMult(App.settings.balloonSwing)) : 0,
+          bombMax: C.balloonBombMax(modeOf(run)),
+          bombs: L.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length,
           bowX: g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0,
           bowDx: g ? Math.round(bowOffset(L, g.lanes.red, now())) : 0,
           speedUp: Math.max(0, Math.ceil((L.speedUpUntil - now()) / 1000)),
@@ -14607,6 +14676,9 @@
           out.blueRapid = Math.max(0, Math.ceil((B.rapidUntil - now()) / 1000));
           out.redMove = Math.max(0, Math.ceil((L.moveUntil - now()) / 1000));
           out.blueMove = Math.max(0, Math.ceil((B.moveUntil - now()) / 1000));
+          out.redBombs = L.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length;
+          out.blueBombs = B.balls.filter(Boolean).filter(function (b) { return b.type.kind === 'bomb'; }).length;
+          out.bombMax = C.balloonBombMax('versus');
           out.redBowX = g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0;
           out.blueBowX = g ? Math.round(bowXOf(B, g.lanes.blue, now())) : 0;
           out.redArrows = L.arrows.length; out.blueArrows = B.arrows.length;
@@ -14728,6 +14800,7 @@
       begin: Balloon.begin,
       againToSetup: Balloon.againToSetup,
       setDur: Balloon.setDur,
+      setSwing: Balloon.setSwing,
       setGrade: Balloon.setGrade,
       setMode: Balloon.setMode,
       mode: Balloon.mode,

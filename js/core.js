@@ -79,6 +79,8 @@
     relayTimeLimit: 0,
     balloonDuration: 30,
     balloonGrade: '1학년',
+    /* 🎈 v101 — 화살대(활)가 좌우로 흔들리는 속도 — 'slow'·'normal'·'fast' (입구에서 고름) */
+    balloonSwing: 'normal',
     /* 🎈 풍선 터트리기 모드 — 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) */
     balloonMode: 'solo',
     balloonTeamRed: '홍팀',
@@ -725,22 +727,25 @@
    *   weight = 나올 확률 무게 · seconds = 효과가 이어지는 시간
    * 폭탄은 풍선 위에 빨간 글씨로 적습니다. (감점 -200/-300, 방해 '속도업') */
   var BALLOON_TYPES = {
-    green:    { key: 'green',    kind: 'score', score: 100,  weight: 26, label: '+100',    color: '#35e08a' },
-    blue:     { key: 'blue',     kind: 'score', score: 200,  weight: 22, label: '+200',    color: '#2f8bff' },
-    red:      { key: 'red',      kind: 'score', score: 300,  weight: 18, label: '+300',    color: '#ff2e55' },
-    bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 8,  label: '-200',    color: '#2a2f45', seconds: 0 },
-    bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 6,  label: '-300',    color: '#20243a', seconds: 0 },
-    speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 7,  label: '속도업',  color: '#2a2f45', seconds: 6 },
-    /* ↔ v100 — '좌우로!' 폭탄: 6초 동안 활 발사대가 바닥에서 좌우로 움직입니다 (속도업과 같은 빈도) */
-    movebomb: { key: 'movebomb', kind: 'bomb',  score: 0,    weight: 7,  label: '좌우로!', color: '#2a2f45', seconds: 6 },
-    /* 🏹 v98 — 3발 화살이 너무 자주 나와 보너스 느낌이 없었습니다. 무게 6(약 6%) → 2(약 2%, 1/3 수준) */
-    triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 2,  label: '3발 화살', color: '#f0b400', seconds: 8 },
+    green:    { key: 'green',    kind: 'score', score: 100,  weight: 28, label: '+100',    color: '#35e08a' },
+    blue:     { key: 'blue',     kind: 'score', score: 200,  weight: 24, label: '+200',    color: '#2f8bff' },
+    red:      { key: 'red',      kind: 'score', score: 300,  weight: 20, label: '+300',    color: '#ff2e55' },
+    /* 💣 v101 폭탄 밸런스 — 폭탄이 한 판에 5개씩 나와 게임이 막히던 문제로 폭탄 무게를 내렸습니다.
+     *   전체 스폰 중 폭탄 비중 약 16% (v100 은 약 31%) · 화면 동시 폭탄 상한은 BALLOON_BOMB_MAX */
+    bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 5,  label: '-200',    color: '#2a2f45', seconds: 0 },
+    bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 3,  label: '-300',    color: '#20243a', seconds: 0 },
+    speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 3,  label: '속도업',  color: '#2a2f45', seconds: 6 },
+    /* ↔ v101 — '좌우로!' 폭탄: 5초 동안 활 발사대가 바닥에서 크게(반폭 ~37% 화면) 좌우로 왕복합니다 */
+    movebomb: { key: 'movebomb', kind: 'bomb',  score: 0,    weight: 3,  label: '좌우로!', color: '#2a2f45', seconds: 5 },
+    /* 🏹 v98 — 3발 화살이 너무 자주 나와 보너스 느낌이 없었습니다. 무게 6(약 6%) → 2(약 2%, 1/3 수준)
+     * 🎁 v101 — 아이템 풍선(3발·유도·속사)은 모두 같은 노란색(골드)으로 통일하고 이모지·글씨로 구분합니다 */
+    triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 2,  label: '3발 화살', color: '#f0b400', icon: '🏹', seconds: 8 },
     /* ⚡ v100 속사 — 맞히면 7초 동안 재장전 0.08초 (3발·유도 화살과 같은 보너스 희귀도) */
-    rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#a3e635', seconds: 7 },
+    rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#f0b400', icon: '⚡', seconds: 7 },
     /* 🏹 v100 — 유도 화살 아이템: 맞히면 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도
      *   · 3발 화살과 같은 보너스 희귀도 · 화면에 동시에 1개 · 30초·1분 판에서만 */
-    guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#06b6d4', seconds: 8 },
-    timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 4,  label: '-3초',    color: '#20243a', seconds: 3 }
+    guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#f0b400', icon: '🎯', seconds: 8 },
+    timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 2,  label: '-3초',    color: '#20243a', seconds: 3 }
   };
   var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'movebomb', 'triple', 'guide', 'rapid', 'timebomb'];
   /* 화살이 절대 맞히지 않아야 하는 풍선 (유도 화살 모드) */
@@ -759,6 +764,24 @@
     return n === 60 ? '1분' : n + '초';
   }
   function balloonType(key) { return BALLOON_TYPES[key] || BALLOON_TYPES.green; }
+  /* 🎈 v101 — 화살대 흔들림 속도 — 입구에서 '느림 · 보통 · 빠름' 중에 고릅니다.
+   *   배율은 '보통'을 1로 본 상대 속도 (느림 ≈ 0.68배 · 빠름 ≈ 1.5배).
+   *   '속도업' 폭탄은 고른 속도에 2배를 곱해 더 빨라집니다. */
+  var BALLOON_SWINGS = ['slow', 'normal', 'fast'];
+  var BALLOON_SWING_MULT = { slow: 0.68, normal: 1, fast: 1.5 };
+  var BALLOON_SWING_LABEL = { slow: '느림', normal: '보통', fast: '빠름' };
+  function sanitizeBalloonSwing(v) {
+    var s = String(v === undefined || v === null ? '' : v).toLowerCase();
+    return BALLOON_SWINGS.indexOf(s) >= 0 ? s : DEFAULTS.balloonSwing;
+  }
+  function balloonSwingMult(v) { return BALLOON_SWING_MULT[sanitizeBalloonSwing(v)]; }
+  function balloonSwingLabel(v) { return BALLOON_SWING_LABEL[sanitizeBalloonSwing(v)]; }
+  /* 💣 v101 — 화면에 동시에 떠 있을 수 있는 폭탄 수
+   *   1인 도전 2개 · 청홍 대결 코너당 1개 (코너 6개 중 폭탄 1개) */
+  var BALLOON_BOMB_MAX = { solo: 2, versus: 1 };
+  function balloonBombMax(mode) {
+    return sanitizeBalloonMode(mode) === 'versus' ? BALLOON_BOMB_MAX.versus : BALLOON_BOMB_MAX.solo;
+  }
   /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄·유도 화살은 30초 이상 판에서만) */
   function balloonTypePool(duration) {
     var d = sanitizeBalloonDuration(duration);
@@ -775,16 +798,18 @@
    * 🏹 v98 — allowTriple=false 면 3발 화살을 빼고 뽑습니다.
    *   화면에 3발 화살이 이미 떠 있을 때 부르면 한 번에 2개 이상 뜨지 않습니다.
    * 🎯 v100 — allowGuide=false 면 유도 화살도 같은 방식으로 뺍니다. */
-  function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid) {
+  function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid, allowBomb) {
     var pool = balloonTypePool(duration);
     var usable = [], total = 0, i;
     var allow = allowTriple !== false;
     var allowG = allowGuide !== false;
     var allowR = allowRapid !== false;
+    var allowB = allowBomb !== false;
     for (i = 0; i < pool.length; i++) {
       if (!allow && pool[i].key === 'triple') continue;
       if (!allowG && pool[i].key === 'guide') continue;
       if (!allowR && pool[i].key === 'rapid') continue;
+      if (!allowB && pool[i].kind === 'bomb') continue;
       usable.push(pool[i]);
     }
     if (!usable.length) return pool[pool.length - 1];
@@ -2594,6 +2619,9 @@
     BALLOON_SCORE_MIN: BALLOON_SCORE_MIN, BALLOON_SCORE_MAX: BALLOON_SCORE_MAX,
     sanitizeBalloonDuration: sanitizeBalloonDuration, balloonDurationLabel: balloonDurationLabel,
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
+    BALLOON_SWINGS: BALLOON_SWINGS, BALLOON_SWING_MULT: BALLOON_SWING_MULT, BALLOON_BOMB_MAX: BALLOON_BOMB_MAX,
+    sanitizeBalloonSwing: sanitizeBalloonSwing, balloonSwingMult: balloonSwingMult,
+    balloonSwingLabel: balloonSwingLabel, balloonBombMax: balloonBombMax,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
     balloonScoreText: balloonScoreText, balloonRankText: balloonRankText,
     BALLOON_RELOAD_MS: BALLOON_RELOAD_MS, BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS,
