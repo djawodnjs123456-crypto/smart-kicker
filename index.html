@@ -11531,6 +11531,8 @@
 
     $('#btnStart').addEventListener('click', function () {
       var run = App.run;
+      /* 🎵 발차기 러닝·풍선은 이 클릭(사용자 손짓) 안에서 BGM 을 켜야 모바일에서도 재생됩니다 */
+      if (run && BGM_MODES[run.mode]) { try { Bgm.start(); } catch (e) {} }
       /* 🎈 풍선 터트리기는 이름 확인이 필요해서 여기서 먼저 가로챕니다 */
       if (run && run.mode === 'balloon' && Balloon.onStartPress(run)) return;
       if (run && run.setup) { beginRun(); return; }
@@ -12740,6 +12742,8 @@
         saveTeams();
       }
       if (App.settings.balloonGrade) saveSettings();
+      /* 🎵 누른 그 손가락 안에서 배경음악을 시작해야 아이폰·사파리에서도 소리가 납니다 */
+      try { Bgm.start(); } catch (e) {}
       startGame('balloon', {
         immediate: true, duration: App.settings.balloonDuration,
         grade: App.settings.balloonGrade, mode: modeOf(run)
