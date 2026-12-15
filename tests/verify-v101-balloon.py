@@ -534,6 +534,20 @@ def live_site(browser):
     check("라이브 1인: 폭탄이 2개 이하", st0["bombs"] <= 2, f'{st0["bombs"]}/{st0["bombMax"]}')
     check("라이브 1인: 골드 아이템 3종이 화면에 있음",
           all(k in st0["types"] for k in ("triple", "guide", "rapid")), str(st0["types"]))
+    # 상한을 꽉 채우면(최대 상태) 더 이상 폭탄이 늘지 않는지 — 화면에도 그대로 보이게
+    page.evaluate("""() => {
+      const st = SK.balloon.state();
+      const keys = ['bomb200', 'bomb300'];
+      let n = st.bombs;
+      for (let i = 3; i < 10 && n < st.bombMax; i++) {
+        if (SK.balloon.setTypeAt(i, keys[n], 'red')) n++;
+      }
+    }""")
+    page.wait_for_timeout(2200)
+    st1 = page.evaluate("() => SK.balloon.state()")
+    print("    상한까지 채운 뒤:", st1["types"], f'폭탄 {st1["bombs"]}/{st1["bombMax"]}')
+    check("라이브 1인: 폭탄 2개를 채워도 더 안 늘어남 (상한 2)",
+          st1["bombs"] <= 2, f'{st1["bombs"]}/{st1["bombMax"]} · {st1["types"]}')
     page.screenshot(path=SHOT_PLAY)
     page.evaluate("() => SK.balloon.hit('movebomb')")
     page.wait_for_timeout(1400)
@@ -566,6 +580,21 @@ def live_site(browser):
           f'red={st["redBombs"]} blue={st["blueBombs"]}')
     check("라이브 청홍: 양쪽 코너에 골드 아이템",
           "triple" in st["types"] or "guide" in st["types"], str(st["types"]))
+    # 코너마다 폭탄 1개(상한) 상태를 보이게
+    page.evaluate("""() => {
+      const st = SK.balloon.state();
+      ['red', 'blue'].forEach(k => {
+        const cur = k === 'red' ? st.redBombs : st.blueBombs;
+        if (cur >= st.bombMax) return;
+        const key = k === 'red' ? 'bomb200' : 'bomb300';
+        for (let i = 0; i < 6; i++) { if (SK.balloon.setTypeAt(i, key, k)) break; }
+      });
+    }""")
+    page.wait_for_timeout(2000)
+    st = page.evaluate("() => SK.balloon.state()")
+    check("라이브 청홍: 코너마다 폭탄 1개(상한) 유지",
+          st["redBombs"] <= 1 and st["blueBombs"] <= 1,
+          f'red={st["redBombs"]} blue={st["blueBombs"]}')
     print("    청홍 풍선:", st["types"], f'폭탄 {st["redBombs"]}/{st["blueBombs"]}')
     page.screenshot(path=SHOT_VS)
     page.evaluate("() => SK.balloon.finish()")
