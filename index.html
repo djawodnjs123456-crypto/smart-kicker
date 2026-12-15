@@ -2617,6 +2617,118 @@
   .bl-line.empty{justify-content:center; color:#8fa4cc; font-size:clamp(11px,1.8vh,17px); padding:clamp(10px,3vh,26px)}
   .bl-rank-foot{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:2px}
 
+  /* ================= ⚔️ 풍선 터트리기 · 청홍 대결 ================= */
+  /* 설정 화면 맨 위 모드 탭 — 👤 1인 도전 / ⚔️ 청홍 대결 */
+  .bl-mode-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+  .bl-mode{
+    display:inline-flex; align-items:center; gap:6px; padding:clamp(7px,1.4vh,13px) clamp(12px,2.4vw,26px);
+    border-radius:14px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.05);
+    font:inherit; font-size:clamp(12px,2vh,20px); font-weight:900; color:#c3d2f0; white-space:nowrap; transition:.14s
+  }
+  .bl-mode:hover{border-color:rgba(255,255,255,.4); color:#fff}
+  .bl-mode.on{background:linear-gradient(180deg,#ff9ecb,#ff3d86); color:#25060f; border-color:transparent; box-shadow:0 0 26px rgba(255,61,134,.45)}
+  .bl-mode.versus.on{
+    background:linear-gradient(90deg,#ff5c78 0%,#ff3d5c 49%,#4f8cff 51%,#3d74ff 100%);
+    color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.55); box-shadow:0 0 30px rgba(120,120,255,.42)
+  }
+  /* 모드에 맞는 칸만 보이기 — 1인은 이름·학년, 청홍은 팀 이름 둘 */
+  body.balloon-versus #balloonNameRow,
+  body.balloon-versus #balloonGradeRow{display:none}
+  body:not(.balloon-versus) #balloonTeamRow{display:none}
+  .bl-input.team{flex:1 1 130px}
+  .bl-input.team.red{border-color:rgba(255,120,140,.75); box-shadow:0 0 18px rgba(255,60,90,.22)}
+  .bl-input.team.blue{border-color:rgba(130,180,255,.75); box-shadow:0 0 18px rgba(60,120,255,.22)}
+  .bl-input.team.red span{color:#ffb9c4}
+  .bl-input.team.blue span{color:#b9d4ff}
+
+  /* 상단 HUD — 청홍은 좌(🔴 홍팀) / 가운데 시간 / 우(🔵 청팀) */
+  .balloon-hud.vs{display:none}
+  body.balloon-versus .balloon-hud.solo{display:none}
+  body.balloon-versus .balloon-hud.vs{display:flex}
+  .bh-team{min-width:0; flex:0 1 auto; max-width:38%}
+  .bh-lnam{
+    display:flex; align-items:center; justify-content:center; gap:4px; max-width:100%;
+    font-size:clamp(9px,1.5vh,14px); font-weight:900; color:#eaf2ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis
+  }
+  .bh-lnam b{font-weight:900; overflow:hidden; text-overflow:ellipsis}
+  .bh-team.red{border-color:rgba(255,150,168,.8); box-shadow:0 10px 26px rgba(120,10,30,.3), inset 0 0 22px rgba(255,80,110,.12)}
+  .bh-team.blue{border-color:rgba(150,196,255,.8); box-shadow:0 10px 26px rgba(10,30,120,.3), inset 0 0 22px rgba(70,140,255,.12)}
+  .bh-team b.bh-sc{
+    font-size:clamp(24px,6.2vh,66px); font-weight:900; line-height:1.02; letter-spacing:-.02em;
+    color:#fff; font-variant-numeric:tabular-nums
+  }
+  .bh-team.red b.bh-sc{color:#ffe1e7; text-shadow:0 0 22px rgba(255,70,100,.55)}
+  .bh-team.blue b.bh-sc{color:#e4efff; text-shadow:0 0 22px rgba(80,150,255,.55)}
+  .bh-team b.bh-sc.up{color:#8dffbe; text-shadow:0 0 26px rgba(53,224,138,.8)}
+  .bh-team b.bh-sc.down{color:#ff8fa3; text-shadow:0 0 26px rgba(255,46,85,.8)}
+  .bh-team b.bh-sc.pop{animation:bhScorePop .26s ease-out}
+  .bh-sum{
+    display:inline-flex; gap:4px; align-items:center; min-height:1.1em;
+    font-size:clamp(8px,1.25vh,12px); font-weight:900; color:#ffe27a; white-space:nowrap
+  }
+  .bh-sum.triple{color:#ffe27a}
+  .bh-sum.speedup{color:#ffb4c0; animation:bhChipBlink .5s steps(2,end) infinite}
+  /* 코너별 폭탄 점멸 — 좌우(v) / 상하(h)로만 번쩍입니다 */
+  .balloon-bombflash.red, .balloon-bombflash.blue{display:none}
+  body.balloon-versus .balloon-bombflash.solo{display:none}
+  body.balloon-versus .balloon-bombflash.red,
+  body.balloon-versus .balloon-bombflash.blue{display:block; inset:auto; opacity:0}
+  body.balloon-versus.bl-split-v .balloon-bombflash.red{left:0; right:auto; top:0; bottom:0; width:50%}
+  body.balloon-versus.bl-split-v .balloon-bombflash.blue{left:50%; right:0; top:0; bottom:0; width:50%}
+  body.balloon-versus.bl-split-h .balloon-bombflash.red{left:0; right:0; top:0; bottom:auto; height:50%}
+  body.balloon-versus.bl-split-h .balloon-bombflash.blue{left:0; right:0; top:50%; bottom:0; height:50%}
+  /* 좁은 폰에서는 HUD 를 납짝하게 — 위쪽 코너 풍선 자리를 비워 줍니다 */
+  @media (max-width:520px){
+    .bh-box{padding:3px 8px; border-radius:13px; gap:0}
+    .bh-team b.bh-sc{font-size:clamp(19px,4.8vh,38px)}
+    .bh-lnam{font-size:9px}
+    .bh-time .bh-lbl{font-size:8px}
+    .bh-time b{font-size:clamp(19px,4.6vh,34px)}
+    .bh-time i{font-size:11px}
+  }
+
+  /* ⚔️ 청홍 결과판 — 홍팀 승! · 청팀 승! · 무승부! */
+  .balloon-vs-over{
+    position:absolute; inset:0; z-index:10; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:clamp(6px,1.5vh,18px);
+    padding:clamp(10px,2.4vh,30px) clamp(10px,2.4vw,30px);
+    background:rgba(4,8,18,.90); backdrop-filter:blur(8px);
+    overflow-x:hidden; overflow-y:auto; scrollbar-width:none
+  }
+  .balloon-vs-over::-webkit-scrollbar{width:0; height:0}
+  body.balloon-versus.balloon-over-on .balloon-vs-over{display:flex}
+  body.balloon-versus.balloon-over-on .balloon-over{display:none}
+  .vs-title{
+    display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.4vw,16px); text-align:center;
+    font-size:clamp(26px,7.6vh,84px); font-weight:900; letter-spacing:-.02em; line-height:1.05; color:#fff;
+    text-shadow:0 0 34px rgba(255,255,255,.35)
+  }
+  body.vs-win-red .vs-title{color:#ffd7de; text-shadow:0 0 40px rgba(255,70,100,.75)}
+  body.vs-win-blue .vs-title{color:#d9e8ff; text-shadow:0 0 40px rgba(80,150,255,.75)}
+  .vs-title b{font-weight:900}
+  .vs-cards{display:flex; gap:clamp(8px,2.4vw,34px); width:100%; max-width:min(900px,96%); align-items:stretch; justify-content:center}
+  .vs-card{
+    flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:clamp(2px,.5vh,6px);
+    padding:clamp(8px,2vh,24px) clamp(6px,1.6vw,20px); border-radius:24px;
+    border:2px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); transition:.2s
+  }
+  .vs-card.red{border-color:rgba(255,120,145,.55); background:linear-gradient(180deg,rgba(255,70,100,.18),rgba(255,70,100,.04))}
+  .vs-card.blue{border-color:rgba(120,175,255,.55); background:linear-gradient(180deg,rgba(70,120,255,.18),rgba(70,120,255,.04))}
+  .vs-card.win{border-color:#ffd83d; box-shadow:0 0 40px rgba(255,216,61,.45), inset 0 0 30px rgba(255,216,61,.12)}
+  .vs-card .vs-crown{font-size:clamp(16px,3.2vh,34px); line-height:1; min-height:1em}
+  .vs-card .vs-nm{
+    max-width:100%; font-size:clamp(13px,2.5vh,26px); font-weight:900; color:#fff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis
+  }
+  .vs-card .vs-pt{
+    font-size:clamp(30px,8.4vh,92px); font-weight:900; line-height:1; letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums; color:#fff
+  }
+  .vs-card.red .vs-pt{color:#ffe1e7}
+  .vs-card.blue .vs-pt{color:#e4efff}
+  .vs-card.win .vs-pt{color:#ffd83d; text-shadow:0 0 30px rgba(255,216,61,.7)}
+  .vs-card .vs-unit{font-size:clamp(9px,1.5vh,15px); font-weight:900; color:#9fb2d8}
+
   @media (max-height:560px){
     .bh-score b{font-size:clamp(22px,6.4vh,44px)}
     .bh-time b{font-size:clamp(20px,5.4vh,38px)}
@@ -2627,6 +2739,13 @@
     .bl-start{padding:7px 22px; font-size:clamp(13px,3vh,19px)}
     .bl-line .bl-pt{font-size:clamp(15px,4.4vh,26px)}
     .bl-line .bl-num{font-size:clamp(13px,3.6vh,22px)}
+    /* 청홍 대결 — 낮은 화면에서도 두 점수가 겹치지 않게 */
+    .bh-team b.bh-sc{font-size:clamp(18px,5.4vh,38px)}
+    .bh-lnam{font-size:clamp(8px,1.8vh,11px)}
+    .vs-title{font-size:clamp(20px,6.4vh,40px)}
+    .vs-card .vs-pt{font-size:clamp(24px,7.6vh,52px)}
+    .vs-card{padding:6px 8px; border-radius:16px}
+    .balloon-vs-over{gap:5px; padding:8px 12px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -2962,7 +3081,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.94 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.95 🔄</span>
   </div>
 </main>
 
@@ -3256,10 +3375,12 @@
       <!-- 🎈 풍선 터트리기: 하단 화살대 + 떠 있는 풍선 + 60fps 캔버스 -->
       <div class="balloon-stage" id="balloonStage">
         <canvas id="balloonCanvas" aria-label="풍선 터트리기 게임 화면"></canvas>
-        <div class="balloon-bombflash" id="balloonBombFlash" aria-hidden="true"></div>
+        <div class="balloon-bombflash solo" id="balloonBombFlash" aria-hidden="true"></div>
+        <div class="balloon-bombflash red" id="balloonBombFlashRed" aria-hidden="true"></div>
+        <div class="balloon-bombflash blue" id="balloonBombFlashBlue" aria-hidden="true"></div>
 
         <!-- 상단 HUD: 점수 · 효과 칩 · 남은 시간 -->
-        <div class="balloon-hud" id="balloonHud">
+        <div class="balloon-hud solo" id="balloonHud">
           <div class="bh-box bh-score"><span class="bh-lbl">SCORE</span><b id="balloonScore">0</b></div>
           <div class="bh-mid">
             <div class="bh-chips" id="balloonChips"></div>
@@ -3268,10 +3389,29 @@
           <div class="bh-box bh-time" id="balloonTimeBox"><span class="bh-lbl">남은 시간</span><b id="balloonTime">30</b><i>초</i></div>
         </div>
 
-        <!-- ▶ 시작 전: 시간·학년·이름 고르기 -->
+        <!-- ⚔️ 청홍 대결 HUD: 좌 🔴 홍팀 · 가운데 시간 · 우 🔵 청팀 -->
+        <div class="balloon-hud vs" id="balloonHudVs">
+          <div class="bh-box bh-team red">
+            <span class="bh-lnam">🔴 <b id="balloonVsNameRed">홍팀</b></span>
+            <b class="bh-sc" id="balloonVsScoreRed">0</b>
+            <span class="bh-sum" id="balloonVsChipRed"></span>
+          </div>
+          <div class="bh-box bh-time" id="balloonVsTimeBox"><span class="bh-lbl">남은 시간</span><b id="balloonVsTime">30</b><i>초</i></div>
+          <div class="bh-box bh-team blue">
+            <span class="bh-lnam">🔵 <b id="balloonVsNameBlue">청팀</b></span>
+            <b class="bh-sc" id="balloonVsScoreBlue">0</b>
+            <span class="bh-sum" id="balloonVsChipBlue"></span>
+          </div>
+        </div>
+
+        <!-- ▶ 시작 전: 모드 · 시간 · 학년 · 이름 고르기 -->
         <div class="balloon-setup" id="balloonSetup">
           <div class="bl-title">🎈 <em>풍선 터트리기</em></div>
-          <div class="bl-sub">아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다</div>
+          <div class="bl-mode-row" id="balloonModeRow" role="group" aria-label="모드 선택">
+            <button type="button" class="bl-mode solo on" data-bl-mode="solo">👤 1인 도전</button>
+            <button type="button" class="bl-mode versus" data-bl-mode="versus">⚔️ 청홍 대결</button>
+          </div>
+          <div class="bl-sub" id="balloonSub">아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다</div>
           <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
             <span class="bl-lbl">시간</span>
             <button type="button" class="bl-opt" data-bl-dur="10">10초</button>
@@ -3282,8 +3422,12 @@
             <span class="bl-lbl">학년</span>
             <span id="balloonGradeChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></span>
           </div>
-          <div class="bl-inputs">
+          <div class="bl-inputs" id="balloonNameRow">
             <label class="bl-input name"><span>이름</span><input id="balloonName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요" /></label>
+          </div>
+          <div class="bl-inputs" id="balloonTeamRow">
+            <label class="bl-input team red"><span>🔴 홍팀</span><input id="balloonTeamRed" maxlength="8" autocomplete="off" placeholder="홍팀" /></label>
+            <label class="bl-input team blue"><span>🔵 청팀</span><input id="balloonTeamBlue" maxlength="8" autocomplete="off" placeholder="청팀" /></label>
           </div>
           <div class="bl-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발)</div>
           <div class="bl-sub" style="font-size:clamp(9px,1.45vh,14px); color:#8fa4cc">
@@ -3314,6 +3458,30 @@
           <div class="bl-rank-foot">
             <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
             <button type="button" class="bl-home" id="balloonOverHome">← 메인 모드 선택</button>
+          </div>
+        </div>
+
+        <!-- ⚔️ 청홍 대결 결과 — 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! -->
+        <div class="balloon-vs-over" id="balloonVsOver">
+          <div class="vs-title" id="balloonVsTitle">🔴 <b>홍팀 승!</b></div>
+          <div class="bl-sub" id="balloonVsSub">⚔️ 청홍 대결 · 30초</div>
+          <div class="vs-cards">
+            <div class="vs-card red" id="balloonVsCardRed">
+              <span class="vs-crown" id="balloonVsCrownRed"></span>
+              <span class="vs-nm" id="balloonVsCardNameRed">홍팀</span>
+              <span class="vs-pt" id="balloonVsCardScoreRed">0</span>
+              <span class="vs-unit">점</span>
+            </div>
+            <div class="vs-card blue" id="balloonVsCardBlue">
+              <span class="vs-crown" id="balloonVsCrownBlue"></span>
+              <span class="vs-nm" id="balloonVsCardNameBlue">청팀</span>
+              <span class="vs-pt" id="balloonVsCardScoreBlue">0</span>
+              <span class="vs-unit">점</span>
+            </div>
+          </div>
+          <div class="bl-rank-foot">
+            <button type="button" class="bl-start" id="balloonVsAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
+            <button type="button" class="bl-home" id="balloonVsHome">← 메인 모드 선택</button>
           </div>
         </div>
       </div>
@@ -3619,9 +3787,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=94"></script>
-<script src="js/sfx.js?v=94"></script>
-<script src="js/owner-gate.js?v=94"></script>
+<script src="js/core.js?v=95"></script>
+<script src="js/sfx.js?v=95"></script>
+<script src="js/owner-gate.js?v=95"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -3687,6 +3855,9 @@
     App.settings.rhythmLanes = C.sanitizeRhythmLanes(App.settings.rhythmLanes);
     App.settings.rhythmMaxMiss = C.sanitizeRhythmMaxMiss(App.settings.rhythmMaxMiss);
     App.settings.rhythmTrack = C.sanitizeRhythmTrack(App.settings.rhythmTrack);
+    App.settings.balloonMode = C.sanitizeBalloonMode(App.settings.balloonMode);
+    App.settings.balloonTeamRed = C.sanitizeBalloonTeam(App.settings.balloonTeamRed, '홍팀');
+    App.settings.balloonTeamBlue = C.sanitizeBalloonTeam(App.settings.balloonTeamBlue, '청팀');
     if (App.settings.rhythmTrack === 'custom' && !(App.customRhythm && App.customRhythm.chart)) App.settings.rhythmTrack = 'basic';
     try {
       var r = localStorage.getItem(ROOM_KEY);
@@ -5786,8 +5957,9 @@
       rhythmLanes: C.sanitizeRhythmLanes(s.rhythmLanes),
       rhythmMaxMiss: C.sanitizeRhythmMaxMiss(s.rhythmMaxMiss),
       rhythmSolo: false, rhythmAuto: true, rhythmSelect: false,
-      /* 🎈 풍선 터트리기: 시간(10·30·60) · 학년 */
+      /* 🎈 풍선 터트리기: 시간(10·30·60) · 학년 · 모드(1인/청홍) */
       balloonDuration: C.sanitizeBalloonDuration(opts.duration !== undefined ? opts.duration : s.balloonDuration),
+      balloonMode: C.sanitizeBalloonMode(opts.mode !== undefined ? opts.mode : s.balloonMode),
       /* 🎵 곡 시계 구간 — 일시정지했다 이어서 해도 점수·노트가 그대로 이어집니다 */
       _rhythmSegs: [], _rhythmPauseSongMs: 0,
       lastHitT: { red: 0, blue: 0, coop: 0 }, winner: null, finishedAt: 0
@@ -5839,8 +6011,10 @@
       run.runAuto = (opts.runSolo === undefined);
       run.phase = C.PHASE.IDLE;
     } else if (mode === 'balloon') {
-      /* 🎈 풍선 터트리기: 시간(10·30·60)만 고르고, ▶ 시작 전 대기에서 이름·학년을 적습니다 */
+      /* 🎈 풍선 터트리기: 시간(10·30·60)·모드만 고르고, ▶ 시작 전 대기에서 이름(청홍은 팀 이름)을 적습니다 */
       run.balloonDuration = C.sanitizeBalloonDuration(opts.duration !== undefined ? opts.duration : s.balloonDuration);
+      run.balloonMode = C.sanitizeBalloonMode(opts.mode !== undefined ? opts.mode : s.balloonMode);
+      s.balloonMode = run.balloonMode;
       if (opts.grade) s.balloonGrade = C.sanitizeGrade(opts.grade) || s.balloonGrade;
       run.phase = C.PHASE.IDLE;
     } else if (mode === 'rhythm') {
@@ -5892,7 +6066,8 @@
     document.body.classList.toggle('run-done', false);
     document.body.classList.toggle('mode-rhythm', mode === 'rhythm');
     document.body.classList.toggle('mode-balloon', mode === 'balloon');
-    document.body.classList.remove('balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on');
+    document.body.classList.toggle('balloon-versus', mode === 'balloon' && C.sanitizeBalloonMode(run.balloonMode) === 'versus');
+    document.body.classList.remove('balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'bl-split-v', 'bl-split-h', 'vs-win-red', 'vs-win-blue');
     document.body.classList.toggle('rhythm-solo', mode === 'rhythm' && !!run.rhythmSolo);
     document.body.classList.toggle('rhythm-counting', false);
     document.body.classList.toggle('rhythm-running', false);
@@ -5910,7 +6085,7 @@
     setText($('#cMode'), mode === 'speed' && run.rankOn
       ? '⚡ 스피드 발차기 · 🏆 ' + C.rankDurationLabel(run.duration) + ' 랭킹'
       : (mode === 'run' ? '🏃 발차기 러닝 · 목표 ' + run.runGoal + '개'
-        : (mode === 'balloon' ? '🎈 풍선 터트리기 · ' + C.balloonDurationLabel(run.balloonDuration)
+        : (mode === 'balloon' ? '🎈 풍선 터트리기 · ' + C.balloonDurationLabel(run.balloonDuration) + (C.sanitizeBalloonMode(run.balloonMode) === 'versus' ? ' · ⚔️ 청홍 대결' : '')
           : (mode === 'rhythm' ? '🎵 리듬 발차기 · ' + (run.rhythmChart ? run.rhythmChart.title : '데모 비트')
             : C.modeLabel(mode)))));
     setText($('#rbAgain'), '↻ 다시 하기');
@@ -6010,6 +6185,7 @@
       rhythmLanes: C.sanitizeRhythmLanes(run.rhythmLanes),
       rhythmDurationMs: run.rhythmChart ? C.num(run.rhythmChart.durationMs, 30000) : 30000,
       balloonDuration: C.sanitizeBalloonDuration(run.balloonDuration),
+      balloonMode: C.sanitizeBalloonMode(run.balloonMode),
       solo: !!run.solo,
       rankOn: !!run.rankOn,
       /* 폰이 이 시간을 보고 자기 시계를 맞춥니다 */
@@ -11082,7 +11258,16 @@
         Balloon.tapShoot(run, ev);
       }, { passive: false });
     }
-    /* 🎈 시작 전 설정: 시간 · 학년 · 이름 */
+    /* 🎈 시작 전 설정: 모드(1인/청홍) · 시간 · 학년 · 이름 */
+    if ($('#balloonModeRow')) {
+      $('#balloonModeRow').addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-bl-mode]');
+        if (!b) return;
+        ev.stopPropagation();
+        Balloon.setMode(b.dataset.blMode);
+        Sfx.beep(b.dataset.blMode === 'versus' ? 740 : 1180, 0.08, 0.22);
+      });
+    }
     $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -11103,14 +11288,28 @@
       $('#balloonName').addEventListener('input', function () { Balloon.setName(this.value); });
       $('#balloonName').addEventListener('change', function () { Balloon.setName(this.value); });
     }
+    /* ⚔️ 청홍 대결 팀 이름 — 비우고 시작해도 홍팀·청팀으로 바로 시작 */
+    if ($('#balloonTeamRed')) {
+      $('#balloonTeamRed').addEventListener('input', function () { Balloon.setTeam('red', this.value); });
+      $('#balloonTeamRed').addEventListener('change', function () { Balloon.setTeam('red', this.value); });
+    }
+    if ($('#balloonTeamBlue')) {
+      $('#balloonTeamBlue').addEventListener('input', function () { Balloon.setTeam('blue', this.value); });
+      $('#balloonTeamBlue').addEventListener('change', function () { Balloon.setTeam('blue', this.value); });
+    }
     if ($('#balloonStart')) $('#balloonStart').addEventListener('click', function (ev) { ev.stopPropagation(); Balloon.begin(); });
     if ($('#balloonHome')) $('#balloonHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
     if ($('#balloonOverHome')) $('#balloonOverHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
+    /* ↻ 다시 하기 — 바로 재시작하지 않고 이름·학년·시간 고르는 시작 화면으로 (이름은 비움) */
     if ($('#balloonAgain')) $('#balloonAgain').addEventListener('click', function (ev) {
       ev.stopPropagation();
-      var run = App.run;
-      startGame('balloon', { immediate: true, duration: run ? run.balloonDuration : App.settings.balloonDuration });
+      Balloon.againToSetup();
     });
+    if ($('#balloonVsAgain')) $('#balloonVsAgain').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.againToSetup();
+    });
+    if ($('#balloonVsHome')) $('#balloonVsHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
     /* 🎈 결과창 랭킹 필터 (학년별 · 시간별) */
     if ($('#balloonGradeTabs')) {
       $('#balloonGradeTabs').addEventListener('click', function (ev) {
@@ -11133,6 +11332,8 @@
     $('#rbAgain').addEventListener('click', function () {
       var run = App.run;
       var mode = run ? run.mode : 'speed';
+      /* 🎈 풍선은 ↻ 다시 하기 = 이름(팀 이름) 고르는 시작 화면으로 */
+      if (mode === 'balloon') { Balloon.againToSetup(); return; }
       startGame(mode, {
         targetTime: run && run.targetTime, immediate: true,
         coop: run && run.mode === 'relay' ? !!run.relayCoop : undefined,
@@ -11566,16 +11767,30 @@
    * 그 각도로 화살이 날아갑니다.
    *  - 못 맞히면: 화살이 화면 위로 지나가 밖으로 나간 뒤 다시 장전 (비행 중 중복 발사 없음)
    *  - 맞히면: 풍선이 터지면서 즉시 다시 장전 · 빈 자리에 새 풍선 리젠
-   *  - 폭탄(-200 · -300 · 속도업 · -3초): 경고음 + 화면 전체 연한 빨강 점멸(1.25초)
+   *  - 폭탄(-200 · -300 · 속도업 · -3초): 경고음 + 그 코너만 연한 빨강 점멸(1.25초)
    *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사
    *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
    * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
+   *
+   * ⚔️ v95 청홍 대결 — 화면을 두 코너로 나눠 각자 활·풍선·점수를 따로 씁니다.
+   *   · 화면이 가로로 길면 좌(🔴 홍) / 우(🔵 청), 세로로 길면(폰 390) 상(🔴 홍) / 하(🔵 청)
+   *   · 홍 센서·홍 영역 터치 → 홍코너 발사 / 청 센서·청 영역 터치 → 청코너 발사
+   *   · 종료되면 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! 결과판
    */
   var Balloon = (function () {
     var cv = null, ctx = null, dpr = 1, W = 0, H = 0, g = null;
     var NAME_KEY = 'sk_balloon_name_v1';
+    var TEAM_KEY = 'sk_balloon_teams_v1';
     var playerName = '';
+    var teamNames = { red: '홍팀', blue: '청팀' };
     try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    try {
+      var savedTeams = JSON.parse(localStorage.getItem(TEAM_KEY) || '{}');
+      if (savedTeams && typeof savedTeams === 'object') {
+        teamNames.red = C.sanitizeBalloonTeam(savedTeams.red, '홍팀');
+        teamNames.blue = C.sanitizeBalloonTeam(savedTeams.blue, '청팀');
+      }
+    } catch (e) {}
 
     function $b(id) { return document.getElementById(id); }
     function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -11606,7 +11821,93 @@
       return 'rgb(' + f(r) + ',' + f(gg) + ',' + f(bb) + ')';
     }
 
+    /* ---------- 모드 ---------- */
+    function modeOf(run) { return C.sanitizeBalloonMode(run && run.balloonMode); }
+    function isVs(run) { return modeOf(run) === 'versus'; }
+    function laneKeys(run) { return isVs(run) ? ['red', 'blue'] : ['red']; }
+
     /* ---------- 크기 · 자리 ---------- */
+    function hudHeight(vs) {
+      var el = $b(vs ? 'balloonHudVs' : 'balloonHud');
+      var hh = el ? (el.offsetHeight || 0) : 0;
+      if (!hh) hh = clampN(H * 0.15, 52, 98);
+      return hh;
+    }
+    /* 코너 하나의 기하 — 좌표는 모두 캔버스 기준(절대 좌표)입니다 */
+    function laneGeom(rect, key, vs, split) {
+      var w = Math.max(1, rect.w), h = Math.max(1, rect.h);
+      var r, cols, rows, count, armLen, lyL, zTop, zBot, padTop;
+      if (!vs) {
+        r = clampN(Math.min(w * 0.078, h * 0.072), 26, 72);
+        cols = clampN(Math.round(w / (r * 3.05)), 3, 7);
+        rows = (h / w) > 1.15 ? 3 : 2;
+        count = clampN(cols * rows, 8, 24);
+        armLen = clampN(h * 0.105, 38, 104);
+        lyL = h - Math.max(30, h * 0.062);
+        padTop = hudHeight(false);
+        zTop = Math.max(padTop + r * 0.95, h * 0.18);
+        zBot = Math.min(h * 0.62, lyL - armLen * 1.6);
+        if (zBot - zTop < r * 2 + 16) zBot = zTop + r * 2 + 16;
+      } else {
+        r = clampN(Math.min(w * 0.10, h * 0.10), 15, 52);
+        cols = clampN(Math.round(w / (r * 3.35)), 2, 5);
+        rows = (h / w) > 1.3 ? 3 : 2;
+        count = clampN(cols * rows, 4, 10);
+        armLen = clampN(Math.min(w * 0.24, h * 0.15), 20, 76);
+        lyL = h - Math.max(18, h * 0.07);
+        /* 상단 HUD 는 화면 맨 위 — 위쪽 코너(모바일은 홍코너)만 HUD 아래에서 시작합니다 */
+        padTop = (key === 'blue' && split === 'h') ? 6 : hudHeight(true);
+        zTop = Math.max(padTop + r * 0.95, h * 0.12);
+        zBot = Math.min(h * 0.72, lyL - armLen * 1.5);
+        if (zBot - zTop < r * 2 + 10) zBot = zTop + r * 2 + 10;
+      }
+      return {
+        key: key, vs: !!vs, x0: rect.x0, y0: rect.y0, w: w, h: h,
+        r: r, count: count, armLen: armLen,
+        lx: rect.x0 + w / 2, ly: rect.y0 + lyL,
+        zoneTop: rect.y0 + zTop, zoneBot: rect.y0 + zBot,
+        padX: vs ? r * 1.1 + 8 : r * 1.15 + 12,
+        arrowSpeed: vs ? Math.max(620, h * 1.5) : Math.max(780, h * 1.55),
+        maxDeg: 72, swingDegPerSec: 96
+      };
+    }
+    function layout() {
+      var run = App.run;
+      var vs = isVs(run);
+      var split = C.balloonSplit(W, H);
+      document.body.classList.toggle('bl-split-v', vs && split === 'v');
+      document.body.classList.toggle('bl-split-h', vs && split === 'h');
+      var lr, lb;
+      if (!vs) {
+        lr = laneGeom({ x0: 0, y0: 0, w: W, h: H }, 'red', false, split);
+        g = {
+          versus: false, split: split, r: lr.r, count: lr.count,
+          zoneTop: lr.zoneTop, zoneBot: lr.zoneBot, padX: lr.padX,
+          lx: lr.lx, ly: lr.ly, armLen: lr.armLen, arrowSpeed: lr.arrowSpeed,
+          maxDeg: lr.maxDeg, swingDegPerSec: lr.swingDegPerSec,
+          lanes: { red: lr }
+        };
+      } else {
+        var rw = split === 'v' ? W / 2 : W;
+        var rh = split === 'v' ? H : H / 2;
+        lr = laneGeom({ x0: 0, y0: 0, w: rw, h: rh }, 'red', true, split);
+        lb = laneGeom(
+          split === 'v' ? { x0: W / 2, y0: 0, w: rw, h: rh } : { x0: 0, y0: H / 2, w: rw, h: rh },
+          'blue', true, split
+        );
+        g = {
+          versus: true, split: split, r: lr.r, count: lr.count,
+          zoneTop: lr.zoneTop, zoneBot: lr.zoneBot, padX: lr.padX,
+          lx: lr.lx, ly: lr.ly, armLen: lr.armLen, arrowSpeed: lr.arrowSpeed,
+          maxDeg: lr.maxDeg, swingDegPerSec: lr.swingDegPerSec,
+          lanes: { red: lr, blue: lb }
+        };
+      }
+    }
+    function geoOf(run, key) {
+      if (!g) return null;
+      return g.lanes[key === 'blue' ? 'blue' : 'red'] || g.lanes.red;
+    }
     function measure() {
       if (!cv) initCanvas();
       if (!cv) return false;
@@ -11626,52 +11927,24 @@
       layout();
       return changed;
     }
-    function layout() {
-      var r = clampN(Math.min(W * 0.078, H * 0.072), 26, 72);
-      /* 몇 개를 띄울지만 화면 넓이로 정합니다 — 자리는 격자가 아니라 자유 배치(pickSpot) */
-      var cols = clampN(Math.round(W / (r * 3.05)), 3, 7);
-      var rows = (H / W) > 1.15 ? 3 : 2;
-      var count = clampN(cols * rows, 8, 24);
-      var hudH = clampN(H * 0.15, 52, 98);
-      var hudEl = $b('balloonHud');
-      if (hudEl) {
-        var hh = hudEl.offsetHeight || 0;
-        if (hh > 0) hudH = hh;
-      }
-      var lx0 = W / 2, ly0 = H - Math.max(30, H * 0.062), armLen0 = clampN(H * 0.105, 38, 104);
-      /* 풍선이 떠 있는 구간 — HUD 아래 ~ 활·조준선 위 (화면 높이의 약 18%~62%) */
-      var zoneTop = Math.max(hudH + r * 0.95, H * 0.18);
-      var zoneBot = Math.min(H * 0.62, ly0 - armLen0 * 1.6);
-      if (zoneBot - zoneTop < r * 2 + 16) zoneBot = zoneTop + r * 2 + 16;
-      g = {
-        r: r, count: count,
-        zoneTop: zoneTop, zoneBot: zoneBot,
-        padX: r * 1.15 + 12,
-        lx: lx0, ly: ly0,
-        armLen: armLen0,
-        arrowSpeed: Math.max(780, H * 1.55),
-        maxDeg: 72,
-        swingDegPerSec: 96
-      };
-    }
     /* ---------- 자유 배치 — 격자 대신 화면 안에 자연스럽게 흩뿌립니다 ---------- */
-    function posZone() {
-      /* 풍선 '가운데'가 놓일 수 있는 범위 — 좌우 여백 · HUD 아래 · 활/조준선 위 */
-      var x0 = g.padX, x1 = Math.max(x0 + 1, W - g.padX);
-      var y0 = Math.min(g.zoneTop + g.r * 1.05, g.zoneBot - 1);
-      var y1 = Math.max(y0 + 1, g.zoneBot);
+    function posZone(G) {
+      /* 풍선 '가운데'가 놓일 수 있는 범위 — 코너 좌우 여백 · HUD 아래 · 활/조준선 위 */
+      var x0 = G.x0 + G.padX, x1 = Math.max(x0 + 1, G.x0 + G.w - G.padX);
+      var y0 = Math.min(G.zoneTop + G.r * 1.05, G.zoneBot - 1);
+      var y1 = Math.max(y0 + 1, G.zoneBot);
       return { x0: x0, x1: x1, y0: y0, y1: y1 };
     }
     /* 두 풍선 가운데 사이 최소 간격 — 서로 붙지 않게 (반지름×2.2 이상 + 둥실거림 여유) */
-    function needGap(a, b) {
-      /* 둥실거림(jx·jy 최대 4px·3.4px)까지 감안해 반지름×2.1 보다 조금 더 띄웁니다 */
-      return Math.max(g.r * 2.2, (a + b) * 1.06) + 12;
+    function needGap(G, a, b) {
+      var extra = G.vs ? 8 : 12;
+      return Math.max(G.r * 2.2, (a + b) * 1.06) + extra;
     }
     /* 빈 자리를 랜덤으로 뽑습니다.
      *  1) 위에서부터 최소 간격을 넘는 자리가 나올 때까지 rejection sampling (최대 72번)
      *  2) 그래도 없으면 뽑힌 후보 중 '가장 먼' 자리 (풍선끼리 겹쳐 보이지 않게) */
-    function pickSpot(others, myR) {
-      var z = posZone();
+    function pickSpot(G, others, myR) {
+      var z = posZone(G);
       var best = null, bestGap = -Infinity;
       for (var k = 0; k < 72; k++) {
         var x = z.x0 + Math.random() * (z.x1 - z.x0);
@@ -11681,7 +11954,7 @@
           var o = others[i];
           if (!o) continue;
           var dx = x - o.bx, dy = y - o.by;
-          var d = Math.sqrt(dx * dx + dy * dy) / needGap(myR, o.r);
+          var d = Math.sqrt(dx * dx + dy * dy) / needGap(G, myR, o.r);
           if (d < near) near = d;
         }
         if (near >= 1) return { x: x, y: y };
@@ -11700,29 +11973,55 @@
 
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
+    /* 코너 하나의 상태 — 1인 도전은 이 코너(red) 하나만 씁니다 */
+    function laneState() {
+      return {
+        score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0,
+        aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
+        speedUpUntil: 0, tripleUntil: 0, built: false,
+        scoreDir: '', scorePulse: 0, shownScore: null, bowKick: 0
+      };
+    }
     function stateOf(run) {
       if (!run._bl) {
+        var vs = isVs(run);
         run._bl = {
-          score: 0, loaded: true, lastShot: 0, lastHitAt: 0,
-          aimDeg: 0, swingDir: 1,
-          arrows: [], balls: [], parts: [], pops: [],
-          speedUpUntil: 0, tripleUntil: 0,
+          versus: vs,
+          lanes: vs ? { red: laneState(), blue: laneState() } : { red: laneState() },
           seen: {}, built: false, lastT: 0,
-          scoreDir: '', scorePulse: 0, shownScore: null,
-          over: false, timeover: false, entryId: '', best: null, cheerDone: false
+          over: false, timeover: false, entryId: '', winner: '',
+          cheerDone: false, lastSetupSync: 0, lastMeas: 0, lastT2: 0,
+          builtW: 0, builtH: 0, lastVsFill: ''
         };
+        /* 두 코너 활이 서로 어긋나게 시작 — 같은 각도로 나란히 흔들리면 한 판처럼 보입니다 */
+        if (vs) run._bl.lanes.blue.aimDeg = -45;
+        /* 1인 도전은 예전처럼 S.score 로도 읽고 쓸 수 있게 (옛 검증·도구 호환) */
+        if (!vs) {
+          try {
+            Object.defineProperty(run._bl, 'score', {
+              configurable: true,
+              get: function () { return run._bl.lanes.red.score; },
+              set: function (v) { run._bl.lanes.red.score = C.sanitizeBalloonScore(v); }
+            });
+          } catch (e) {}
+        }
       }
+      run._bl.versus = isVs(run);
+      if (run._bl.versus && !run._bl.lanes.blue) run._bl.lanes.blue = laneState();
       return run._bl;
     }
-    function makeBalloon(run, i, t) {
+    function laneOf(run, key) {
       var S = stateOf(run);
+      return S.lanes[key === 'blue' ? 'blue' : 'red'] || S.lanes.red;
+    }
+    function makeBalloon(run, lane, G, i, t) {
       var others = [];
-      for (var k = 0; k < S.balls.length; k++) {
-        if (k !== i && S.balls[k]) others.push(S.balls[k]);
+      for (var k = 0; k < lane.balls.length; k++) {
+        if (k !== i && lane.balls[k]) others.push(lane.balls[k]);
       }
-      var r = g.r * (0.88 + Math.random() * 0.12);
+      var r = G.r * (0.88 + Math.random() * 0.12);
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
-      var p = pickSpot(others, r);
+      var p = pickSpot(G, others, r);
       return {
         slot: i, type: C.balloonPickType(Math.random(), durOf(run)),
         bx: p.x, by: p.y,
@@ -11732,11 +12031,10 @@
         born: t || 0
       };
     }
-    function buildBalls(run, t) {
-      var S = stateOf(run);
-      S.balls = [];
-      for (var i = 0; i < g.count; i++) S.balls.push(makeBalloon(run, i, t));
-      S.built = true;
+    function buildBalls(run, lane, G, t) {
+      lane.balls = [];
+      for (var i = 0; i < G.count; i++) lane.balls.push(makeBalloon(run, lane, G, i, t));
+      lane.built = true;
     }
 
     /* ---------- 시작 전 설정 ---------- */
@@ -11749,7 +12047,10 @@
       }).join('');
     }
     function syncSetup() {
+      var run = App.run;
+      var vs = !!(run && run.mode === 'balloon') && isVs(run);
       buildGradeChips();
+      document.body.classList.toggle('balloon-versus', vs);
       var d = C.sanitizeBalloonDuration(App.settings.balloonDuration);
       $$('#balloonDurRow [data-bl-dur]').forEach(function (b) {
         b.classList.toggle('on', C.num(b.dataset.blDur, 0) === d);
@@ -11758,9 +12059,21 @@
       $$('#balloonGradeChips [data-bl-grade]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.blGrade === grNow);
       });
-      var inp = $b('balloonName');
-      if (inp && document.activeElement !== inp) inp.value = playerName;
-      setText($b('mvBalloon'), C.balloonDurationLabel(d));
+      var mNow = C.sanitizeBalloonMode(run && run.mode === 'balloon' ? run.balloonMode : App.settings.balloonMode);
+      $$('#balloonModeRow [data-bl-mode]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.blMode === mNow);
+      });
+      if (vs) {
+        var rin = $b('balloonTeamRed'), bin = $b('balloonTeamBlue');
+        if (rin && document.activeElement !== rin && rin.value !== teamNames.red) rin.value = teamNames.red;
+        if (bin && document.activeElement !== bin && bin.value !== teamNames.blue) bin.value = teamNames.blue;
+        setText($b('balloonSub'), '좌우(폰은 위아래)로 코너를 나눠 — 각자 활로 겨루고, 끝나면 승패를 가려요');
+      } else {
+        var inp = $b('balloonName');
+        if (inp && document.activeElement !== inp) inp.value = playerName;
+        setText($b('balloonSub'), '아래 화살대가 좌우로 흔들려요 — 타이밍 맞춰 차면 그 각도로 화살이 날아갑니다');
+      }
+      setText($b('mvBalloon'), (vs ? '⚔️ ' : '') + C.balloonDurationLabel(d));
       $$('[data-set="balloonDuration"] .opt').forEach(function (b) {
         b.classList.toggle('on', C.num(b.dataset.v, 0) === d);
       });
@@ -11781,29 +12094,91 @@
       saveSettings();
       syncSetup();
     }
+    /* 👤 1인 도전 ↔ ⚔️ 청홍 대결 — 시작 전 화면에서 바로 바꿉니다 */
+    function setMode(v) {
+      var m = C.sanitizeBalloonMode(v);
+      App.settings.balloonMode = m;
+      saveSettings();
+      var run = App.run;
+      if (run && run.mode === 'balloon') {
+        run.balloonMode = m;
+        run._bl = null;                  /* 코너 구성이 달라지므로 판을 새로 깝니다 */
+        document.body.classList.toggle('balloon-versus', m === 'versus');
+        if (m === 'versus') { measure(); }
+        render(run, now());
+      }
+      syncSetup();
+      renderQuickSet();
+    }
     function setName(v) {
       playerName = String(v || '').replace(/[<>]/g, '').trim().slice(0, 12);
       try { localStorage.setItem(NAME_KEY, playerName); } catch (e) {}
       var inp = $b('balloonName');
       if (inp && inp.value !== playerName && document.activeElement !== inp) inp.value = playerName;
     }
+    /* ↻ 다시 하기 — 이름 칸을 비워 다음 친구가 바로 적게 */
+    function clearName() {
+      playerName = '';
+      try { localStorage.removeItem(NAME_KEY); } catch (e) {}
+      var inp = $b('balloonName');
+      if (inp) inp.value = '';
+    }
+    function setTeam(key, v) {
+      var k = key === 'blue' ? 'blue' : 'red';
+      var nm = C.sanitizeBalloonTeam(v, k === 'red' ? '홍팀' : '청팀');
+      teamNames[k] = nm;
+      try { localStorage.setItem(TEAM_KEY, JSON.stringify(teamNames)); } catch (e) {}
+      var el = $b(k === 'red' ? 'balloonTeamRed' : 'balloonTeamBlue');
+      if (el && document.activeElement !== el && el.value !== nm) el.value = nm;
+      if (App.run && App.run.mode === 'balloon') syncHud(App.run, now());
+    }
 
-    /* ▶ 시작 — 이름이 비어 있으면 먼저 물어봅니다 (랭킹에 '이름없음'이 쌓이지 않게) */
+    /* ▶ 시작 — 1인은 이름이 비어 있으면 먼저 물어봅니다 (랭킹에 '이름없음'이 쌓이지 않게) */
     function begin() {
       var run = App.run;
       if (!run || run.mode !== 'balloon') return;
-      var inp = $b('balloonName');
-      if (inp) {
-        var raw = String(inp.value || '').trim();
-        if (raw) setName(raw);
-      }
-      if (!playerName) {
-        toast('✍️ 이름을 먼저 적어 주세요 (랭킹에 기록됩니다)');
-        if (inp) { try { inp.focus(); } catch (e) {} }
-        return;
+      var vs = isVs(run);
+      if (!vs) {
+        var inp = $b('balloonName');
+        if (inp) {
+          var raw = String(inp.value || '').trim();
+          if (raw) setName(raw);
+        }
+        if (!playerName) {
+          toast('✍️ 이름을 먼저 적어 주세요 (랭킹에 기록됩니다)');
+          if (inp) { try { inp.focus(); } catch (e) {} }
+          return;
+        }
+      } else {
+        /* 팀 이름은 비어 있어도 기본값(홍팀·청팀)으로 바로 시작합니다 */
+        var rin = $b('balloonTeamRed'), bin = $b('balloonTeamBlue');
+        if (rin) setTeam('red', rin.value);
+        if (bin) setTeam('blue', bin.value);
+        teamNames.red = C.sanitizeBalloonTeam(teamNames.red, '홍팀');
+        teamNames.blue = C.sanitizeBalloonTeam(teamNames.blue, '청팀');
+        try { localStorage.setItem(TEAM_KEY, JSON.stringify(teamNames)); } catch (e) {}
       }
       if (App.settings.balloonGrade) saveSettings();
-      startGame('balloon', { immediate: true, duration: App.settings.balloonDuration, grade: App.settings.balloonGrade });
+      startGame('balloon', {
+        immediate: true, duration: App.settings.balloonDuration,
+        grade: App.settings.balloonGrade, mode: modeOf(run)
+      });
+    }
+    /* ↻ 다시 하기 — 바로 재시작하지 않고 '이름·학년·시간 고르는' 시작 화면으로.
+     *   · 1인 도전: 이전 이름은 비우고, 시간·모드는 그대로 (1탭으로 새 이름만 적고 시작)
+     *   · 청홍 대결: 팀 이름·시간은 그대로 둔 채 시작 화면으로 */
+    function againToSetup() {
+      var run = App.run;
+      var mode = C.sanitizeBalloonMode(run && run.mode === 'balloon' ? run.balloonMode : App.settings.balloonMode);
+      var dur = run && run.mode === 'balloon' ? durOf(run) : App.settings.balloonDuration;
+      startGame('balloon', { duration: dur, mode: mode });
+      if (mode !== 'versus') clearName();
+      setTimeout(function () {
+        var r2 = App.run;
+        if (!r2 || r2.mode !== 'balloon' || r2.phase !== C.PHASE.IDLE) return;
+        var inp = $b(isVs(r2) ? 'balloonTeamRed' : 'balloonName');
+        if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
+      }, 80);
     }
     /* 컨트롤 바의 ▶ 시작을 가로챕니다. true = 여기서 처리함 */
     function onStartPress(run) {
@@ -11827,33 +12202,38 @@
     }
 
     /* ---------- 발사 · 판정 ---------- */
-    function shoot(run, t) {
+    function shoot(run, key, t) {
       var S = stateOf(run);
       if (S.over) return false;
-      if (!S.loaded) return false;
-      if (t - S.lastShot < 90) return false;
-      S.lastShot = t;
-      var triple = t < S.tripleUntil;
-      var degs = triple ? C.balloonTripleAngles(S.aimDeg) : [S.aimDeg];
+      var k = key === 'blue' ? 'blue' : 'red';
+      var lane = laneOf(run, k), G = geoOf(run, k);
+      if (!G) return false;
+      if (!lane.loaded) return false;
+      if (t - lane.lastShot < 90) return false;
+      lane.lastShot = t;
+      var triple = t < lane.tripleUntil;
+      var degs = triple ? C.balloonTripleAngles(lane.aimDeg) : [lane.aimDeg];
       for (var i = 0; i < degs.length; i++) {
         var a = degs[i] * Math.PI / 180;
-        S.arrows.push({
-          x: g.lx + Math.sin(a) * g.armLen * 0.9,
-          y: g.ly - Math.cos(a) * g.armLen * 0.9,
-          vx: Math.sin(a) * g.arrowSpeed,
-          vy: -Math.cos(a) * g.arrowSpeed,
+        lane.arrows.push({
+          x: G.lx + Math.sin(a) * G.armLen * 0.9,
+          y: G.ly - Math.cos(a) * G.armLen * 0.9,
+          vx: Math.sin(a) * G.arrowSpeed,
+          vy: -Math.cos(a) * G.arrowSpeed,
           deg: degs[i], alive: true, tail: []
         });
       }
-      S.loaded = false;
-      S.bowKick = 1;
+      lane.loaded = false;
+      lane.bowKick = 1;
       Sfx.arrowShot();
       return true;
     }
-    function reload(S) { S.loaded = true; S.loadedAt = now(); }
+    function reload(lane) { lane.loaded = true; lane.loadedAt = now(); }
 
+    /* 센서 타격 — 청홍은 자기 코너로, 1인은 홍·청 어느 센서든 한 사람 코너로 */
     function consumeSensorHits(run, t) {
       var S = stateOf(run);
+      var vs = isVs(run);
       var list = [];
       ['red', 'blue'].forEach(function (team) {
         var hits = teamHits(team) || {};
@@ -11865,111 +12245,116 @@
           if (!isFinite(ht)) return;
           if (ht < run.startAt - 40) return;   /* 지난 판·지난 모드의 타격 */
           if (ht > t + 1500) return;
-          list.push(ht);
+          list.push({ t: ht, lane: vs ? team : 'red' });
         });
       });
-      list.sort(function (a, b) { return a - b; });
+      list.sort(function (a, b) { return a.t - b.t; });
       for (var i = 0; i < list.length; i++) {
+        var lane = laneOf(run, list[i].lane);
         /* 한 번의 발차기가 두 번(센서 반동·두 센서) 찍혀도 화살은 한 발 */
-        if (S.lastHitAt && list[i] - S.lastHitAt < 150) continue;
-        S.lastHitAt = list[i];
-        shoot(run, t);
+        if (lane.lastHitAt && list[i].t - lane.lastHitAt < 150) continue;
+        lane.lastHitAt = list[i].t;
+        shoot(run, list[i].lane, t);
       }
     }
 
-    function popBalloon(run, t, b, hitX, hitY) {
+    function popBalloon(run, key, lane, t, b, hitX, hitY) {
       var S = stateOf(run);
+      var G = geoOf(run, key);
       var type = b.type;
       var color = type.color || '#9aa6c4';
       /* 터지는 조각 */
       for (var i = 0; i < 12; i++) {
         var a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 260;
-        S.parts.push({
+        lane.parts.push({
           x: hitX, y: hitY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
           life: 1, decay: 1.6 + Math.random(), size: 2 + Math.random() * 4, color: color, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12
         });
       }
       var label = '', col = '#fff';
       if (type.kind === 'score') {
-        S.score = C.sanitizeBalloonScore(S.score + type.score);
-        S.scoreDir = 'up'; S.scorePulse = 1;
+        lane.score = C.sanitizeBalloonScore(lane.score + type.score);
+        lane.scoreDir = 'up'; lane.scorePulse = 1;
         Sfx.pop(type.score >= 300 ? 1 : (type.score >= 200 ? 0.7 : 0.4));
         label = C.balloonScoreLabel(type.score);
         col = color;
       } else if (type.kind === 'bomb') {
         if (type.score) {
-          S.score = C.sanitizeBalloonScore(S.score + type.score);
-          S.scoreDir = 'down'; S.scorePulse = 1;
+          lane.score = C.sanitizeBalloonScore(lane.score + type.score);
+          lane.scoreDir = 'down'; lane.scorePulse = 1;
           label = C.balloonScoreLabel(type.score);
           col = '#ff5c78';
         }
         if (type.key === 'speedup') {
-          S.speedUpUntil = t + C.num(type.seconds, 6) * 1000;
+          lane.speedUpUntil = t + C.num(type.seconds, 6) * 1000;
           label = '속도업!'; col = '#ff9ecb';
           Sfx.speedUp();
         } else {
           Sfx.bombWarn();
         }
-        bombFlash(run);
+        bombFlash(run, key);
       } else if (type.kind === 'time') {
         var cut = C.num(type.seconds, 3) * 1000;
         if (run.endsAt && run.endsAt - cut > t + 700) run.endsAt -= cut;
         label = '-3초'; col = '#ffd83d';
         Sfx.timeBomb();
-        bombFlash(run);
+        bombFlash(run, key);
         pushState();
       } else if (type.kind === 'item') {
-        S.tripleUntil = t + C.num(type.seconds, 8) * 1000;
+        lane.tripleUntil = t + C.num(type.seconds, 8) * 1000;
         label = '3발 화살!'; col = '#ffe27a';
         Sfx.tripleGet();
       }
       /* 맞힌 자리에 점수 글씨 */
       if (label) {
-        S.pops.push({ x: hitX, y: hitY - b.r * 0.4, vy: -78, life: 1, text: label, color: col, size: clampN(b.r * 0.72, 18, 54) });
+        lane.pops.push({ x: hitX, y: hitY - b.r * 0.4, vy: -78, life: 1, text: label, color: col, size: clampN(b.r * 0.72, 16, 54) });
       }
       /* 터진 자리에 새 풍선 리젠 */
-      S.balls[b.slot] = makeBalloon(run, b.slot, t);
-      reload(S);
+      lane.balls[b.slot] = makeBalloon(run, lane, G, b.slot, t);
+      reload(lane);
       return type;
     }
 
-    function bombFlash(run) {
-      var el = $b('balloonBombFlash');
+    function bombFlash(run, key) {
+      var vs = isVs(run);
+      var el = $b(vs ? (key === 'blue' ? 'balloonBombFlashBlue' : 'balloonBombFlashRed') : 'balloonBombFlash');
       if (!el) return;
       el.classList.remove('on');
       void el.offsetWidth;
       el.classList.add('on');
-      var S = stateOf(run);
-      S.shake = 1;
+      var lane = laneOf(run, key);
+      lane.shake = 1;
     }
 
     /* ---------- 한 프레임 갱신 ---------- */
-    function playTick(run, t) {
-      var S = stateOf(run);
-      if (S.over) return;
-      var dt = clampN((t - (S.lastT || t)) / 1000, 0, 0.06);
-      S.lastT = t;
-      consumeSensorHits(run, t);
-
-      /* 화살대 흔들기 (일정한 속도로 좌우 부채꼴) */
-      var speedy = t < S.speedUpUntil ? C.BALLOON_SPEEDUP_MULT : 1;
-      S.aimDeg += S.swingDir * g.swingDegPerSec * speedy * dt;
-      if (S.aimDeg >= g.maxDeg) { S.aimDeg = g.maxDeg; S.swingDir = -1; }
-      if (S.aimDeg <= -g.maxDeg) { S.aimDeg = -g.maxDeg; S.swingDir = 1; }
+    /* 활 흔들기 — 코너 상태(aimDeg·swingDir)를 그 코너의 부채꼴 안에서 왕복시킵니다 */
+    function swing(run, key, dt) {
+      if (!g) return;
+      var G = g.lanes[key === 'blue' ? 'blue' : 'red'] || g.lanes.red;
+      var lane = laneOf(run, key);
+      var speedy = now() < lane.speedUpUntil ? C.BALLOON_SPEEDUP_MULT : 1;
+      lane.aimDeg += lane.swingDir * G.swingDegPerSec * speedy * dt;
+      if (lane.aimDeg >= G.maxDeg) { lane.aimDeg = G.maxDeg; lane.swingDir = -1; }
+      if (lane.aimDeg <= -G.maxDeg) { lane.aimDeg = -G.maxDeg; lane.swingDir = 1; }
+    }
+    function tickLane(run, key, t, dt) {
+      var lane = laneOf(run, key), G = geoOf(run, key);
+      if (!G) return;
+      swing(run, key, dt);
 
       /* 화살 — 조금씩 나눠 옮기며 풍선과 부딪히는지 봅니다 (빠른 화살도 뚫고 지나가지 않게) */
       var alive = 0;
-      for (var i = S.arrows.length - 1; i >= 0; i--) {
-        var a = S.arrows[i];
-        if (!a.alive) { S.arrows.splice(i, 1); continue; }
+      for (var i = lane.arrows.length - 1; i >= 0; i--) {
+        var a = lane.arrows[i];
+        if (!a.alive) { lane.arrows.splice(i, 1); continue; }
         var dist = Math.sqrt(a.vx * a.vx + a.vy * a.vy) * dt;
-        var steps = Math.max(1, Math.ceil(dist / Math.max(8, g.r * 0.45)));
+        var steps = Math.max(1, Math.ceil(dist / Math.max(8, G.r * 0.45)));
         var hit = null;
         for (var s2 = 0; s2 < steps && !hit; s2++) {
           a.x += a.vx * dt / steps;
           a.y += a.vy * dt / steps;
-          for (var j = 0; j < S.balls.length; j++) {
-            var b = S.balls[j];
+          for (var j = 0; j < lane.balls.length; j++) {
+            var b = lane.balls[j];
             if (!b) continue;
             var bp = bpos(b, t);
             var dx = a.x - bp.x, dy = a.y - bp.y;
@@ -11979,38 +12364,46 @@
         }
         if (hit) {
           a.alive = false;
-          popBalloon(run, t, hit, a.x, a.y);
-          S.arrows.splice(i, 1);
+          popBalloon(run, key, lane, t, hit, a.x, a.y);
+          lane.arrows.splice(i, 1);
           continue;
         }
         a.tail.push({ x: a.x, y: a.y });
         if (a.tail.length > 7) a.tail.shift();
-        if (a.x < -80 || a.x > W + 80 || a.y < -80) {
+        if (a.x < G.x0 - 80 || a.x > G.x0 + G.w + 80 || a.y < G.y0 - 80) {
           a.alive = false;
-          S.arrows.splice(i, 1);
+          lane.arrows.splice(i, 1);
           continue;
         }
         alive++;
       }
       /* 화면 밖으로 다 나갔으면 다시 장전 */
-      if (!S.loaded && !alive && !S.arrows.length) reload(S);
+      if (!lane.loaded && !alive && !lane.arrows.length) reload(lane);
 
       /* 조각·점수 글씨 */
-      for (var p = S.parts.length - 1; p >= 0; p--) {
-        var pt = S.parts[p];
+      for (var p = lane.parts.length - 1; p >= 0; p--) {
+        var pt = lane.parts[p];
         pt.x += pt.vx * dt; pt.y += pt.vy * dt;
         pt.vy += 900 * dt; pt.vx *= 0.99;
         pt.rot += pt.vr * dt;
         pt.life -= pt.decay * dt;
-        if (pt.life <= 0) S.parts.splice(p, 1);
+        if (pt.life <= 0) lane.parts.splice(p, 1);
       }
-      for (var q = S.pops.length - 1; q >= 0; q--) {
-        var po = S.pops[q];
+      for (var q = lane.pops.length - 1; q >= 0; q--) {
+        var po = lane.pops[q];
         po.y += po.vy * dt; po.vy *= 0.96;
         po.life -= 1.15 * dt;
-        if (po.life <= 0) S.pops.splice(q, 1);
+        if (po.life <= 0) lane.pops.splice(q, 1);
       }
-
+    }
+    function playTick(run, t) {
+      var S = stateOf(run);
+      if (S.over) return;
+      var dt = clampN((t - (S.lastT || t)) / 1000, 0, 0.06);
+      S.lastT = t;
+      consumeSensorHits(run, t);
+      var keys = laneKeys(run);
+      for (var i = 0; i < keys.length; i++) tickLane(run, keys[i], t, dt);
       /* 시간 종료 */
       if (run.endsAt && t >= run.endsAt) finish(run, t);
     }
@@ -12029,53 +12422,76 @@
       if (!cv || !ctx) return;
       var S = stateOf(run);
       if (!S.lastMeas || t - S.lastMeas > 220) { S.lastMeas = t; measure(); }
-      if (!S.built || S.builtW !== W || S.builtH !== H) { buildBalls(run, t); S.builtW = W; S.builtH = H; }
+      var vs = isVs(run);
+      var keys = laneKeys(run);
+      if (!S.built || S.builtW !== W || S.builtH !== H || S.builtVs !== vs) {
+        S.builtVs = vs;
+        for (var k0 = 0; k0 < keys.length; k0++) {
+          var lk = laneOf(run, keys[k0]);
+          buildBalls(run, lk, geoOf(run, keys[k0]), t);
+        }
+        S.built = true;
+        S.builtW = W; S.builtH = H;
+      }
 
       var dtx = clampN((t - (S.lastT2 || t)) / 1000, 0, 0.06);
       S.lastT2 = t;
       /* 대기·카운트다운 화면에서도 화살대는 계속 흔들립니다 */
       if (!S.over && run.phase !== C.PHASE.RUNNING) {
-        S.aimDeg += S.swingDir * g.swingDegPerSec * dtx;
-        if (S.aimDeg >= g.maxDeg) { S.aimDeg = g.maxDeg; S.swingDir = -1; }
-        if (S.aimDeg <= -g.maxDeg) { S.aimDeg = -g.maxDeg; S.swingDir = 1; }
+        for (var k1 = 0; k1 < keys.length; k1++) swing(run, keys[k1], dtx);
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      /* 배경 장식: 구름 */
+      /* 배경 장식: 해·구름·초록 언덕 */
       drawClouds(t);
-      /* 풍선 */
-      for (var i = 0; i < S.balls.length; i++) {
-        if (S.balls[i]) drawBalloon(S.balls[i], t);
+      if (vs) drawLanes(t);
+
+      for (var k2 = 0; k2 < keys.length; k2++) {
+        var lane = laneOf(run, keys[k2]), G = geoOf(run, keys[k2]);
+        if (!G) continue;
+        /* 청홍은 코너 밖으로 나간 화살·조준선이 옆 코너를 가로지르지 않게 그 코너 안에만 그립니다 */
+        if (G.vs) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(G.x0, G.y0, G.w, G.h);
+          ctx.clip();
+        }
+        /* 풍선 */
+        for (var i = 0; i < lane.balls.length; i++) {
+          if (lane.balls[i]) drawBalloon(lane.balls[i], t);
+        }
+        /* 조각 */
+        for (var p = 0; p < lane.parts.length; p++) {
+          var pt = lane.parts[p];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(-pt.size * 0.7, -pt.size * 0.5, pt.size * 1.4, pt.size);
+          ctx.restore();
+        }
+        /* 화살 */
+        for (var a = 0; a < lane.arrows.length; a++) drawArrow(lane.arrows[a], G);
+        /* 발사대 */
+        drawBow(t, run, keys[k2], lane, G);
+        /* 점수 글씨 */
+        for (var q = 0; q < lane.pops.length; q++) {
+          var po = lane.pops[q];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, po.life));
+          ctx.font = fontOf(po.size);
+          ctx.lineWidth = Math.max(3, po.size * 0.2);
+          ctx.strokeStyle = 'rgba(6,10,24,.85)';
+          ctx.strokeText(po.text, po.x, po.y);
+          ctx.fillStyle = po.color;
+          ctx.fillText(po.text, po.x, po.y);
+          ctx.restore();
+        }
+        if (G.vs) ctx.restore();
       }
-      /* 조각 */
-      for (var p = 0; p < S.parts.length; p++) {
-        var pt = S.parts[p];
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life);
-        ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(-pt.size * 0.7, -pt.size * 0.5, pt.size * 1.4, pt.size);
-        ctx.restore();
-      }
-      /* 화살 */
-      for (var a = 0; a < S.arrows.length; a++) drawArrow(S.arrows[a]);
-      /* 발사대 */
-      drawBow(t, run, S);
-      /* 점수 글씨 */
-      for (var q = 0; q < S.pops.length; q++) {
-        var po = S.pops[q];
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, po.life));
-        ctx.font = fontOf(po.size);
-        ctx.lineWidth = Math.max(3, po.size * 0.2);
-        ctx.strokeStyle = 'rgba(6,10,24,.85)';
-        ctx.strokeText(po.text, po.x, po.y);
-        ctx.fillStyle = po.color;
-        ctx.fillText(po.text, po.x, po.y);
-        ctx.restore();
-      }
+
       /* 카운트다운 숫자 — 밝은 낮 하늘 위에서도 또렷하게 (어두운 원 + 흰 숫자) */
       if (run.phase === C.PHASE.COUNTDOWN) {
         var n = Math.max(1, Math.ceil((run.startAt - t) / 1000));
@@ -12101,6 +12517,33 @@
 
       syncHud(run, t);
       syncOverlays(run);
+    }
+
+    /* ⚔️ 두 코너 — 코너 색 기운 + 가운데 구분선 + 코너 이름표 */
+    function drawLanes(t) {
+      if (!g || !g.versus) return;
+      var lr = g.lanes.red, lb = g.lanes.blue;
+      ctx.save();
+      /* 위쪽(먼 쪽)에 옅은 코너 색 */
+      var gr = ctx.createLinearGradient(0, lr.y0, 0, lr.y0 + lr.h * 0.75);
+      gr.addColorStop(0, 'rgba(255,70,100,.16)');
+      gr.addColorStop(1, 'rgba(255,70,100,0)');
+      ctx.fillStyle = gr; ctx.fillRect(lr.x0, lr.y0, lr.w, lr.h * 0.75);
+      var gb2 = ctx.createLinearGradient(0, lb.y0, 0, lb.y0 + lb.h * 0.75);
+      gb2.addColorStop(0, 'rgba(50,120,255,.16)');
+      gb2.addColorStop(1, 'rgba(50,120,255,0)');
+      ctx.fillStyle = gb2; ctx.fillRect(lb.x0, lb.y0, lb.w, lb.h * 0.75);
+
+      /* 가운데 구분선 */
+      ctx.beginPath();
+      if (g.split === 'v') { ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); }
+      else { ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); }
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = 'rgba(10,28,60,.32)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
 
     /* ☀️ 배경 풍경 — 맑은 낮 하늘 · 해 · 흰 구름 · 초록 언덕 (캔버스가 매 프레임 그림) */
@@ -12295,9 +12738,9 @@
       ctx.restore();
     }
 
-    function drawArrow(a) {
+    function drawArrow(a, G) {
       var ang = Math.atan2(a.vy, a.vx);
-      var len = Math.max(26, g.r * 0.95);
+      var len = Math.max(26, G.r * 0.95);
       ctx.save();
       /* 잔상 */
       if (a.tail.length > 1) {
@@ -12315,11 +12758,11 @@
       ctx.moveTo(0, -len * 0.95);
       ctx.lineTo(0, len * 0.5);
       ctx.strokeStyle = 'rgba(72,44,18,.72)';
-      ctx.lineWidth = Math.max(5, g.r * 0.16);
+      ctx.lineWidth = Math.max(5, G.r * 0.16);
       ctx.lineCap = 'round';
       ctx.stroke();
       ctx.strokeStyle = '#c89b62';
-      ctx.lineWidth = Math.max(3, g.r * 0.1);
+      ctx.lineWidth = Math.max(3, G.r * 0.1);
       ctx.lineCap = 'round';
       ctx.stroke();
       /* 촉 */
@@ -12329,7 +12772,7 @@
       ctx.lineTo(-len * 0.18, -len * 0.82);
       ctx.closePath();
       ctx.fillStyle = '#e8eefc'; ctx.fill();
-      ctx.strokeStyle = 'rgba(60,80,110,.65)'; ctx.lineWidth = Math.max(1.5, g.r * 0.05); ctx.stroke();
+      ctx.strokeStyle = 'rgba(60,80,110,.65)'; ctx.lineWidth = Math.max(1.5, G.r * 0.05); ctx.stroke();
       /* 깃 */
       ctx.beginPath();
       ctx.moveTo(0, len * 0.5);
@@ -12346,27 +12789,27 @@
       ctx.restore();
     }
 
-    function drawBow(t, run, S) {
-      var lx = g.lx, ly = g.ly;
-      var aim = S.aimDeg * Math.PI / 180;
-      var armLen = g.armLen;
+    function drawBow(t, run, key, lane, G) {
+      var lx = G.lx, ly = G.ly;
+      var aim = lane.aimDeg * Math.PI / 180;
+      var armLen = G.armLen;
       var dx = Math.sin(aim), dy = -Math.cos(aim);
       var px = -dy, py = dx;   /* aim 에 수직 */
       var tipL = { x: lx + px * armLen + dx * armLen * 0.2, y: ly + py * armLen + dy * armLen * 0.2 };
       var tipR = { x: lx - px * armLen + dx * armLen * 0.2, y: ly - py * armLen + dy * armLen * 0.2 };
-      var drawBack = S.loaded ? armLen * 0.34 : armLen * 0.04;
+      var drawBack = lane.loaded ? armLen * 0.34 : armLen * 0.04;
       var nock = { x: lx - dx * drawBack, y: ly - dy * drawBack };
 
       ctx.save();
       /* 조준 부채꼴 (점선) — 밝은 하늘 위에서도 보이게 흰 테두리 + 진한 남색 점선 */
       ctx.beginPath();
       var arcR = armLen * 2.5;
-      ctx.arc(lx, ly, arcR, -Math.PI / 2 - g.maxDeg * Math.PI / 180, -Math.PI / 2 + g.maxDeg * Math.PI / 180);
+      ctx.arc(lx, ly, arcR, -Math.PI / 2 - G.maxDeg * Math.PI / 180, -Math.PI / 2 + G.maxDeg * Math.PI / 180);
       ctx.setLineDash([4, 9]);
       ctx.strokeStyle = 'rgba(255,255,255,.50)';
       ctx.lineWidth = 6;
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(24,56,96,.58)';
+      ctx.strokeStyle = key === 'blue' ? 'rgba(20,50,110,.5)' : 'rgba(24,56,96,.58)';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.setLineDash([]);
@@ -12379,7 +12822,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,.62)';
       ctx.lineWidth = 6;
       ctx.stroke();
-      ctx.strokeStyle = S.loaded ? 'rgba(255,168,20,.92)' : 'rgba(40,72,112,.34)';
+      ctx.strokeStyle = lane.loaded ? 'rgba(255,168,20,.92)' : 'rgba(40,72,112,.34)';
       ctx.lineWidth = 2.6;
       ctx.stroke();
       ctx.setLineDash([]);
@@ -12439,14 +12882,14 @@
       ctx.lineWidth = Math.max(1.2, armLen * 0.03);
       ctx.stroke();
       /* 당긴 매듬 */
-      if (S.loaded) {
+      if (lane.loaded) {
         ctx.beginPath();
         ctx.arc(nock.x, nock.y, Math.max(2.5, armLen * 0.05), 0, Math.PI * 2);
         ctx.fillStyle = '#ffe9a8'; ctx.fill();
       }
 
       /* 장전된 화살 */
-      if (S.loaded) {
+      if (lane.loaded) {
         var alen = armLen * 1.02;
         var hx = nock.x + dx * alen, hy = nock.y + dy * alen;
         ctx.beginPath();
@@ -12466,8 +12909,8 @@
           ctx.save();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          var hint = '차거나 화면 터치!';
-          var hpx = clampN(g.r * 0.66, 12, 34);
+          var hint = G.vs ? '차거나 터치!' : '차거나 화면 터치!';
+          var hpx = clampN(G.r * 0.62, 10, 34);
           var hy0 = ly - armLen * 1.9;
           ctx.font = fontOf(hpx);
           var hw = ctx.measureText(hint).width;
@@ -12492,17 +12935,18 @@
 
     /* ---------- HUD ---------- */
     function syncHud(run, t) {
-      var S = stateOf(run);
+      if (isVs(run)) return syncHudVs(run, t);
+      var lane = laneOf(run, 'red');
       var scoreEl = $b('balloonScore');
       if (scoreEl) {
-        if (S.shownScore !== S.score) {
-          scoreEl.textContent = String(S.score);
-          scoreEl.classList.toggle('up', S.scoreDir === 'up');
-          scoreEl.classList.toggle('down', S.scoreDir === 'down');
+        if (lane.shownScore !== lane.score) {
+          scoreEl.textContent = String(lane.score);
+          scoreEl.classList.toggle('up', lane.scoreDir === 'up');
+          scoreEl.classList.toggle('down', lane.scoreDir === 'down');
           scoreEl.classList.remove('pop');
           void scoreEl.offsetWidth;
           scoreEl.classList.add('pop');
-          S.shownScore = S.score;
+          lane.shownScore = lane.score;
         }
       }
       var timeEl = $b('balloonTime');
@@ -12513,11 +12957,11 @@
       var chipBox = $b('balloonChips');
       if (chipBox) {
         var html = '';
-        var tr = Math.ceil((S.tripleUntil - t) / 1000);
-        var sp = Math.ceil((S.speedUpUntil - t) / 1000);
+        var tr = Math.ceil((lane.tripleUntil - t) / 1000);
+        var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
         if (tr > 0) html += '<span class="bh-chip triple">🏹 3발 화살 <i class="cd">' + tr + '초</i></span>';
         if (sp > 0) html += '<span class="bh-chip speedup">⚡ 속도업 <i class="cd">' + sp + '초</i></span>';
-        if (S.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
+        if (lane.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
         if (chipBox._sig !== html) { chipBox.innerHTML = html; chipBox._sig = html; }
       }
       var who = $b('balloonWho');
@@ -12527,13 +12971,47 @@
         setText(who, nm + (gr ? ' · ' + gr : ''));
       }
     }
+    /* ⚔️ 청홍 HUD — 좌우 점수 · 가운데 시간 · 코너 효과 칩 */
+    function syncHudVs(run, t) {
+      setText($b('balloonVsNameRed'), teamNames.red);
+      setText($b('balloonVsNameBlue'), teamNames.blue);
+      ['red', 'blue'].forEach(function (key) {
+        var lane = laneOf(run, key);
+        var sc = $b(key === 'red' ? 'balloonVsScoreRed' : 'balloonVsScoreBlue');
+        if (sc && lane.shownScore !== lane.score) {
+          sc.textContent = String(lane.score);
+          sc.classList.toggle('up', lane.scoreDir === 'up');
+          sc.classList.toggle('down', lane.scoreDir === 'down');
+          sc.classList.remove('pop');
+          void sc.offsetWidth;
+          sc.classList.add('pop');
+          lane.shownScore = lane.score;
+        }
+        var chip = $b(key === 'red' ? 'balloonVsChipRed' : 'balloonVsChipBlue');
+        if (chip) {
+          var tr = Math.ceil((lane.tripleUntil - t) / 1000);
+          var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
+          var h = (tr > 0 ? '🏹' + tr + '초 ' : '') + (sp > 0 ? '⚡' + sp + '초' : '');
+          if (chip._sig !== h) { chip.textContent = h; chip._sig = h; }
+        }
+      });
+      var timeEl = $b('balloonVsTime');
+      var boxEl = $b('balloonVsTimeBox');
+      var left = run.endsAt ? Math.max(0, Math.ceil((run.endsAt - t) / 1000)) : durOf(run);
+      if (timeEl) setText(timeEl, left);
+      if (boxEl) boxEl.classList.toggle('warn', left <= 5 && run.phase === C.PHASE.RUNNING);
+    }
 
     function syncOverlays(run) {
       var S = stateOf(run);
       var t = now();
-      document.body.classList.toggle('balloon-setup-on', run.phase === C.PHASE.IDLE && !S.over && !S.timeover);
+      /* 정지로 잠시 멈춘 상태(IDLE+paused)에서는 시작 화면을 다시 띄우지 않습니다 */
+      document.body.classList.toggle('balloon-setup-on',
+        run.phase === C.PHASE.IDLE && !run.paused && !S.over && !S.timeover);
       document.body.classList.toggle('balloon-timeover-on', !!S.timeover && !S.over);
       document.body.classList.toggle('balloon-over-on', !!S.over);
+      document.body.classList.toggle('vs-win-red', !!S.over && S.winner === 'red');
+      document.body.classList.toggle('vs-win-blue', !!S.over && S.winner === 'blue');
       /* 설정 화면에서는 퀵바의 값이 바뀔 수 있어 가끔(0.4초마다) 다시 맞춥니다 */
       if (run.phase === C.PHASE.IDLE && (!S.lastSetupSync || t - S.lastSetupSync > 400)) {
         S.lastSetupSync = t;
@@ -12541,7 +13019,7 @@
       }
     }
 
-    /* ---------- 랭킹 ---------- */
+    /* ---------- 랭킹 1인 도전만) ---------- */
     function balloonEntries(dur) {
       var d = String(C.sanitizeBalloonDuration(dur));
       var remote = (App.data.balloonRanks && App.data.balloonRanks[d]) || {};
@@ -12582,37 +13060,101 @@
       run.phase = C.PHASE.ENDED;
       S.timeover = true;
       S.timeoverAt = t;
-      S.arrows.length = 0;
       run.finishedAt = t;
-      S.best = { score: S.score };
+      var keys = laneKeys(run);
+      for (var i = 0; i < keys.length; i++) laneOf(run, keys[i]).arrows.length = 0;
       Sfx.buzzer();
-      Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
-      /* 기록 저장 */
-      try {
-        var saved = saveEntry(playerName, App.settings.balloonGrade, S.score, durOf(run));
-        S.entryId = saved.id;
-      } catch (e) { S.entryId = ''; }
-      App.blDur = durOf(run);
-      App.blGrade = 'all';
-      setText($b('balloonFinalScore'), S.score);
-      setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
-        (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
-      pushState();
-      try {
-        App.roomRef.child('result').set({
-          mode: 'balloon', score: S.score, name: playerName || '이름없음',
-          grade: C.sanitizeGrade(App.settings.balloonGrade),
-          duration: durOf(run), endedAt: t
-        });
-      } catch (e) {}
+      if (isVs(run)) {
+        /* ⚔️ 청홍 대결 — 승패를 가리고 결과판을 채워 둡니다 (랭킹에는 쌓지 않음) */
+        var red = laneOf(run, 'red').score, blue = laneOf(run, 'blue').score;
+        S.winner = C.balloonWinner(red, blue);
+        Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
+        fillVsResult(run);
+        pushState();
+        try {
+          App.roomRef.child('result').set({
+            mode: 'balloon', versus: true, winner: S.winner,
+            red: red, blue: blue, redName: teamNames.red, blueName: teamNames.blue,
+            duration: durOf(run), endedAt: t
+          });
+        } catch (e) {}
+      } else {
+        var lane = laneOf(run, 'red');
+        S.best = { score: lane.score };
+        Sfx.speak('시간 종료!', { interrupt: true, rate: 1.05 });
+        /* 기록 저장 */
+        try {
+          var saved = saveEntry(playerName, App.settings.balloonGrade, lane.score, durOf(run));
+          S.entryId = saved.id;
+        } catch (e) { S.entryId = ''; }
+        App.blDur = durOf(run);
+        App.blGrade = 'all';
+        setText($b('balloonFinalScore'), lane.score);
+        setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
+          (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
+        pushState();
+        try {
+          App.roomRef.child('result').set({
+            mode: 'balloon', score: lane.score, name: playerName || '이름없음',
+            grade: C.sanitizeGrade(App.settings.balloonGrade),
+            duration: durOf(run), endedAt: t
+          });
+        } catch (e) {}
+      }
       setTimeout(function () {
         if (App.run !== run) return;
         S.timeover = false;
         S.over = true;
         S.overAt = now();
-        renderRank(true);
+        if (isVs(run)) vsCheer(run);
+        else renderRank(true);
         syncOverlays(run);
       }, 1450);
+    }
+
+    /* ⚔️ 결과판 — 🔴 홍팀 승! / 🔵 청팀 승! / 🤝 무승부! + 두 팀 점수 */
+    function fillVsResult(run) {
+      var S = stateOf(run);
+      var red = laneOf(run, 'red').score, blue = laneOf(run, 'blue').score;
+      var w = S.winner || C.balloonWinner(red, blue);
+      S.winner = w;
+      var title = $b('balloonVsTitle');
+      if (title) {
+        var html = w === 'red' ? '🔴 <b>' + escHtml(teamNames.red) + ' 승!</b>'
+          : w === 'blue' ? '🔵 <b>' + escHtml(teamNames.blue) + ' 승!</b>'
+          : '🤝 <b>무승부!</b>';
+        if (title._sig !== html) { title.innerHTML = html; title._sig = html; }
+      }
+      setText($b('balloonVsSub'), '⚔️ 청홍 대결 · ' + C.balloonDurationLabel(durOf(run)));
+      setText($b('balloonVsCardNameRed'), teamNames.red);
+      setText($b('balloonVsCardNameBlue'), teamNames.blue);
+      setText($b('balloonVsCardScoreRed'), red);
+      setText($b('balloonVsCardScoreBlue'), blue);
+      var cr = $b('balloonVsCardRed'), cb = $b('balloonVsCardBlue');
+      if (cr) cr.classList.toggle('win', w === 'red');
+      if (cb) cb.classList.toggle('win', w === 'blue');
+      setText($b('balloonVsCrownRed'), w === 'red' ? '👑' : '');
+      setText($b('balloonVsCrownBlue'), w === 'blue' ? '👑' : '');
+      document.body.classList.toggle('vs-win-red', w === 'red');
+      document.body.classList.toggle('vs-win-blue', w === 'blue');
+    }
+    function vsCheer(run) {
+      var S = stateOf(run);
+      if (S.cheerDone) return;
+      S.cheerDone = true;
+      var w = S.winner || 'draw';
+      if (w === 'draw') {
+        Sfx.cheer(2);
+        Effects.burst('center', 1.1);
+        setTimeout(function () { Effects.burst('center', 0.9); }, 340);
+        Sfx.speak('무승부!', { interrupt: true, rate: 1.05 });
+      } else {
+        Sfx.cheer(1);
+        Effects.burst(w, 1.5);
+        setTimeout(function () { Effects.burst(w, 1.2); }, 340);
+        setTimeout(function () { Effects.burst(w, 1.0); }, 740);
+        Sfx.speak(teamNames[w] + ' 승리!', { interrupt: true, rate: 1.05 });
+      }
     }
 
     function rankRowHtml(row, mine) {
@@ -12728,25 +13270,47 @@
       }
     }
 
-    /* 화면 탭으로도 발사 */
+    /* 화면 탭으로도 발사 — 청홍은 누른 쪽 코너에서 나갑니다 */
+    function laneAt(run, ev) {
+      if (!isVs(run) || !g || !cv) return 'red';
+      var rect = null;
+      try { rect = cv.getBoundingClientRect(); } catch (e) { rect = null; }
+      if (!rect || !rect.width || !rect.height) return 'red';
+      var x = C.num(ev && ev.clientX, 0) - rect.left;
+      var y = C.num(ev && ev.clientY, 0) - rect.top;
+      if (g.split === 'v') return x < rect.width / 2 ? 'red' : 'blue';
+      return y < rect.height / 2 ? 'red' : 'blue';
+    }
     function tapShoot(run, ev) {
       if (!run || run.mode !== 'balloon') return false;
       if (run.phase !== C.PHASE.RUNNING) return false;
       if (ev && ev.target && ev.target.closest && ev.target.closest('button, a, input, select, textarea, label, .modal')) return false;
-      return shoot(run, now());
+      return shoot(run, laneAt(run, ev), now());
     }
 
     return {
-      init: function () { initCanvas(); syncSetup(); },
+      init: function () {
+        initCanvas();
+        syncSetup();
+        document.body.classList.toggle('balloon-versus',
+          !!(App.run && App.run.mode === 'balloon') && isVs(App.run));
+      },
       render: render,
       playTick: playTick,
       begin: begin,
+      againToSetup: againToSetup,
       onStartPress: onStartPress,
       setDur: setDur,
       setGrade: setGrade,
+      setMode: setMode,
+      mode: function () { return C.sanitizeBalloonMode(App.run && App.run.mode === 'balloon' ? App.run.balloonMode : App.settings.balloonMode); },
+      setTeam: setTeam,
+      teamName: function (k) { return teamNames[k === 'blue' ? 'blue' : 'red']; },
       setName: setName,
+      clearName: clearName,
       name: function () { return playerName; },
       tapShoot: tapShoot,
+      laneAt: laneAt,
       finish: finish,
       renderRank: renderRank,
       entries: balloonEntries,
@@ -12756,71 +13320,104 @@
         var run = App.run;
         if (!run || run.mode !== 'balloon') return null;
         var S = stateOf(run);
-        return {
-          phase: run.phase, score: S.score, loaded: !!S.loaded, aimDeg: Math.round(S.aimDeg * 10) / 10,
-          arrows: S.arrows.length, balloons: S.balls.filter(Boolean).length,
-          triple: Math.max(0, Math.ceil((S.tripleUntil - now()) / 1000)),
-          speedUp: Math.max(0, Math.ceil((S.speedUpUntil - now()) / 1000)),
+        var vs = isVs(run);
+        var L = laneOf(run, 'red');
+        var out = {
+          phase: run.phase, mode: modeOf(run), versus: vs,
+          score: L.score, loaded: !!L.loaded, aimDeg: Math.round(L.aimDeg * 10) / 10,
+          arrows: L.arrows.length, balloons: L.balls.filter(Boolean).length,
+          triple: Math.max(0, Math.ceil((L.tripleUntil - now()) / 1000)),
+          speedUp: Math.max(0, Math.ceil((L.speedUpUntil - now()) / 1000)),
           over: !!S.over, timeover: !!S.timeover, entryId: S.entryId || '',
           duration: durOf(run), endsIn: run.endsAt ? Math.max(0, Math.round(run.endsAt - now())) : 0,
-          types: S.balls.filter(Boolean).map(function (b) { return b.type.key; }),
-          labels: S.balls.filter(Boolean).map(function (b) { return b.type.label; })
+          types: L.balls.filter(Boolean).map(function (b) { return b.type.key; }),
+          labels: L.balls.filter(Boolean).map(function (b) { return b.type.label; }),
+          winner: S.winner || '',
+          teamNames: { red: teamNames.red, blue: teamNames.blue }
         };
+        if (vs) {
+          var B = laneOf(run, 'blue');
+          out.red = L.score; out.blue = B.score;
+          out.redName = teamNames.red; out.blueName = teamNames.blue;
+          out.redBalls = L.balls.filter(Boolean).length;
+          out.blueBalls = B.balls.filter(Boolean).length;
+          out.redAim = Math.round(L.aimDeg * 10) / 10;
+          out.blueAim = Math.round(B.aimDeg * 10) / 10;
+          out.redLoaded = !!L.loaded; out.blueLoaded = !!B.loaded;
+          out.redTriple = Math.max(0, Math.ceil((L.tripleUntil - now()) / 1000));
+          out.blueTriple = Math.max(0, Math.ceil((B.tripleUntil - now()) / 1000));
+          out.redArrows = L.arrows.length; out.blueArrows = B.arrows.length;
+          out.redLastShot = L.lastShot; out.blueLastShot = B.lastShot;
+          out.split = g ? g.split : '';
+        }
+        return out;
       },
       geo: function () { return g ? JSON.parse(JSON.stringify(g)) : null; },
-      /* 지금 떠 있는 풍선의 자리·종류 (검증용) */
-      balls: function () {
+      /* 지금 떠 있는 풍선의 자리·종류 (검증용) — 1인은 red 코너 하나 */
+      balls: function (team) {
         var run = App.run;
         if (!run || run.mode !== 'balloon' || !g) return [];
-        var S = stateOf(run);
+        var lane = laneOf(run, team);
         var t = now();
-        return S.balls.map(function (b, i) {
+        return lane.balls.map(function (b, i) {
           if (!b) return null;
           var p = bpos(b, t);
-          return { slot: i, key: b.type.key, label: b.type.label, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r),
-                   bx: Math.round(b.bx), by: Math.round(b.by) };
+          return {
+            slot: i, key: b.type.key, label: b.type.label,
+            x: Math.round(p.x), y: Math.round(p.y), r: Math.round(b.r),
+            bx: Math.round(b.bx), by: Math.round(b.by)
+          };
         });
       },
-      aimFor: function (slot) {
+      aimFor: function (slot, team) {
         var run = App.run;
         if (!run || run.mode !== 'balloon' || !g) return 0;
-        var S = stateOf(run);
-        var b = S.balls[slot];
-        if (!b) return 0;
+        var lane = laneOf(run, team), G = geoOf(run, team);
+        var b = lane.balls[slot];
+        if (!b || !G) return 0;
         var p = bpos(b, now());
-        return Math.atan2(p.x - g.lx, g.ly - p.y) * 180 / Math.PI;
+        return Math.atan2(p.x - G.lx, G.ly - p.y) * 180 / Math.PI;
       },
-      shoot: function () { return shoot(App.run, now()); },
+      shoot: function (team) { return shoot(App.run, team, now()); },
       /* 검증용: 특정 종류 풍선을 지정해 맞히기 */
-      hit: function (key) {
+      hit: function (key, team) {
         var run = App.run;
         if (!run || run.mode !== 'balloon') return null;
-        var S = stateOf(run);
+        var lane = laneOf(run, team), G = geoOf(run, team);
+        if (!G) return null;
         var idx = -1;
         if (key) {
-          for (var i = 0; i < S.balls.length; i++) { if (S.balls[i] && S.balls[i].type.key === key) { idx = i; break; } }
-          if (idx < 0) { S.balls[0] = makeBalloon(run, 0, now()); S.balls[0].type = C.balloonType(key); idx = 0; }
+          for (var i = 0; i < lane.balls.length; i++) {
+            if (lane.balls[i] && lane.balls[i].type.key === key) { idx = i; break; }
+          }
+          if (idx < 0) {
+            lane.balls[0] = makeBalloon(run, lane, G, 0, now());
+            lane.balls[0].type = C.balloonType(key);
+            idx = 0;
+          }
         } else {
-          for (var j = 0; j < S.balls.length; j++) { if (S.balls[j]) { idx = j; break; } }
+          for (var j = 0; j < lane.balls.length; j++) { if (lane.balls[j]) { idx = j; break; } }
         }
         if (idx < 0) return null;
-        var b = S.balls[idx];
+        var b = lane.balls[idx];
         var p = bpos(b, now());
-        popBalloon(run, now(), b, p.x, p.y);
-        return { key: b.type.key, score: S.score };
+        popBalloon(run, team === 'blue' ? 'blue' : 'red', lane, now(), b, p.x, p.y);
+        return { key: b.type.key, score: lane.score };
       },
-      setTypeAt: function (i, key) {
+      setTypeAt: function (i, key, team) {
         var run = App.run;
         if (!run || run.mode !== 'balloon') return false;
-        var S = stateOf(run);
-        if (!S.balls[i]) return false;
-        S.balls[i].type = C.balloonType(key);
+        var lane = laneOf(run, team);
+        if (!lane.balls[i]) return false;
+        lane.balls[i].type = C.balloonType(key);
         return true;
       },
-      setAim: function (deg) {
+      setAim: function (deg, team) {
         var run = App.run;
         if (!run || run.mode !== 'balloon') return;
-        stateOf(run).aimDeg = clampN(C.num(deg, 0), -g.maxDeg, g.maxDeg);
+        var G = geoOf(run, team);
+        if (!G) return;
+        laneOf(run, team).aimDeg = clampN(C.num(deg, 0), -G.maxDeg, G.maxDeg);
       },
       touch: function () { renderTabs(); renderRank(false); }
     };
@@ -12845,10 +13442,17 @@
         startGame('balloon', { duration: App.settings.balloonDuration });
       },
       begin: Balloon.begin,
+      againToSetup: Balloon.againToSetup,
       setDur: Balloon.setDur,
       setGrade: Balloon.setGrade,
+      setMode: Balloon.setMode,
+      mode: Balloon.mode,
+      setTeam: Balloon.setTeam,
+      teamName: Balloon.teamName,
       setName: Balloon.setName,
+      clearName: Balloon.clearName,
       name: Balloon.name,
+      laneAt: Balloon.laneAt,
       shoot: Balloon.shoot,
       hit: Balloon.hit,
       setTypeAt: Balloon.setTypeAt,
@@ -12860,6 +13464,45 @@
       setupOn: function () { return document.body.classList.contains('balloon-setup-on'); },
       overOn: function () { return document.body.classList.contains('balloon-over-on'); },
       timeoverOn: function () { return document.body.classList.contains('balloon-timeover-on'); },
+      versusOn: function () { return document.body.classList.contains('balloon-versus'); },
+      split: function () { var q = Balloon.geo(); return q ? q.split : ''; },
+      /* ⚔️ 청홍 결과판 글자 (검증용) */
+      vsText: function () {
+        var t = document.getElementById('balloonVsTitle');
+        return {
+          title: t ? t.textContent : '',
+          sub: (document.getElementById('balloonVsSub') || {}).textContent || '',
+          redName: (document.getElementById('balloonVsCardNameRed') || {}).textContent || '',
+          blueName: (document.getElementById('balloonVsCardNameBlue') || {}).textContent || '',
+          red: (document.getElementById('balloonVsCardScoreRed') || {}).textContent || '',
+          blue: (document.getElementById('balloonVsCardScoreBlue') || {}).textContent || '',
+          redWin: !!(document.getElementById('balloonVsCardRed') || {}).classList && document.getElementById('balloonVsCardRed').classList.contains('win'),
+          blueWin: !!(document.getElementById('balloonVsCardBlue') || {}).classList && document.getElementById('balloonVsCardBlue').classList.contains('win'),
+          crownRed: (document.getElementById('balloonVsCrownRed') || {}).textContent || '',
+          crownBlue: (document.getElementById('balloonVsCrownBlue') || {}).textContent || '',
+          hudRed: (document.getElementById('balloonVsScoreRed') || {}).textContent || '',
+          hudBlue: (document.getElementById('balloonVsScoreBlue') || {}).textContent || '',
+          hudRedName: (document.getElementById('balloonVsNameRed') || {}).textContent || '',
+          hudBlueName: (document.getElementById('balloonVsNameBlue') || {}).textContent || '',
+          visible: !!document.body.classList.contains('balloon-over-on') && !!document.body.classList.contains('balloon-versus'),
+          timeText: (document.getElementById('balloonVsTime') || {}).textContent || ''
+        };
+      },
+      modeChips: function () {
+        return Array.prototype.map.call(document.querySelectorAll('#balloonModeRow [data-bl-mode]'), function (b) {
+          return b.textContent + (b.classList.contains('on') ? '*' : '');
+        });
+      },
+      setupTexts: function () {
+        return {
+          nameRow: (function () { var e = document.getElementById('balloonNameRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
+          teamRow: (function () { var e = document.getElementById('balloonTeamRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
+          gradeRow: (function () { var e = document.getElementById('balloonGradeRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
+          name: (document.getElementById('balloonName') || {}).value || '',
+          teamRed: (document.getElementById('balloonTeamRed') || {}).value || '',
+          teamBlue: (document.getElementById('balloonTeamBlue') || {}).value || ''
+        };
+      },
       scoreText: function () { var e = document.getElementById('balloonScore'); return e ? e.textContent : ''; },
       timeText: function () { var e = document.getElementById('balloonTime'); return e ? e.textContent : ''; },
       chips: function () { var e = document.getElementById('balloonChips'); return e ? e.textContent : ''; },

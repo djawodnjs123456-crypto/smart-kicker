@@ -79,6 +79,10 @@
     relayTimeLimit: 0,
     balloonDuration: 30,
     balloonGrade: '1학년',
+    /* 🎈 풍선 터트리기 모드 — 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) */
+    balloonMode: 'solo',
+    balloonTeamRed: '홍팀',
+    balloonTeamBlue: '청팀',
     soloLock: '',
     rankingDuration: 30,
     rankingCorner: 'red',
@@ -769,6 +773,31 @@
   function balloonScoreLabel(v) {
     var n = sanitizeBalloonScore(v);
     return (n > 0 ? '+' : '') + n;
+  }
+  /* ⚔️ 청홍 대결 — 화면을 좌(홍)/우(청) 두 코너로 나눠 서로 따로 쏩니다.
+   * 모드는 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) 둘뿐입니다. */
+  var BALLOON_MODES = ['solo', 'versus'];
+  function sanitizeBalloonMode(v) {
+    return String(v || '').toLowerCase() === 'versus' ? 'versus' : 'solo';
+  }
+  function balloonModeLabel(v) {
+    return sanitizeBalloonMode(v) === 'versus' ? '⚔️ 청홍 대결' : '👤 1인 도전';
+  }
+  /* 팀 이름 — 앞뒤 공백·꺾쇠를 지우고 8자까지. 비면 홍팀/청팀 */
+  function sanitizeBalloonTeam(v, fallback) {
+    var s = String(v === undefined || v === null ? '' : v).replace(/[<>]/g, '').trim().slice(0, 8);
+    return s || String(fallback || '');
+  }
+  /* 점수 비교 — 'red' · 'blue' · 'draw' */
+  function balloonWinner(red, blue) {
+    var r = sanitizeBalloonScore(red), b = sanitizeBalloonScore(blue);
+    return r > b ? 'red' : (b > r ? 'blue' : 'draw');
+  }
+  /* 화면 나누기 — 가로가 길면 좌우('v'), 세로로 길면 상하('h').
+   * 모바일 390 처럼 좁고 긴 화면에서는 상·하로 나눠야 활을 쏠 자리가 넓습니다. */
+  function balloonSplit(w, h) {
+    var ww = Math.max(1, num(w, 1)), hh = Math.max(1, num(h, 1));
+    return (ww / hh) >= 1.02 ? 'v' : 'h';
   }
   /* 3발 화살이 퍼지는 각도(도) — 너무 넓지 않게 ±9도 */
   var BALLOON_TRIPLE_SPREAD_DEG = 9;
@@ -2520,6 +2549,9 @@
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
     balloonTripleAngles: balloonTripleAngles, normalizeBalloonEntries: normalizeBalloonEntries,
+    BALLOON_MODES: BALLOON_MODES, sanitizeBalloonMode: sanitizeBalloonMode,
+    balloonModeLabel: balloonModeLabel, sanitizeBalloonTeam: sanitizeBalloonTeam,
+    balloonWinner: balloonWinner, balloonSplit: balloonSplit,
     balloonLeaderboard: balloonLeaderboard, balloonRankOf: balloonRankOf,
     comboLabel: comboLabel, countHits: countHits, speedWinner: speedWinner,
     targetDiff: targetDiff, targetWinner: targetWinner, describeTarget: describeTarget,
