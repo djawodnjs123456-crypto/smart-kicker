@@ -2592,6 +2592,9 @@
     font-size:clamp(10px,1.6vh,15px); font-weight:900; color:#fff; white-space:nowrap
   }
   .bh-chip.triple{border-color:#ffd83d; color:#ffe27a; box-shadow:0 0 20px rgba(255,216,61,.45)}
+  .bh-chip.guide{border-color:#22d3ee; color:#a5f3fc; box-shadow:0 0 20px rgba(6,182,212,.45)}
+  .bh-chip.move{border-color:#ff9ecb; color:#ffd0e6; box-shadow:0 0 20px rgba(255,158,203,.40)}
+  .bh-chip.rapid{border-color:#a3e635; color:#dcffab; box-shadow:0 0 20px rgba(163,230,53,.42)}
   .bh-chip.speedup{border-color:#ff6b86; color:#ffb4c0; box-shadow:0 0 20px rgba(255,46,85,.45); animation:bhChipBlink .5s steps(2,end) infinite}
   @keyframes bhChipBlink{50%{opacity:.45}}
   .bh-chip .cd{font-variant-numeric:tabular-nums; opacity:.85}
@@ -2877,6 +2880,7 @@
     font-size:clamp(8px,1.25vh,12px); font-weight:900; color:#ffe27a; white-space:nowrap
   }
   .bh-sum.triple{color:#ffe27a}
+  .bh-sum.guide{color:#a5f3fc}
   .bh-sum.speedup{color:#ffb4c0; animation:bhChipBlink .5s steps(2,end) infinite}
   /* 코너별 폭탄 점멸 — 좌우(v) / 상하(h)로만 번쩍입니다 */
   .balloon-bombflash.red, .balloon-bombflash.blue{display:none}
@@ -3283,7 +3287,10 @@
         <ul>
           <li>아래 화살대가 좌우로 흔들려요 — 각도 맞춰 발차기!</li>
           <li><b style="color:#5ef2a8">+100</b> · <b style="color:#69b4ff">+200</b> · <b style="color:#ff6b86">+300</b> 풍선을 터뜨려요</li>
-          <li class="star">💣 폭탄(-200·-300·속도업)은 피하고, 🏹 3발 화살을 써요!</li>
+          <li class="star">💣 폭탄(-200·-300·속도업·좌우로!)은 피하고, 🏹 3발 화살을 써요!</li>
+          <li>🎯 <b style="color:#7ef0ff">유도 화살</b>을 터뜨리면 8초 동안 폭탄을 피해 목표 풍선으로 화살이 돌아가요</li>
+          <li>↔ <b style="color:#ffb3d1">좌우로!</b> 폭탄을 맞으면 6초 동안 발사대가 좌우로 움직여요</li>
+          <li>⚡ <b style="color:#d4ff6a">속사</b>를 터뜨리면 7초 동안 쉬지 않고 연속 발사!</li>
         </ul>
       </div>
       <div class="mc-visual">
@@ -3335,7 +3342,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.99 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.100 🔄</span>
   </div>
 </main>
 
@@ -4121,9 +4128,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=99"></script>
-<script src="js/sfx.js?v=99"></script>
-<script src="js/owner-gate.js?v=99"></script>
+<script src="js/core.js?v=100"></script>
+<script src="js/sfx.js?v=100"></script>
+<script src="js/owner-gate.js?v=100"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -6361,7 +6368,8 @@
       if (run._bl) {
         run._bl.score = 0; run._bl.loaded = true; run._bl.arrows.length = 0;
         run._bl.parts.length = 0; run._bl.pops.length = 0;
-        run._bl.tripleUntil = 0; run._bl.speedUpUntil = 0;
+        run._bl.tripleUntil = 0; run._bl.speedUpUntil = 0; run._bl.guideUntil = 0;
+        run._bl.rapidUntil = 0; run._bl.moveUntil = 0; run._bl.moveStart = 0;
         run._bl.over = false; run._bl.timeover = false; run._bl.cheerDone = false;
         run._bl.entryId = ''; run._bl.lastHitAt = 0; run._bl.lastShot = 0;
         run._bl.scoreDir = ''; run._bl.shownScore = null;
@@ -12288,8 +12296,11 @@
    * 그 각도로 화살이 날아갑니다.
    *  - 못 맞히면: 화살이 화면 위로 지나가 밖으로 나간 뒤 다시 장전 (비행 중 중복 발사 없음)
    *  - 맞히면: 풍선이 터지면서 즉시 다시 장전 · 빈 자리에 새 풍선 리젠
-   *  - 폭탄(-200 · -300 · 속도업 · -3초): 경고음 + 그 코너만 연한 빨강 점멸(1.25초)
+   *  - 폭탄(-200 · -300 · 속도업 · -3초 · 좌우로!): 경고음 + 그 코너만 연한 빨강 점멸(1.25초)
+   *  - ↔ 좌우로! 폭탄 (v100): 6초 동안 발사대가 바닥에서 좌우로 왕복
    *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사
+   *  - 🎯 유도 화살 아이템 (v100): 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (30초·1분 판만)
+   *  - ⚡ 속사 아이템 (v100): 7초 동안 재장전 0.08초 — 연속 발사
    *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
    * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
    *
@@ -12701,6 +12712,7 @@
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
     var RELOAD_MS = C.BALLOON_RELOAD_MS || 500;   /* 발사 뒤 재장전까지 — 연타 방지 */
+    var RAPID_MS = C.BALLOON_RAPID_RELOAD_MS || 80; /* ⚡ 속사 — 거의 바로 다시 발사 */
     var START_BALLOONS = 3;                       /* v98 — 시작할 때 먼저 내려오는 풍선 수 (3개) */
     var SPAWN_MS = 420;                           /* v97 — 하나씩 추가로 내려오는 간격 */
     var REFILL_MS = 300;                          /* v97 — 터진 자리를 채우는 간격 */
@@ -12710,7 +12722,7 @@
       return {
         score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0, reloadAt: 0,
         aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
-        speedUpUntil: 0, tripleUntil: 0, built: false,
+        speedUpUntil: 0, tripleUntil: 0, guideUntil: 0, rapidUntil: 0, moveUntil: 0, moveStart: 0, bowDx: 0, built: false,
         spawnAt: 0,
         scoreDir: '', scorePulse: 0, shownScore: null, bowKick: 0
       };
@@ -12758,10 +12770,13 @@
         if (k !== i && lane.balls[k]) others.push(lane.balls[k]);
       }
       var r = G.r * (0.88 + Math.random() * 0.12);
-      /* 🏹 v98 — 3발 화살은 화면에 하나만: 다른 풍선에 3발 화살이 떠 있으면 빼고 뽑습니다 */
-      var hasTriple = false;
+      /* 🏹 v98 · 🎯 v100 — 3발 화살·유도 화살은 화면에 하나만: 이미 떠 있으면 빼고 뽑습니다 */
+      var hasTriple = false, hasGuide = false, hasRapid = false;
       for (var q = 0; q < others.length; q++) {
-        if (others[q] && others[q].type && others[q].type.key === 'triple') { hasTriple = true; break; }
+        if (!others[q] || !others[q].type) continue;
+        if (others[q].type.key === 'triple') hasTriple = true;
+        if (others[q].type.key === 'guide') hasGuide = true;
+        if (others[q].type.key === 'rapid') hasRapid = true;
       }
       /* 터진 뒤 새로 나는 풍선도 같은 자리가 아니라 비어 있는 자유 위치에 */
       var p = pickSpot(G, others, r);
@@ -12769,7 +12784,7 @@
       var sx = p.x + (Math.random() - 0.5) * Math.min(G.w * 0.55, G.r * 6);
       sx = clampN(sx, G.x0 + G.padX, Math.max(G.x0 + G.padX, G.x0 + G.w - G.padX));
       return {
-        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple),
+        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid),
         bx: p.x, by: p.y,
         sx: sx, sy: G.y0 - r * (1.5 + Math.random() * 2.2),
         fallDur: 780 + Math.random() * 620,
@@ -13027,7 +13042,90 @@
       return true;                                     /* 경기 중에는 무시 */
     }
 
+    /* ↔ v100 '좌우로!' 폭탄 — 발사대(활)가 바닥에서 좌우로 왕복합니다
+     *   1.5바퀴로 시작과 끝이 가운데(0)를 지나므로 끝나면 자연스럽게 제자리로 돌아옵니다. */
+    function bowOffset(lane, G, t) {
+      if (!lane || !G || !lane.moveUntil || t >= lane.moveUntil) return 0;
+      var start = lane.moveStart || (lane.moveUntil - C.num(C.balloonType('movebomb').seconds, 6) * 1000);
+      var el = Math.max(0, (t - start) / 1000);
+      var amp = Math.min(G.w * 0.17, G.r * 2.2);
+      /* 처음·끝 0.5조는 진폭을 부드럽게 */
+      var ramp = clampN(Math.min(el / 0.5, (lane.moveUntil - t) / 500), 0, 1);
+      var k = clampN(ramp, 0, 1);
+      return Math.sin(el * Math.PI * 3) * amp * (0.35 + 0.65 * k);
+    }
+    function bowXOf(lane, G, t) { return G.lx + bowOffset(lane, G, t); }
     /* ---------- 발사 · 판정 ---------- */
+    /* 🎯 v100 — 유도 화살 도우미 */
+    function normAng(x) {
+      while (x > Math.PI) x -= Math.PI * 2;
+      while (x < -Math.PI) x += Math.PI * 2;
+      return x;
+    }
+    /* 폭탄(-200·-300·속도업·-3초)은 유도 화살이 절대 맞히지 않는 풍선 */
+    function isDodgeType(t) {
+      return !!t && (t.kind === 'bomb' || t.kind === 'time');
+    }
+    /* 쏘는 방향 가까이에 있는 '폭탄이 아닌' 풍선을 목표로 — 각도 차이를 먼저 보고 거리는 살짝만 */
+    function guideTargetOf(lane, G, deg, t, ox) {
+      var best = null, bestScore = 1e9;
+      var px0 = (ox === undefined || ox === null) ? G.lx : ox;
+      for (var i = 0; i < lane.balls.length; i++) {
+        var b = lane.balls[i];
+        if (!b || isDodgeType(b.type)) continue;
+        var p = bpos(b, t);
+        var ang = Math.atan2(p.x - px0, G.ly - p.y) * 180 / Math.PI;
+        var diff = Math.abs(((ang - deg + 540) % 360) - 180);
+        var dist = Math.sqrt((p.x - px0) * (p.x - px0) + (p.y - G.ly) * (p.y - G.ly));
+        var score = diff * 3 + dist * 0.10;
+        if (score < bestScore) { bestScore = score; best = b; }
+      }
+      return best;
+    }
+    /* 유도 비행 — 목표 쪽으로 부드럽게 돌고, 앞을 가로막는 폭탄은 옆으로 비켜 갑니다 */
+    function guideSteer(a, lane, G, t, dt) {
+      if (t - C.num(a.bornT, t) > 3600) { a.alive = false; return; }   /* 너무 오래 돌면 포기 */
+      var th = Math.atan2(a.vx, -a.vy);              /* 지금 진행 방향 */
+      var tgt = (a.target && lane.balls[a.target.slot] === a.target) ? a.target : null;
+      if (!tgt) { a.target = guideTargetOf(lane, G, a.deg, t); tgt = a.target; }
+      var want = th, tgtDist = 1e9;
+      if (tgt) {
+        var tp = bpos(tgt, t);
+        want = Math.atan2(tp.x - a.x, -(tp.y - a.y));
+        tgtDist = Math.sqrt((tp.x - a.x) * (tp.x - a.x) + (tp.y - a.y) * (tp.y - a.y));
+      }
+      /* 폭탄 회피 — 앞쪽 부채꿈(±48도) 안의 폭탄에서 멀어지는 쪽으로 꺾습니다
+       *   목표가 코앞(140px)이면 회피보다 명중을 먼저 합니다. */
+      var push = 0;
+      if (tgtDist > 140) {
+        for (var i = 0; i < lane.balls.length; i++) {
+          var b = lane.balls[i];
+          if (!b || !isDodgeType(b.type)) continue;
+          var p = bpos(b, t);
+          var dx = p.x - a.x, dy = p.y - a.y;
+          var dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+          if (dist > 330) continue;
+          var head = Math.atan2(dx, -dy);
+          var off = normAng(head - th);
+          if (Math.abs(off) > 0.84) continue;                    /* 앞쪽 ±48도만 */
+          var clear = b.r + G.r * 0.45 + 8;                      /* 비켜서는 거리 */
+          var need = Math.min(1.05, clear / Math.max(60, dist)); /* 필요한 회피 각도 */
+          var side = off >= 0 ? -1 : 1;                          /* 폭탄이 오른쪽이면 왼쪽으로 */
+          var s = side * need * (0.55 + 0.85 * (1 - dist / 330));
+          if (Math.abs(s) > Math.abs(push)) push = s;
+        }
+      }
+      want += push;
+      var err = normAng(want - th);
+      /* 꺾어야 할 때는 속도를 줄여 선회 반경을 좁힙니다 (목표를 못 놓치게) */
+      var slow = Math.abs(err) > 1.0 ? 0.5 : (Math.abs(err) > 0.5 ? 0.74 : 1);
+      var maxTurn = 7.0 * dt;                                  /* 초당 7rad — 부드러운 곡선 */
+      var nt = th + clampN(err, -maxTurn, maxTurn);
+      var sp = a.speed * slow;
+      a.vx = Math.sin(nt) * sp;
+      a.vy = -Math.cos(nt) * sp;
+      a.deg = nt * 180 / Math.PI;
+    }
     function shoot(run, key, t) {
       var S = stateOf(run);
       if (S.over) return false;
@@ -13035,23 +13133,31 @@
       var lane = laneOf(run, k), G = geoOf(run, k);
       if (!G) return false;
       if (!lane.loaded) return false;
-      if (t - lane.lastShot < 90) return false;
+      /* ⚡ 속사 — 0.08초 재장전이라 90ms 가드는 짧게 */
+      var rapid = t < lane.rapidUntil;
+      if (t - lane.lastShot < (rapid ? 30 : 90)) return false;
       lane.lastShot = t;
       var triple = t < lane.tripleUntil;
+      var guided = t < lane.guideUntil;
+      var ox = bowXOf(lane, G, t);           /* ↔ 좌우 이동 중이면 발사대도 함께 움집니다 */
       var degs = triple ? C.balloonTripleAngles(lane.aimDeg) : [lane.aimDeg];
       for (var i = 0; i < degs.length; i++) {
         var a = degs[i] * Math.PI / 180;
         lane.arrows.push({
-          x: G.lx + Math.sin(a) * G.armLen * 0.9,
+          x: ox + Math.sin(a) * G.armLen * 0.9,
           y: G.ly - Math.cos(a) * G.armLen * 0.9,
           vx: Math.sin(a) * G.arrowSpeed,
           vy: -Math.cos(a) * G.arrowSpeed,
-          deg: degs[i], alive: true, tail: []
+          speed: G.arrowSpeed,
+          deg: degs[i], alive: true, tail: [],
+          guided: guided, target: guided ? guideTargetOf(lane, G, degs[i], t, ox) : null,
+          trail: [], bornT: t
         });
       }
       lane.loaded = false;
-      /* 💥 맞히든 빗나가든 발사 뒤 0.5초는 무조건 기다립니다 — 연타·더블탭 방지 */
-      lane.reloadAt = t + RELOAD_MS;
+      /* 💥 맞히든 빗나가든 발사 뒤 무조건 기다립니다 — 연타·더블탭 방지
+       *   ⚡ 속사 중엔 0.5초 대신 0.08초로 줄여 연속 발사 */
+      lane.reloadAt = t + (rapid ? RAPID_MS : RELOAD_MS);
       lane.bowKick = 1;
       Sfx.arrowShot();
       return true;
@@ -13123,6 +13229,12 @@
           lane.speedUpUntil = t + C.num(type.seconds, 6) * 1000;
           label = '속도업!'; col = '#ff9ecb';
           Sfx.speedUp();
+        } else if (type.key === 'movebomb') {
+          /* ↔ '좌우로!' — 6초 동안 발사대가 바닥에서 좌우로 왕복합니다 */
+          lane.moveUntil = t + C.num(type.seconds, 6) * 1000;
+          lane.moveStart = t;
+          label = '좌우로!'; col = '#ffd83d';
+          Sfx.bombWarn();
         } else {
           Sfx.bombWarn();
         }
@@ -13135,9 +13247,21 @@
         bombFlash(run, key);
         pushState();
       } else if (type.kind === 'item') {
-        lane.tripleUntil = t + C.num(type.seconds, 8) * 1000;
-        label = '3발 화살!'; col = '#ffe27a';
-        Sfx.tripleGet();
+        if (type.key === 'guide') {
+          /* 🎯 유도 화살 — 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (3발 화살과 따로·함께) */
+          lane.guideUntil = t + C.num(type.seconds, 8) * 1000;
+          label = '유도 화살!'; col = '#8ef0ff';
+          Sfx.guideGet();
+        } else if (type.key === 'rapid') {
+          /* ⚡ 속사 — 7초 동안 재장전 0.08초 */
+          lane.rapidUntil = t + C.num(type.seconds, 7) * 1000;
+          label = '속사!'; col = '#d4ff6a';
+          Sfx.rapidGet();
+        } else {
+          lane.tripleUntil = t + C.num(type.seconds, 8) * 1000;
+          label = '3발 화살!'; col = '#ffe27a';
+          Sfx.tripleGet();
+        }
       }
       /* 맞힌 자리에 점수 글씨 */
       if (label) {
@@ -13152,7 +13276,9 @@
       /* 재장전 쿨다운은 **발사한 순간**에 정해집니다 — 맞힌 순간에 다시 세지 않습니다.
        * (검증용으로 shoot 없이 popBalloon 을 부를 때만 여기서 한 번 잡아 줍니다) */
       lane.loaded = false;
-      if (wasLoaded || !lane.reloadAt || lane.reloadAt < t) lane.reloadAt = t + RELOAD_MS;
+      if (wasLoaded || !lane.reloadAt || lane.reloadAt < t) {
+        lane.reloadAt = t + (t < lane.rapidUntil ? RAPID_MS : RELOAD_MS);   /* ⚡ 속사 중엔 짧게 */
+      }
       return type;
     }
 
@@ -13188,6 +13314,9 @@
       for (var i = lane.arrows.length - 1; i >= 0; i--) {
         var a = lane.arrows[i];
         if (!a.alive) { lane.arrows.splice(i, 1); continue; }
+        /* 🎯 유도 화살 — 매 프레임 목표를 향해 접어주고 폭탄은 비켜갑니다 */
+        if (a.guided) guideSteer(a, lane, G, t, dt);
+        if (!a.alive) { lane.arrows.splice(i, 1); continue; }
         var dist = Math.sqrt(a.vx * a.vx + a.vy * a.vy) * dt;
         var steps = Math.max(1, Math.ceil(dist / Math.max(8, G.r * 0.45)));
         var hit = null;
@@ -13200,7 +13329,10 @@
             var bp = bpos(b, t);
             var dx = a.x - bp.x, dy = a.y - bp.y;
             var rr = b.r * 0.95;
-            if (dx * dx + dy * dy <= rr * rr) { hit = b; break; }
+            if (dx * dx + dy * dy > rr * rr) continue;
+            /* 유도 화살은 폭탄을 절대 맞히지 않습니다 — 스쳐도 그냥 지나갑니다 */
+            if (a.guided && isDodgeType(b.type)) continue;
+            hit = b; break;
           }
         }
         if (hit) {
@@ -13211,6 +13343,11 @@
         }
         a.tail.push({ x: a.x, y: a.y });
         if (a.tail.length > 7) a.tail.shift();
+        /* 🎯 유도 궤적 — 보라·청록 잔상이 은은하게 남습니다 */
+        if (a.guided) {
+          a.trail.push({ x: a.x, y: a.y });
+          if (a.trail.length > 26) a.trail.shift();
+        }
         if (a.x < G.x0 - 80 || a.x > G.x0 + G.w + 80 || a.y < G.y0 - 80) {
           a.alive = false;
           lane.arrows.splice(i, 1);
@@ -13619,10 +13756,18 @@
         ctx.font = fontOf(px);
         ctx.lineWidth = Math.max(2, px * 0.2);
         if (type.kind === 'item') {
+          /* ⚡ 속사는 번개 표시를 글자 위에 */
+          var isRapid = type.key === 'rapid';
+          var ty = isRapid ? r * 0.36 : r * 0.02;
+          if (isRapid) {
+            ctx.font = fontOf(r * 0.52);
+            ctx.fillText('⚡', 0, -r * 0.24);
+            ctx.font = fontOf(px);
+          }
           ctx.strokeStyle = 'rgba(255,255,255,.85)';
-          ctx.strokeText(type.label, 0, r * 0.02);
+          ctx.strokeText(type.label, 0, ty);
           ctx.fillStyle = '#3a2400';
-          ctx.fillText(type.label, 0, r * 0.02);
+          ctx.fillText(type.label, 0, ty);
         } else {
           ctx.strokeStyle = 'rgba(8,12,26,.62)';
           ctx.strokeText(type.label, 0, r * 0.02);
@@ -13637,6 +13782,33 @@
       var ang = Math.atan2(a.vy, a.vx);
       var len = Math.max(26, G.r * 0.95);
       ctx.save();
+      /* 🎯 유도 화살 긔적 — 보라·청록 잔상이 은은하게 남습니다 (월드 좌표) */
+      if (a.guided && a.trail && a.trail.length > 2) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (var k = 1; k < a.trail.length; k++) {
+          var f = k / (a.trail.length - 1);         /* 0 = 오래된 점, 1 = 화살 */
+          var q0 = a.trail[k - 1], q1 = a.trail[k];
+          ctx.beginPath();
+          ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y);
+          ctx.strokeStyle = 'rgba(124,58,237,' + (0.34 * f).toFixed(3) + ')';
+          ctx.lineWidth = Math.max(2, G.r * 0.22 * f);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y);
+          ctx.strokeStyle = 'rgba(6,182,212,' + (0.22 * f).toFixed(3) + ')';
+          ctx.lineWidth = Math.max(1, G.r * 0.10 * f);
+          ctx.stroke();
+        }
+        ctx.restore();
+        /* 화살촉 주변의 은은한 빛 */
+        var halo = ctx.createRadialGradient(a.x, a.y, 1, a.x, a.y, G.r * 0.5);
+        halo.addColorStop(0, 'rgba(165,243,252,.45)');
+        halo.addColorStop(1, 'rgba(124,58,237,0)');
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, G.r * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = halo; ctx.fill();
+      }
       /* 잔상 */
       if (a.tail.length > 1) {
         ctx.beginPath();
@@ -13685,7 +13857,8 @@
     }
 
     function drawBow(t, run, key, lane, G) {
-      var lx = G.lx, ly = G.ly;
+      var lx = bowXOf(lane, G, t);            /* ↔ 좌우 이동 중에는 발사대가 함께 움집니다 */
+      var ly = G.ly;
       var aim = lane.aimDeg * Math.PI / 180;
       var armLen = G.armLen;
       var dx = Math.sin(aim), dy = -Math.cos(aim);
@@ -13874,8 +14047,14 @@
       if (chipBox) {
         var html = '';
         var tr = Math.ceil((lane.tripleUntil - t) / 1000);
+        var gd = Math.ceil((lane.guideUntil - t) / 1000);
+        var rp = Math.ceil((lane.rapidUntil - t) / 1000);
+        var mv = Math.ceil((lane.moveUntil - t) / 1000);
         var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
         if (tr > 0) html += '<span class="bh-chip triple">🏹 3발 화살 <i class="cd">' + tr + '초</i></span>';
+        if (gd > 0) html += '<span class="bh-chip guide">🎯 유도 화살 <i class="cd">' + gd + '초</i></span>';
+        if (rp > 0) html += '<span class="bh-chip rapid">⚡ 속사 <i class="cd">' + rp + '초</i></span>';
+        if (mv > 0) html += '<span class="bh-chip move">↔ 좌우 이동 <i class="cd">' + mv + '초</i></span>';
         if (sp > 0) html += '<span class="bh-chip speedup">⚡ 속도업 <i class="cd">' + sp + '초</i></span>';
         if (lane.loaded) html += '<span class="bh-chip">🏹 장전됨</span>';
         else {
@@ -13910,8 +14089,13 @@
         var chip = $b(key === 'red' ? 'balloonVsChipRed' : 'balloonVsChipBlue');
         if (chip) {
           var tr = Math.ceil((lane.tripleUntil - t) / 1000);
+          var gd = Math.ceil((lane.guideUntil - t) / 1000);
+          var rp = Math.ceil((lane.rapidUntil - t) / 1000);
+          var mv = Math.ceil((lane.moveUntil - t) / 1000);
           var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
-          var h = (tr > 0 ? '🏹' + tr + '초 ' : '') + (sp > 0 ? '⚡' + sp + '초' : '');
+          var h = (tr > 0 ? '🏹' + tr + '초 ' : '') + (gd > 0 ? '🎯' + gd + '초 ' : '')
+            + (rp > 0 ? '⚡' + rp + '초 ' : '')
+            + (mv > 0 ? '↔' + mv + '초 ' : '') + (sp > 0 ? '⚡' + sp + '초' : '');
           if (!lane.loaded && !h) h = '🏹 장전 중…';
           if (chip._sig !== h) { chip.textContent = h; chip._sig = h; }
         }
@@ -14374,17 +14558,26 @@
           score: L.score, loaded: !!L.loaded, aimDeg: Math.round(L.aimDeg * 10) / 10,
           arrows: L.arrows.length, balloons: L.balls.filter(Boolean).length,
           triple: Math.max(0, Math.ceil((L.tripleUntil - now()) / 1000)),
+          guide: Math.max(0, Math.ceil((L.guideUntil - now()) / 1000)),
+          rapid: Math.max(0, Math.ceil((L.rapidUntil - now()) / 1000)),
+          move: Math.max(0, Math.ceil((L.moveUntil - now()) / 1000)),
+          bowX: g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0,
+          bowDx: g ? Math.round(bowOffset(L, g.lanes.red, now())) : 0,
           speedUp: Math.max(0, Math.ceil((L.speedUpUntil - now()) / 1000)),
           over: !!S.over, timeover: !!S.timeover, entryId: S.entryId || '',
           duration: durOf(run), endsIn: run.endsAt ? Math.max(0, Math.round(run.endsAt - now())) : 0,
           types: L.balls.filter(Boolean).map(function (b) { return b.type.key; }),
           labels: L.balls.filter(Boolean).map(function (b) { return b.type.label; }),
           tripleBalls: L.balls.filter(Boolean).filter(function (b) { return b.type.key === 'triple'; }).length,
+          guideBalls: L.balls.filter(Boolean).filter(function (b) { return b.type.key === 'guide'; }).length,
+          guidedArrows: L.arrows.filter(function (a) { return !!a.guided; }).length,
+          maxTrail: L.arrows.reduce(function (m, a) { return Math.max(m, a.trail ? a.trail.length : 0); }, 0),
           maxBalls: g ? g.count : 0,
           winner: S.winner || '',
           teamNames: { red: teamNames.red, blue: teamNames.blue },
           teamGrades: { red: teamGrades.red, blue: teamGrades.blue },
-          reloadLeft: reloadLeft(L, now()), reloadMs: RELOAD_MS, lastSec: LAST_SEC,
+          reloadLeft: reloadLeft(L, now()),
+          reloadMs: (now() < L.rapidUntil ? RAPID_MS : RELOAD_MS), lastSec: LAST_SEC,
           falling: L.balls.filter(Boolean).filter(function (b) { return isFalling(b, now()); }).length,
           cdLeft: S.cdLeft || 0
         };
@@ -14399,6 +14592,14 @@
           out.redLoaded = !!L.loaded; out.blueLoaded = !!B.loaded;
           out.redTriple = Math.max(0, Math.ceil((L.tripleUntil - now()) / 1000));
           out.blueTriple = Math.max(0, Math.ceil((B.tripleUntil - now()) / 1000));
+          out.redGuide = Math.max(0, Math.ceil((L.guideUntil - now()) / 1000));
+          out.blueGuide = Math.max(0, Math.ceil((B.guideUntil - now()) / 1000));
+          out.redRapid = Math.max(0, Math.ceil((L.rapidUntil - now()) / 1000));
+          out.blueRapid = Math.max(0, Math.ceil((B.rapidUntil - now()) / 1000));
+          out.redMove = Math.max(0, Math.ceil((L.moveUntil - now()) / 1000));
+          out.blueMove = Math.max(0, Math.ceil((B.moveUntil - now()) / 1000));
+          out.redBowX = g ? Math.round(bowXOf(L, g.lanes.red, now())) : 0;
+          out.blueBowX = g ? Math.round(bowXOf(B, g.lanes.blue, now())) : 0;
           out.redArrows = L.arrows.length; out.blueArrows = B.arrows.length;
           out.redLastShot = L.lastShot; out.blueLastShot = B.lastShot;
           out.split = g ? g.split : '';

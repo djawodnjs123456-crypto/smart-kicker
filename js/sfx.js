@@ -1026,6 +1026,21 @@
         tone({ type: 'sine', freq: notes[i] * 2, dur: 0.08, gain: 0.06, delay: i * 0.06 });
       }
     },
+    /* 🎯 유도 화살 아이템 — 부드럽게 감기는 상승음 + 정량한 배음 */    guideGet: function () {
+      if (!enabled) return;
+      tone({ type: 'sine', freq: 660, to: 1180, dur: 0.26, gain: 0.2, glide: 0.22 });
+      tone({ type: 'triangle', freq: 990, to: 1760, dur: 0.3, gain: 0.12, glide: 0.26, delay: 0.05 });
+      tone({ type: 'sine', freq: 1320, dur: 0.12, gain: 0.08, delay: 0.26 });
+    },
+    /* ⚡ 속사 아이템 — 빠른 연타 느낌의 짧은 3음 */
+    rapidGet: function () {
+      if (!enabled) return;
+      var notes = [880, 1174, 1318, 1760];
+      for (var i = 0; i < notes.length; i++) {
+        tone({ type: 'square', freq: notes[i], dur: 0.06, gain: 0.16, delay: i * 0.045 });
+      }
+      tone({ type: 'triangle', freq: 1760, dur: 0.18, gain: 0.1, delay: 0.19 });
+    },
     /* ⚡ 속도업 — 빨라지는 느낌의 상승음 */
     speedUp: function () {
       if (!enabled) return;

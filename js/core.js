@@ -731,11 +731,20 @@
     bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 8,  label: '-200',    color: '#2a2f45', seconds: 0 },
     bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 6,  label: '-300',    color: '#20243a', seconds: 0 },
     speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 7,  label: '속도업',  color: '#2a2f45', seconds: 6 },
+    /* ↔ v100 — '좌우로!' 폭탄: 6초 동안 활 발사대가 바닥에서 좌우로 움직입니다 (속도업과 같은 빈도) */
+    movebomb: { key: 'movebomb', kind: 'bomb',  score: 0,    weight: 7,  label: '좌우로!', color: '#2a2f45', seconds: 6 },
     /* 🏹 v98 — 3발 화살이 너무 자주 나와 보너스 느낌이 없었습니다. 무게 6(약 6%) → 2(약 2%, 1/3 수준) */
     triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 2,  label: '3발 화살', color: '#f0b400', seconds: 8 },
+    /* ⚡ v100 속사 — 맞히면 7초 동안 재장전 0.08초 (3발·유도 화살과 같은 보너스 희귀도) */
+    rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#a3e635', seconds: 7 },
+    /* 🏹 v100 — 유도 화살 아이템: 맞히면 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도
+     *   · 3발 화살과 같은 보너스 희귀도 · 화면에 동시에 1개 · 30초·1분 판에서만 */
+    guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#06b6d4', seconds: 8 },
     timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 4,  label: '-3초',    color: '#20243a', seconds: 3 }
   };
-  var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'triple', 'timebomb'];
+  var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'movebomb', 'triple', 'guide', 'rapid', 'timebomb'];
+  /* 화살이 절대 맞히지 않아야 하는 풍선 (유도 화살 모드) */
+  var BALLOON_DODGE_KINDS = { bomb: 1, time: 1 };
   /* 속도업일 때 화살대가 흔들리는 배속 */
   var BALLOON_SPEEDUP_MULT = 2.0;
   /* -3초 폭탄은 30초·1분 판에서만 나옵니다 (10초 판에서는 3초가 너무 큽니다) */
@@ -750,26 +759,32 @@
     return n === 60 ? '1분' : n + '초';
   }
   function balloonType(key) { return BALLOON_TYPES[key] || BALLOON_TYPES.green; }
-  /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄은 30초 이상 판에서만) */
+  /* 그 판에 나올 수 있는 풍선 목록 (-3초 폭탄·유도 화살은 30초 이상 판에서만) */
   function balloonTypePool(duration) {
     var d = sanitizeBalloonDuration(duration);
     var out = [];
     for (var i = 0; i < BALLOON_TYPE_ORDER.length; i++) {
       var t = BALLOON_TYPES[BALLOON_TYPE_ORDER[i]];
       if (t.key === 'timebomb' && d < BALLOON_TIME_BOMB_MIN_DUR) continue;
+      if (t.key === 'guide' && d < BALLOON_TIME_BOMB_MIN_DUR) continue;
       out.push(t);
     }
     return out;
   }
   /* rand(0~1) 하나로 풍선 종류를 뽑습니다 — 같은 rand 면 언제나 같은 종류(검증용)
    * 🏹 v98 — allowTriple=false 면 3발 화살을 빼고 뽑습니다.
-   *   화면에 3발 화살이 이미 떠 있을 때 부르면 한 번에 2개 이상 뜨지 않습니다. */
-  function balloonPickType(rand, duration, allowTriple) {
+   *   화면에 3발 화살이 이미 떠 있을 때 부르면 한 번에 2개 이상 뜨지 않습니다.
+   * 🎯 v100 — allowGuide=false 면 유도 화살도 같은 방식으로 뺍니다. */
+  function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid) {
     var pool = balloonTypePool(duration);
     var usable = [], total = 0, i;
     var allow = allowTriple !== false;
+    var allowG = allowGuide !== false;
+    var allowR = allowRapid !== false;
     for (i = 0; i < pool.length; i++) {
       if (!allow && pool[i].key === 'triple') continue;
+      if (!allowG && pool[i].key === 'guide') continue;
+      if (!allowR && pool[i].key === 'rapid') continue;
       usable.push(pool[i]);
     }
     if (!usable.length) return pool[pool.length - 1];
@@ -804,6 +819,8 @@
   }
   /* 발사 뒤 재장전까지 기다리는 시간 — 풍선을 맞혀도 바로 연타되지 않게 */
   var BALLOON_RELOAD_MS = 500;
+  /* ⚡ v100 속사 — 7초 동안 재장전이 0.08초로 줄어 연속 발사 */
+  var BALLOON_RAPID_RELOAD_MS = 80;
   /* ⚔️ 청홍 대결 — 화면을 좌(홍)/우(청) 두 코너로 나눠 서로 따로 쏩니다.
    * 모드는 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) 둘뿐입니다. */
   var BALLOON_MODES = ['solo', 'versus'];
@@ -2579,7 +2596,7 @@
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
     sanitizeBalloonScore: sanitizeBalloonScore, balloonScoreLabel: balloonScoreLabel,
     balloonScoreText: balloonScoreText, balloonRankText: balloonRankText,
-    BALLOON_RELOAD_MS: BALLOON_RELOAD_MS,
+    BALLOON_RELOAD_MS: BALLOON_RELOAD_MS, BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS,
     balloonTripleAngles: balloonTripleAngles, normalizeBalloonEntries: normalizeBalloonEntries,
     BALLOON_MODES: BALLOON_MODES, sanitizeBalloonMode: sanitizeBalloonMode,
     balloonModeLabel: balloonModeLabel, sanitizeBalloonTeam: sanitizeBalloonTeam,
