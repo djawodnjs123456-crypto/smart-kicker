@@ -3435,7 +3435,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.105 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.106 🔄</span>
   </div>
 </main>
 
@@ -4292,9 +4292,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=105"></script>
-<script src="js/sfx.js?v=105"></script>
-<script src="js/owner-gate.js?v=105"></script>
+<script src="js/core.js?v=106"></script>
+<script src="js/sfx.js?v=106"></script>
+<script src="js/owner-gate.js?v=106"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -12534,7 +12534,7 @@
    *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사 (v105 도 그대로)
    *  - 🎯 유도 화살 아이템 (v100): 5초(v105) 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (30초·1분 판만)
    *  - ⚡ 속사 아이템 (v100): 5초(v105) 동안 재장전 0.08초 — 연속 발사
-   *  - 💨 속도업 폭탄: 5초(v105) 동안 화살대 2배속
+   *  - 💨 속도업 폭탄: 5초(v105) 동안 화살(조준 각도) 2배속 회전
    *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
    * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
    *
@@ -15095,7 +15095,7 @@
         green: '초록 풍선', blue: '파랑 풍선', red: '빨강 풍선',
         triple: '8초 · 3발', guide: '5초 · 유도', rapid: '5초 · 연사',
         bomb200: '200점 감점', bomb300: '300점 감점', timebomb: '3초 감소',
-        speedup: '5초 · 2배속', movebomb: '5초 · 왕복'
+        speedup: '5초 · 화살 2배속', movebomb: '5초 · 왕복'
       };
       var CAP = {
         green: '🟢 초록 풍선을 맞히면 +100점!',
@@ -15107,7 +15107,7 @@
         bomb200: '💣 -200 폭탄 — 맞히면 200점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
         bomb300: '💣 -300 폭탄 — 맞히면 300점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
         timebomb: '⏰ -3초 폭탄 — 맞히면 남은 시간이 3초 줄어요',
-        speedup: '💨 속도업 — 5초 동안 화살대가 2배 빠르게 흔들려요',
+        speedup: '💨 속도업 — 화살이 5초 동안 2배속으로 빠르게 왔다갔다!',
         movebomb: '↔️ 좌우로! — 5초 동안 발사대가 좌우로 크게 왕복해요'
       };
       function nowMs() {
@@ -15115,6 +15115,15 @@
         return Date.now();
       }
       function BMR() { return Math.max(14, Math.min(SW * 0.105, SH * 0.165)); }
+      /* 💨 v106 — 속도업 미리보기의 화살 조준 각도(삼각파) — 보통 96°/s 의 2배인 192°/s
+       *   로 -72° ↔ +72° 를 왕복합니다 (한 번 가는 데 0.75초 · 왕복 1.5초). */
+      var SPEEDUP_AIM_MAX = 72, SPEEDUP_AIM_SPD = 192;
+      function speedupAimRad(lt) {
+        var span = SPEEDUP_AIM_MAX * 2, period = span * 2;
+        var ph = ((lt * SPEEDUP_AIM_SPD / 1000) % period + period) % period;
+        var off = ph <= span ? ph : period - ph;
+        return (off - SPEEDUP_AIM_MAX) * Math.PI / 180;
+      }
 
       /* ---------- 그리기 도우미 ---------- */
       function cloud(c, x, y, r, a) {
@@ -15370,47 +15379,50 @@
           pops = n;
           scoreBadge(c, 0, n * 100, -1);
         },
-        /* 💨 속도업 — 화살대가 2배속으로 빠르게 흔들림 */
+        /* 💨 속도업 (v106) — 발사대(활 뭉치)는 아래 가운데에 가만히 고정하고(흔들림·잔상 없음),
+         *   화살(조준 화살 + 금빛 점선 유도선)만 보통 96°/s 의 2배인 192°/s 로 ±72° 를
+         *   빠르게 좌우 회전합니다. 잔상은 그리지 않습니다. */
         speedup: function (c, lt) {
-          var r = BMR() * 0.74;
+          var r = BMR() * 0.80;
           var spots = [[0.24, 0.42], [0.5, 0.32], [0.76, 0.42]];
-          var cols = ['#35e08a', '#2f8bff', '#ff2e55'];
-          var shots = [], FLY = 190, LIFE = 560, n = 0;
-          for (var s = 0; s < 9; s++) shots.push(380 + s * 360);
-          var wave = function (tt) { return SW * 0.5 + Math.sin(tt * 0.0195) * SW * 0.30; };
-          var bowX = wave(lt), bowY = SH * 0.94;
+          var kinds = ['green', 'blue', 'red'];
+          var bowX = SW * 0.5, bowY = SH * 0.94;
+          var AIM_MAX = SPEEDUP_AIM_MAX;              /* ±72° */
+          var ang = speedupAimRad(lt);                /* 192°/s = 보통의 2배 */
+          var dx = Math.sin(ang), dy = -Math.cos(ang);
+          var armLen = r * 1.12;
+          /* 점수 풍선 3개 — 둥실둥실 */
           for (var i = 0; i < 3; i++) {
             var x = SW * spots[i][0], y = SH * spots[i][1] + Math.sin(lt / 480 + i) * SH * 0.012;
-            var popped = false, at = -1;
-            for (var k = 0; k < shots.length; k++) {
-              if (k % 3 !== i) continue;
-              var h = shots[k] + FLY;
-              if (lt >= h && lt < h + LIFE) { popped = true; at = lt - h; break; }
-            }
-            if (popped) { burst(c, x, y, at, cols[i], r); n++; }
-            else balloon(c, cols[i], x, y, r, lt, i * 1.9);
+            balloon(c, kinds[i], x, y, r, lt, i * 1.9);
           }
-          for (var s2 = 0; s2 < shots.length; s2++) {
-            if (lt < shots[s2] || lt > shots[s2] + FLY) continue;
-            var kk = s2 % 3, u = (lt - shots[s2]) / FLY;
-            arrowTo(c, wave(shots[s2]), bowY, SW * spots[kk][0], SH * spots[kk][1], u, r * 0.9, {
-              head_color: '#e5322b', fletch_color: '#ffd93d'
-            });
-          }
-          /* 빠르게 흔들린 자리 — 활 잔상 4개 */
+          /* 조준 부채꼴 — 화살이 오가는 ±72° 범위를 가는 점선 호 하나로 */
           c.save();
-          for (var g = 1; g <= 4; g++) {
-            c.globalAlpha = 0.20 - g * 0.04;
-            bow(c, wave(lt - g * 42), bowY, r * 0.92, false, '#ffe27a');
-          }
+          c.beginPath();
+          c.arc(bowX, bowY, armLen * 2.3, -Math.PI / 2 - AIM_MAX * Math.PI / 180,
+                -Math.PI / 2 + AIM_MAX * Math.PI / 180);
+          c.setLineDash([3, 6]);
+          c.strokeStyle = 'rgba(15,23,42,.18)'; c.lineWidth = Math.max(2, armLen * 0.09); c.stroke();
+          c.strokeStyle = 'rgba(255,222,138,.62)'; c.lineWidth = Math.max(1.2, armLen * 0.045); c.stroke();
           c.restore();
-          bow(c, bowX, bowY, r * 0.92, !(lt % 190 < FLY), '#ffe27a');
-          /* 바닥에 빠른 흔들림 표시 */
-          c.save(); c.globalAlpha = 0.5; c.setLineDash([8, 10]);
-          c.strokeStyle = '#ffe27a'; c.lineWidth = Math.max(2, r * 0.10);
-          c.beginPath(); c.moveTo(SW * 0.2, SH * 0.985); c.lineTo(SW * 0.8, SH * 0.985); c.stroke(); c.restore();
-          pops = n;
-          scoreBadge(c, 0, n * 100, -1);
+          /* 금빛 점선 유도선 — 지금 조준 각도대로 화면 끝까지 (화살과 함께 회전) */
+          var far = Math.max(SW, SH) * 1.3;
+          c.save();
+          c.lineCap = 'butt';
+          c.beginPath();
+          c.moveTo(bowX + dx * armLen * 0.55, bowY + dy * armLen * 0.55);
+          c.lineTo(bowX + dx * far, bowY + dy * far);
+          c.setLineDash([Math.max(6, armLen * 0.26), Math.max(5, armLen * 0.22)]);
+          c.strokeStyle = 'rgba(15,23,42,.30)'; c.lineWidth = Math.max(4, armLen * 0.17); c.stroke();
+          c.strokeStyle = 'rgba(255,222,138,.95)'; c.lineWidth = Math.max(2.4, armLen * 0.11); c.stroke();
+          c.restore();
+          /* 발사대(활) — 가운데 고정, 장전 화살 없이 활 몸통만 (흔들림·잔상 X) */
+          bow(c, bowX, bowY, r * 0.92, false, '#ffe27a');
+          /* 화살 — 활 축에서 조준 방향으로 뻗은 화살 한 대 (이것만 회전) */
+          iconArrow(c, bowX + dx * armLen * 0.25, bowY + dy * armLen * 0.25, ang, armLen * 2.05, r, {
+            head_color: '#e5322b', fletch_color: '#ffd93d', thick: 0.10
+          });
+          pops = 0;
         },
         /* ↔️ 좌우로! — 발사대가 크게 왕복 */
         movebomb: function (c, lt) {
@@ -15662,6 +15674,8 @@
         return {
           open: isOpen, on: !!(document.body.classList.contains('balloon-types-on')),
           key: cur, frames: frames, pops: totalPops, loopMs: LOOP,
+          aimDeg: cur === 'speedup' ? Math.round(speedupAimRad((nowMs() - tStart) % LOOP) * 1800 / Math.PI) / 10 : null,
+          aimSpeed: SPEEDUP_AIM_SPD, aimMax: SPEEDUP_AIM_MAX,
           stage: { w: Math.round(SW), h: Math.round(SH) },
           caption: (($b('bltCaption') || {}).textContent || '').trim(),
           cards: Array.prototype.map.call(document.querySelectorAll('#balloonTypes [data-blt]'), function (b) { return b.getAttribute('data-blt'); }),
