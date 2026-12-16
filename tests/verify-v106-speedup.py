@@ -346,7 +346,7 @@ def live_check(browser):
           f"{st.get('aimSpeed')} / {st.get('aimMax')}")
     check("라이브: 무대 크기", st["stage"]["w"] > 400 and st["stage"]["h"] > 300, str(st["stage"]))
     samples = []
-    for _ in range(30):
+    for _ in range(58):          # 1.9초 이상 — 왕복 한 주기(1.5초)를 덮어 양쪽 끝을 모두 봄
         samples.append(page.evaluate(SAMPLE_JS))
         page.wait_for_timeout(26)
     api = [s["aimDeg"] for s in samples if s["aimDeg"] is not None]
