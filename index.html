@@ -2766,6 +2766,76 @@
   .bl-board-panel .rk-list{flex:0 1 auto}
   .bl-board-panel .rk-row{text-align:left}
   .bl-board-panel .rk-name{text-align:left}
+  /* 🎈 v105 — 풍선 종류 안내 (아이들에게 설명하는 화면) */
+  .bl-types{
+    position:absolute; inset:0; z-index:14; display:none; flex-direction:column;
+    padding:clamp(6px,1.1vh,16px) clamp(6px,1.1vw,18px);
+    background:rgba(4,8,18,.95); backdrop-filter:blur(9px); overflow:hidden
+  }
+  body.balloon-types-on .bl-types{display:flex}
+  body.balloon-types-on .ctlbar{display:none}
+  .blt-panel{
+    flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:clamp(5px,.9vh,11px);
+    padding:clamp(8px,1.4vh,18px) clamp(10px,1.6vw,24px); border-radius:24px; overflow:hidden;
+    border:1px solid rgba(255,216,61,.36);
+    background:linear-gradient(180deg, rgba(255,216,61,.09), rgba(8,10,20,.93))
+  }
+  .blt-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .blt-title{display:flex; align-items:center; gap:clamp(7px,1vw,12px); min-width:0}
+  .blt-ico{font-size:clamp(20px,3.4vh,38px); line-height:1; filter:drop-shadow(0 0 14px rgba(255,216,61,.55))}
+  .blt-title h2{margin:0; font-size:clamp(15px,2.4vh,26px); font-weight:900; color:#ffe9a8; letter-spacing:-.01em}
+  .blt-title p{margin:2px 0 0; font-size:clamp(9px,1.35vh,14px); font-weight:800; color:#a9b8d8}
+  .blt-title p b{color:#ffd83d}
+  .blt-close{flex:0 0 auto}
+  .blt-body{flex:1 1 auto; min-height:0; display:flex; gap:clamp(7px,1.2vw,16px)}
+  .blt-stage{
+    position:relative; flex:1 1 54%; min-width:0; border-radius:18px; overflow:hidden;
+    border:1px solid rgba(255,255,255,.16); background:#bfe8ff; box-shadow:inset 0 0 40px rgba(0,0,0,.16)
+  }
+  #balloonTypeStage{display:block; width:100%; height:100%}
+  .blt-caption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:clamp(16px,3.6vh,40px) clamp(8px,1.4vw,18px) clamp(6px,1.1vh,13px);
+    background:linear-gradient(0deg, rgba(4,8,18,.93), rgba(4,8,18,.55) 55%, transparent);
+    text-align:center; font-size:clamp(10px,1.6vh,17px); font-weight:900; color:#eaf1ff; line-height:1.35
+  }
+  .blt-caption b{color:#ffd83d}
+  .blt-cards{
+    flex:1 1 46%; min-width:0; overflow:auto; display:flex; flex-direction:column;
+    gap:clamp(6px,1vh,10px); padding-right:2px
+  }
+  .blt-group{display:flex; flex-direction:column; gap:clamp(4px,.7vh,7px)}
+  .blt-ghead{font-size:clamp(9px,1.35vh,13px); font-weight:900; color:#9fb2d8; letter-spacing:.02em}
+  .blt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(4px,.7vw,8px)}
+  .blt-card{
+    display:flex; align-items:center; gap:clamp(4px,.6vw,8px); padding:clamp(4px,.8vh,9px);
+    border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05);
+    font:inherit; cursor:pointer; text-align:left; min-width:0;
+    transition:border-color .12s, background .12s, transform .12s
+  }
+  .blt-card:hover{background:rgba(255,255,255,.10); border-color:rgba(255,216,61,.55)}
+  .blt-card.on{
+    border-color:#ffd83d; background:rgba(255,216,61,.18); transform:translateY(-1px);
+    box-shadow:0 0 0 2px rgba(255,216,61,.32), 0 6px 18px rgba(0,0,0,.35)
+  }
+  .blt-mini{flex:0 0 auto; width:clamp(32px,5.4vh,50px); height:clamp(32px,5.4vh,50px); display:block}
+  .blt-nm{display:flex; flex-direction:column; min-width:0; line-height:1.15}
+  .blt-nm b{font-size:clamp(9px,1.25vh,13px); font-weight:900; color:#eef3ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .blt-tip{
+    flex:0 0 auto; text-align:center; font-size:clamp(9px,1.35vh,14px); font-weight:800; color:#9fb2d8;
+    padding:clamp(2px,.5vh,5px) 8px; border-radius:999px; border:1px dashed rgba(255,216,61,.45);
+    background:rgba(255,216,61,.07); align-self:center
+  }
+  .blt-tip b{color:#ffd83d}
+  .blt-nm i{font-style:normal; font-size:clamp(8px,1.05vh,11px); font-weight:800; color:#ffd83d; white-space:nowrap}
+  /* 폰 세로(390) — 무대 위 · 카드 아래, 카드는 2칸 */
+  @media (max-width:700px), (max-height:520px){
+    .blt-body{flex-direction:column}
+    .blt-stage{flex:0 0 44%}
+    .blt-cards{flex:1 1 auto}
+    .blt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .blt-title p{font-size:10px}
+  }
   .bl-rank-head h3 i{font-style:normal; font-size:.72em; font-weight:900; color:#ffe67a; margin-left:6px}
   .bl-scoreline{display:flex; align-items:baseline; gap:8px; justify-content:center}
   .bl-scoreline b{font-size:clamp(38px,9vh,104px); font-weight:900; line-height:1; letter-spacing:-.04em;
@@ -3271,34 +3341,14 @@
       </div>
       <div class="mc-body">
         <ul>
-          <li>떨어지는 박자에 맞춰 미트를 차세요</li>
-          <li><b style="color:#4ade80">쉬움</b>은 노트 적게·판정 넓게, <b style="color:#f87171">어려움</b>은 노트 많이·판정 칼같이!</li>
-          <li class="star">1인 · 2인 홍청 대결 둘 다 가능</li>
+          <li>떨어지는 박자에 맞춰 미트를 차세요 — <b style="color:#4ade80">쉬움</b>·<b style="color:#facc15">중간</b>·<b style="color:#f87171">어려움</b></li>
+          <li class="star">🎵 곡은 <b>시작 ▶</b> 뒤 화면에서 골라요 · 1인 · 2인 홍청 대결</li>
         </ul>
       </div>
       <div class="mc-visual">
         <div class="mv-big">🎵</div>
         <div class="mv-line" id="mvRhythm">🥁 기본 비트 110</div>
         <div class="mv-hint">박자에 맞춰 차기</div>
-      </div>
-      <div class="mc-set" data-set="rhythmTrack">
-        <button class="opt" data-v="basic">🥁 기본 110</button>
-        <button class="opt" data-v="fast">⚡ 빠른 130</button>
-        <button class="opt" data-v="kpop" title="🔥 케이팝 전투력MAX 60초 — 실제 음원으로 박자 맞추기 (초급 32·중급 63·어려움 105)">🔥 케이팝 60초</button>
-        <button class="opt" data-v="arrest" title="🚓 체포하겠어 (ILLIT) · 83초 — 초급 54·중급 80·어려움 112 박자">🚓 체포하겠어</button>
-        <button class="opt" data-v="musthavelove" title="❄️ Must Have Love (SG워너비·브아걸) · 1분 18초 — 초급 41·중간 68·어려움 98 박자">❄️ Must Have Love</button>
-        <button class="opt" data-v="quit" title="💼 퇴사할게요 (SOYEON) · 1분 18초 — 초급 46·중간 78·어려움 99 박자">💼 퇴사할게요</button>
-        <button class="opt" data-v="hello" title="👋 안녕 · 1분 49초 — 초급 75·중간 133·어려움 171 박자">👋 안녕</button>
-        <button class="opt" data-v="hypeboy" title="🐰 Hype Boy · 1분 30초 — 초급 66·중간 110·어려움 145 박자">🐰 Hype Boy</button>
-        <button class="opt" data-v="beethoven" title="🎻 베토벤 바이러스 · 1분 20초 — 초급 64·중간 99·어려움 131 박자">🎻 베토벤 바이러스</button>
-        <button class="opt" data-v="neon" title="💚 NEON · 1분 7초 — 초급 41·중간 73·어려움 94 박자">💚 NEON</button>
-        <button class="opt" data-v="ajunice" title="💎 아주 NICE · 55초 — 초급 45·중간 68·어려움 82 박자">💎 아주 NICE</button>
-        <button class="opt" data-v="redred" title="🔥 REDRED · 1분 12초 — 초급 60·중간 89·어려움 109 박자">🔥 REDRED</button>
-        <button class="opt" data-v="apt" title="🥂 APT. (로제 & 브루노 마스) · 57초 — 초급 61·중간 91·어려움 123 박자">🥂 APT.</button>
-        <button class="opt" data-v="supernova" title="💫 Supernova (에스파) · 56초 — 초급 49·중간 97·어려움 124 박자">💫 Supernova</button>
-        <button class="opt" data-v="bad" title="🖤 BAD (ATEEZ) · 54초 — 초급 34·중간 76·어려움 99 박자">🖤 BAD</button>
-        <button class="opt" data-v="sodapop" title="🥤 SODA POP (사자보이즈) · 39초 — 초급 34·중간 67·어려움 78 박자">🥤 SODA POP</button>
-        <button class="opt" data-v="custom" id="rhythmCustomOpt" title="내 노래 + 가이드 박자 파일을 불러옵니다">🎵 내 노래</button>
       </div>
       <div class="mc-set rhythm-tools">
         <button class="mc-go maker" id="btnRhythmMaker" title="노래를 들으며 박자를 찍어 .json 으로 저장합니다">🎙️ 가이드 박자 찍기</button>
@@ -3324,12 +3374,8 @@
       </div>
       <div class="mc-body">
         <ul>
-          <li>아래 화살대가 좌우로 흔들려요 — 각도 맞춰 발차기!</li>
-          <li><b style="color:#5ef2a8">+100</b> · <b style="color:#69b4ff">+200</b> · <b style="color:#ff6b86">+300</b> 풍선을 터뜨려요</li>
-          <li class="star">💣 폭탄(-200·-300·속도업·좌우로!)은 피하고, 🏹 3발 화살을 써요!</li>
-          <li>🎯 <b style="color:#ffd83d">유도 화살</b>을 터뜨리면 8초 동안 폭탄을 피해 목표 풍선으로 화살이 돌아가요</li>
-          <li>↔ <b style="color:#ffb3d1">좌우로!</b> 폭탄을 맞으면 5초 동안 발사대가 크게 좌우로 움직여요</li>
-          <li>⚡ <b style="color:#ffd83d">속사</b>를 터뜨리면 7초 동안 쉬지 않고 연속 발사! (아이템 풍선은 모두 노란색)</li>
+          <li>화살대를 <b>타이밍에 맞춰</b> 차서 풍선을 터뜨려요 — <b style="color:#5ef2a8">+100</b>·<b style="color:#69b4ff">+200</b>·<b style="color:#ff6b86">+300</b></li>
+          <li class="star">🟡 노란 아이템은 <b>5초 힘!</b> · 💣 폭탄은 피하기 — <b>[🎈 풍선 종류]</b>에 다 있어요</li>
         </ul>
       </div>
       <div class="mc-visual">
@@ -3351,6 +3397,7 @@
       </div>
       <!-- v103 — 스피드 랭킹 카드처럼 [🏆 순위표 보기] + [🎈 풍선 터트리기 하러 가기] -->
       <div class="mc-go-row balloon-go">
+        <button class="mc-go view" id="btnBalloonTypes" title="점수·아이템·폭탄 풍선을 그림으로 보여 줍니다">🎈 풍선 종류</button>
         <button class="mc-go view" id="btnBalloonBoard" title="풍선 터트리기 순위표를 엽니다">🏆 순위표 보기</button>
         <button class="mc-go start" data-start="balloon">🎈 풍선 터트리기 하러 가기</button>
       </div>
@@ -3388,7 +3435,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.104 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.105 🔄</span>
   </div>
 </main>
 
@@ -3778,6 +3825,7 @@
             <div class="blc-tip">💡 추천 감도: <b>25~30</b> (타이밍 한 발) · 💣 폭탄은 그냥 두면 5초 뒤 저절로 사라져요</div>
             <div class="blc-actions">
               <button type="button" class="bl-start" id="balloonStart">▶ 시작</button>
+              <button type="button" class="bl-board-btn types" id="balloonTypesOpen" title="풍선 종류를 그림으로 보여 줍니다">🎈 풍선 종류</button>
               <button type="button" class="bl-board-btn" id="balloonBoardOpen">🏆 순위표 보기</button>
               <button type="button" class="bl-home" id="balloonHome">← 메인 모드 선택</button>
             </div>
@@ -3861,6 +3909,34 @@
               <span class="rk-note" id="blBoardNote">같은 점수는 공동 순위예요</span>
               <button type="button" class="ctl primary rk-go" id="balloonBoardGo">🎈 풍선 터트리기 하러 가기</button>
             </div>
+          </div>
+        </div>
+
+        <!-- 🎈 v105 — 풍선 종류 안내: 카드를 누르면 그 풍선을 맞혔을 때 벌어지는 일을 반복 재생 -->
+        <div class="bl-types" id="balloonTypes" role="dialog" aria-modal="true" aria-labelledby="blTypesTitle">
+          <div class="blt-panel">
+            <div class="blt-head">
+              <div class="blt-title">
+                <span class="blt-ico">🎈</span>
+                <div>
+                  <h2 id="blTypesTitle">풍선 종류 안내</h2>
+                  <p>풍선을 누르면 <b>어떻게 되는지</b> 그 자리에서 움직이는 그림으로 보여 줘요</p>
+                </div>
+              </div>
+              <button type="button" class="ctl mini blt-close" id="balloonTypesClose">✕ 닫기</button>
+            </div>
+            <div class="blt-body">
+              <div class="blt-stage">
+                <canvas id="balloonTypeStage" aria-label="풍선 미리보기 무대"></canvas>
+                <div class="blt-caption" id="bltCaption">🟢 초록 풍선을 맞히면 +100점!</div>
+              </div>
+              <div class="blt-cards" id="bltCards">
+                <div class="blt-group" id="bltGroupScore"></div>
+                <div class="blt-group" id="bltGroupItem"></div>
+                <div class="blt-group" id="bltGroupBomb"></div>
+              </div>
+            </div>
+            <div class="blt-tip">👆 카드를 누르면 <b>어떻게 되는지</b> 무대에서 바로 보여 줘요 · 아이들에게 설명할 때 쓰세요</div>
           </div>
         </div>
       </div>
@@ -4216,9 +4292,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=104"></script>
-<script src="js/sfx.js?v=104"></script>
-<script src="js/owner-gate.js?v=104"></script>
+<script src="js/core.js?v=105"></script>
+<script src="js/sfx.js?v=105"></script>
+<script src="js/owner-gate.js?v=105"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -4556,6 +4632,10 @@
   }
   function setSfxOn(v) {
     App.settings.sound = !!v;
+    /* 🔊 v105 — 켜는 순간의 '톡' 이 무음이던 순서 문제를 고쳤습니다.
+     *   예전엔 syncSettingsUI()(Sfx.setEnabled 반영)가 beep 뒤라 enabled=false 상태로 소리가 났습니다. */
+    Sfx.setEnabled(!!App.settings.sound);
+    Sfx.setVolume(App.settings.soundVolume);
     if (App.settings.sound) { try { Sfx.unlock(); Sfx.beep(880, 0.1, 0.2); } catch (e) {} }
     syncSettingsUI();
     saveSettings();
@@ -5105,7 +5185,7 @@
     document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('mode-run', 'run-solo', 'run-done', 'run-counting');
     document.body.classList.remove('mode-rhythm', 'rhythm-solo', 'rhythm-done', 'rhythm-counting', 'rhythm-running', 'rhythm-selecting');
-    document.body.classList.remove('mode-balloon', 'balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'balloon-board-on');
+    document.body.classList.remove('mode-balloon', 'balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'balloon-board-on', 'balloon-types-on');
     document.body.classList.remove('focus-play');
     App._playFocus = false;
     syncTestStop();
@@ -6638,7 +6718,7 @@
     document.body.classList.toggle('mode-rhythm', mode === 'rhythm');
     document.body.classList.toggle('mode-balloon', mode === 'balloon');
     document.body.classList.toggle('balloon-versus', mode === 'balloon' && C.sanitizeBalloonMode(run.balloonMode) === 'versus');
-    document.body.classList.remove('balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'bl-split-v', 'bl-split-h', 'vs-win-red', 'vs-win-blue');
+    document.body.classList.remove('balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'balloon-types-on', 'bl-split-v', 'bl-split-h', 'vs-win-red', 'vs-win-blue');
     document.body.classList.toggle('rhythm-solo', mode === 'rhythm' && !!run.rhythmSolo);
     document.body.classList.toggle('rhythm-counting', false);
     document.body.classList.toggle('rhythm-running', false);
@@ -11898,6 +11978,32 @@
         Sfx.beep(1040, 0.06, 0.2);
       });
     });
+    /* 🎈 v105 — 풍선 종류 안내 열기 · 닫기 · 카드 누르면 미리보기 재생 */
+    ['balloonTypesOpen'].forEach(function (id) {
+      if ($('#' + id)) $('#' + id).addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        Balloon.typesOpen();
+        Sfx.beep(1120, 0.06, 0.2);
+      });
+    });
+    if ($('#balloonTypesClose')) $('#balloonTypesClose').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.typesClose();
+      Sfx.beep(760, 0.05, 0.16);
+    });
+    if ($('#bltCards')) $('#bltCards').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-blt]');
+      if (!b) return;
+      ev.stopPropagation();
+      Balloon.typesSelect(b.getAttribute('data-blt'));
+      Sfx.beep(1240, 0.05, 0.16);
+    });
+    /* 홈 카드의 [🎈 풍선 종류] — 풍선 화면으로 들어가 안내 판을 바로 엽니다 */
+    if ($('#btnBalloonTypes')) $('#btnBalloonTypes').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.openTypesFromHome();
+      Sfx.beep(1120, 0.06, 0.2);
+    });
     /* 🏆 순위표 보기 — 학년별 · 시간별 필터 · 10명씩 · 초기화 · 하러 가기 */
     if ($('#balloonBoardClose')) $('#balloonBoardClose').addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -12425,9 +12531,10 @@
    *  - 맞히면: 풍선이 터지면서 즉시 다시 장전 · 빈 자리에 새 풍선 리젠
    *  - 폭탄(-200 · -300 · 속도업 · -3초 · 좌우로!): 경고음 + 그 코너만 연한 빨강 점멸(1.25초)
    *  - ↔ 좌우로! 폭탄 (v100): 6초 동안 발사대가 바닥에서 좌우로 왕복
-   *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사
-   *  - 🎯 유도 화살 아이템 (v100): 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (30초·1분 판만)
-   *  - ⚡ 속사 아이템 (v100): 7초 동안 재장전 0.08초 — 연속 발사
+   *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사 (v105 도 그대로)
+   *  - 🎯 유도 화살 아이템 (v100): 5초(v105) 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (30초·1분 판만)
+   *  - ⚡ 속사 아이템 (v100): 5초(v105) 동안 재장전 0.08초 — 연속 발사
+   *  - 💨 속도업 폭탄: 5초(v105) 동안 화살대 2배속
    *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
    * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
    *
@@ -13120,6 +13227,7 @@
     function begin() {
       var run = App.run;
       if (!run || run.mode !== 'balloon') return;
+      if (TypeGuide.state().on) TypeGuide.close();   /* 🎈 v105 — 풍선 종류 안내가 떠 있으면 닫고 시작 */
       var vs = isVs(run);
       if (!vs) {
         var inp = $b('balloonName');
@@ -13376,7 +13484,7 @@
           col = '#ff5c78';
         }
         if (type.key === 'speedup') {
-          lane.speedUpUntil = t + C.num(type.seconds, 6) * 1000;
+          lane.speedUpUntil = t + C.num(type.seconds, 5) * 1000;
           label = '속도업!'; col = '#ff9ecb';
           Sfx.speedUp();
         } else if (type.key === 'movebomb') {
@@ -13398,13 +13506,13 @@
         pushState();
       } else if (type.kind === 'item') {
         if (type.key === 'guide') {
-          /* 🎯 유도 화살 — 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (3발 화살과 따로·함께) */
-          lane.guideUntil = t + C.num(type.seconds, 8) * 1000;
+          /* 🎯 유도 화살 — 5초(v105) 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (3발 화살과 따로·함께) */
+          lane.guideUntil = t + C.num(type.seconds, 5) * 1000;
           label = '유도 화살!'; col = '#8ef0ff';
           Sfx.guideGet();
         } else if (type.key === 'rapid') {
-          /* ⚡ 속사 — 7초 동안 재장전 0.08초 */
-          lane.rapidUntil = t + C.num(type.seconds, 7) * 1000;
+          /* ⚡ 속사 — 5초(v105) 동안 재장전 0.08초 */
+          lane.rapidUntil = t + C.num(type.seconds, 5) * 1000;
           label = '속사!'; col = '#d4ff6a';
           Sfx.rapidGet();
         } else {
@@ -13876,6 +13984,299 @@
       return px;
     }
 
+    /* 🎈 v105 — 풍선 그림을 게임 캔버스와 '🎈 풍선 종류' 안내 캔버스가 **똑같이** 그리도록
+     *   한 곳에 모았습니다. (c = 2D 컨텍스트, 원점 = 풍선 가운데, r = 풍선 반지름)
+     *   o = { t: 지금 시각(ms), fuseWarn, fusePulse, phase, plain } */
+    function fitFontOn(c, text, maxW, wantPx) {
+      var px = wantPx;
+      c.font = fontOf(px);
+      var w = c.measureText(text).width;
+      if (w > maxW && w > 0) px = Math.max(8, Math.floor(px * maxW / w));
+      c.font = fontOf(px);
+      return px;
+    }
+
+    /* ---------- 🏹 화살 한 개 (아이콘용) ----------
+     *   (x0,y0) 꼬리에서 ang 방향(0 = 위)으로 len 만큼 뻗은 화살.
+     *   굵은 진한 테두리 + 밝은 대 + 색 화살촉 + 깃털 — 작아도 노란 풍선 위에서 또렷하게. */
+    function iconArrow(c, x0, y0, ang, len, r, opt) {
+      opt = opt || {};
+      var dx = Math.sin(ang), dy = -Math.cos(ang);
+      var nx = -dy, ny = dx;                     /* 진행 방향의 수직 */
+      var x1 = x0 + dx * len, y1 = y0 + dy * len;
+      var wOut = Math.max(2, r * (opt.thick || 0.095));   /* 진한 외곽선 굵기 */
+      var wIn = Math.max(1, wOut * 0.44);
+      var head = Math.max(6, r * (opt.head || 0.30));
+      c.save();
+      c.lineCap = 'round';
+      /* 1) 대 — 진한 외곽선 먼저 */
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - dx * head * 0.55, y1 - dy * head * 0.55);
+      c.strokeStyle = opt.outline || 'rgba(46,25,2,.95)'; c.lineWidth = wOut; c.stroke();
+      /* 2) 대 — 밝은 나무색 */
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - dx * head * 0.55, y1 - dy * head * 0.55);
+      c.strokeStyle = opt.shaft || '#fff4d0'; c.lineWidth = wIn; c.stroke();
+      /* 3) 화살촉 — 진한 테두리 + 선명한 색 */
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x1 - dx * head + nx * head * 0.62, y1 - dy * head + ny * head * 0.62);
+      c.lineTo(x1 - dx * head - nx * head * 0.62, y1 - dy * head - ny * head * 0.62);
+      c.closePath();
+      c.fillStyle = opt.head_color || '#e5322b'; c.fill();
+      c.strokeStyle = opt.outline || 'rgba(46,25,2,.95)'; c.lineWidth = Math.max(1.2, wOut * 0.52); c.stroke();
+      /* 4) 깃털 — 꼬리 쪽 두 갈래 (진한 테두리 없이 색만, 작게) */
+      if (opt.fletch !== false) {
+        var fl = Math.max(4, len * 0.26), fw = Math.max(2.5, r * 0.135);
+        c.beginPath();
+        c.moveTo(x0 + dx * fl * 0.55 + nx * fw, y0 + dy * fl * 0.55 + ny * fw);
+        c.lineTo(x0 + nx * fw * 1.5, y0 + ny * fw * 1.5);
+        c.lineTo(x0 + dx * fl + nx * fw * 0.2, y0 + dy * fl + ny * fw * 0.2);
+        c.closePath();
+        c.fillStyle = opt.fletch_color || '#2fb9ff'; c.fill();
+        c.beginPath();
+        c.moveTo(x0 + dx * fl * 0.55 - nx * fw, y0 + dy * fl * 0.55 - ny * fw);
+        c.lineTo(x0 - nx * fw * 1.5, y0 - ny * fw * 1.5);
+        c.lineTo(x0 + dx * fl - nx * fw * 0.2, y0 + dy * fl - ny * fw * 0.2);
+        c.closePath();
+        c.fillStyle = opt.fletch_color || '#2fb9ff'; c.fill();
+      }
+      c.restore();
+    }
+
+    /* ---------- 🎁 노란 아이템 풍선의 그림 ----------
+     * v105 — 글씨를 빼고 **한눈에 알아보는 큼직한 그림**만 넣습니다.
+     *   🏹 3발 화살 : 부채꼴로 퍼지는 화살 3개
+     *   🎯 유도 화살 : 과녁 + 곡선으로 휘어 날아가 명중하는 화살
+     *   ⚡ 속사     : 번개 + 속도선과 함께 연달아 날아가는 화살
+     *   모두 진한 테두리 + 3D 하이라이트로 골드 풍선 위에서 또렷하게 보이게 그립니다. */
+    function paintItemIcon(c, key, r, t) {
+      var OUT = 'rgba(46,25,2,.96)';
+      c.save();
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+
+      if (key === 'triple') {
+        /* 🏹 부채꼴 3발 — 아래에서 세 갈래로 퍼지며 위로 날아갑니다 */
+        var baseY = r * 0.66;
+        var spec = [
+          { bx: -r * 0.16, ang: -0.36, len: r * 1.10, f: '#2fb9ff' },
+          { bx: 0,          ang: 0,     len: r * 1.22, f: '#ffd93d' },
+          { bx: r * 0.16,   ang: 0.36,  len: r * 1.10, f: '#2fb9ff' }
+        ];
+        for (var i = 0; i < spec.length; i++) {
+          iconArrow(c, spec[i].bx, baseY, spec[i].ang, spec[i].len, r, {
+            thick: 0.10, head: 0.33, fletch: false,
+            shaft: '#fff6d8', head_color: '#e5322b', fletch_color: spec[i].f
+          });
+        }
+        /* 반짝 — 화살촉 옆 작은 별빛 (3D 느낌) */
+        c.globalAlpha = 0.9;
+        for (var s = 0; s < 1; s++) {
+          var sx2 = r * 0.56, sy2 = -r * 0.62;
+          c.beginPath();
+          c.moveTo(sx2, sy2 - r * 0.11); c.lineTo(sx2 + r * 0.042, sy2 - r * 0.026);
+          c.lineTo(sx2 + r * 0.11, sy2); c.lineTo(sx2 + r * 0.042, sy2 + r * 0.026);
+          c.lineTo(sx2, sy2 + r * 0.11); c.lineTo(sx2 - r * 0.042, sy2 + r * 0.026);
+          c.lineTo(sx2 - r * 0.11, sy2); c.lineTo(sx2 - r * 0.042, sy2 - r * 0.026);
+          c.closePath();
+          c.fillStyle = '#fffbe8'; c.fill();
+        }
+        c.globalAlpha = 1;
+      } else if (key === 'guide') {
+        /* 🎯 과녁 — 오른쪽 위에 동그란 표적 (풍선 안에 꼭 들어오게) */
+        var tx = r * 0.26, ty = -r * 0.28, tr = r * 0.33;
+        var rings = [
+          { k: 1.00, col: '#e5322b' }, { k: 0.74, col: '#fffdf5' },
+          { k: 0.50, col: '#e5322b' }, { k: 0.24, col: '#ffd93d' }
+        ];
+        for (var q = 0; q < rings.length; q++) {
+          c.beginPath();
+          c.arc(tx, ty, tr * rings[q].k, 0, Math.PI * 2);
+          c.fillStyle = rings[q].col; c.fill();
+          c.strokeStyle = OUT; c.lineWidth = Math.max(1.6, r * 0.05); c.stroke();
+        }
+        /* 곡선으로 휘어 날아오는 화살 — 아래 왼쪽에서 크게 휘어 과녁에 꽂힙니다 */
+        var p0 = { x: -r * 0.58, y: r * 0.68 };
+        var pc = { x: -r * 0.74, y: -r * 0.36 };
+        var p1 = { x: tx - tr * 0.94, y: ty + tr * 0.16 };
+        c.beginPath();
+        c.moveTo(p0.x, p0.y);
+        c.quadraticCurveTo(pc.x, pc.y, p1.x, p1.y);
+        c.strokeStyle = OUT; c.lineWidth = Math.max(4, r * 0.145); c.stroke();
+        c.beginPath();
+        c.moveTo(p0.x, p0.y);
+        c.quadraticCurveTo(pc.x, pc.y, p1.x, p1.y);
+        c.strokeStyle = '#fff4d0'; c.lineWidth = Math.max(2, r * 0.065); c.stroke();
+        /* 화살촉 — 곡선 끝의 접선 방향 */
+        var tang = Math.atan2(p1.y - pc.y, p1.x - pc.x);   /* 화면 각도 */
+        var hx = Math.cos(tang), hy = Math.sin(tang), hlen = r * 0.30;
+        c.beginPath();
+        c.moveTo(p1.x + hx * hlen * 0.30, p1.y + hy * hlen * 0.30);
+        c.lineTo(p1.x - hx * hlen * 0.50 - hy * hlen * 0.44, p1.y - hy * hlen * 0.50 + hx * hlen * 0.44);
+        c.lineTo(p1.x - hx * hlen * 0.50 + hy * hlen * 0.44, p1.y - hy * hlen * 0.50 - hx * hlen * 0.44);
+        c.closePath();
+        c.fillStyle = '#e5322b'; c.fill();
+        c.strokeStyle = OUT; c.lineWidth = Math.max(1.4, r * 0.05); c.stroke();
+        /* 꼬리 깃털 — 꼬리에서 살짝 벌어진 두 획 (작은 깃) */
+        c.strokeStyle = '#2fb9ff'; c.lineCap = 'round';
+        c.lineWidth = Math.max(2, r * 0.085);
+        c.beginPath();
+        c.moveTo(p0.x + r * 0.05, p0.y - r * 0.05); c.lineTo(p0.x + r * 0.24, p0.y - r * 0.22);
+        c.moveTo(p0.x + r * 0.06, p0.y + r * 0.07); c.lineTo(p0.x + r * 0.26, p0.y - r * 0.08);
+        c.stroke();
+      } else if (key === 'rapid') {
+        /* ⚡ 번개 — 왼쪽에 큼직하고 두툼하게 (3D 하이라이트) */
+        var bx = -r * 0.46, by = 0, bw = r * 0.86, bh = r * 1.16;
+        var bolt = [
+          [0.12, -1.00], [0.86, -0.06], [0.50, -0.06],
+          [0.74, 1.00], [0.00, -0.20], [0.36, -0.20], [0.02, -1.00]
+        ];
+        c.beginPath();
+        for (var b = 0; b < bolt.length; b++) {
+          var px2 = bx + (bolt[b][0] - 0.5) * bw, py2 = by + bolt[b][1] * bh * 0.5;
+          if (b === 0) c.moveTo(px2, py2); else c.lineTo(px2, py2);
+        }
+        c.closePath();
+        /* 외곽선을 먼저 굵게 깔고 그 위에 노랑을 채워, 작게 그려도 번개 속이 노랗게 보이게 */
+        c.strokeStyle = OUT; c.lineWidth = Math.max(3, r * 0.135); c.stroke();
+        c.fillStyle = '#ffe23d'; c.fill();
+        /* 안쪽 하이라이트 — 왼쪽 가장자리에 밝은 선 */
+        c.beginPath();
+        c.moveTo(bx - 0.34 * bw, by - 0.78 * bh * 0.5);
+        c.lineTo(bx - 0.10 * bw, by - 0.10 * bh * 0.5);
+        c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = Math.max(1.6, r * 0.06); c.stroke();
+        /* 연달아 날아가는 화살 3발 — 오른쪽 위로 비스듬히, 뒤로 갈수록 흐리게 */
+        var rl = [
+          { x: r * 0.04, y: r * 0.30, a: 0.52, o: 1.00 },
+          { x: r * 0.20, y: r * 0.16, a: 0.52, o: 0.84 },
+          { x: r * 0.36, y: r * 0.02, a: 0.52, o: 0.66 }
+        ];
+        for (var a2 = 0; a2 < rl.length; a2++) {
+          c.globalAlpha = rl[a2].o;
+          /* 속도선 — 화살 꼬리 뒤로 나란히 */
+          c.beginPath();
+          c.moveTo(rl[a2].x - r * 0.16, rl[a2].y + r * 0.14);
+          c.lineTo(rl[a2].x - r * 0.28, rl[a2].y + r * 0.28);
+          c.moveTo(rl[a2].x + r * 0.02, rl[a2].y + r * 0.18);
+          c.lineTo(rl[a2].x - r * 0.10, rl[a2].y + r * 0.32);
+          c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1.4, r * 0.055); c.stroke();
+          iconArrow(c, rl[a2].x, rl[a2].y, rl[a2].a, r * 0.54, r, {
+            thick: 0.11, head: 0.34, shaft: '#fff6d8', head_color: '#e5322b',
+            fletch: a2 === 0, fletch_color: '#2fb9ff'
+          });
+        }
+        c.globalAlpha = 1;
+      }
+      c.restore();
+    }
+
+    /* ---------- 풍선 하나 ---------- */
+    function paintBalloon(c, type, r, o) {
+      o = o || {};
+      var t = C.num(o.t, 0);
+      var fuseWarn = !!o.fuseWarn;
+      var fusePulse = C.num(o.fusePulse, 0);
+      var phase = C.num(o.phase, 0);
+
+      if (type.kind === 'bomb' || type.kind === 'time') {
+        /* 💣 폭탄 모양 — 어두운 몸통 + 심지 + 불꽃 */
+        var grd = c.createRadialGradient(-r * 0.3, -r * 0.34, r * 0.12, 0, 0, r * 1.2);
+        grd.addColorStop(0, shade(type.color, 0.22));
+        grd.addColorStop(0.6, type.color || '#272c42');
+        grd.addColorStop(1, shade(type.color || '#272c42', -0.16));
+        c.beginPath();
+        c.ellipse(0, r * 0.04, r * 0.94, r * 0.92, 0, 0, Math.PI * 2);
+        c.fillStyle = grd; c.fill();
+        c.lineWidth = Math.max(2, r * 0.075);
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke();
+        /* 💣 v102 — 도화선이 다 타 가면(마지막 1.3초) 풍선 둘레가 은은하게 금빛으로 깜박입니다 */
+        if (fuseWarn) {
+          c.beginPath();
+          c.ellipse(0, r * 0.04, r * 1.06, r * 1.04, 0, 0, Math.PI * 2);
+          c.lineWidth = Math.max(2, r * 0.1);
+          c.strokeStyle = 'rgba(255,216,61,' + (0.10 + 0.26 * fusePulse).toFixed(3) + ')';
+          c.stroke();
+        }
+        /* 꼭지 */
+        c.beginPath();
+        c.moveTo(-r * 0.2, -r * 0.86); c.lineTo(0, -r * 1.1); c.lineTo(r * 0.2, -r * 0.86); c.closePath();
+        c.fillStyle = shade(type.color || '#272c42', 0.1); c.fill();
+        /* 심지 + 불꽃 */
+        c.beginPath();
+        c.moveTo(0, -r * 1.08);
+        c.quadraticCurveTo(r * 0.3, -r * 1.42, r * 0.12, -r * 1.66);
+        c.strokeStyle = '#b98a4b'; c.lineWidth = Math.max(2, r * 0.08); c.stroke();
+        var flick = 0.7 + Math.abs(Math.sin(t * 0.012 + phase)) * 0.6 + fusePulse * 0.45;
+        c.beginPath();
+        c.arc(r * 0.12, -r * 1.7, r * 0.16 * flick, 0, Math.PI * 2);
+        c.fillStyle = '#ffd83d'; c.fill();
+        c.beginPath();
+        c.arc(r * 0.12, -r * 1.7, r * 0.08 * flick, 0, Math.PI * 2);
+        c.fillStyle = '#fff'; c.fill();
+        /* 💣 v102 — 곧 사라질 때는 불꽃 옆으로 작은 불티가 톡톡 톱니다 (조용한 안내) */
+        if (fuseWarn) {
+          for (var sp = 0; sp < 3; sp++) {
+            var spAng = t * 0.009 + sp * 2.1 + phase;
+            var spRad = r * (0.22 + 0.11 * sp) * (0.55 + 0.45 * fusePulse);
+            c.beginPath();
+            c.arc(r * 0.12 + Math.cos(spAng) * spRad, -r * 1.7 + Math.sin(spAng) * spRad * 0.8,
+              Math.max(1, r * 0.045), 0, Math.PI * 2);
+            c.fillStyle = sp === 0 ? '#fff6c4' : '#ffb43d';
+            c.fill();
+          }
+        }
+        /* 빨간 글씨 */
+        var pxb = fitFontOn(c, type.label, r * 1.42, r * 0.7);
+        c.font = fontOf(pxb);
+        c.lineWidth = Math.max(2, pxb * 0.22);
+        c.strokeStyle = 'rgba(255,255,255,.92)';
+        c.strokeText(type.label, 0, r * 0.06);
+        c.fillStyle = '#ff2b4a';
+        c.fillText(type.label, 0, r * 0.06);
+      } else {
+        /* 일반·아이템 풍선 */
+        var grd2 = c.createRadialGradient(-r * 0.32, -r * 0.4, r * 0.08, 0, 0, r * 1.16);
+        grd2.addColorStop(0, shade(type.color, 0.34));
+        grd2.addColorStop(0.52, type.color);
+        grd2.addColorStop(1, shade(type.color, -0.22));
+        c.beginPath();
+        c.ellipse(0, 0, r * 0.94, r, 0, 0, Math.PI * 2);
+        c.fillStyle = grd2; c.fill();
+        c.lineWidth = Math.max(2, r * 0.07);
+        c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+        /* 꼭지 */
+        c.beginPath();
+        c.moveTo(-r * 0.17, r * 0.95); c.lineTo(0, r * 1.16); c.lineTo(r * 0.17, r * 0.95); c.closePath();
+        c.fillStyle = shade(type.color, -0.14); c.fill();
+        /* 하이라이트 */
+        c.save();
+        c.globalAlpha = 0.5;
+        c.beginPath();
+        c.ellipse(-r * 0.33, -r * 0.4, r * 0.2, r * 0.3, -0.5, 0, Math.PI * 2);
+        c.fillStyle = '#fff'; c.fill();
+        c.restore();
+        if (type.kind === 'item') {
+          /* 🎁 v105 — 노란 아이템 풍선은 **글씨 없이 그림만** (아이들이 한눈에 알아보게) */
+          paintItemIcon(c, type.key, r, t);
+          /* 그림 아래 작은 반짝 하이라이트 — 골드 풍선이 살아 있는 느낌 */
+          c.save();
+          c.globalAlpha = 0.34;
+          c.beginPath();
+          c.ellipse(-r * 0.30, -r * 0.46, r * 0.26, r * 0.12, -0.62, 0, Math.PI * 2);
+          c.fillStyle = '#fff'; c.fill();
+          c.restore();
+        } else {
+          /* 점수 (큼직하게) */
+          var px = fitFontOn(c, type.label, r * 1.34, r * 0.82);
+          c.font = fontOf(px);
+          c.lineWidth = Math.max(2, px * 0.2);
+          c.strokeStyle = 'rgba(8,12,26,.62)';
+          c.strokeText(type.label, 0, r * 0.02);
+          c.fillStyle = '#ffffff';
+          c.fillText(type.label, 0, r * 0.02);
+        }
+      }
+    }
+
     function drawBalloon(b, t) {
       var p = bpos(b, t);
       var grow = clampN((t - b.born) / 160, 0, 1);
@@ -13899,109 +14300,8 @@
       ctx.quadraticCurveTo(r * 0.16, r * 1.35, r * 0.02, r * 1.75);
       ctx.stroke();
 
-      if (type.kind === 'bomb' || type.kind === 'time') {
-        /* 💣 폭탄 모양 — 어두운 몸통 + 심지 + 불꽃 */
-        var grd = ctx.createRadialGradient(-r * 0.3, -r * 0.34, r * 0.12, 0, 0, r * 1.2);
-        grd.addColorStop(0, shade(type.color, 0.22));
-        grd.addColorStop(0.6, type.color || '#272c42');
-        grd.addColorStop(1, shade(type.color || '#272c42', -0.16));
-        ctx.beginPath();
-        ctx.ellipse(0, r * 0.04, r * 0.94, r * 0.92, 0, 0, Math.PI * 2);
-        ctx.fillStyle = grd; ctx.fill();
-        ctx.lineWidth = Math.max(2, r * 0.075);
-        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
-        /* 💣 v102 — 도화선이 다 타 가면(마지막 1.3초) 풍선 둘레가 은은하게 금빛으로 깜박입니다 */
-        if (fuseWarn) {
-          ctx.beginPath();
-          ctx.ellipse(0, r * 0.04, r * 1.06, r * 1.04, 0, 0, Math.PI * 2);
-          ctx.lineWidth = Math.max(2, r * 0.1);
-          ctx.strokeStyle = 'rgba(255,216,61,' + (0.10 + 0.26 * fusePulse).toFixed(3) + ')';
-          ctx.stroke();
-        }
-        /* 꼭지 */
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.2, -r * 0.86); ctx.lineTo(0, -r * 1.1); ctx.lineTo(r * 0.2, -r * 0.86); ctx.closePath();
-        ctx.fillStyle = shade(type.color || '#272c42', 0.1); ctx.fill();
-        /* 심지 + 불꽃 */
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.08);
-        ctx.quadraticCurveTo(r * 0.3, -r * 1.42, r * 0.12, -r * 1.66);
-        ctx.strokeStyle = '#b98a4b'; ctx.lineWidth = Math.max(2, r * 0.08); ctx.stroke();
-        var flick = 0.7 + Math.abs(Math.sin(t * 0.012 + b.phase)) * 0.6 + fusePulse * 0.45;
-        ctx.beginPath();
-        ctx.arc(r * 0.12, -r * 1.7, r * 0.16 * flick, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffd83d'; ctx.fill();
-        ctx.beginPath();
-        ctx.arc(r * 0.12, -r * 1.7, r * 0.08 * flick, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff'; ctx.fill();
-        /* 💣 v102 — 곧 사라질 때는 불꽃 옆으로 작은 불티가 톡톡 톱니다 (조용한 안내) */
-        if (fuseWarn) {
-          for (var sp = 0; sp < 3; sp++) {
-            var spAng = t * 0.009 + sp * 2.1 + b.phase;
-            var spRad = r * (0.22 + 0.11 * sp) * (0.55 + 0.45 * fusePulse);
-            ctx.beginPath();
-            ctx.arc(r * 0.12 + Math.cos(spAng) * spRad, -r * 1.7 + Math.sin(spAng) * spRad * 0.8,
-              Math.max(1, r * 0.045), 0, Math.PI * 2);
-            ctx.fillStyle = sp === 0 ? '#fff6c4' : '#ffb43d';
-            ctx.fill();
-          }
-        }
-        /* 빨간 글씨 */
-        var pxb = fitFont(type.label, r * 1.42, r * 0.7);
-        ctx.font = fontOf(pxb);
-        ctx.lineWidth = Math.max(2, pxb * 0.22);
-        ctx.strokeStyle = 'rgba(255,255,255,.92)';
-        ctx.strokeText(type.label, 0, r * 0.06);
-        ctx.fillStyle = '#ff2b4a';
-        ctx.fillText(type.label, 0, r * 0.06);
-      } else {
-        /* 일반·아이템 풍선 */
-        var grd2 = ctx.createRadialGradient(-r * 0.32, -r * 0.4, r * 0.08, 0, 0, r * 1.16);
-        grd2.addColorStop(0, shade(type.color, 0.34));
-        grd2.addColorStop(0.52, type.color);
-        grd2.addColorStop(1, shade(type.color, -0.22));
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r * 0.94, r, 0, 0, Math.PI * 2);
-        ctx.fillStyle = grd2; ctx.fill();
-        ctx.lineWidth = Math.max(2, r * 0.07);
-        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
-        /* 꼭지 */
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.17, r * 0.95); ctx.lineTo(0, r * 1.16); ctx.lineTo(r * 0.17, r * 0.95); ctx.closePath();
-        ctx.fillStyle = shade(type.color, -0.14); ctx.fill();
-        /* 하이라이트 */
-        ctx.save();
-        ctx.globalAlpha = 0.5;
-        ctx.beginPath();
-        ctx.ellipse(-r * 0.33, -r * 0.4, r * 0.2, r * 0.3, -0.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.restore();
-        /* 점수 (큼직하게) */
-        var px = fitFont(type.label, r * 1.34, r * 0.82);
-        ctx.font = fontOf(px);
-        ctx.lineWidth = Math.max(2, px * 0.2);
-        if (type.kind === 'item') {
-          /* 🎁 v101 — 아이템 풍선은 모두 같은 골드색이라 이모지·글씨로 구분합니다
-           *   🏹 3발 화살 · 🎯 유도 화살 · ⚡ 속사 */
-          var ty = r * 0.02;
-          if (type.icon) {
-            ty = r * 0.40;
-            ctx.font = fontOf(r * 0.54);
-            ctx.fillStyle = '#3a2400';
-            ctx.fillText(type.icon, 0, -r * 0.34);
-            ctx.font = fontOf(px);
-          }
-          ctx.strokeStyle = 'rgba(255,255,255,.85)';
-          ctx.strokeText(type.label, 0, ty);
-          ctx.fillStyle = '#3a2400';
-          ctx.fillText(type.label, 0, ty);
-        } else {
-          ctx.strokeStyle = 'rgba(8,12,26,.62)';
-          ctx.strokeText(type.label, 0, r * 0.02);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(type.label, 0, r * 0.02);
-        }
-      }
+      paintBalloon(ctx, type, r, { t: t, fuseWarn: fuseWarn, fusePulse: fusePulse, phase: b.phase });
+
       ctx.restore();
     }
 
@@ -14774,6 +15074,604 @@
       return shoot(run, laneAt(run, ev), now());
     }
 
+    /* ================= 🎈 v105 — 풍선 종류 안내 =================
+     * 시작(입구) 화면의 [🎈 풍선 종류] 버튼으로 엽니다. 아이들에게 "이 풍선은 이렇게 되는 거야"를
+     * 말로만 하지 않고 **그 자리에서 움직이는 그림**으로 보여 주는 화면입니다.
+     *  · 왼쪽 카드: 점수 풍선 3 · 노란 아이템 3 · 검은 폭탄 5 (실제 풍선 그림 그대로)
+     *  · 오른쪽 무대: 카드를 누르면 그 풍선을 **맞혔을 때 벌어지는 일**을 미니 캔버스에서
+     *    동영상처럼 계속 반복 재생합니다 (화살 발사 · 풍선 터짐 · 점수/시간 변화 · 빨간 점멸).
+     *  ▸ 그리기는 게임과 같은 paintBalloon/iconArrow 를 써서 실제 풍선과 그림이 똑같습니다.
+     */
+    var TypeGuide = (function () {
+      var isOpen = false, raf = 0, scv = null, sctx = null, sdpr = 1, SW = 0, SH = 0;
+      var cur = 'green', tStart = 0, frames = 0, pops = 0, totalPops = 0, lastPops = 0;
+      var LOOP = 4600;                       /* 한 장면이 반복되는 길이(ms) */
+      var GROUPS = [
+        { id: 'bltGroupScore', title: '🟢 점수 풍선', keys: ['green', 'blue', 'red'] },
+        { id: 'bltGroupItem', title: '🟡 노란 아이템 풍선 · 5초', keys: ['triple', 'guide', 'rapid'] },
+        { id: 'bltGroupBomb', title: '💣 검은 폭탄 풍선', keys: ['bomb200', 'bomb300', 'timebomb', 'speedup', 'movebomb'] }
+      ];
+      var SUB = {
+        green: '초록 풍선', blue: '파랑 풍선', red: '빨강 풍선',
+        triple: '8초 · 3발', guide: '5초 · 유도', rapid: '5초 · 연사',
+        bomb200: '200점 감점', bomb300: '300점 감점', timebomb: '3초 감소',
+        speedup: '5초 · 2배속', movebomb: '5초 · 왕복'
+      };
+      var CAP = {
+        green: '🟢 초록 풍선을 맞히면 +100점!',
+        blue: '🔵 파랑 풍선을 맞히면 +200점!',
+        red: '🔴 빨강 풍선을 맞히면 +300점!',
+        triple: '🏹 3발 화살 — 8초 동안 화살이 세 갈래로 퍼져 나가요',
+        guide: '🎯 유도 화살 — 5초 동안 폭탄을 피해 곡선으로 풍선에 꽂혀요',
+        rapid: '⚡ 속사 — 5초 동안 쉬지 않고 연달아 발사!',
+        bomb200: '💣 -200 폭탄 — 맞히면 200점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
+        bomb300: '💣 -300 폭탄 — 맞히면 300점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
+        timebomb: '⏰ -3초 폭탄 — 맞히면 남은 시간이 3초 줄어요',
+        speedup: '💨 속도업 — 5초 동안 화살대가 2배 빠르게 흔들려요',
+        movebomb: '↔️ 좌우로! — 5초 동안 발사대가 좌우로 크게 왕복해요'
+      };
+      function nowMs() {
+        try { if (window.performance && window.performance.now) return window.performance.now(); } catch (e) {}
+        return Date.now();
+      }
+      function BMR() { return Math.max(14, Math.min(SW * 0.105, SH * 0.165)); }
+
+      /* ---------- 그리기 도우미 ---------- */
+      function cloud(c, x, y, r, a) {
+        c.save(); c.globalAlpha = a; c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(x, y, r, 0, 7); c.arc(x + r * 0.9, y + r * 0.12, r * 0.78, 0, 7);
+        c.arc(x - r * 0.9, y + r * 0.16, r * 0.66, 0, 7); c.arc(x + r * 0.2, y - r * 0.5, r * 0.62, 0, 7);
+        c.fill(); c.restore();
+      }
+      function sky(c, lt) {
+        var g1 = c.createLinearGradient(0, 0, 0, SH);
+        g1.addColorStop(0, '#8fd3f7'); g1.addColorStop(0.55, '#dcf2ff'); g1.addColorStop(1, '#f5fcff');
+        c.fillStyle = g1; c.fillRect(0, 0, SW, SH);
+        var sun = c.createRadialGradient(SW * 0.84, SH * 0.14, SH * 0.02, SW * 0.84, SH * 0.14, SH * 0.2);
+        sun.addColorStop(0, 'rgba(255,249,196,.95)'); sun.addColorStop(1, 'rgba(255,236,140,0)');
+        c.fillStyle = sun; c.beginPath(); c.arc(SW * 0.84, SH * 0.14, SH * 0.2, 0, 7); c.fill();
+        cloud(c, SW * (0.16 + Math.sin(lt / 5200) * 0.02), SH * 0.15, SH * 0.055, 0.88);
+        cloud(c, SW * (0.62 + Math.sin(lt / 6100) * 0.02), SH * 0.09, SH * 0.044, 0.68);
+        c.fillStyle = '#a8e884';
+        c.beginPath(); c.moveTo(0, SH); c.lineTo(0, SH * 0.78);
+        c.bezierCurveTo(SW * 0.3, SH * 0.66, SW * 0.62, SH * 0.84, SW, SH * 0.74);
+        c.lineTo(SW, SH); c.closePath(); c.fill();
+        c.fillStyle = '#7fd45c';
+        c.beginPath(); c.moveTo(0, SH); c.lineTo(0, SH * 0.91);
+        c.bezierCurveTo(SW * 0.34, SH * 0.81, SW * 0.7, SH * 0.97, SW, SH * 0.87);
+        c.lineTo(SW, SH); c.closePath(); c.fill();
+      }
+      /* 풍선 한 개 — 게임과 같은 그림(paintBalloon)을 그대로 */
+      function balloon(c, key, x, y, r, lt, phase) {
+        var ty = C.balloonType(key);
+        c.save(); c.translate(x, y);
+        paintBalloon(c, ty, r, { t: lt, phase: phase || 0 });
+        c.restore();
+      }
+      /* 화살 한 발 — 가운데(x,y)에 ang 방향(0 = 위)으로 길이 len */
+      function arrowAt(c, x, y, ang, len, r, opt) {
+        var dx = Math.sin(ang), dy = -Math.cos(ang);
+        iconArrow(c, x - dx * len * 0.5, y - dy * len * 0.5, ang, len, r, opt || {});
+      }
+      /* 두 점 사이를 u(0~1) 만큼 날아가는 화살 */
+      function arrowTo(c, x0, y0, x1, y1, u, r, opt) {
+        var x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+        var ang = Math.atan2(x1 - x0, -(y1 - y0));
+        arrowAt(c, x, y, ang, r * ((opt && opt.len) || 1.0), r, opt || {});
+      }
+      /* 발사대 — 나무 활 + 시위 (아래 가운데에서 위를 향함) */
+      function bow(c, x, y, r, loaded, tint) {
+        c.save(); c.translate(x, y);
+        c.lineCap = 'round';
+        var a0 = -Math.PI * 0.80, a1 = -Math.PI * 0.20;
+        c.beginPath(); c.arc(0, 0, r * 1.25, a0, a1);
+        c.strokeStyle = 'rgba(46,25,2,.92)'; c.lineWidth = r * 0.44; c.stroke();
+        c.beginPath(); c.arc(0, 0, r * 1.25, a0, a1);
+        c.strokeStyle = tint || '#c98a3c'; c.lineWidth = r * 0.26; c.stroke();
+        c.beginPath();
+        c.moveTo(Math.cos(a0) * r * 1.25, Math.sin(a0) * r * 1.25);
+        c.lineTo(0, r * 0.30);
+        c.lineTo(Math.cos(a1) * r * 1.25, Math.sin(a1) * r * 1.25);
+        c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1.2, r * 0.10); c.stroke();
+        if (loaded !== false) {
+          c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(0, -r * 0.75);
+          c.strokeStyle = 'rgba(46,25,2,.9)'; c.lineWidth = r * 0.20; c.stroke();
+          c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(0, -r * 0.75);
+          c.strokeStyle = '#fff4d0'; c.lineWidth = r * 0.10; c.stroke();
+        }
+        c.restore();
+      }
+      /* 풍선이 터진 조각 — deterministic (lt 기준이라 매 프레임 같은 모양) */
+      function burst(c, x, y, age, color, r) {
+        if (age < 0 || age > 560) return;
+        var u = age / 560;
+        c.save(); c.globalAlpha = 1 - u * u;
+        for (var i = 0; i < 16; i++) {
+          var a = i * 2.39996, sp = r * (1.3 + (i % 5) * 0.55);
+          var d = sp * u;
+          c.beginPath();
+          c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d + r * 0.9 * u * u,
+            Math.max(1.4, r * 0.11 * (1 - u)), 0, 7);
+          c.fillStyle = i % 4 === 0 ? '#ffffff' : color;
+          c.fill();
+        }
+        /* 터진 테두리 고리 */
+        c.beginPath();
+        c.arc(x, y, r * (0.7 + u * 0.9), 0, 7);
+        c.strokeStyle = 'rgba(255,255,255,' + (0.55 * (1 - u)).toFixed(3) + ')';
+        c.lineWidth = Math.max(1.5, r * 0.12 * (1 - u)); c.stroke();
+        c.restore();
+      }
+      /* 점수 글씨 — 위로 떠오르며 사라짐 */
+      function floatText(c, x, y, age, text, color, size) {
+        if (age < 0 || age > 1000) return;
+        var u = age / 1000;
+        c.save();
+        c.globalAlpha = 1 - u * u;
+        c.font = fontOf(Math.round(size));
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = Math.max(2, size * 0.24); c.strokeStyle = 'rgba(10,16,32,.85)';
+        c.strokeText(text, x, y - u * size * 1.7);
+        c.fillStyle = color; c.fillText(text, x, y - u * size * 1.7);
+        c.restore();
+      }
+      /* 폭탄을 맞혔을 때 화면 붉은 점멸 (게임의 bombFlash 와 같은 느낌) */
+      function redFlash(c, age) {
+        if (age < 0 || age > 720) return;
+        var u = age / 720;
+        c.save(); c.globalAlpha = 0.52 * (1 - u);
+        c.fillStyle = '#ff2b4a'; c.fillRect(0, 0, SW, SH); c.restore();
+      }
+      /* 화면 위 점수판 — 폭탄을 맞히면 숫자가 내려가는 걸 보여 줍니다 */
+      function scoreBadge(c, from, to, age) {
+        var w = Math.max(74, SW * 0.20), h = Math.max(26, SH * 0.075), x = SW * 0.02, y = SH * 0.03;
+        var u = age >= 0 ? Math.min(1, age / 320) : 0;
+        var val = Math.round(from + (to - from) * u);
+        c.save();
+        roundRectPath(x, y, w, h, h * 0.32);
+        c.fillStyle = 'rgba(6,10,24,.66)'; c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.30)'; c.lineWidth = 1.5; c.stroke();
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.font = fontOf(Math.round(h * 0.34)); c.fillStyle = '#9fb2d8';
+        c.fillText('SCORE', x + h * 0.30, y + h * 0.30);
+        c.font = fontOf(Math.round(h * 0.62));
+        c.fillStyle = val < 0 ? '#ff7088' : '#ffffff';
+        c.fillText((val > 0 ? '+' : '') + val, x + h * 0.30, y + h * 0.70);
+        c.restore();
+      }
+      /* 남은 시간 막대 — -3초 폭탄에서 3초가 줄어드는 걸 보여 줍니다 */
+      function timeBar(c, age) {
+        var w = Math.max(90, SW * 0.26), h = Math.max(14, SH * 0.035), x = SW - w - SW * 0.02, y = SH * 0.045;
+        var u = age >= 0 ? Math.min(1, age / 420) : 0;
+        var left = 30 - 3 * u;
+        c.save();
+        roundRectPath(x, y, w, h, h * 0.5);
+        c.fillStyle = 'rgba(6,10,24,.60)'; c.fill();
+        roundRectPath(x + 2, y + 2, Math.max(2, (w - 4) * (left / 30)), h - 4, (h - 4) * 0.5);
+        c.fillStyle = u > 0 ? '#ff6b83' : '#7ef0a8'; c.fill();
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = fontOf(Math.round(h * 0.82)); c.fillStyle = '#0a1224';
+        c.fillText(Math.round(left) + '초', x + w / 2, y + h / 2 + 1);
+        c.restore();
+      }
+      /* 곡선(2차 베지에) 위의 점 */
+      function qp(p0, pc, p1, u) {
+        var m = 1 - u;
+        return { x: m * m * p0.x + 2 * m * u * pc.x + u * u * p1.x,
+                 y: m * m * p0.y + 2 * m * u * pc.y + u * u * p1.y };
+      }
+
+      /* ---------- 장면들 (lt = 이번 반복에서 흐른 시간 ms) ---------- */
+      var SCENES = {
+        /* 점수 풍선 3종 — 화살 한 발 → 풍선 터짐 → +점수 */
+        green: function (c, lt) { sceneScore(c, lt, 'green'); },
+        blue: function (c, lt) { sceneScore(c, lt, 'blue'); },
+        red: function (c, lt) { sceneScore(c, lt, 'red'); },
+        /* 🏹 3발 화살 — 부채꼴로 세 갈래 */
+        triple: function (c, lt) {
+          var r = BMR() * 0.82, hit = 1150;
+          var spots = [[0.24, 0.44], [0.5, 0.34], [0.76, 0.44]];
+          var cols = ['#35e08a', '#2f8bff', '#ff2e55'], pts = [100, 200, 300];
+          var bowY = SH * 0.94, bowX = SW * 0.5;
+          for (var i = 0; i < 3; i++) {
+            var x = SW * spots[i][0], y = SH * spots[i][1] + Math.sin(lt / 540 + i) * SH * 0.012;
+            if (lt < hit) balloon(c, cols[i], x, y, r, lt, i * 1.7);
+            else {
+              burst(c, x, y, lt - hit, cols[i], r);
+              floatText(c, x, y, lt - hit, '+' + pts[i], '#ffffff', r * 0.66);
+              pops = 3;
+            }
+          }
+          bow(c, bowX, bowY, r * 0.92, lt < 620 || lt > hit + 500);
+          if (lt > 600 && lt < hit) {
+            var u = (lt - 600) / (hit - 600);
+            for (var k = 0; k < 3; k++) {
+              arrowTo(c, bowX, bowY, SW * spots[k][0], SH * spots[k][1], u, r * 0.85, {
+                head_color: ['#e5322b', '#e5322b', '#e5322b'][k], fletch_color: k === 1 ? '#2fb9ff' : '#ffd93d', len: 0.95
+              });
+            }
+          }
+          if (lt < hit) pops = 0;
+          scoreBadge(c, 0, lt >= hit ? 300 : 0, lt - hit);
+        },
+        /* 🎯 유도 화살 — 폭탄을 피해 곡선으로 */
+        guide: function (c, lt) {
+          var r = BMR() * 0.80, hit = 1700;
+          var bombX = SW * 0.25, bombY = SH * 0.55, tgtX = SW * 0.76, tgtY = SH * 0.33;
+          balloon(c, 'bomb200', bombX, bombY, r * 0.88, lt, 0.7);
+          if (lt < hit) balloon(c, 'red', tgtX, tgtY, r, lt, 1.1);
+          else {
+            burst(c, tgtX, tgtY, lt - hit, '#ff2e55', r);
+            floatText(c, tgtX, tgtY, lt - hit, '+300', '#ffffff', r * 0.66);
+          }
+          var bowX = SW * 0.5, bowY = SH * 0.94;
+          var p0 = { x: bowX, y: bowY }, pc = { x: SW * 0.02, y: SH * 0.26 }, p1 = { x: tgtX, y: tgtY };
+          /* 휘어 가는 길을 점선으로 미리 보여 줍니다 */
+          c.save();
+          c.setLineDash([5, 7]); c.strokeStyle = 'rgba(255,255,255,.62)'; c.lineWidth = Math.max(1.4, r * 0.06);
+          c.beginPath(); c.moveTo(p0.x, p0.y); c.quadraticCurveTo(pc.x, pc.y, p1.x, p1.y); c.stroke();
+          c.restore();
+          if (lt > 480) {
+            var u = Math.min(1, (lt - 480) / (hit - 480));
+            var q = qp(p0, pc, p1, u), q0 = qp(p0, pc, p1, Math.max(0, u - 0.05));
+            var ang = Math.atan2(q.x - q0.x, -(q.y - q0.y));
+            /* 잔상 — 보라·청록 (게임의 유도 화살과 같은 색) */
+            for (var g = 1; g <= 4; g++) {
+              var uu = Math.max(0, u - g * 0.035), qq = qp(p0, pc, p1, uu);
+              c.save(); c.globalAlpha = 0.30 - g * 0.05;
+              c.beginPath(); c.arc(qq.x, qq.y, r * (0.20 - g * 0.03), 0, 7);
+              c.fillStyle = g % 2 ? '#7c3aed' : '#06b6d4'; c.fill(); c.restore();
+            }
+            arrowAt(c, q.x, q.y, ang, r * 0.92, r, { head_color: '#7c3aed', fletch_color: '#06b6d4' });
+          }
+          bow(c, bowX, bowY, r * 0.92, lt < 480 || lt > hit + 500, '#b07cf0');
+          pops = lt >= hit ? 1 : 0;
+          scoreBadge(c, 0, lt >= hit ? 300 : 0, lt - hit);
+        },
+        /* ⚡ 속사 — 쉬지 않고 연달아 */
+        rapid: function (c, lt) {
+          var r = BMR() * 0.74;
+          var spots = [[0.26, 0.42], [0.5, 0.33], [0.74, 0.42]];
+          var cols = ['#35e08a', '#2f8bff', '#ff2e55'];
+          var shots = [420, 690, 960, 1230, 1500, 1770, 2040, 2310];
+          var FLY = 250, LIFE = 620;
+          var bowX = SW * 0.5, bowY = SH * 0.94;
+          var n = 0;
+          for (var i = 0; i < 3; i++) {
+            var x = SW * spots[i][0], y = SH * spots[i][1] + Math.sin(lt / 520 + i) * SH * 0.012;
+            var popped = false, at = -1;
+            for (var s = 0; s < shots.length; s++) {
+              if (s % 3 !== i) continue;
+              var h = shots[s] + FLY;
+              if (lt >= h && lt < h + LIFE) { popped = true; at = lt - h; break; }
+            }
+            if (popped) { burst(c, x, y, at, cols[i], r); n++; }
+            else balloon(c, cols[i], x, y, r, lt, i * 2.1);
+          }
+          /* 날아가는 화살들 — 연달아 다다다닥 */
+          for (var s2 = 0; s2 < shots.length; s2++) {
+            if (lt < shots[s2] || lt > shots[s2] + FLY) continue;
+            var k = s2 % 3, u = (lt - shots[s2]) / FLY;
+            arrowTo(c, bowX, bowY, SW * spots[k][0], SH * spots[k][1], u, r * 0.9, {
+              head_color: '#e5322b', fletch_color: '#ffd93d', len: 1.0
+            });
+          }
+          /* 속도선 — 활 옆 잔상 */
+          c.save();
+          for (var v = 0; v < 3; v++) {
+            c.globalAlpha = 0.18 - v * 0.04;
+            c.beginPath(); c.moveTo(bowX - r * (0.5 + v * 0.35), bowY - r * 0.1);
+            c.lineTo(bowX - r * (0.5 + v * 0.35), bowY - r * (1.1 + v * 0.2));
+            c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(1.5, r * 0.09); c.stroke();
+          }
+          c.restore();
+          bow(c, bowX, bowY, r * 0.92, !(lt % 270 < FLY));
+          pops = n;
+          scoreBadge(c, 0, n * 100, -1);
+        },
+        /* 💨 속도업 — 화살대가 2배속으로 빠르게 흔들림 */
+        speedup: function (c, lt) {
+          var r = BMR() * 0.74;
+          var spots = [[0.24, 0.42], [0.5, 0.32], [0.76, 0.42]];
+          var cols = ['#35e08a', '#2f8bff', '#ff2e55'];
+          var shots = [], FLY = 190, LIFE = 560, n = 0;
+          for (var s = 0; s < 9; s++) shots.push(380 + s * 360);
+          var wave = function (tt) { return SW * 0.5 + Math.sin(tt * 0.0195) * SW * 0.30; };
+          var bowX = wave(lt), bowY = SH * 0.94;
+          for (var i = 0; i < 3; i++) {
+            var x = SW * spots[i][0], y = SH * spots[i][1] + Math.sin(lt / 480 + i) * SH * 0.012;
+            var popped = false, at = -1;
+            for (var k = 0; k < shots.length; k++) {
+              if (k % 3 !== i) continue;
+              var h = shots[k] + FLY;
+              if (lt >= h && lt < h + LIFE) { popped = true; at = lt - h; break; }
+            }
+            if (popped) { burst(c, x, y, at, cols[i], r); n++; }
+            else balloon(c, cols[i], x, y, r, lt, i * 1.9);
+          }
+          for (var s2 = 0; s2 < shots.length; s2++) {
+            if (lt < shots[s2] || lt > shots[s2] + FLY) continue;
+            var kk = s2 % 3, u = (lt - shots[s2]) / FLY;
+            arrowTo(c, wave(shots[s2]), bowY, SW * spots[kk][0], SH * spots[kk][1], u, r * 0.9, {
+              head_color: '#e5322b', fletch_color: '#ffd93d'
+            });
+          }
+          /* 빠르게 흔들린 자리 — 활 잔상 4개 */
+          c.save();
+          for (var g = 1; g <= 4; g++) {
+            c.globalAlpha = 0.20 - g * 0.04;
+            bow(c, wave(lt - g * 42), bowY, r * 0.92, false, '#ffe27a');
+          }
+          c.restore();
+          bow(c, bowX, bowY, r * 0.92, !(lt % 190 < FLY), '#ffe27a');
+          /* 바닥에 빠른 흔들림 표시 */
+          c.save(); c.globalAlpha = 0.5; c.setLineDash([8, 10]);
+          c.strokeStyle = '#ffe27a'; c.lineWidth = Math.max(2, r * 0.10);
+          c.beginPath(); c.moveTo(SW * 0.2, SH * 0.985); c.lineTo(SW * 0.8, SH * 0.985); c.stroke(); c.restore();
+          pops = n;
+          scoreBadge(c, 0, n * 100, -1);
+        },
+        /* ↔️ 좌우로! — 발사대가 크게 왕복 */
+        movebomb: function (c, lt) {
+          var r = BMR() * 0.72;
+          var spots = [[0.3, 0.42], [0.7, 0.40]];
+          var cols = ['#2f8bff', '#ff2e55'];
+          var bowY = SH * 0.93;
+          var span = SW * 0.28;
+          var bowX = SW * 0.5 + Math.sin(lt / 760) * span;
+          var shots = [520, 1150, 1780, 2410, 3040], FLY = 300, LIFE = 640, n = 0;
+          for (var i = 0; i < 2; i++) {
+            var x = SW * spots[i][0], y = SH * spots[i][1] + Math.sin(lt / 500 + i) * SH * 0.012;
+            var popped = false, at = -1;
+            for (var k = 0; k < shots.length; k++) {
+              if (k % 2 !== i) continue;
+              var h = shots[k] + FLY;
+              if (lt >= h && lt < h + LIFE) { popped = true; at = lt - h; break; }
+            }
+            if (popped) { burst(c, x, y, at, cols[i], r); n++; }
+            else balloon(c, cols[i], x, y, r, lt, i * 2.3);
+          }
+          for (var s2 = 0; s2 < shots.length; s2++) {
+            if (lt < shots[s2] || lt > shots[s2] + FLY) continue;
+            var kk = s2 % 2, u = (lt - shots[s2]) / FLY;
+            var bx0 = SW * 0.5 + Math.sin(shots[s2] / 760) * span;
+            arrowTo(c, bx0, bowY, SW * spots[kk][0], SH * spots[kk][1], u, r * 0.9, {
+              head_color: '#e5322b', fletch_color: '#2fb9ff'
+            });
+          }
+          /* 왕복 궤도 — 바닥의 화살표 안내 */
+          c.save();
+          c.globalAlpha = 0.75; c.strokeStyle = '#ffd83d'; c.lineWidth = Math.max(2, r * 0.10); c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(SW * 0.5 - span, SH * 0.985); c.lineTo(SW * 0.5 + span, SH * 0.985); c.stroke();
+          c.beginPath();
+          c.moveTo(SW * 0.5 - span, SH * 0.985); c.lineTo(SW * 0.5 - span + r * 0.4, SH * 0.985 - r * 0.22);
+          c.moveTo(SW * 0.5 - span, SH * 0.985); c.lineTo(SW * 0.5 - span + r * 0.4, SH * 0.985 + r * 0.22);
+          c.moveTo(SW * 0.5 + span, SH * 0.985); c.lineTo(SW * 0.5 + span - r * 0.4, SH * 0.985 - r * 0.22);
+          c.moveTo(SW * 0.5 + span, SH * 0.985); c.lineTo(SW * 0.5 + span - r * 0.4, SH * 0.985 + r * 0.22);
+          c.stroke(); c.restore();
+          bow(c, bowX, bowY, r * 0.92, true, '#ffd83d');
+          pops = n;
+          scoreBadge(c, 0, n * 100, -1);
+        },
+        /* 💣 -200 · -300 — 맞히면 붉게 점멸 + 감점 */
+        bomb200: function (c, lt) { sceneBomb(c, lt, 'bomb200'); },
+        bomb300: function (c, lt) { sceneBomb(c, lt, 'bomb300'); },
+        /* ⏰ -3초 — 맞히면 남은 시간이 3초 줄어듦 */
+        timebomb: function (c, lt) {
+          var ty = C.balloonType('timebomb');
+          var r = BMR() * 0.86, hit = 1150;
+          var x = SW * 0.5, y = SH * 0.44 + Math.sin(lt / 520) * SH * 0.012;
+          balloon(c, 'timebomb', x, y, r, lt, 0.4);
+          var bowY = SH * 0.94;
+          bow(c, SW * 0.5, bowY, r * 0.92, lt < 620 || lt > hit + 500);
+          if (lt > 620 && lt < hit) arrowTo(c, SW * 0.5, bowY, x, y, (lt - 620) / (hit - 620), r * 0.9, { head_color: '#e5322b', fletch_color: '#ffd93d' });
+          redFlash(c, lt - hit);
+          if (lt >= hit) {
+            burst(c, x, y, lt - hit, '#20243a', r);
+            floatText(c, x, y, lt - hit, '-3초', '#ffd83d', r * 0.68);
+            pops = 1;
+          } else pops = 0;
+          timeBar(c, lt >= hit ? lt - hit : -1);
+          c.save(); c.globalAlpha = 0.9; c.font = fontOf(Math.round(Math.max(11, r * 0.34)));
+          c.textAlign = 'center'; c.fillStyle = '#ffb4c0';
+          c.fillText(ty.label + ' 폭탄', SW * 0.5, SH * 0.86); c.restore();
+        }
+      };
+      /* 점수 풍선 장면 (초록·파랑·빨강 공통) */
+      function sceneScore(c, lt, key) {
+        var ty = C.balloonType(key);
+        var r = BMR(), hit = 1080;
+        var x = SW * 0.5, y = SH * 0.42 + Math.sin(lt / 540) * SH * 0.012;
+        var bowY = SH * 0.94;
+        if (lt < hit) balloon(c, key, x, y, r, lt, 0.5);
+        else if (lt < hit + 900) {
+          burst(c, x, y, lt - hit, ty.color, r);
+          floatText(c, x, y, lt - hit, C.balloonScoreLabel(ty.score), '#ffffff', r * 0.68);
+        }
+        /* 다음 풍선이 위에서 다시 내려옵니다 (반복되는 느낌) */
+        if (lt > 2100) {
+          var u2 = Math.min(1, (lt - 2100) / 520);
+          balloon(c, key, x, y - (1 - u2) * SH * 0.35, r, lt, 0.5);
+        }
+        bow(c, SW * 0.5, bowY, r * 0.92, lt < 560 || lt > hit + 500);
+        if (lt > 560 && lt < hit) {
+          arrowTo(c, SW * 0.5, bowY, x, y, (lt - 560) / (hit - 560), r * 0.92, { head_color: '#e5322b', fletch_color: '#2fb9ff' });
+        }
+        pops = lt >= hit ? 1 : 0;
+        scoreBadge(c, 0, lt >= hit ? ty.score : 0, lt - hit);
+      }
+      /* 폭탄(-200·-300) 장면 */
+      function sceneBomb(c, lt, key) {
+        var ty = C.balloonType(key);
+        var r = BMR() * 0.92, hit = 1150;
+        var x = SW * 0.5, y = SH * 0.44 + Math.sin(lt / 520) * SH * 0.012;
+        var bowY = SH * 0.94;
+        balloon(c, key, x, y, r, lt, 0.9);
+        bow(c, SW * 0.5, bowY, r * 0.92, lt < 620 || lt > hit + 500);
+        if (lt > 620 && lt < hit) {
+          arrowTo(c, SW * 0.5, bowY, x, y, (lt - 620) / (hit - 620), r * 0.9, { head_color: '#e5322b', fletch_color: '#2fb9ff' });
+        }
+        redFlash(c, lt - hit);
+        if (lt >= hit) {
+          burst(c, x, y, lt - hit, '#2a2f45', r);
+          floatText(c, x, y, lt - hit, ty.label, '#ff7088', r * 0.72);
+          pops = 1;
+        } else pops = 0;
+        scoreBadge(c, 0, lt >= hit ? ty.score : 0, lt - hit);
+      }
+
+      /* ---------- 무대 그리기 · 반복 재생 ---------- */
+      function draw(lt) {
+        if (!sctx) return;
+        sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
+        sctx.clearRect(0, 0, SW, SH);
+        sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+        sky(sctx, lt);
+        pops = 0;
+        (SCENES[cur] || SCENES.green)(sctx, lt, cur);
+        if (pops > lastPops) totalPops += pops - lastPops;
+        else if (pops < lastPops) totalPops += pops;
+        lastPops = pops;
+      }
+      function tick() {
+        if (!isOpen) { raf = 0; return; }
+        var lt = nowMs() - tStart;
+        draw(lt % LOOP);
+        frames++;
+        raf = requestAnimationFrame(tick);
+      }
+      function resize() {
+        if (!scv) return;
+        var host = scv.parentNode;
+        var w = Math.max(80, Math.round((host && host.clientWidth) || scv.clientWidth || 320));
+        var h = Math.max(80, Math.round((host && host.clientHeight) || scv.clientHeight || 200));
+        sdpr = Math.min(2, window.devicePixelRatio || 1);
+        SW = w; SH = h;
+        if (scv.width !== Math.round(w * sdpr) || scv.height !== Math.round(h * sdpr)) {
+          scv.width = Math.round(w * sdpr);
+          scv.height = Math.round(h * sdpr);
+        }
+        if (sctx) { sctx.textAlign = 'center'; sctx.textBaseline = 'middle'; }
+      }
+      /* ---------- 카드 ---------- */
+      function cardHtml(key) {
+        var ty = C.balloonType(key);
+        return '<button type="button" class="blt-card" data-blt="' + key + '" aria-label="' + escHtml(ty.label) + ' 미리보기">' +
+          '<canvas class="blt-mini" data-blt-cv="' + key + '"></canvas>' +
+          '<span class="blt-nm"><b>' + escHtml(ty.label) + '</b><i>' + escHtml(SUB[key] || '') + '</i></span>' +
+          '</button>';
+      }
+      function paintMini(canvas, key) {
+        if (!canvas) return;
+        var w = Math.max(24, canvas.clientWidth || 40), h = Math.max(28, canvas.clientHeight || 52);
+        var d = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
+        var c = canvas.getContext('2d');
+        if (!c) return;
+        c.setTransform(d, 0, 0, d, 0, 0);
+        c.clearRect(0, 0, w, h);
+        var ty = C.balloonType(key);
+        var r = Math.min(w * 0.46, h * 0.46);
+        c.save(); c.translate(w / 2, h / 2);
+        /* 작은 카드라 풍선 통째로는 그림이 뭉개집니다 — 동그란 칩에 그림·숫자만 크게 */
+        c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+        if (ty.kind === 'score') {
+          var g = c.createRadialGradient(-r * 0.34, -r * 0.40, r * 0.1, 0, 0, r * 1.1);
+          g.addColorStop(0, shade(ty.color, 0.34)); g.addColorStop(0.6, ty.color); g.addColorStop(1, shade(ty.color, -0.2));
+          c.fillStyle = g;
+        } else if (ty.kind === 'item') {
+          var g2 = c.createRadialGradient(-r * 0.34, -r * 0.40, r * 0.1, 0, 0, r * 1.1);
+          g2.addColorStop(0, shade(ty.color, 0.34)); g2.addColorStop(0.6, ty.color); g2.addColorStop(1, shade(ty.color, -0.2));
+          c.fillStyle = g2;
+        } else {
+          var g3 = c.createRadialGradient(-r * 0.34, -r * 0.40, r * 0.1, 0, 0, r * 1.1);
+          g3.addColorStop(0, shade(ty.color, 0.26)); g3.addColorStop(0.7, ty.color || '#22263a'); g3.addColorStop(1, '#161a2b');
+          c.fillStyle = g3;
+        }
+        c.fill();
+        c.lineWidth = Math.max(1.4, r * 0.07);
+        c.strokeStyle = 'rgba(255,255,255,.72)'; c.stroke();
+        c.save();
+        if (ty.kind === 'item') {
+          paintItemIcon(c, key, r * 0.96, 600);
+        } else {
+          var px = fitFontOn(c, ty.label, r * 1.32, r * (ty.kind === 'bomb' ? 0.60 : 0.68));
+          c.font = fontOf(px);
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.lineWidth = Math.max(1.6, px * 0.2);
+          c.strokeStyle = 'rgba(255,255,255,.9)';
+          c.strokeText(ty.label, 0, r * 0.02);
+          c.fillStyle = ty.kind === 'bomb' ? '#ff2b4a' : '#ffffff';
+          c.fillText(ty.label, 0, r * 0.02);
+        }
+        c.restore();
+        c.restore();
+      }
+      function build() {
+        for (var g = 0; g < GROUPS.length; g++) {
+          var box = $b(GROUPS[g].id);
+          if (!box) continue;
+          var html = '<span class="blt-ghead">' + GROUPS[g].title + '</span><div class="blt-grid">';
+          for (var i = 0; i < GROUPS[g].keys.length; i++) html += cardHtml(GROUPS[g].keys[i]);
+          box.innerHTML = html + '</div>';
+        }
+        paintCards();
+        select(cur);
+      }
+      function paintCards() {
+        var list = document.querySelectorAll('#balloonTypes [data-blt-cv]');
+        for (var i = 0; i < list.length; i++) paintMini(list[i], list[i].getAttribute('data-blt-cv'));
+      }
+      function select(key) {
+        key = SCENES[key] ? key : 'green';
+        cur = key;
+        tStart = nowMs();
+        frames = 0; totalPops = 0; lastPops = 0; pops = 0;
+        var cards = document.querySelectorAll('#balloonTypes [data-blt]');
+        for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('on', cards[i].getAttribute('data-blt') === key);
+        var cap = $b('bltCaption');
+        if (cap) cap.textContent = CAP[key] || '';
+        if (scv && !SW) resize();
+        draw(0);
+      }
+      function openPanel() {
+        var box = $b('balloonTypes');
+        if (!box) return false;
+        isOpen = true;
+        document.body.classList.add('balloon-types-on');
+        scv = $b('balloonTypeStage');
+        sctx = scv ? scv.getContext('2d') : null;
+        if (!box._built) { build(); box._built = true; }
+        else { paintCards(); select(cur); }
+        resize();
+        draw(0);
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(tick);
+        return true;
+      }
+      function closePanel() {
+        isOpen = false;
+        document.body.classList.remove('balloon-types-on');
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        return true;
+      }
+      function state() {
+        var on = document.querySelector('#balloonTypes .blt-card.on');
+        return {
+          open: isOpen, on: !!(document.body.classList.contains('balloon-types-on')),
+          key: cur, frames: frames, pops: totalPops, loopMs: LOOP,
+          stage: { w: Math.round(SW), h: Math.round(SH) },
+          caption: (($b('bltCaption') || {}).textContent || '').trim(),
+          cards: Array.prototype.map.call(document.querySelectorAll('#balloonTypes [data-blt]'), function (b) { return b.getAttribute('data-blt'); }),
+          selected: on ? on.getAttribute('data-blt') : ''
+        };
+      }
+      window.addEventListener('resize', function () { if (isOpen) { resize(); draw((nowMs() - tStart) % LOOP); } });
+      return { open: openPanel, close: closePanel, select: select, state: state, build: build, resize: resize };
+    })();
+
     return {
       init: function () {
         initCanvas();
@@ -14809,6 +15707,22 @@
       openBoardFromHome: openBoardFromHome,
       boardOpen: boardOpen,
       boardClose: boardClose,
+      /* 🎈 v105 — 풍선 종류 안내 (검증용) */
+      openTypesFromHome: function () {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon') {
+          startGame('balloon', {
+            duration: App.settings.balloonDuration,
+            mode: C.sanitizeBalloonMode(App.settings.balloonMode)
+          });
+        }
+        return TypeGuide.open();
+      },
+      typesOpen: TypeGuide.open,
+      typesClose: TypeGuide.close,
+      typesSelect: TypeGuide.select,
+      typesState: TypeGuide.state,
+      typesBuild: TypeGuide.build,
       boardSetGrade: boardSetGrade,
       boardSetDur: boardSetDur,
       openBoardReset: openBoardReset,
@@ -15023,6 +15937,12 @@
       openBoardFromHome: Balloon.openBoardFromHome,
       boardOpen: Balloon.boardOpen,
       boardClose: Balloon.boardClose,
+      /* 🎈 v105 — 풍선 종류 안내 */
+      guideOpen: Balloon.typesOpen,
+      guideClose: Balloon.typesClose,
+      guideSelect: Balloon.typesSelect,
+      guideState: Balloon.typesState,
+      typesFromHome: Balloon.openTypesFromHome,
       boardSetGrade: Balloon.boardSetGrade,
       boardSetDur: Balloon.boardSetDur,
       timeBox: Balloon.timeBox,

@@ -1634,6 +1634,17 @@
   eq('v101 아이템 이모지 구분',
     [C.balloonType('triple').icon, C.balloonType('guide').icon, C.balloonType('rapid').icon].join(','),
     '🏹,🎯,⚡');
+  /* ---------------- 🎈 v105 — 아이템 지속 시간 5초로 단축 ---------------- */
+  eq('v105 유도 화살 5초 (8→5)', C.balloonType('guide').seconds, 5);
+  eq('v105 속사 5초 (7→5)', C.balloonType('rapid').seconds, 5);
+  eq('v105 속도업 5초 (6→5)', C.balloonType('speedup').seconds, 5);
+  eq('v105 3발 화살은 8초 그대로', C.balloonType('triple').seconds, 8);
+  eq('v105 좌우로! 5초 그대로', C.balloonType('movebomb').seconds, 5);
+  eq('v105 -3초 폭탄 3초 그대로', C.balloonType('timebomb').seconds, 3);
+  eq('v105 아이템 풍선 3종은 모두 5초 아니면 8초',
+    ['triple', 'guide', 'rapid'].every(function (k) { return C.balloonType(k).seconds >= 5; }), true);
+  eq('v105 속도업도 5초라 폭탄 도화선과 같은 길이',
+    C.balloonType('speedup').seconds, 5);
   eq('v101 동시 폭탄 상한 1인 2개', C.balloonBombMax('solo'), 2);
   eq('v101 동시 폭탄 상한 청홍 코너 1개', C.balloonBombMax('versus'), 1);
   (function () {

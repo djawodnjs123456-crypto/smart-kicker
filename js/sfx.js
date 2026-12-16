@@ -8,6 +8,14 @@
 
   var ctx = null;
   var master = null;
+  /* 🔊 v105 — 도장 스피커에서 "효과음이 작다"는 말을 듣고 **마스터 게인을 2배 이상**으로 올렸습니다.
+   *   · MASTER_GAIN 2.3 = 예전 1.15 의 2배 (+7dB). 조용한 합성음(비프·클릭·휘슬)이 확실히 커집니다.
+   *   · 출력 바로 앞에 DynamicsCompressor 를 **리미터**로 걸어(문턱 -4dB · 비율 9:1 · 빠른 어택)
+   *     커진 소리가 찢어지거나 클리핑되지 않게 잡습니다. (예전엔 문턱 -10dB · 6:1 의 완만한 압축) */
+  var MASTER_GAIN = 2.3;
+  var LIMIT_THRESHOLD = -4;
+  var LIMIT_KNEE = 6;
+  var LIMIT_RATIO = 9;
   var noiseBuf = null;
   var satCurve = null;
   var enabled = true;
@@ -80,6 +88,10 @@
   var CLICK_SKIP_MS = 110;
   var CLICK_MIN_GAP_MS = 35;
   var clickLog = { played: 0, skipped: 0, lastAt: 0, lastReason: '', lastTarget: '' };
+  /* 🖱️ v105 — 클릭음도 마스터 상향(2.3배)에 맞춰 0.17 → 0.32 (예전 체감의 약 1.9배) */
+  var CLICK_GAIN = 0.32;
+  var CLICK_NOISE_GAIN = 0.14;
+  var CLICK_SHINE_GAIN = 0.09;
 
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -131,14 +143,15 @@
     try {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = enabled ? 1.15 * volume : 0;
+      master.gain.value = enabled ? MASTER_GAIN * volume : 0;
       if (ctx.createDynamicsCompressor) {
         var comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -10;
-        comp.knee.value = 12;
-        comp.ratio.value = 6;
-        comp.attack.value = 0.002;
-        comp.release.value = 0.12;
+        /* v105 — 리미터: 커진 마스터 출력이 찢어지지 않게 문턱을 올리고 비율을 세게 */
+        comp.threshold.value = LIMIT_THRESHOLD;
+        comp.knee.value = LIMIT_KNEE;
+        comp.ratio.value = LIMIT_RATIO;
+        comp.attack.value = 0.0015;
+        comp.release.value = 0.14;
         master.connect(comp);
         comp.connect(ctx.destination);
       } else {
@@ -169,7 +182,7 @@
   function applyMaster() {
     if (!master) return;
     try { master.gain.cancelScheduledValues(0); } catch (e) {}
-    try { master.gain.value = enabled ? 1.15 * volume : 0; } catch (e) {}
+    try { master.gain.value = enabled ? MASTER_GAIN * volume : 0; } catch (e) {}
   }
 
   /* 팡파르 mp3 를 미리 받아 AudioBuffer 로 디코딩해 둡니다. */
@@ -559,7 +572,7 @@
       osc.frequency.setValueAtTime(f, t);
       osc.frequency.exponentialRampToValueAtTime(f * 0.58, t + 0.038);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.17 * w, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(CLICK_GAIN * w, t + 0.002);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
       osc.connect(g); g.connect(master);
       osc.start(t); osc.stop(t + 0.06);
@@ -574,7 +587,7 @@
         hp.Q.value = 0.7;
         var ng = c.createGain();
         ng.gain.setValueAtTime(0.0001, t);
-        ng.gain.exponentialRampToValueAtTime(0.075 * w, t + 0.0015);
+        ng.gain.exponentialRampToValueAtTime(CLICK_NOISE_GAIN * w, t + 0.0015);
         ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.016);
         n.connect(hp); hp.connect(ng); ng.connect(master);
         n.start(t, Math.random() * 0.2); n.stop(t + 0.02);
@@ -586,7 +599,7 @@
       osc2.type = 'triangle';
       osc2.frequency.setValueAtTime(f * 2.02, t);
       g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.exponentialRampToValueAtTime(0.05 * w, t + 0.002);
+      g2.gain.exponentialRampToValueAtTime(CLICK_SHINE_GAIN * w, t + 0.002);
       g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
       osc2.connect(g2); g2.connect(master);
       osc2.start(t); osc2.stop(t + 0.04);
@@ -1079,6 +1092,14 @@
       clickLog.lastAt = nowMs();
       clickLog.lastReason = '';
       return true;
+    },
+    /* 🔊 v105 — 마스터 게인·리미터 진단 (검증용) */
+    audioInfo: function () {
+      return {
+        masterGain: MASTER_GAIN, volume: volume, enabled: enabled,
+        limiter: { threshold: LIMIT_THRESHOLD, knee: LIMIT_KNEE, ratio: LIMIT_RATIO },
+        clickGain: CLICK_GAIN, state: ctx ? ctx.state : 'none', bgMuted: bgMuted
+      };
     },
     /* 진단용 — 클릭음이 몇 번 났고/생략됐는지 */
     clickInfo: function () {

@@ -734,17 +734,20 @@
      *   전체 스폰 중 폭탄 비중 약 16% (v100 은 약 31%) · 화면 동시 폭탄 상한은 BALLOON_BOMB_MAX */
     bomb200:  { key: 'bomb200',  kind: 'bomb',  score: -200, weight: 5,  label: '-200',    color: '#2a2f45', seconds: 0 },
     bomb300:  { key: 'bomb300',  kind: 'bomb',  score: -300, weight: 3,  label: '-300',    color: '#20243a', seconds: 0 },
-    speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 3,  label: '속도업',  color: '#2a2f45', seconds: 6 },
+    /* ⏱️ v105 — 아이템·속도업 지속 시간을 모두 5초로 맞췄습니다 (유도 8→5 · 속사 7→5 · 속도업 6→5) */
+    speedup:  { key: 'speedup',  kind: 'bomb',  score: 0,    weight: 3,  label: '속도업',  color: '#2a2f45', seconds: 5 },
     /* ↔ v101 — '좌우로!' 폭탄: 5초 동안 활 발사대가 바닥에서 크게(반폭 ~37% 화면) 좌우로 왕복합니다 */
     movebomb: { key: 'movebomb', kind: 'bomb',  score: 0,    weight: 3,  label: '좌우로!', color: '#2a2f45', seconds: 5 },
     /* 🏹 v98 — 3발 화살이 너무 자주 나와 보너스 느낌이 없었습니다. 무게 6(약 6%) → 2(약 2%, 1/3 수준)
      * 🎁 v101 — 아이템 풍선(3발·유도·속사)은 모두 같은 노란색(골드)으로 통일하고 이모지·글씨로 구분합니다 */
     triple:   { key: 'triple',   kind: 'item',  score: 0,    weight: 2,  label: '3발 화살', color: '#f0b400', icon: '🏹', seconds: 8 },
-    /* ⚡ v100 속사 — 맞히면 7초 동안 재장전 0.08초 (3발·유도 화살과 같은 보너스 희귀도) */
-    rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#f0b400', icon: '⚡', seconds: 7 },
-    /* 🏹 v100 — 유도 화살 아이템: 맞히면 8초 동안 폭탄을 피해 목표 풍선으로 곡선 유도
-     *   · 3발 화살과 같은 보너스 희귀도 · 화면에 동시에 1개 · 30초·1분 판에서만 */
-    guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#f0b400', icon: '🎯', seconds: 8 },
+    /* ⚡ 속사 — 맞히면 5초 동안 재장전 0.08초 (3발·유도 화살과 같은 보너스 희귀도)
+     * ⏱️ v105 — 7초 → 5초 (아이들이 한 판에 여러 번 쓰도록 짧게) */
+    rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#f0b400', icon: '⚡', seconds: 5 },
+    /* 🏹 v100 — 유도 화살 아이템: 맞히면 폭탄을 피해 목표 풍선으로 곡선 유도
+     *   · 3발 화살과 같은 보너스 희귀도 · 화면에 동시에 1개 · 30초·1분 판에서만
+     * ⏱️ v105 — 8초 → 5초 (3발 화살만 8초 그대로) */
+    guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#f0b400', icon: '🎯', seconds: 5 },
     timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 2,  label: '-3초',    color: '#20243a', seconds: 3 }
   };
   var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'movebomb', 'triple', 'guide', 'rapid', 'timebomb'];
@@ -875,7 +878,7 @@
   }
   /* 발사 뒤 재장전까지 기다리는 시간 — 풍선을 맞혀도 바로 연타되지 않게 */
   var BALLOON_RELOAD_MS = 500;
-  /* ⚡ v100 속사 — 7초 동안 재장전이 0.08초로 줄어 연속 발사 */
+  /* ⚡ 속사 — 5초 동안(v105) 재장전이 0.08초로 줄어 연속 발사 */
   var BALLOON_RAPID_RELOAD_MS = 80;
   /* ⚔️ 청홍 대결 — 화면을 좌(홍)/우(청) 두 코너로 나눠 서로 따로 쏩니다.
    * 모드는 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) 둘뿐입니다. */
