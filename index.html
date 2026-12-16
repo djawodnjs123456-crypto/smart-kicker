@@ -2500,10 +2500,20 @@
   /* 꼬리말 '(타이밍 한 발)' 은 카드가 넓을 때만 — 좌은 4열 카드에서는 뱃지만 */
   .mode-card .mc-head .mc-tip .tip-note{display:none; opacity:.82; font-weight:800}
   @media (min-width:1561px){ .mode-card .mc-head .mc-tip .tip-note{display:inline} }
-  /* v97 — 시작 ▶ 옆에 🏆 순위표 */
-  .mode-card.balloon .mc-go-row{margin-top:auto}
-  .mode-card.balloon .mc-go-row .mc-go.start{flex:1 1 auto; min-width:0}
-  .mode-card.balloon .mc-go-row .mc-go.view{flex:0 1 auto; white-space:nowrap; padding-left:clamp(8px,1.6vw,16px); padding-right:clamp(8px,1.6vw,16px)}
+  /* v97 — 카드 아래 [시작 ▶ | 🏆 순위표] / v103 — 스피드 랭킹 카드처럼 두 버튼을 한 줄씩 */
+  .mode-card.balloon .mc-go-row{margin-top:auto; flex-direction:column; gap:6px}
+  .mode-card.balloon .mc-go-row .mc-go{
+    flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    padding-left:clamp(8px,1vw,12px); padding-right:clamp(8px,1vw,12px)
+  }
+  /* 3열·4열 좁은 카드에서도 '🎈 풍선 터트리기 하러 가기'가 두 줄로 찢어지지 않게 글자만 살짝 조입니다 */
+  .mode-card.balloon .mc-go-row .mc-go.start{font-size:clamp(10px,1.4vh,15px); letter-spacing:0}
+  .mode-card.balloon .mc-go-row .mc-go.view{font-size:clamp(10px,1.4vh,15px)}
+  /* 좁은·낮은 화면(폰 가로 등)은 카드가 한 줄로 펼쳐지므로 두 버튼을 랭킹 카드처럼 나란히 */
+  @media (max-width:900px), (max-height:560px){
+    .mode-card.balloon .mc-go-row{flex:1 1 100%; margin:0; flex-direction:row; flex-wrap:wrap; justify-content:flex-start}
+    .mode-card.balloon .mc-go-row .mc-go{flex:0 0 auto; font-size:clamp(12px,1.6vh,15px)}
+  }
   body.mode-balloon .score-row{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:none; gap:0}
   body.mode-balloon .side{display:none}
   body.mode-balloon .center{position:relative; overflow:hidden; padding:0; border-radius:24px; grid-column:1; grid-row:1}
@@ -2686,7 +2696,18 @@
   .blc-head h2{margin:0; font-size:clamp(17px,2.7vh,30px); font-weight:900; color:#ffd9e8; letter-spacing:-.01em}
   .blc-head p{margin:2px 0 0; font-size:clamp(10px,1.45vh,15px); font-weight:800; color:#c3d2f0}
   .blc-head p b{color:#ff9ecb; font-size:1.12em}
-  .blc-top{display:flex; align-items:center; justify-content:center; gap:clamp(6px,1.2vw,14px); flex-wrap:wrap}
+  /* 🎈 v103 — 모드 · 시간 · 화살을 한 줄에 붙이지 않고 한 칸씩 나눠 학년·이름과 섞이지 않게 */
+  .blc-set{
+    display:flex; flex-direction:column; gap:clamp(5px,.9vh,9px); width:100%;
+    padding:clamp(8px,1.3vh,15px) clamp(10px,1.4vw,18px); border-radius:18px;
+    border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.03)
+  }
+  .blc-set-row{display:flex; align-items:center; gap:clamp(8px,1.2vw,16px); min-width:0}
+  .blc-set-lbl{
+    flex:0 0 auto; min-width:clamp(32px,3.4vw,48px); font-size:clamp(11px,1.55vh,16px);
+    font-weight:900; color:#9fb2d8; letter-spacing:.04em
+  }
+  .blc-set-row .bl-row{justify-content:flex-start; flex:1 1 auto; gap:clamp(5px,.8vw,8px); flex-wrap:wrap}
   .blc-corners{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.4vw,22px); width:100%}
   .blc-corners.solo{grid-template-columns:minmax(0,620px); justify-content:center}
   .blc-corner{
@@ -2728,19 +2749,23 @@
     font-size:clamp(12px,1.9vh,18px); white-space:nowrap
   }
   .bl-board-btn:hover{background:rgba(255,216,61,.26); color:#fff}
-  /* 🏆 순위표 보기 — 전체 · 학년별 · 시간별 (결과 화면과 따로) */
+  /* 🏆 순위표 보기 — ⚡ 스피드 랭킹 순위표와 같은 판(헤더 · 시간 탭 · 학년 탭 · 10명씩 · 하러 가기) */
   .bl-board{
-    position:absolute; inset:0; z-index:12; display:none; flex-direction:column; align-items:center;
-    gap:clamp(5px,1.1vh,13px); padding:clamp(9px,2vh,24px) clamp(9px,2vw,26px);
+    position:absolute; inset:0; z-index:12; display:none; flex-direction:column;
+    padding:clamp(7px,1.3vh,18px) clamp(7px,1.3vw,20px);
     background:rgba(4,8,18,.94); backdrop-filter:blur(8px); overflow:hidden
   }
   body.balloon-board-on .bl-board{display:flex}
-  .bl-board .bl-rank{flex:1 1 auto}
-  /* v97 — 순위표는 줄 바로 아래에 페이지 버튼이 붙게 (아래 빈 공간 없이) */
-  .bl-board .bl-rank-list{flex:0 1 auto}
-  .bl-board-head{display:flex; align-items:baseline; justify-content:center; gap:10px; flex-wrap:wrap; text-align:center}
-  .bl-board-head h3{margin:0; font-size:clamp(16px,2.6vh,28px); font-weight:900; color:#ffe67a}
-  .bl-board-head p{margin:0; font-size:clamp(10px,1.4vh,14px); font-weight:800; color:#c3d2f0}
+  body.balloon-board-on .ctlbar{display:none}
+  .bl-board-panel{
+    flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:clamp(6px,1vh,12px);
+    padding:clamp(10px,1.7vh,22px) clamp(12px,1.7vw,28px); border-radius:26px; overflow:hidden;
+    border:1px solid rgba(255,158,203,.34);
+    background:linear-gradient(180deg, rgba(255,158,203,.10), rgba(8,10,20,.92))
+  }
+  .bl-board-panel .rk-list{flex:0 1 auto}
+  .bl-board-panel .rk-row{text-align:left}
+  .bl-board-panel .rk-name{text-align:left}
   .bl-rank-head h3 i{font-style:normal; font-size:.72em; font-weight:900; color:#ffe67a; margin-left:6px}
   .bl-scoreline{display:flex; align-items:baseline; gap:8px; justify-content:center}
   .bl-scoreline b{font-size:clamp(38px,9vh,104px); font-weight:900; line-height:1; letter-spacing:-.04em;
@@ -2790,10 +2815,11 @@
     font-variant-numeric:tabular-nums; line-height:1.05; color:#fff
   }
   .bl-line .bl-nm{
-    flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;
+    flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:right;
     font-size:clamp(11px,1.95vh,21px); color:#dfe8ff
   }
-  .bl-line .bl-nm i{font-style:normal; font-size:.82em; font-weight:800; color:#8fa4cc; margin-left:5px}
+  .bl-line .bl-nm i{font-style:normal; font-size:.82em; font-weight:800; color:#8fa4cc; margin-right:6px;
+    padding:1px 7px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12)}
   .bl-line .bl-dur{
     flex:0 0 auto; padding:2px 9px; border-radius:999px; font-size:clamp(9px,1.5vh,14px);
     background:rgba(255,255,255,.09); color:#b9c9ea; border:1px solid rgba(255,255,255,.1)
@@ -3323,10 +3349,10 @@
         <button class="opt" data-v="normal">보통</button>
         <button class="opt" data-v="fast">빠름</button>
       </div>
-      <!-- v97 — 시작 옆에 🏆 순위표 (누르면 풍선 순위표 판이 바로 열립니다) -->
+      <!-- v103 — 스피드 랭킹 카드처럼 [🏆 순위표 보기] + [🎈 풍선 터트리기 하러 가기] -->
       <div class="mc-go-row balloon-go">
-        <button class="mc-go start" data-start="balloon">시작 ▶</button>
-        <button class="mc-go view" id="btnBalloonBoard" title="풍선 터트리기 순위표를 엽니다">🏆 순위표</button>
+        <button class="mc-go view" id="btnBalloonBoard" title="풍선 터트리기 순위표를 엽니다">🏆 순위표 보기</button>
+        <button class="mc-go start" data-start="balloon">🎈 풍선 터트리기 하러 가기</button>
       </div>
       <div class="mc-note">이름·학년을 적고 도전! 시간은 10초·30초·1분 중에 골라요</div>
     </div>
@@ -3362,7 +3388,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.102 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.103 🔄</span>
   </div>
 </main>
 
@@ -3695,22 +3721,31 @@
                 <p><b id="balloonSetupDur">30초</b> 도전 · 학년과 이름을 넣고 시작하세요</p>
               </div>
             </div>
-            <div class="blc-top">
-              <div class="bl-mode-row" id="balloonModeRow" role="group" aria-label="모드 선택">
-                <button type="button" class="bl-mode solo on" data-bl-mode="solo">👤 1인 도전</button>
-                <button type="button" class="bl-mode versus" data-bl-mode="versus">⚔️ 청홍 대결</button>
+            <!-- v103 — 랭킹전처럼 구획을 나눔: 모드 · 시간 · 화살은 '설정' 칸, 학년·이름은 아래 칸 -->
+            <div class="blc-set" role="group" aria-label="게임 설정">
+              <div class="blc-set-row">
+                <span class="blc-set-lbl">모드</span>
+                <div class="bl-mode-row" id="balloonModeRow" role="group" aria-label="모드 선택">
+                  <button type="button" class="bl-mode solo on" data-bl-mode="solo">👤 1인 도전</button>
+                  <button type="button" class="bl-mode versus" data-bl-mode="versus">⚔️ 청홍 대결</button>
+                </div>
               </div>
-              <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
-                <button type="button" class="bl-opt sm" data-bl-dur="10">10초</button>
-                <button type="button" class="bl-opt sm" data-bl-dur="30">30초</button>
-                <button type="button" class="bl-opt sm" data-bl-dur="60">1분</button>
+              <div class="blc-set-row">
+                <span class="blc-set-lbl">시간</span>
+                <div class="bl-row" id="balloonDurRow" role="group" aria-label="시간 선택">
+                  <button type="button" class="bl-opt sm" data-bl-dur="10">10초</button>
+                  <button type="button" class="bl-opt sm" data-bl-dur="30">30초</button>
+                  <button type="button" class="bl-opt sm" data-bl-dur="60">1분</button>
+                </div>
               </div>
               <!-- v101 — 화살 회전(좌우 흔들림) 속도: 느림 · 보통 · 빠름 -->
-              <div class="bl-row" id="balloonSwingRow" role="group" aria-label="화살 속도 선택">
-                <span class="bl-lbl">화살</span>
-                <button type="button" class="bl-opt sm" data-bl-swing="slow">느림</button>
-                <button type="button" class="bl-opt sm" data-bl-swing="normal">보통</button>
-                <button type="button" class="bl-opt sm" data-bl-swing="fast">빠름</button>
+              <div class="blc-set-row">
+                <span class="blc-set-lbl">화살</span>
+                <div class="bl-row" id="balloonSwingRow" role="group" aria-label="화살 속도 선택">
+                  <button type="button" class="bl-opt sm" data-bl-swing="slow">느림</button>
+                  <button type="button" class="bl-opt sm" data-bl-swing="normal">보통</button>
+                  <button type="button" class="bl-opt sm" data-bl-swing="fast">빠름</button>
+                </div>
               </div>
             </div>
             <!-- 👤 1인 도전 — 학년 + 이름 -->
@@ -3798,22 +3833,34 @@
           </div>
         </div>
 
-        <!-- 🏆 순위표 보기 — 전체 · 학년별 · 시간별 (게임 끝난 뒤에도 언제든) -->
+        <!-- 🏆 순위표 — ⚡ 스피드 랭킹 순위표와 같은 배치 (시간 탭 → 학년 탭 → 10명씩 → 하러 가기) -->
         <div class="bl-board" id="balloonBoard">
-          <div class="bl-board-head">
-            <h3>🏆 풍선 터트리기 순위표</h3>
-            <p>전체 · 학년별 · 시간별로 볼 수 있어요</p>
-          </div>
-          <div class="bl-rank">
-            <div class="bl-rank-head">
-              <div class="bl-filters" id="balloonGradeTabs" role="group" aria-label="학년별 보기"></div>
-              <div class="bl-filters" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
+          <div class="bl-board-panel">
+            <div class="rkv-head">
+              <div class="rkv-title">
+                <span class="rkv-trophy">🏆</span>
+                <div>
+                  <h2>풍선 터트리기 순위표</h2>
+                  <p><b id="blBoardDurLabel">30초</b><span class="rkv-dot">·</span><span id="blBoardCount">0명</span> 참가</p>
+                </div>
+              </div>
+              <div class="rkv-tools">
+                <button type="button" class="ctl mini danger" id="balloonBoardReset">🗑️ 랭킹 초기화</button>
+                <button type="button" class="ctl mini" id="balloonBoardHome">← 메인 모드 선택</button>
+              </div>
             </div>
-            <div class="bl-rank-list" id="balloonBoardList"></div>
-            <div class="bl-pager" id="balloonBoardPager"></div>
-          </div>
-          <div class="bl-rank-foot">
-            <button type="button" class="bl-home" id="balloonBoardClose">← 닫기</button>
+            <div class="rk-tabs" id="balloonDurTabs" role="group" aria-label="시간별 보기"></div>
+            <div class="rk-grades" id="balloonGradeTabs" role="group" aria-label="학년별 보기"></div>
+            <ol class="rk-list" id="balloonBoardList"></ol>
+            <div class="rk-pager" id="balloonBoardPager">
+              <button type="button" class="ctl mini" data-bl-page="prev" id="balloonBoardPrev">◀ 이전 10명</button>
+              <span class="rk-page-label" id="balloonBoardPageLabel">0명</span>
+              <button type="button" class="ctl mini" data-bl-page="next" id="balloonBoardNext">다음 10명 ▶</button>
+            </div>
+            <div class="rk-foot">
+              <span class="rk-note" id="blBoardNote">같은 점수는 공동 순위예요</span>
+              <button type="button" class="ctl primary rk-go" id="balloonBoardGo">🎈 풍선 터트리기 하러 가기</button>
+            </div>
           </div>
         </div>
       </div>
@@ -4046,6 +4093,20 @@
   </div>
 </div>
 
+<!-- 🎈 v103 — 풍선 터트리기 순위표의 🗑️ 랭킹 초기화 (스피드 랭킹과 따로) -->
+<div class="modal" id="balloonResetModal">
+  <div class="modal-card" style="width:min(520px,94vw)">
+    <button class="close-x" data-close>✕</button>
+    <h3>🗑️ 풍선 터트리기 랭킹 초기화</h3>
+    <p id="balloonResetDesc">지우면 되돌릴 수 없습니다. 지울 범위를 골라 주세요.</p>
+    <div class="modal-row" style="flex-direction:column;align-items:stretch">
+      <button class="btn danger" id="balloonResetOne">현재 시간대 순위만 지우기</button>
+      <button class="btn danger" id="balloonResetAll">모든 시간대 순위 지우기</button>
+      <button class="btn ghost" data-close>취소</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="soundModal">
   <div class="modal-card snd-card">
     <button class="close-x" data-close>✕</button>
@@ -4155,9 +4216,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=102"></script>
-<script src="js/sfx.js?v=102"></script>
-<script src="js/owner-gate.js?v=102"></script>
+<script src="js/core.js?v=103"></script>
+<script src="js/sfx.js?v=103"></script>
+<script src="js/owner-gate.js?v=103"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -5044,7 +5105,7 @@
     document.body.classList.remove('mode-relay-coop');
     document.body.classList.remove('mode-run', 'run-solo', 'run-done', 'run-counting');
     document.body.classList.remove('mode-rhythm', 'rhythm-solo', 'rhythm-done', 'rhythm-counting', 'rhythm-running', 'rhythm-selecting');
-    document.body.classList.remove('mode-balloon', 'balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on');
+    document.body.classList.remove('mode-balloon', 'balloon-setup-on', 'balloon-over-on', 'balloon-timeover-on', 'balloon-board-on');
     document.body.classList.remove('focus-play');
     App._playFocus = false;
     syncTestStop();
@@ -11837,9 +11898,29 @@
         Sfx.beep(1040, 0.06, 0.2);
       });
     });
+    /* 🏆 순위표 보기 — 학년별 · 시간별 필터 · 10명씩 · 초기화 · 하러 가기 */
     if ($('#balloonBoardClose')) $('#balloonBoardClose').addEventListener('click', function (ev) {
       ev.stopPropagation();
       Balloon.boardClose();
+    });
+    if ($('#balloonBoardReset')) $('#balloonBoardReset').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.openBoardReset();
+      Sfx.beep(660, 0.07, 0.2);
+    });
+    if ($('#balloonResetOne')) $('#balloonResetOne').addEventListener('click', function () { Balloon.clearBoardRanks('one'); });
+    if ($('#balloonResetAll')) $('#balloonResetAll').addEventListener('click', function () { Balloon.clearBoardRanks('all'); });
+    /* 🎈 순위표 하단 CTA — 순위표를 덮고 시작 화면(입구)으로 */
+    if ($('#balloonBoardGo')) $('#balloonBoardGo').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.boardClose();
+      Sfx.beep(1180, 0.06, 0.2);
+    });
+    /* ← 메인 모드 선택 — 순위표를 덮고 홈으로 */
+    if ($('#balloonBoardHome')) $('#balloonBoardHome').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      Balloon.boardClose();
+      stopGame();
     });
     /* 🏆 메인 카드의 [순위표] — 풍선 화면으로 들어가 순위표 판을 바로 엽니다 */
     if ($('#btnBalloonBoard')) $('#btnBalloonBoard').addEventListener('click', function (ev) {
@@ -14459,57 +14540,71 @@
     }
     function rankRowHtml(row, mine) {
       var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
+      /* v103 — 학년·초가 붙어 헷갈리지 않게 시간 칸은 빼고(제목에 이미 표시) 학년은 이름 앞 회색 표식으로 */
       return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
         '<span class="bl-num">' + C.balloonRankText(row.rank) + '</span>' +
         '<span class="bl-pt">' + C.balloonScoreText(row.score) + '점</span>' +
-        '<span class="bl-nm">' + escHtml(row.name) + (row.grade ? '<i>' + escHtml(row.grade) + '</i>' : '') + '</span>' +
-        '<span class="bl-dur">' + C.balloonDurationLabel(row.duration) + '</span>' +
+        '<span class="bl-nm">' + (row.grade ? '<i>' + escHtml(row.grade) + '</i> ' : '') + escHtml(row.name) + '</span>' +
         '</div>';
     }
 
-    /* 🏆 순위표 보기 탭 — 전체 / 학년별, 10초·30초·1분 */
+    /* 🏆 순위표 보기 탭 — ⚡ 랭킹전과 같이 시간대 탭 한 줄 · 학년 필터 한 줄 */
     function renderTabs() {
       var gb = $b('balloonGradeTabs'), db = $b('balloonDurTabs');
-      if (gb) {
-        var gcur = App.blBoardGrade || 'all';
-        var gh = '<button type="button" class="bl-opt sm' + (gcur === 'all' ? ' on' : '') + '" data-bl-tab-grade="all">전체</button>';
-        C.GRADES.forEach(function (gr) {
-          gh += '<button type="button" class="bl-opt grade sm' + (gcur === gr ? ' on' : '') + '" data-bl-tab-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
-        });
-        if (gb._sig !== gh) { gb.innerHTML = gh; gb._sig = gh; }
-      }
       if (db) {
         var dcur = C.sanitizeBalloonDuration(App.blBoardDur);
         var dh = '';
         C.BALLOON_DURATIONS.forEach(function (d) {
-          dh += '<button type="button" class="bl-opt sm' + (dcur === d ? ' on' : '') + '" data-bl-tab-dur="' + d + '">' + C.balloonDurationLabel(d) + '</button>';
+          dh += '<button type="button" class="rk-tab' + (dcur === d ? ' on' : '') + '" data-bl-tab-dur="' + d + '">' + C.balloonDurationLabel(d) + '</button>';
         });
         if (db._sig !== dh) { db.innerHTML = dh; db._sig = dh; }
       }
+      if (gb) {
+        var gcur = App.blBoardGrade || 'all';
+        var gh = '<button type="button" class="rk-grade-chip' + (gcur === 'all' ? ' on' : '') + '" data-bl-tab-grade="all">전체</button>';
+        C.GRADES.forEach(function (gr) {
+          gh += '<button type="button" class="rk-grade-chip' + (gcur === gr ? ' on' : '') + '" data-bl-tab-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
+        });
+        if (gb._sig !== gh) { gb.innerHTML = gh; gb._sig = gh; }
+      }
+    }
+
+    /* 순위표 한 줄 — 랭킹전 순위표와 같은 모양 (등수 · 학년+이름 · 점수) */
+    function boardRowHtml(row) {
+      var medal = row.medal === 'gold' ? '👑' : row.medal === 'silver' ? '🥈' : row.medal === 'bronze' ? '🥉' : '·';
+      return '<li class="rk-row' + (row.medal ? ' ' + row.medal : '') + '">' +
+        '<span class="rk-medal">' + medal + '</span>' +
+        '<span class="rk-rank">' + escHtml(C.balloonRankText(row.rank)) + '</span>' +
+        '<span class="rk-name">' + (row.grade ? '<span class="rk-grade">' + escHtml(row.grade) + '</span>' : '') + escHtml(row.name) + '</span>' +
+        '<span class="rk-hits">' + escHtml(C.balloonScoreText(row.score)) + '<em>점</em></span>' +
+        '</li>';
     }
 
     /* 🏆 순위표 판 — 학년·시간을 골라 10명씩 끊어 봅니다 (결과 화면과 별도) */
     function renderBoard() {
       var box = $b('balloonBoardList');
-      var pager = $b('balloonBoardPager');
       if (!box) return;
       renderTabs();
       var grade = (App.blBoardGrade && App.blBoardGrade !== 'all') ? App.blBoardGrade : '';
       var dur = C.sanitizeBalloonDuration(App.blBoardDur);
       var board = C.balloonLeaderboard(balloonEntries(dur), { grade: grade });
+      setText($b('blBoardDurLabel'), C.balloonDurationLabel(dur));
+      setText($b('blBoardCount'), board.total + '명');
+      var win = C.rankPageWindow(C.num(App.blBoardPage, 1) - 1, board.total, PAGE_SIZE);
+      App.blBoardPage = win.page + 1;
       if (!board.rows.length) {
-        box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
-        if (pager) pager.innerHTML = '';
-        return;
+        box.innerHTML = '<li class="rk-card empty">' + (grade ? escHtml(grade) + ' 기록이 없어요' : '아직 기록이 없어요') +
+          '<br><b>🎈 풍선 터트리기</b>에서 첫 기록을 세워 보세요!</li>';
+      } else {
+        box.innerHTML = board.rows.slice(win.from, win.to).map(boardRowHtml).join('');
       }
-      var pages = Math.max(1, Math.ceil(board.rows.length / PAGE_SIZE));
-      var page = clampN(C.num(App.blBoardPage, 1), 1, pages);
-      App.blBoardPage = page;
-      var from = (page - 1) * PAGE_SIZE;
-      var rows = board.rows.slice(from, from + PAGE_SIZE);
-      box.innerHTML = rows.map(function (row) { return rankRowHtml(row, false); }).join('');
-      applyListFit(box, rows.length);
-      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + rows.length, board.rows.length);
+      setText($b('balloonBoardPageLabel'), win.total ? (win.label + ' · ' + win.total + '명') : '0명');
+      var prev = $b('balloonBoardPrev'), next = $b('balloonBoardNext');
+      if (prev) prev.disabled = !win.hasPrev;
+      if (next) next.disabled = !win.hasNext;
+      setText($b('blBoardNote'), board.total
+        ? (grade ? grade + ' 안에서 ' : '') + '같은 점수는 공동 순위예요'
+        : (grade ? grade + ' 기록이 없어요' : '아직 기록이 없어요') + ' · 🎈 풍선 터트리기에서 첫 기록을 세워 보세요');
     }
     function boardOpen() {
       /* 방금 한 판과 같은 시간대(10초·30초·1분) 순위표를 먼저 보여 줍니다 */
@@ -14528,6 +14623,31 @@
     function boardPage(dir) {
       App.blBoardPage = Math.max(1, C.num(App.blBoardPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
       renderBoard();
+    }
+    /* 🗑️ 랭킹 초기화 — 이 도장코드의 풍선 터트리기 순위 기록만 지웁니다 (스피드 랭킹은 그대로) */
+    function openBoardReset() {
+      var dur = C.sanitizeBalloonDuration(App.blBoardDur);
+      setText($b('balloonResetDesc'), C.balloonDurationLabel(dur) + ' 순위만 지울지, 모든 시간대 순위를 지울지 골라 주세요. 지우면 되돌릴 수 없습니다.');
+      setText($b('balloonResetOne'), '🗑️ ' + C.balloonDurationLabel(dur) + ' 순위만 지우기');
+      openModal('#balloonResetModal');
+    }
+    function clearBalloonRanks(scope) {
+      var d = String(C.sanitizeBalloonDuration(App.blBoardDur));
+      if (scope === 'all') {
+        if (App.db && App.roomRef) { try { App.roomRef.child('balloonRanks').remove(); } catch (e) {} }
+        if (App.local.balloon) delete App.local.balloon[App.room];
+        App.data.balloonRanks = {};
+      } else {
+        if (App.db && App.roomRef) { try { App.roomRef.child('balloonRanks/' + d).remove(); } catch (e) {} }
+        var bucket = App.local.balloon && App.local.balloon[App.room];
+        if (bucket && bucket[d]) delete bucket[d];
+        if (App.data.balloonRanks && App.data.balloonRanks[d]) delete App.data.balloonRanks[d];
+      }
+      persistBalloonRanks();
+      closeModals();
+      renderBoard();
+      toast(scope === 'all' ? '풍선 터트리기 순위를 모두 초기화했습니다'
+        : C.balloonDurationLabel(App.blBoardDur) + ' 순위를 초기화했습니다');
     }
     /* 🏆 메인 카드의 [순위표] — 풍선 화면(시작 전 설정)으로 들어가 순위표 판을 엽니다 */
     function openBoardFromHome() {
@@ -14691,6 +14811,8 @@
       boardClose: boardClose,
       boardSetGrade: boardSetGrade,
       boardSetDur: boardSetDur,
+      openBoardReset: openBoardReset,
+      clearBoardRanks: clearBalloonRanks,
       entries: balloonEntries,
       saveEntry: saveEntry,
       /* 검증용 */
@@ -14969,15 +15091,24 @@
       board: function () {
         var box = document.getElementById('balloonBoardList');
         var real = box ? Array.prototype.filter.call(box.children, function (el) {
-          return !el.classList.contains('empty');
+          return el.classList.contains('rk-row');
         }) : [];
+        var txt = function (sel) { var e = document.querySelector(sel); return e ? e.textContent.trim() : ''; };
         return {
           on: document.body.classList.contains('balloon-board-on'),
-          empty: !!(box && box.querySelector('.bl-line.empty')),
+          empty: !!(box && box.querySelector('.rk-card.empty')),
           rowCount: real.length,
           rows: real.map(function (el) {
-            return (el.querySelector('.bl-num') || {}).textContent + ' | ' + (el.querySelector('.bl-pt') || {}).textContent;
+            return (el.querySelector('.rk-rank') || {}).textContent + ' | ' +
+              (el.querySelector('.rk-name') || {}).textContent + ' | ' +
+              (el.querySelector('.rk-hits') || {}).textContent;
           }),
+          count: txt('#blBoardCount'),
+          durLabel: txt('#blBoardDurLabel'),
+          pageLabel: txt('#balloonBoardPageLabel'),
+          note: txt('#blBoardNote'),
+          prevOff: !!(document.getElementById('balloonBoardPrev') || {}).disabled,
+          nextOff: !!(document.getElementById('balloonBoardNext') || {}).disabled,
           tabs: (function () {
             var gb = document.getElementById('balloonGradeTabs'), db = document.getElementById('balloonDurTabs');
             return {
