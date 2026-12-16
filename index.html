@@ -3936,7 +3936,7 @@
                 <div class="blt-group" id="bltGroupBomb"></div>
               </div>
             </div>
-            <div class="blt-tip">👆 카드를 누르면 <b>어떻게 되는지</b> 무대에서 바로 보여 줘요 · 아이들에게 설명할 때 쓰세요</div>
+            <div class="blt-tip">👆 카드를 누르면 <b>어떻게 되는지</b> 무대에서 바로 보여 줘요</div>
           </div>
         </div>
       </div>
@@ -15225,7 +15225,7 @@
       }
       /* 화면 위 점수판 — 폭탄을 맞히면 숫자가 내려가는 걸 보여 줍니다 */
       function scoreBadge(c, from, to, age) {
-        var w = Math.max(74, SW * 0.20), h = Math.max(26, SH * 0.075), x = SW * 0.02, y = SH * 0.03;
+        var w = Math.max(74, SW * 0.20), h = Math.max(26, SH * 0.075), x = SW * 0.045, y = SH * 0.055;
         var u = age >= 0 ? Math.min(1, age / 320) : 0;
         var val = Math.round(from + (to - from) * u);
         c.save();
@@ -15242,7 +15242,7 @@
       }
       /* 남은 시간 막대 — -3초 폭탄에서 3초가 줄어드는 걸 보여 줍니다 */
       function timeBar(c, age) {
-        var w = Math.max(90, SW * 0.26), h = Math.max(14, SH * 0.035), x = SW - w - SW * 0.02, y = SH * 0.045;
+        var w = Math.max(90, SW * 0.26), h = Math.max(14, SH * 0.035), x = SW - w - SW * 0.045, y = SH * 0.06;
         var u = age >= 0 ? Math.min(1, age / 420) : 0;
         var left = 30 - 3 * u;
         c.save();
