@@ -593,6 +593,8 @@ def main():
     for a in sys.argv:
         if a.startswith("--only="):
             only = [x.strip().upper() for x in a.split("=", 1)[1].split(",")]
+    if live and not only:
+        only = ["A", "B", "G"]      # --live 는 정적 검사 + 라이브 확인만 (로컬 서버 없이)
     if not live:
         serve()
     with sync_playwright() as p:
