@@ -72,6 +72,15 @@
   var diffVoices = [];             /* 지금 울리고 있는 난이도 선택음 보이스 */
   var DIFF_MAX_VOICES = 3;
 
+  /* 🖱️ v104 — UI 클릭음(버튼·탭·칩) 상태
+   *   lastLoudAt  : 앱의 '큰 소리'(타격음·휘슬·팡파르·곡 넘김…)가 마지막으로 난 시각(ms)
+   *   CLICK_SKIP_MS: 그 큰 소리가 같은 클릭에서 났으면 클릭음은 생략 (겹쳐 시끄럽지 않게)
+   *   CLICK_MIN_GAP_MS: 아주 빠른 중복 클릭(더블 이벤트)으로 '톡톡' 겹치지 않게 최소 간격 */
+  var lastLoudAt = 0;
+  var CLICK_SKIP_MS = 110;
+  var CLICK_MIN_GAP_MS = 35;
+  var clickLog = { played: 0, skipped: 0, lastAt: 0, lastReason: '', lastTarget: '' };
+
   function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d || 0); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
@@ -145,6 +154,16 @@
   }
 
   function now() { return ctx ? ctx.currentTime : 0; }
+
+  /* 지금 시각(ms) — 클릭음·큰 소리의 선후를 비교하는 데만 씁니다 */
+  function nowMs() {
+    try {
+      if (root.performance && root.performance.now) return root.performance.now();
+    } catch (e) {}
+    return Date.now();
+  }
+  /* 앱의 큰 소리가 났다는 표시 — 이 시각 직후의 UI 클릭음은 생략됩니다 */
+  function markLoud() { lastLoudAt = nowMs(); }
 
   /* 🔊 마스터 게인 — 음소거·볼룸을 한 군데서 반영합니다 */
   function applyMaster() {
@@ -321,6 +340,7 @@
   /* 미리 디코딩한 스와이프 버퍼를 0ms 지연으로 재생 (연속 넘김은 최근 4개만) */
   function playSwipeBuffer(c) {
     var src, g, rec;
+    markLoud();                                      /* 곡 넘김음 — 클릭음과 겹치지 않게 */
     try {
       src = c.createBufferSource();
       src.buffer = swipeBuf;
@@ -385,6 +405,7 @@
   /* 미리 디코딩한 난이도 선택음을 0ms 지연으로 재생 (연속 선택은 최근 3개만) */
   function playDiffBuffer(c) {
     var src, g, rec;
+    markLoud();                                      /* 난이도 선택음 — 클릭음과 겹치지 않게 */
     try {
       src = c.createBufferSource();
       src.buffer = diffBuf;
@@ -437,6 +458,7 @@
   /* 미리 디코딩한 버퍼를 0ms 지연으로 재생 (연타 시 최근 3개만 유지) */
   function playKickBuffer(c, p) {
     var src, g, rec;
+    markLoud();                                      /* 타격음 — 클릭음과 겹치지 않게 */
     try {
       src = c.createBufferSource();
       src.buffer = kickBuf;
@@ -460,6 +482,7 @@
 
   function tone(o) {
     if (!enabled || bgMuted) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
+    markLoud();                                      /* 큰 소리 — 바로 뒤 UI 클릭음은 생략 */
     var c = ensure();
     if (!c) return;
     var t = now() + num(o.delay, 0);
@@ -493,6 +516,7 @@
 
   function noise(o) {
     if (!enabled || bgMuted) return;                 /* 음소거: 새 소리를 아예 만들지 않습니다 */
+    markLoud();                                      /* 큰 소리 — 바로 뒤 UI 클릭음은 생략 */
     var c = ensure();
     if (!c || !noiseBuf) return;
     var t = now() + num(o.delay, 0);
@@ -512,6 +536,62 @@
     src.connect(f); f.connect(g); g.connect(master);
     src.start(t);
     src.stop(t + dur + 0.05);
+  }
+
+  /* ---------- 🖱️ UI 클릭음 (v104) ----------
+   * 버튼·탭·칩을 누를 때마다 나는 짧고 경쾌한 '톡' 입니다.
+   *   1) 맑은 사인 블립 40ms — 귀에 꽂히는 '톡'
+   *   2) 고역 노이즈 8ms — 손끝이 닿는 '칙'
+   *   3) 아주 여린 2배음 — 반짝하는 기분
+   * ▸ master 로 나기므로 🔊 효과음 켜기·끄기와 볼륨을 그대로 따릅니다.
+   * ▸ 누를 때마다 피치를 ±4% 흔들어 연타해도 기계음처럼 들리지 않습니다. */
+  function playUiClick(weight) {
+    var c = ensure();
+    if (!c) return false;
+    var t = now();
+    var w = clamp(num(weight, 1), 0.5, 1.3);
+    var f = 1240 * (0.96 + Math.random() * 0.08);
+    try {
+      /* 1) '톡' — 40ms 안에 사라지는 맑은 사인 */
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.58, t + 0.038);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.17 * w, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + 0.06);
+
+      /* 2) '칙' — 순간 고역 노이즈 (손끝이 닿는 어택) */
+      if (noiseBuf) {
+        var n = c.createBufferSource();
+        n.buffer = noiseBuf;
+        var hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 3600;
+        hp.Q.value = 0.7;
+        var ng = c.createGain();
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.exponentialRampToValueAtTime(0.075 * w, t + 0.0015);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.016);
+        n.connect(hp); hp.connect(ng); ng.connect(master);
+        n.start(t, Math.random() * 0.2); n.stop(t + 0.02);
+      }
+
+      /* 3) 반짝 — 아주 여린 2배음 */
+      var osc2 = c.createOscillator();
+      var g2 = c.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(f * 2.02, t);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(0.05 * w, t + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      osc2.connect(g2); g2.connect(master);
+      osc2.start(t); osc2.stop(t + 0.04);
+    } catch (e) { return false; }
+    return true;
   }
 
   var Sfx = {
@@ -582,6 +662,7 @@
      * 아직 디코딩 전/실패하면 <audio> 폴백으로 바로 내고, 그것도 안 되면 조용히 넘어갑니다. */
     swipe: function () {
       if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
+      markLoud();
       var c = ensure();
       if (c && swipeBuf) { if (playSwipeBuffer(c)) return true; }
       else if (c) loadSwipe();
@@ -603,6 +684,7 @@
      * 음소거(Sfx.setEnabled(false))면 조용히 넘어갑니다. */
     diffSelect: function () {
       if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
+      markLoud();
       var c = ensure();
       if (c && diffBuf) { if (playDiffBuffer(c)) return true; }
       else if (c) { loadDiff(); }
@@ -626,6 +708,7 @@
     resultRoll: function (opts) {
       if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
       var loop = !(opts && opts.once === true);   /* 기본은 반복 — 긴 집계 동안 끊김 없음 */
+      markLoud();
       Sfx.stopResultRoll();
       var c = ensure();
       if (c && rollBuf) {
@@ -712,6 +795,7 @@
      * ▸ 점수 합산은 resultRoll(또로로롱~), 등급은 resultGrade(띠리링~) 로 자리가 나뉩니다 (v79). */
     resultGrade: function () {
       if (!enabled || bgMuted) return false;                 /* 음소거면 무음 */
+      markLoud();
       Sfx.stopResultGrade();
       var c = ensure();
       if (c && gradeBuf) {
@@ -913,6 +997,7 @@
      * ▸ v72: 음원이 작게 마스터돼 있어도 또렷하게 들리도록 최대 진폭을 0.9 로 맞춤 게인(fanfareGain)을 씁니다. */
     fanfare: function (winner) {
       if (!enabled || bgMuted) return false;           /* 음소거면 무음 */
+      markLoud();
       var c = ensure();
       if (c) {
         if (fanfareBuf) {
@@ -983,6 +1068,31 @@
     tick: function (freq, gain) {
       if (!enabled) return;
       tone({ type: 'square', freq: num(freq, 1600), dur: 0.03, gain: num(gain, 0.09) });
+    },
+
+    /* 🖱️ v104 — UI 클릭음. 버튼·탭·칩을 누를 때 '톡' (음소거면 무음).
+     *   weight: 1 = 보통, 0.8 = 작은 칩, 1.15 = 큰 버튼 */
+    click: function (weight) {
+      if (!enabled || bgMuted) return false;
+      if (!playUiClick(weight)) return false;
+      clickLog.played++;
+      clickLog.lastAt = nowMs();
+      clickLog.lastReason = '';
+      return true;
+    },
+    /* 진단용 — 클릭음이 몇 번 났고/생략됐는지 */
+    clickInfo: function () {
+      return {
+        played: clickLog.played,
+        skipped: clickLog.skipped,
+        lastAt: clickLog.lastAt,
+        lastReason: clickLog.lastReason,
+        lastTarget: clickLog.lastTarget,
+        enabled: enabled,
+        muted: bgMuted,
+        volume: volume,
+        skipMs: CLICK_SKIP_MS
+      };
     },
     /* ---------- 🎈 풍선 터트리기 ---------- */
     /* 풍선 '빵!/펑!' — 진짜 고무풍선이 터지는 소리 (v97)
@@ -1149,6 +1259,7 @@
     /* 실패(시간 초과) — 사용자가 고른 브라스 fail.mp3 재생 (폴백: 하강음) */
     fail: function () {
       if (!enabled || bgMuted) return false;
+      markLoud();
       var c = ensure();
       if (c) {
         if (failBuf) {
@@ -1265,6 +1376,66 @@
     document.addEventListener('keydown', unlockOnce, true);
     window.addEventListener('focus', unlockOnce);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) Sfx.unlock(); });
+  }
+
+  /* ---------- 🖱️ v104 — 버튼·탭·칩 클릭음 자동 연결 (이벤트 위임) ----------
+   * 앱 어디에 있는 버튼이든 한 곳에서 받아 '톡' 을 냅니다.
+   *   ▸ 대상: <button>, [role="button"], 모드 카드(.mode-card), 선택 칩(.opt)
+   *   ▸ 제외: 잠긴 버튼(disabled·aria-disabled), data-ui-click="off", 게임 터치판(#stBig)
+   *   ▸ 같은 클릭으로 앱이 자기 효과음(타격·휘슬·팡파르·곡 넘김·난이도…)을 냈으면 생략
+   *   ▸ 🔊 효과음 켜기·끄기와 볼륨은 master 게인을 그대로 따라갑니다 */
+  if (typeof document !== 'undefined') {
+    var CLICK_SELECTOR = 'button,[role="button"],.mode-card,[data-ui-click]';
+    var lastClickAt = 0;
+
+    var closestClickable = function (el) {
+      var depth = 0;
+      while (el && el.nodeType === 1 && depth < 8) {
+        if (el.matches && el.matches(CLICK_SELECTOR)) return el;
+        el = el.parentNode;
+        depth++;
+      }
+      return null;
+    };
+    var clickName = function (el) {
+      if (!el) return '';
+      return el.id || (el.className && String(el.className)) || el.tagName || '';
+    };
+    var clickBlocked = function (el) {
+      try {
+        if (el.disabled) return true;
+        if (el.getAttribute('aria-disabled') === 'true') return true;
+        if (el.getAttribute('data-ui-click') === 'off') return true;
+        if (el.id === 'stBig') return true;        /* 👊 게임 화면 터치 판 — 자체 타격음만 */
+      } catch (e) {}
+      return false;
+    };
+    var skipClick = function (reason, el) {
+      clickLog.skipped++;
+      clickLog.lastReason = reason;
+      clickLog.lastTarget = clickName(el);
+    };
+
+    document.addEventListener('click', function (ev) {
+      var el = closestClickable(ev.target);
+      if (!el || clickBlocked(el)) return;
+      var t0 = nowMs();
+      if (t0 - lastClickAt < CLICK_MIN_GAP_MS) return;   /* 중복 이벤트로 '톡톡' 겹치지 않게 */
+      lastClickAt = t0;
+      /* 앱이 이 클릭을 처리하며 자기 효과음을 낼 수 있으니, 그 처리가 끝난 뒤(setTimeout 0)에
+       * 판단합니다 — 카운트다운·팡파르·휘슬·타격음과 겹쳐 들리지 않게 하려는 것. */
+      setTimeout(function () {
+        if (!enabled || bgMuted) { skipClick('음소거', el); return; }
+        if (lastLoudAt && lastLoudAt >= t0 - 4) { skipClick('다른 효과음', el); return; }
+        var small = !!(el.classList && (el.classList.contains('opt') || el.classList.contains('mini')));
+        if (playUiClick(small ? 0.82 : 1)) {
+          clickLog.played++;
+          clickLog.lastAt = nowMs();
+          clickLog.lastReason = '';
+          clickLog.lastTarget = clickName(el);
+        }
+      }, 0);
+    }, true);   /* capture — 칩이 stopPropagation() 을 불러도 클릭음을 놓치지 않게 */
   }
 
   root.Sfx = Sfx;
