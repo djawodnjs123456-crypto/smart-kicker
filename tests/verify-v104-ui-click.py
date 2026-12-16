@@ -122,7 +122,7 @@ def implementation_check():
     check("sfx.js: 음소거면 무음 (enabled · bgMuted 검사)",
           "if (!enabled || bgMuted) return false;\n      if (!playUiClick(weight)) return false;" in sfx)
     check("sfx.js: 같음 클릭에서 큰 소리가 났으면 생략(markLoud)",
-          "function markLoud()" in sfx and "lastLoudAt >= t0 - 4" in sfx)
+          "function markLoud()" in sfx and "(nowMs() - lastLoudAt) <= CLICK_SKIP_MS" in sfx)
     check("sfx.js: 이벤트 위임 (button · role=button · .mode-card)",
           "'button,[role=\"button\"],.mode-card,[data-ui-click]'" in sfx or
           "button,[role=\"button\"],.mode-card,[data-ui-click]" in sfx)
@@ -489,15 +489,23 @@ def live_check(browser):
     a = click_info(page)
     check("라이브: 홈 칩 클릭 → '톡' 재생", a["played"] == b["played"] + 1 and len(page.evaluate(CLICK_OSC)) >= 1,
           str(a))
-    page.evaluate("() => Sfx.setEnabled(false)")
+    # 앱 설정(sound=false)까지 함께 꺼야 한다 — 칩을 누르면 설정이 저장되며 Sfx.setEnabled 가 다시 켜짐
+    page.evaluate("() => { SK.App.settings.sound = false; Sfx.setEnabled(false); }")
     clear_osc(page)
     m1 = click_info(page)
     page.click('[data-set="duration"] .opt[data-v="10"]')
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(320)
     m2 = click_info(page)
-    check("라이브: 음소거면 재생 안 됨", len(page.evaluate(CLICK_OSC)) == 0 and m2["played"] == m1["played"],
+    check("라이브: 효과음 끄면 클릭음도 안 남 (오실레이터 0)",
+          len(page.evaluate(CLICK_OSC)) == 0 and m2["played"] == m1["played"] and "음소거" in m2["lastReason"],
           str(m2))
-    page.evaluate("() => Sfx.setEnabled(true)")
+    page.evaluate("() => { SK.App.settings.sound = true; Sfx.setEnabled(true); }")
+    clear_osc(page)
+    r1 = click_info(page)
+    page.click('[data-set="duration"] .opt[data-v="30"]')
+    page.wait_for_timeout(320)
+    r2 = click_info(page)
+    check("라이브: 다시 켜면 '톡' 재생", r2["played"] == r1["played"] + 1, str(r2))
     page.screenshot(path=SHOT_HOME)
     check("G 콘솔 오류 0", not errs, "; ".join(errs[:3]))
     ctx.close()

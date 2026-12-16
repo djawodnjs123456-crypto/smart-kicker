@@ -1426,7 +1426,7 @@
        * 판단합니다 — 카운트다운·팡파르·휘슬·타격음과 겹쳐 들리지 않게 하려는 것. */
       setTimeout(function () {
         if (!enabled || bgMuted) { skipClick('음소거', el); return; }
-        if (lastLoudAt && lastLoudAt >= t0 - 4) { skipClick('다른 효과음', el); return; }
+        if (lastLoudAt && (nowMs() - lastLoudAt) <= CLICK_SKIP_MS) { skipClick('다른 효과음', el); return; }
         var small = !!(el.classList && (el.classList.contains('opt') || el.classList.contains('mini')));
         if (playUiClick(small ? 0.82 : 1)) {
           clickLog.played++;
