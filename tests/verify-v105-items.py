@@ -465,17 +465,16 @@ def guide_modal_check(browser):
     # 홈 카드 버튼으로 열기
     ctx2, page2, errs2 = open_board(browser, 1280, 720)
     page2.evaluate("() => { const c = document.querySelector('.mode-card.balloon'); if (c) c.scrollIntoView({block:'center'}); }")
-    page2.wait_for_timeout(300)
+    page2.wait_for_timeout(400)
+    page2.screenshot(path=SHOT_HOME)          # 홈 카드 그대로 (아직 풍선 화면 아님)
+    print("    저장:", SHOT_HOME)
     page2.click("#btnBalloonTypes")
     page2.wait_for_timeout(700)
     gs2 = page2.evaluate("() => SK.balloon.guideState()")
-    check("홈 카드 [🎈 풍선 종류]로도 열림", gs2["on"] and len(gs2["cards"]) == 11, str(gs2["on"]))
+    check("홈 카드 [🎈 풍선 종류]로도 열림 (누르면 풍선 화면 + 안내 판)",
+          gs2["on"] and len(gs2["cards"]) == 11, str(gs2["on"]))
     page2.click("#balloonTypesClose")
     page2.wait_for_timeout(200)
-    page2.evaluate("() => { const c = document.querySelector('.mode-card.balloon'); if (c) c.scrollIntoView({block:'center'}); }")
-    page2.wait_for_timeout(400)
-    page2.screenshot(path=SHOT_HOME)
-    print("    저장:", SHOT_HOME)
     page2.evaluate("() => { const c = document.querySelector('.mode-card.rhythm'); if (c) c.scrollIntoView({block:'center'}); }")
     page2.wait_for_timeout(300)
     check("홈 리듬 카드에 곡 버튼 없음",
