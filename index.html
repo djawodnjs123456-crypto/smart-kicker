@@ -15295,6 +15295,10 @@
       var rows = board.rows;
       var rIdx = rowIndexById(rows, ids.red);
       var bIdx = rowIndexById(rows, ids.blue);
+      /* 카드의 '전체 등수'도 지금 표에서 다시 맞춥니다 — 기록이 서버에서 막 도착한 순간에는
+       * fillVsResult 가 계산한 등수가 한 칸 어긋날 수 있어서, 표와 카드가 같은 값을 보이게. */
+      if (rIdx >= 0) { S.vsRanks.red = rows[rIdx].rank; setText($b('balloonVsRankRed'), C.balloonRankText(rows[rIdx].rank)); }
+      if (bIdx >= 0) { S.vsRanks.blue = rows[bIdx].rank; setText($b('balloonVsRankBlue'), C.balloonRankText(rows[bIdx].rank)); }
       var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
       /* 두 코너 중 더 높은 등수가 있는 페이지부터 — 둘 다 10등 안이면 나란히 보입니다 */
       var best = (rIdx >= 0 && bIdx >= 0) ? Math.min(rIdx, bIdx) : Math.max(rIdx, bIdx);

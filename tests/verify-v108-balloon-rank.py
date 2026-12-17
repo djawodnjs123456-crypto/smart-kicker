@@ -377,6 +377,9 @@ def local_check(browser):
       return {text: n.textContent, on: n.classList.contains('on'), h: Math.round(r.height)}; }""")
     check("C2 청홍: 10명 밖 코너는 아래 한 줄로 안내", note["on"] and "청" in note["text"] and note["h"] > 8,
           json.dumps(note, ensure_ascii=False))
+    check("C2 청홍(12명): 카드 등수와 안내 등수가 같음",
+          spot["cards"][1]["rank"] and spot["cards"][1]["rank"] in note["text"],
+          f'{spot["cards"][1]["rank"]} / {note["text"]}')
     ov = page.evaluate(OVERFLOW_JS, "balloonVsOver")
     check("C2 1280 청홍(안내 줄) 넘침 0", ov["over"] == [0, 0] and ov["list"] == [0, 0] and ov["bodyX"] == 0,
           json.dumps(ov))
