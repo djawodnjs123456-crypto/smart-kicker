@@ -115,7 +115,7 @@ def play_solo(page, hits=6):
     page.evaluate("() => { SK.balloon.setMode('solo'); SK.balloon.setGrade('3학년');"
                   " SK.balloon.setName('나래'); SK.balloon.start(30); }")
     page.wait_for_timeout(700)
-    page.evaluate("(n) => { for (let i=0;i<n;i++) { SK.balloon.setTypeAt(0,'red'); SK.balloon.hit(null); } }", hits)
+    page.evaluate("(n) => { for (let i=0;i<n;i++) SK.balloon.hit('red'); }", hits)
 
 
 def play_vs(page, red=9, blue=5):
@@ -124,8 +124,9 @@ def play_vs(page, red=9, blue=5):
                   " SK.balloon.setTeam('blue','서연'); SK.balloon.setTeamGrade('blue','3학년');"
                   " SK.balloon.start(30); }")
     page.wait_for_timeout(800)
-    page.evaluate("(n) => { for (let i=0;i<n;i++) { SK.balloon.setTypeAt(0,'red','red'); SK.balloon.hit(null,'red'); } }", red)
-    page.evaluate("(n) => { for (let i=0;i<n;i++) { SK.balloon.setTypeAt(0,'blue','blue'); SK.balloon.hit(null,'blue'); } }", blue)
+    # 점수가 확실히 갈리도록 종류를 정해 맞힙니다 (홍 +300 · 청 +200)
+    page.evaluate("(n) => { for (let i=0;i<n;i++) SK.balloon.hit('red','red'); }", red)
+    page.evaluate("(n) => { for (let i=0;i<n;i++) SK.balloon.hit('blue','blue'); }", blue)
 
 
 OVERFLOW_JS = """(ids) => {
