@@ -359,6 +359,17 @@ def local_check(browser):
     check("C2 1280 1인 결과창 넘침 0", ov["over"] == [0, 0] and ov["wrap"] == [0, 0] and ov["bodyX"] == 0, json.dumps(ov))
     page.screenshot(path=SHOT_SOLO)
     print("    저장:", SHOT_SOLO)
+    # 결과창의 [🏆 순위표 보기] 가 실제로 순위표를 여는지
+    page.click("#balloonOverBoard")
+    page.wait_for_timeout(700)
+    board = page.evaluate("() => SK.balloon.board()")
+    check("C2 1인 결과창 [순위표 보기] → 순위표 열림", board["on"], str(board["on"]))
+    check("C2 순위표는 방금 판 시간대(30초)", board["durLabel"] == "30초", board["durLabel"])
+    check("C2 순위표에 기록이 보임", board["rowCount"] > 0, str(board["rowCount"]))
+    page.evaluate("() => SK.balloon.boardClose()")
+    page.wait_for_timeout(400)
+    check("C2 순위표를 닫으면 결과창으로 돌아옴",
+          page.evaluate("() => document.body.classList.contains('balloon-over-on') && !document.body.classList.contains('balloon-board-on')"))
 
     # ---- 2) 청홍 결과창
     page.evaluate("() => SK.stopGame()")
@@ -390,6 +401,11 @@ def local_check(browser):
     check("C2 1280 청홍 결과창 넘침 0", ov["over"] == [0, 0] and ov["wrap"] == [0, 0] and ov["bodyX"] == 0, json.dumps(ov))
     page.screenshot(path=SHOT_VS)
     print("    저장:", SHOT_VS)
+    page.click("#balloonVsBoard")
+    page.wait_for_timeout(700)
+    check("C2 청홍 결과창 [순위표 보기] → 순위표 열림", page.evaluate("() => SK.balloon.board().on"))
+    page.evaluate("() => SK.balloon.boardClose()")
+    page.wait_for_timeout(300)
 
     # ---- 3) 🎈 풍선 종류 안내 카드
     page.evaluate("() => SK.stopGame()")

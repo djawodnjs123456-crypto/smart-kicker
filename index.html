@@ -12125,6 +12125,15 @@
       Balloon.againToSetup();
     });
     if ($('#balloonVsHome')) $('#balloonVsHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
+    /* 🏆 v107 결과창의 [순위표 보기] — 방금 한 판과 같은 시간대 순위표를 바로 엽니다 */
+    ['#balloonOverBoard', '#balloonVsBoard'].forEach(function (sel) {
+      if (!$(sel)) return;
+      $(sel).addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        Balloon.boardOpen();
+        Sfx.beep(1040, 0.05, 0.16);
+      });
+    });
     /* 🏆 순위표 보기 — 학년별 · 시간별 필터 */
     if ($('#balloonGradeTabs')) {
       $('#balloonGradeTabs').addEventListener('click', function (ev) {
