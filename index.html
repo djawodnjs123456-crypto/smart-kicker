@@ -2867,7 +2867,7 @@
   .bl-rank-head .bl-filters{display:flex; gap:5px; flex-wrap:wrap; justify-content:center}
   .bl-rank-list{
     position:relative; display:flex; flex-direction:column; gap:clamp(3px,.8vh,7px);
-    overflow-y:auto; overflow-x:hidden; scrollbar-width:none; padding:17px 2px 2px;
+    overflow-y:auto; overflow-x:hidden; scrollbar-width:none; padding:4px 2px 2px;
     flex:1 1 auto; min-height:0
   }
   .bl-rank-list::-webkit-scrollbar{width:0; height:0}
@@ -2906,14 +2906,37 @@
     background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(150,175,215,.12));
     z-index:3
   }
-  .bl-line.me::after{
-    content:'나'; position:absolute; right:7px; top:-13px; padding:1px 9px; border-radius:999px;
-    background:#fff; color:#0a1020; font-size:clamp(9px,1.4vh,13px); font-weight:900; letter-spacing:.02em; z-index:5
-  }
+  .bl-line.me::after{content:none}
   .bl-line.me.settled{animation:blMeSettle .5s ease-out}
   @keyframes blMeSettle{0%{transform:scale(1.05)}100%{transform:scale(1)}}
+  /* 줄 안의 이름표 — '나' · '홍' · '청' (줄 위로 뜨지 않게 이름 옆에 붙입니다) */
+  .bl-line .bl-tag{
+    display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:0 clamp(5px,1vw,9px);
+    border-radius:999px; font-style:normal; font-size:.86em; font-weight:900; white-space:nowrap; vertical-align:middle
+  }
+  .bl-line .bl-tag.me{background:#fff; color:#0a1020}
+  .bl-line .bl-tag.red{background:#ff4f6e; color:#fff}
+  .bl-line .bl-tag.blue{background:#4f8cff; color:#fff}
+  /* ⚔️ v108 — 청홍 대결 결과의 1~10등 목록: 홍코너 줄은 빨강, 청코너 줄은 파랑으로 표시 */
+  .bl-line.me.red{
+    border-color:#ff5c78; box-shadow:0 0 0 2px rgba(255,92,120,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(255,60,90,.30);
+    background:linear-gradient(90deg,rgba(255,61,92,.34),rgba(255,61,92,.06))
+  }
+  .bl-line.me.blue{
+    border-color:#5c9dff; box-shadow:0 0 0 2px rgba(92,157,255,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(60,120,255,.30);
+    background:linear-gradient(90deg,rgba(61,116,255,.34),rgba(61,116,255,.06))
+  }
   .bl-line.empty{justify-content:center; color:#8fa4cc; font-size:clamp(11px,1.8vh,17px); padding:clamp(10px,3vh,26px)}
   .bl-rank-foot{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:2px}
+  /* v108 — 결과창의 '내 전체 등수' 줄 · 청홍 순위표 머리의 홍·청 표시 */
+  .bl-myrank{font-size:clamp(12px,2vh,20px) !important; color:#ffe67a !important; font-weight:900}
+  .bl-legend{display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .bl-legend b{
+    display:inline-flex; align-items:center; padding:1px 9px; border-radius:999px;
+    font-size:clamp(9px,1.5vh,14px); font-weight:900; white-space:nowrap
+  }
+  .bl-legend b.hong{background:rgba(255,61,92,.24); border:1px solid rgba(255,120,145,.75); color:#ffd0d8}
+  .bl-legend b.chung{background:rgba(61,116,255,.24); border:1px solid rgba(140,185,255,.75); color:#d6e6ff}
   /* 🏆 v97 — 순위표를 10명씩 끊어서 (1~10등 · 11~20등) */
   .bl-pager{display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; padding:2px 0}
   .bl-pager:empty{display:none}
@@ -2930,10 +2953,10 @@
     font-size:clamp(10px,1.6vh,15px); white-space:nowrap; font-variant-numeric:tabular-nums
   }
   /* v97 — 한 페이지 10명이 스크롤 없이 한 화면에 들어오게 한 단계 조임 */
-  .bl-rank-list.fit10{gap:clamp(2px,.45vh,4px); padding-top:13px}
-  .bl-rank-list.fit10 .bl-line{padding:clamp(2px,.55vh,7px) clamp(9px,1.8vw,22px); border-radius:11px}
-  .bl-rank-list.fit10 .bl-line .bl-num{font-size:clamp(12px,2.4vh,26px)}
-  .bl-rank-list.fit10 .bl-line .bl-pt{font-size:clamp(13px,2.8vh,30px)}
+  .bl-rank-list.fit10{gap:clamp(2px,.45vh,4px); padding-top:2px}
+  .bl-rank-list.fit10 .bl-line{padding:clamp(2px,.45vh,6px) clamp(9px,1.8vw,22px); border-radius:11px}
+  .bl-rank-list.fit10 .bl-line .bl-num{font-size:clamp(12px,2.25vh,25px)}
+  .bl-rank-list.fit10 .bl-line .bl-pt{font-size:clamp(13px,2.55vh,28px)}
   .bl-rank-list.fit10 .bl-line .bl-nm{font-size:clamp(9.5px,1.55vh,16px)}
   .bl-rank-list.fit10 .bl-line .bl-dur{font-size:clamp(8px,1.15vh,11px); padding:1px 7px}
   .balloon-over.compact{gap:clamp(4px,1vh,11px)}
@@ -3063,7 +3086,7 @@
   /* ⚔️ 청홍 결과판 — 두 코너가 각자의 점수·전체 등수를 나란히 (랭킹전처럼) */
   .balloon-vs-over{
     position:absolute; inset:0; z-index:10; display:none; flex-direction:column;
-    align-items:center; justify-content:center; justify-content:safe center; gap:clamp(6px,1.5vh,18px);
+    align-items:center; justify-content:center; justify-content:safe center; gap:clamp(3px,.8vh,8px);
     padding:clamp(10px,2.4vh,30px) clamp(10px,2.4vw,30px);
     background:rgba(4,8,18,.90); backdrop-filter:blur(8px);
     overflow-x:hidden; overflow-y:auto; scrollbar-width:none
@@ -3117,6 +3140,24 @@
   .vs-card .vs-rank b{color:#ffe67a; font-size:1.16em; font-variant-numeric:tabular-nums}
   .vs-card .vs-rank.q{color:#c3d2f0; font-size:clamp(10px,1.6vh,14px); font-weight:800}
   .vs-card .vs-sub{font-size:clamp(9px,1.4vh,13px); font-weight:800; color:#9fb2d8; white-space:nowrap}
+
+  /* 🏆 v108 — 청홍 결과창의 1~10등 목록: 두 코너 카드 아래 · 목록만 스크롤 (화면 넘침 0) */
+  .balloon-vs-over .bl-rank{flex:0 1 auto; max-width:min(980px,97%); gap:clamp(2px,.6vh,6px)}
+  .balloon-vs-over .bl-rank-list{flex:0 0 auto; max-height:none}
+  .balloon-vs-over .bl-rank-list.fit10{gap:2px}
+  .balloon-vs-over .bl-pager{padding:0}
+  .balloon-vs-over .bl-rank-head{gap:8px}
+  .bl-rank-note{
+    display:none; flex:0 0 auto; font-size:clamp(10px,1.5vh,13px); font-weight:900; color:#c3d2f0;
+    text-align:center; padding:2px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis
+  }
+  .bl-rank-note.on{display:block}
+  /* 결과창의 두 코너 카드는 '요약 카드' — 아래 순위표 자리를 비워 주게 한 단계 작게 */
+  .balloon-vs-over .vs-cards{max-width:min(860px,96%); gap:clamp(8px,1.6vw,22px)}
+  .balloon-vs-over .vs-card{padding:clamp(5px,.9vh,11px) clamp(6px,1.1vw,14px); gap:clamp(1px,.3vh,3px); border-radius:18px; overflow:hidden}
+  .balloon-vs-over .vs-card .vs-pt{font-size:clamp(20px,4.6vh,42px)}
+  .balloon-vs-over .vs-card .vs-nm{font-size:clamp(13px,2.2vh,24px)}
+  .balloon-vs-over .vs-card .vs-rank{font-size:clamp(11px,1.8vh,18px); padding:1px clamp(7px,1.2vw,13px)}
 
   @media (max-height:560px){
     .bh-score b{font-size:clamp(22px,6.4vh,44px)}
@@ -3177,6 +3218,17 @@
     .bl-spotscope .rbd-spot.me .sp-grade{font-size:9px; padding:0 4px}
     .bl-spotscope .rbd-spot.me .sp-me{font-size:8.5px; padding:1px 6px}
     .bl-nohint{font-size:9px; padding:2px 6px}
+    /* ⚔️ v108 청홍 결과창 — 폰에서도 두 코너 카드 + 1~10등이 한 화면에 */
+    .balloon-vs-over .bl-rank-list{max-height:none}
+    .balloon-vs-over .vs-cards{gap:6px}
+    .balloon-vs-over .vs-card{padding:5px 6px; border-radius:14px; gap:0}
+    .balloon-vs-over .vs-card .vs-pt{font-size:clamp(17px,4.2vh,30px)}
+    .balloon-vs-over .vs-card .vs-nm{font-size:clamp(11px,1.9vh,16px)}
+    .balloon-vs-over .vs-card .vs-rank{font-size:10px; padding:0 6px}
+    .balloon-vs-over .vs-card .vs-sub{font-size:8.5px}
+    .balloon-vs-over .bl-rank-head h3{font-size:clamp(12px,1.9vh,16px)}
+    .balloon-vs-over .bl-rank-head{gap:5px}
+    .bl-rank-note{font-size:9.5px}
     .bl-rank-foot{gap:4px; padding-top:0}
     .bl-rank-foot .bl-start{padding:5px 12px; font-size:clamp(10.5px,1.8vh,13px)}
     .bl-rank-foot .bl-board-btn{font-size:9.5px; padding:5px 9px}
@@ -3508,7 +3560,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.107 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.108 🔄</span>
   </div>
 </main>
 
@@ -3908,13 +3960,19 @@
         <!-- ⏰ TIME OVER -->
         <div class="bl-timeover" id="balloonTimeOver"><b>TIME OVER</b></div>
 
-        <!-- 🏆 결과 — 개인전(스피드 랭킹)과 똑같은 '학년 등수 | 전체 등수' 스포트라이트(위·나·아래 3줄) -->
+        <!-- 🏆 결과 — 전체 1~10등 순위표(10명씩 페이지) · 내 줄은 흰 테두리 + 아래에서 위로 올라오기 -->
         <div class="balloon-over" id="balloonOver">
           <div class="bl-title" style="font-size:clamp(16px,3.2vh,34px)">🎈 풍선 터트리기 결과</div>
           <div class="bl-scoreline"><b id="balloonFinalScore">0</b><em>점</em></div>
           <div class="bl-sub" id="balloonFinalSub">30초 도전 · 이름</div>
-          <!-- 🏅 학년 등수 · 🏆 전체 등수 두 칸에 [바로 위 · 나 · 바로 아래] 3줄씩 (renderSoloSpot 이 채웁니다) -->
-          <div class="bl-spotwrap bl-spotscope" id="balloonSoloSpot"></div>
+          <div class="bl-sub bl-myrank" id="balloonFinalRank">전체 1등 / 0명 중</div>
+          <div class="bl-rank">
+            <div class="bl-rank-head">
+              <h3>🏆 전체 순위<i id="balloonRankDur">30초</i></h3>
+            </div>
+            <div class="bl-rank-list" id="balloonRankList"></div>
+            <div class="bl-pager" id="balloonRankPager"></div>
+          </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-board-btn" id="balloonOverBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
@@ -3922,10 +3980,36 @@
           </div>
         </div>
 
-        <!-- ⚔️ 청홍 대결 결과 — 두 코너 점수·승자 + 코너마다 '학년 등수 | 전체 등수' 스포트라이트 -->
+        <!-- ⚔️ 청홍 대결 결과 — 위: 두 코너 점수·승자 카드 / 아래: 1~10등 전체 순위표 (홍·청 줄 강조) -->
         <div class="balloon-vs-over" id="balloonVsOver">
           <div class="vs-head" id="balloonVsTitle">🎈 풍선 터트리기 <em id="balloonVsSub">30초</em></div>
-          <div class="rbd-players bl-spotscope" id="balloonVsPlayers"></div>
+          <div class="vs-cards">
+            <div class="vs-card red" id="balloonVsCardRed">
+              <span class="vs-crown" id="balloonVsCrownRed"></span>
+              <span class="vs-corner">🔴 홍코너</span>
+              <span class="vs-nm" id="balloonVsCardNameRed">홍팀</span>
+              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreRed">0</span><span class="vs-unit">점</span></span>
+              <span class="vs-rank" id="balloonVsRankBoxRed">전체 <b id="balloonVsRankRed">-</b></span>
+              <span class="vs-sub" id="balloonVsCardSubRed">1학년</span>
+            </div>
+            <div class="vs-card blue" id="balloonVsCardBlue">
+              <span class="vs-crown" id="balloonVsCrownBlue"></span>
+              <span class="vs-corner">🔵 청코너</span>
+              <span class="vs-nm" id="balloonVsCardNameBlue">청팀</span>
+              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreBlue">0</span><span class="vs-unit">점</span></span>
+              <span class="vs-rank" id="balloonVsRankBoxBlue">전체 <b id="balloonVsRankBlue">-</b></span>
+              <span class="vs-sub" id="balloonVsCardSubBlue">1학년</span>
+            </div>
+          </div>
+          <div class="bl-rank vs">
+            <div class="bl-rank-head">
+              <h3>🏆 전체 순위<i id="balloonVsRankDur">30초</i></h3>
+              <span class="bl-legend"><b class="hong">🔴 홍</b><b class="chung">🔵 청</b></span>
+            </div>
+            <div class="bl-rank-list" id="balloonVsRankList"></div>
+            <div class="bl-pager" id="balloonVsRankPager"></div>
+            <div class="bl-rank-note" id="balloonVsRankNote"></div>
+          </div>
           <div class="bl-rank-foot">
             <button type="button" class="bl-board-btn" id="balloonVsBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-start" id="balloonVsAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
@@ -4344,9 +4428,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=107"></script>
-<script src="js/sfx.js?v=107"></script>
-<script src="js/owner-gate.js?v=107"></script>
+<script src="js/core.js?v=108"></script>
+<script src="js/sfx.js?v=108"></script>
+<script src="js/owner-gate.js?v=108"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -12096,6 +12180,14 @@
       Balloon.rankPage(b.dataset.blPage === 'next' ? 1 : -1);
       Sfx.beep(1040, 0.05, 0.16);
     });
+    /* ⚔️ v108 청홍 결과창 아래 1~10등 순위표 — 페이지 넘기기 */
+    if ($('#balloonVsRankPager')) $('#balloonVsRankPager').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-bl-page]');
+      if (!b || b.disabled) return;
+      ev.stopPropagation();
+      Balloon.rankPage(b.dataset.blPage === 'next' ? 1 : -1);
+      Sfx.beep(1040, 0.05, 0.16);
+    });
     if ($('#balloonBoardPager')) $('#balloonBoardPager').addEventListener('click', function (ev) {
       var b = ev.target.closest && ev.target.closest('[data-bl-page]');
       if (!b || b.disabled) return;
@@ -13040,7 +13132,7 @@
           cheerDone: false, lastSetupSync: 0, lastMeas: 0, lastT2: 0,
           builtW: 0, builtH: 0, lastVsFill: '',
           cdLeft: 0, vsNamed: { red: false, blue: false }, vsRanks: { red: 0, blue: 0 }, vsTotal: 0,
-          rankPage: 1
+          rankPage: 1, vsRankPage: 1
         };
         /* 두 코너 활이 서로 어긋나게 시작 — 같은 각도로 나란히 흔들리면 한 판처럼 보입니다 */
         if (vs) run._bl.lanes.blue.aimDeg = -45;
@@ -14869,8 +14961,8 @@
         setText($b('balloonFinalScore'), C.balloonScoreText(lane.score));
         setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
           (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
-        /* 🏅 학년 등수 | 🏆 전체 등수 스포트라이트 (위·나·아래 3줄) — 아직 화면 밖에서 그려 둡니다 */
-        renderSoloSpot(run, false);
+        /* 🏆 전체 1~10등 목록은 결과창이 화면에 보인 뒤(아래 setTimeout)에 그립니다 —
+         * 숨어 있을 때 그리면 높이를 못 재서 '올라오기' 연출이 어긋납니다 */
         pushState();
         try {
           App.roomRef.child('result').set({
@@ -14885,15 +14977,15 @@
         S.timeover = false;
         S.over = true;
         S.overAt = now();
-        /* 결과창을 먼저 보이게 한 뒤 룰렛을 굴립니다 (숨은 채로는 높이를 잴 수 없어서) */
+        /* 결과창을 먼저 보이게 한 뒤 순위표를 그립니다 (숨은 채로는 높이를 잴 수 없어서) */
         syncOverlays(run);
-        rollSpot(run);
+        if (isVs(run)) { renderVsRank(false); vsCheer(run); }
+        else renderRank(true);
       }, 1450);
     }
 
-    /* ⚔️ 청홍 결과판 — 두 코너가 자기 점수·승자 왕관과 함께 **학년·전체 등수 스포트라이트**를
-     *   나란히 보여 줍니다 (v107 — 스피드 랭킹 2인 결과창과 같은 모양).
-     *   이긴 코너에만 👑 + 금색 테두리, 이름을 안 적은 코너는 '이름을 넣으면 랭킹에 올라가요' 줄. */
+    /* ⚔️ 청홍 결과판 — 위: 두 코너의 점수·승자(👑)·이름·전체 등수 카드,
+     *   아래: 1~10등 전체 순위표(홍·청 줄 강조). (v108) */
     function fillVsResult(run) {
       var S = stateOf(run);
       var dur = durOf(run);
@@ -14909,12 +15001,27 @@
         blue: named.blue ? C.balloonRankOf(entries, blue) : 0
       };
       setText($b('balloonVsSub'), '🔴🔵 청홍 대결 · ' + C.balloonDurationLabel(dur));
-      renderVsSpot(run);
+      setText($b('balloonVsCardNameRed'), teamNames.red);
+      setText($b('balloonVsCardNameBlue'), teamNames.blue);
+      setText($b('balloonVsCardScoreRed'), C.balloonScoreText(red));
+      setText($b('balloonVsCardScoreBlue'), C.balloonScoreText(blue));
+      setText($b('balloonVsCardSubRed'), teamGrades.red + (named.red ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
+      setText($b('balloonVsCardSubBlue'), teamGrades.blue + (named.blue ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
+      /* 등수 칸 — 이름을 안 적은 코너는 '—' */
+      var boxR = $b('balloonVsRankBoxRed'), boxB = $b('balloonVsRankBoxBlue');
+      setText($b('balloonVsRankRed'), named.red ? C.balloonRankText(S.vsRanks.red) : '—');
+      setText($b('balloonVsRankBlue'), named.blue ? C.balloonRankText(S.vsRanks.blue) : '—');
+      if (boxR) boxR.classList.toggle('q', !named.red);
+      if (boxB) boxB.classList.toggle('q', !named.blue);
       var cr = $b('balloonVsCardRed'), cb = $b('balloonVsCardBlue');
       if (cr) cr.classList.toggle('win', w === 'red');
       if (cb) cb.classList.toggle('win', w === 'blue');
+      setText($b('balloonVsCrownRed'), w === 'red' ? '👑' : '');
+      setText($b('balloonVsCrownBlue'), w === 'blue' ? '👑' : '');
       document.body.classList.toggle('vs-win-red', w === 'red');
       document.body.classList.toggle('vs-win-blue', w === 'blue');
+      /* 🏆 두 코너 카드 아래 1~10등 — 홍·청 줄 강조 */
+      renderVsRank(false);
     }
     function vsCheer(run) {
       var S = stateOf(run);
@@ -15055,164 +15162,247 @@
       boardOpen();
     }
 
-    /* ================= 🎈 v107 — 결과창 스포트라이트 =================
-     * "결과창이 자기 등수만 뜸 · 개인전처럼 나오게" (2026-12-17)
-     * ⚡ 스피드 랭킹(#rankBoardModal) 결과창과 **같은 부품**을 씁니다 —
-     *   rbd-player · rbd-heroes · rbd-spotcols · rbd-spot
-     *   → 🏅 학년 등수 | 🏆 전체 등수 두 칸에 [바로 위 · 나(👈) · 바로 아래] 3줄씩,
-     *     등수는 파친코 룰렛으로 굴러 멈춥니다. 세는 단위만 '개' 대신 '점'. */
-    function blSpotRow(row, me, showGrade) {
-      var medal = row.medal || '';
-      var crown = medal === 'gold' ? '👑 ' : medal === 'silver' ? '🥈 ' : medal === 'bronze' ? '🥉 ' : '';
-      var rkRaw = crown + C.rankLabel(row.rank, row.shared);
-      var gchip = (showGrade !== false && row.grade) ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '';
-      var sc = C.balloonScoreText(row.score);
-      if (!me) {
-        return '<li class="rbd-spot">' +
-          '<span class="sp-rank">' + escHtml(rkRaw) + '</span>' +
-          '<span class="sp-name">' + gchip + escHtml(row.name) + '</span>' +
-          '<span class="sp-hits">' + sc + '<em>점</em></span>' +
-        '</li>';
-      }
-      return '<li class="rbd-spot me' + (medal ? ' ' + medal : '') + '">' +
-        '<div class="sp-line">' +
-          '<span class="sp-rank">' + rbdReelHtml(rkRaw, row.rank) + '</span>' +
-          '<span class="sp-hits">' + sc + '<em>점</em></span>' +
-        '</div>' +
-        '<div class="sp-line2">' +
-          '<span class="sp-name">' + escHtml(row.name) + '</span>' +
-          (row.grade ? '<span class="sp-grade">' + escHtml(row.grade) + '</span>' : '') +
-          '<span class="sp-me">나</span>' +
-        '</div>' +
-      '</li>';
+    /* ================= 🎈 v108 — 결과창 '1~10등 전체 순위표' =================
+     * v107 은 결과창을 [바로 위 · 나 · 바로 아래] 3줄 스포트라이트로 줄였지만,
+     * 사용자는 예전처럼 **1등부터 10등까지 전체 등수**가 보이길 바랐습니다 —
+     *   "전에 전체등수 1등부터 10등까지 나왔었잖아? 그렇게 청홍 대결할때도 바꾸라는 소리였는데"
+     *  · 👤 1인 도전: 1~10등 목록 + 10명씩 페이지 · 내 줄은 흰 테두리로 아래에서 위로 올라와 섭니다
+     *  · ⚔️ 청홍 대결: 위에 두 코너 카드(👑·점수·이름·전체 등수), 그 아래 **같은** 1~10등 목록 —
+     *    홍코너 줄은 빨강 '홍' 배지, 청코너 줄은 파랑 '청' 배지로 둘 다 한눈에 보입니다
+     */
+    /* 순위표 아래 [◀ 이전 | 1~10등 · 1/3 | 다음 ▶] */
+    function pagerHtml(page, pages, from, to) {
+      if (pages <= 1) return '';
+      return '<button type="button" data-bl-page="prev"' + (page <= 1 ? ' disabled' : '') + '>◀ 이전</button>' +
+        '<span class="bl-page-info">' + from + '~' + to + '등 · ' + page + '/' + pages + '</span>' +
+        '<button type="button" data-bl-page="next"' + (page >= pages ? ' disabled' : '') + '>다음 ▶</button>';
     }
-    /* 한 칸 — 학년 등수(시안) 또는 전체 등수(골드) · 바로 위·나·아래 3줄 */
-    function blSpotCol(rows, id, scope, key) {
-      rows = rows || [];
-      var idx = -1;
-      for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { idx = i; break; } }
-      var me = idx >= 0 ? rows[idx] : null;
-      var prev = idx > 0 ? rows[idx - 1] : null;
-      var next = (idx >= 0 && idx < rows.length - 1) ? rows[idx + 1] : null;
-      var showGrade = key === 'all';
-      var items = (prev ? blSpotRow(prev, false, showGrade) : '<li class="rbd-spot empty">바로 위 없음</li>') +
-        (me ? blSpotRow(me, true, showGrade) : '<li class="rbd-spot empty">내 기록 없음</li>') +
-        (next ? blSpotRow(next, false, showGrade) : '<li class="rbd-spot empty">바로 아래 없음</li>');
-      var icon = key === 'grade' ? '🎓 ' : '🏆 ';
-      return '<div class="rbd-spotcol ' + key + '" data-band="' + key + '">' +
-        '<div class="rbd-bandtitle"><span class="rbd-scope">' + icon + scope + '</span>' +
-          (rows.length ? '<b>총 ' + rows.length + '명</b>' : '') + '</div>' +
-        '<ol class="rbd-spotlist">' + items + '</ol>' +
-      '</div>';
+    /* 한 페이지에 10명이면 스크롤 없이 다 보이도록 한 단계 조입니다 */
+    var PAGE_COMPACT_FROM = 8;
+    function applyListFit(box, rows) {
+      if (!box) return;
+      box.classList.toggle('fit10', rows >= PAGE_COMPACT_FROM);
     }
-    /* 선수 한 명의 결과 카드 — 개인전 rbd-player 와 같은 모양
-     * o = { id, name, grade, score, corner, team, win, allRows, gradeRows, hint ...id들 } */
-    function blPlayerCard(o) {
-      var hasGrade = !!(o.gradeRows && o.gradeRows.length > 0);
-      var allRow = null, gradeRow = null;
-      (o.allRows || []).forEach(function (r) { if (String(r.id) === String(o.id)) allRow = r; });
-      (o.gradeRows || []).forEach(function (r) { if (String(r.id) === String(o.id)) gradeRow = r; });
-      var allLabel = allRow ? C.rankLabel(allRow.rank, allRow.shared) : '—';
-      var gradeLabel = gradeRow ? C.rankLabel(gradeRow.rank, gradeRow.shared) : '—';
-      /* 폰 세로(≤560px)에서는 두 칸이 좁아 칸 이름을 짧게 — '3학년 등수'→'🎓 학년' */
-      var narrow = (window.innerWidth || 0) <= 560;
-      var gradeTitle = narrow ? '🎓 학년' : escHtml(o.grade) + ' 등수';
-      var allTitle = narrow ? '🏆 전체' : '전체 등수';
-      var cols = (hasGrade ? blSpotCol(o.gradeRows, o.id, escHtml(o.grade) + ' 등수', 'grade') : '') +
-        blSpotCol(o.allRows, o.id, '전체 등수', 'all');
-      var id = function (key) { return o[key] ? ' id="' + o[key] + '"' : ''; };
-      return '<div class="rbd-player ' + (o.team || 'solo') + (o.win ? ' win' : '') + '"' + id('cardId') + '>' +
-        '<div class="rbd-p-head">' +
-          '<span class="rbd-corner">' + o.corner +
-            (o.crownId ? '<b class="bl-crown"' + id('crownId') + '>' + (o.win ? '👑' : '') + '</b>' : '') + '</span>' +
-          '<span class="rbd-pname"' + id('nameId') + '>' + escHtml(o.name) + '</span>' +
-          (o.grade ? '<span class="rbd-pgrade"' + id('subId') + '>' + escHtml(o.grade) + '</span>' : '') +
-          (o.headScore === false ? '' : '<span class="rbd-phits"><span' + id('scoreId') + '>' + C.balloonScoreText(o.score) + '</span><em>점</em></span>') +
-        '</div>' +
-        '<div class="rbd-heroes' + (hasGrade ? '' : ' single') + '">' +
-          (hasGrade ? rbdHero(gradeTitle, gradeLabel, !!(gradeRow && gradeRow.rank === 1), gradeRow && gradeRow.rank, 'grade') : '') +
-          rbdHero(allTitle, allLabel, !!(allRow && allRow.rank === 1), allRow && allRow.rank, 'all') +
-        '</div>' +
-        '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
-        (o.hint ? '<div class="bl-nohint">' + o.hint + '</div>' : '') +
-      '</div>';
+    /* 한 줄 — 순위 | 점수 | 이름(학년) · mine/team 이면 그 줄을 강조하고 이름 옆에 이름표 */
+    function rankRowHtml(row, mine, team) {
+      var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') +
+        ((mine || team) ? ' me' : '') + (team ? ' ' + team : '');
+      var tag = mine ? '<b class="bl-tag me">나</b>'
+        : team === 'red' ? '<b class="bl-tag red">홍</b>'
+        : team === 'blue' ? '<b class="bl-tag blue">청</b>' : '';
+      return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
+        '<span class="bl-num">' + C.balloonRankText(row.rank) + '</span>' +
+        '<span class="bl-pt">' + C.balloonScoreText(row.score) + '점</span>' +
+        '<span class="bl-nm">' + (row.grade ? '<i>' + escHtml(row.grade) + '</i> ' : '') +
+          '<span class="bl-nmtext">' + escHtml(row.name) + '</span>' + tag + '</span>' +
+        '</div>';
     }
-    /* 👤 1인 도전 — 내 점수 + 학년·전체 등수 스포트라이트 */
-    function renderSoloSpot(run, roll) {
-      var box = $b('balloonSoloSpot');
+    function rowIndexById(rows, id) {
+      if (!id) return -1;
+      for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) return i; }
+      return -1;
+    }
+    function fillEmptyRank(box, pager) {
+      if (box) box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
+      if (pager) pager.innerHTML = '';
+    }
+
+    /* 👤 1인 도전 결과 — 전체 1~10등 목록. 내 줄은 맨 아래에서 한 칸씩 위로 올라와 섭니다 */
+    function renderRank(animate) {
+      var box = $b('balloonRankList');
+      var pager = $b('balloonRankPager');
       if (!box) return null;
-      run = run || App.run;
+      var run = App.run;
       if (!run || run.mode !== 'balloon') return null;
       var S = stateOf(run);
+      var myId = S.entryId || '';
       var dur = durOf(run);
-      var entries = balloonEntries(dur);
-      var allBoard = C.balloonLeaderboard(entries, {});
-      var grade = C.sanitizeGrade(App.settings.balloonGrade);
-      var gradeRows = grade ? C.balloonLeaderboard(entries, { grade: grade }).rows : [];
-      var myRow = null;
-      allBoard.rows.forEach(function (r) { if (String(r.id) === String(S.entryId)) myRow = r; });
-      box.innerHTML = blPlayerCard({
-        id: S.entryId, name: playerName || '이름없음', grade: grade,
-        score: laneOf(run, 'red').score,
-        corner: '👤 도전자', team: 'solo', headScore: false,
-        allRows: allBoard.rows, gradeRows: gradeRows
-      });
-      var vsBox = $b('balloonVsPlayers');
-      if (vsBox) vsBox.innerHTML = '';
-      if (roll !== false) {
-        rbdReelStart(function () {
-          if (App.run !== run || !S.over) return;
-          cheer(run, myRow);
-        }, box);
+      App.blDur = dur;
+      var board = C.balloonLeaderboard(balloonEntries(dur), {});
+      setText($b('balloonRankDur'), C.balloonDurationLabel(dur));
+      var rows = board.rows;
+      var myIdx = rowIndexById(rows, myId);
+      /* '전체 N등 / M명 중' — 결과창 큰 점수 아래 한 줄 */
+      setText($b('balloonFinalRank'), myIdx >= 0
+        ? '전체 ' + C.balloonRankText(rows[myIdx].rank) + ' / ' + board.total + '명 중'
+        : '아직 내 기록이 없어요');
+      /* 10명씩 — 결과 화면은 내 기록이 있는 페이지부터 (11등이면 11~20등) */
+      var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (animate && myIdx >= 0) S.rankPage = Math.floor(myIdx / PAGE_SIZE) + 1;
+      var page = clampN(C.num(S.rankPage, 1), 1, pages);
+      S.rankPage = page;
+      var from = (page - 1) * PAGE_SIZE;
+      var shown = rows.slice(from, from + PAGE_SIZE);
+      if (!shown.length) { fillEmptyRank(box, pager); return null; }
+      var mineInShown = (myIdx >= from && myIdx < from + shown.length) ? (myIdx - from) : -1;
+      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + shown.length);
+      applyListFit(box, shown.length);
+      var overBox = $b('balloonOver');
+      if (overBox) overBox.classList.toggle('compact', shown.length >= PAGE_COMPACT_FROM);
+      /* 처음 그릴 때는 내 줄을 맨 아래에 두고 위로 올립니다 */
+      var list = shown.slice();
+      var myEl = null;
+      box.innerHTML = '';
+      var order = list;
+      if (animate && mineInShown >= 0) {
+        order = list.slice(0, mineInShown).concat(list.slice(mineInShown + 1)).concat([list[mineInShown]]);
       }
-      return { allRows: allBoard.rows, gradeRows: gradeRows, myRow: myRow };
+      order.forEach(function (row) {
+        var div = document.createElement('div');
+        div.innerHTML = rankRowHtml(row, !!(myId && String(row.id) === String(myId)));
+        var el = div.firstChild;
+        box.appendChild(el);
+        if (myId && String(row.id) === String(myId)) myEl = el;
+      });
+      if (!animate || !myEl || mineInShown < 0) {
+        if (myEl) myEl.classList.add('settled');
+        if (!animate) cheer(run, mineInShown >= 0 ? shown[mineInShown] : null);
+        return { rows: rows, page: page, pages: pages, myRank: myIdx >= 0 ? rows[myIdx].rank : 0, total: board.total };
+      }
+      /* 한 칸씩 올리기 */
+      var step = 0;
+      var total = order.length - 1 - mineInShown;
+      var go = function () {
+        if (App.run !== run || !S.over) return;
+        var idx = Array.prototype.indexOf.call(box.children, myEl);
+        if (idx <= mineInShown) {
+          myEl.classList.add('settled');
+          try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+          cheer(run, shown[mineInShown]);
+          return;
+        }
+        box.insertBefore(myEl, box.children[idx - 1]);
+        Sfx.climbTick(step++);
+        try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        setTimeout(go, total > 7 ? 85 : 110);
+      };
+      setTimeout(go, 160);
+      return { rows: rows, page: page, pages: pages, myRank: myIdx >= 0 ? rows[myIdx].rank : 0, total: board.total };
     }
-    /* ⚔️ 청홍 대결 — 두 코너 카드(점수·승자 왕관) + 코너마다 학년·전체 등수 스포트라이트 */
-    function renderVsSpot(run) {
-      var box = $b('balloonVsPlayers');
+
+    /* ⚔️ 청홍 대결 결과 아래의 1~10등 목록 — 홍·청 두 코너 줄을 같은 표에서 함께 강조 */
+    function renderVsRank(animate) {
+      var box = $b('balloonVsRankList');
+      var pager = $b('balloonVsRankPager');
       if (!box) return null;
-      run = run || App.run;
-      if (!run || run.mode !== 'balloon') return null;
+      var run = App.run;
+      if (!run || run.mode !== 'balloon' || !isVs(run)) return null;
       var S = stateOf(run);
       var dur = durOf(run);
-      var entries = balloonEntries(dur);
-      var allBoard = C.balloonLeaderboard(entries, {});
-      var named = S.vsNamed || { red: false, blue: false };
-      var ids = S.vsIds || {};
-      var w = S.winner || C.balloonWinner(laneOf(run, 'red').score, laneOf(run, 'blue').score);
-      var out = '';
-      ['red', 'blue'].forEach(function (team) {
-        var sfx = team === 'red' ? 'Red' : 'Blue';
-        var grade = teamGrades[team];
-        var gradeRows = grade ? C.balloonLeaderboard(entries, { grade: grade }).rows : [];
-        var isNamed = !!named[team];
-        out += blPlayerCard({
-          id: isNamed ? ids[team] : '', name: teamNames[team], grade: grade,
-          score: laneOf(run, team).score,
-          corner: (team === 'red' ? '🔴 홍코너' : '🔵 청코너'), team: team,
-          win: w === team,
-          allRows: allBoard.rows, gradeRows: gradeRows,
-          hint: isNamed ? '' : '이름을 넣으면 랭킹에 올라가요',
-          cardId: 'balloonVsCard' + sfx,
-          nameId: 'balloonVsCardName' + sfx,
-          scoreId: 'balloonVsCardScore' + sfx,
-          crownId: 'balloonVsCrown' + sfx,
-          subId: 'balloonVsCardSub' + sfx
-        });
+      var ids = S.vsIds || { red: '', blue: '' };
+      var board = C.balloonLeaderboard(balloonEntries(dur), {});
+      setText($b('balloonVsRankDur'), C.balloonDurationLabel(dur));
+      var rows = board.rows;
+      var rIdx = rowIndexById(rows, ids.red);
+      var bIdx = rowIndexById(rows, ids.blue);
+      var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      /* 두 코너 중 더 높은 등수가 있는 페이지부터 — 둘 다 10등 안이면 나란히 보입니다 */
+      var best = (rIdx >= 0 && bIdx >= 0) ? Math.min(rIdx, bIdx) : Math.max(rIdx, bIdx);
+      if (animate && best >= 0) S.vsRankPage = Math.floor(best / PAGE_SIZE) + 1;
+      var page = clampN(C.num(S.vsRankPage, 1), 1, pages);
+      S.vsRankPage = page;
+      var from = (page - 1) * PAGE_SIZE;
+      var shown = rows.slice(from, from + PAGE_SIZE);
+      if (!shown.length) { fillEmptyRank(box, pager); return null; }
+      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + shown.length);
+      applyListFit(box, shown.length);
+      var teamOf = function (row) {
+        if (!row || !row.id) return '';
+        if (ids.red && String(row.id) === String(ids.red)) return 'red';
+        if (ids.blue && String(row.id) === String(ids.blue)) return 'blue';
+        return '';
+      };
+      box.innerHTML = '';
+      var mineEls = [];
+      shown.forEach(function (row) {
+        var team = teamOf(row);
+        var div = document.createElement('div');
+        div.innerHTML = rankRowHtml(row, false, team);
+        var el = div.firstChild;
+        box.appendChild(el);
+        if (team) mineEls.push(el);
       });
-      box.innerHTML = out;
-      var soloBox = $b('balloonSoloSpot');
-      if (soloBox) soloBox.innerHTML = '';
-      return { allRows: allBoard.rows };
+      /* 두 코너 줄은 자리에 앉으며 한 번 톡 튑니다 */
+      mineEls.forEach(function (el) {
+        el.classList.add('settled');
+        try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      });
+      /* 두 코너 중 이 페이지(10명) 밖에 있는 쪽은 아래 한 줄로 알려 줍니다 */
+      var note = $b('balloonVsRankNote');
+      if (note) {
+        var off = [];
+        var where = function (idx) { return idx >= from + shown.length ? '다음 10명' : '이전 10명'; };
+        if (rIdx >= 0 && (rIdx < from || rIdx >= from + shown.length)) {
+          off.push('🔴 홍 ' + teamNames.red + ' ' + C.balloonRankText(rows[rIdx].rank) + ' (' + where(rIdx) + ')');
+        }
+        if (bIdx >= 0 && (bIdx < from || bIdx >= from + shown.length)) {
+          off.push('🔵 청 ' + teamNames.blue + ' ' + C.balloonRankText(rows[bIdx].rank) + ' (' + where(bIdx) + ')');
+        }
+        note.textContent = off.join(' · ');
+        note.classList.toggle('on', off.length > 0);
+      }
+      return {
+        rows: rows, page: page, pages: pages, total: board.total,
+        redRank: rIdx >= 0 ? rows[rIdx].rank : 0, blueRank: bIdx >= 0 ? rows[bIdx].rank : 0,
+        onPage: mineEls.length
+      };
     }
-    /* 결과창이 화면에 보인 뒤에 룰렛을 굴립니다 (숨은 채로 재면 높이가 0이라) */
-    function rollSpot(run) {
-      var wrap = isVs(run) ? $b('balloonVsPlayers') : $b('balloonSoloSpot');
-      if (!wrap) return;
-      rbdReelStart(function () {
-        if (App.run !== run) return;
-        if (isVs(run)) vsCheer(run);
-      }, wrap);
+    function rankTableOf(boxId, pagerId, durId) {
+      var box = $b(boxId);
+      var pager = $b(pagerId);
+      var txt = function (e) { return e ? String(e.textContent || '').trim() : ''; };
+      var rows = box ? Array.prototype.filter.call(box.children, function (el) {
+        return el.classList && el.classList.contains('bl-line');
+      }).map(function (el) {
+        return {
+          id: el.getAttribute('data-rank-id') || '',
+          text: String(el.textContent || '').replace(/\s+/g, ' ').trim(),
+          rank: txt(el.querySelector('.bl-num')),
+          score: txt(el.querySelector('.bl-pt')),
+          name: txt(el.querySelector('.bl-nmtext')),
+          grade: txt(el.querySelector('.bl-nm i')),
+          me: el.classList.contains('me'),
+          team: el.classList.contains('red') ? 'red' : (el.classList.contains('blue') ? 'blue' : ''),
+          tag: txt(el.querySelector('.bl-tag')),
+          medal: (String(el.className).match(/gold|silver|bronze/) || [''])[0],
+          empty: el.classList.contains('empty'),
+          settled: el.classList.contains('settled'),
+          borderColor: el.classList.contains('me') ? getComputedStyle(el).borderTopColor : '',
+          after: (function () { try { return getComputedStyle(el, '::after').content || ''; } catch (e) { return ''; } })()
+        };
+      }) : [];
+      var real = rows.filter(function (r) { return !r.empty; });
+      var prev = pager ? pager.querySelector('[data-bl-page="prev"]') : null;
+      var next = pager ? pager.querySelector('[data-bl-page="next"]') : null;
+      return {
+        on: !!document.body.classList.contains('balloon-over-on'),
+        empty: !real.length,
+        count: real.length,
+        rows: rows,
+        firstRank: real.length ? real[0].rank : '',
+        lastRank: real.length ? real[real.length - 1].rank : '',
+        mine: real.filter(function (r) { return r.me; }).map(function (r) { return r.name + '|' + r.team; }),
+        dur: txt(document.getElementById(durId)),
+        pageInfo: pager ? txt(pager.querySelector('.bl-page-info')) : '',
+        hasPager: !!(prev || next),
+        prevOff: prev ? !!prev.disabled : null,
+        nextOff: next ? !!next.disabled : null,
+        fit10: box ? box.classList.contains('fit10') : false,
+        overflow: box ? { w: box.scrollWidth - box.clientWidth, h: box.scrollHeight - box.clientHeight } : null
+      };
+    }
+    /* 결과창의 [◀ 이전 · 다음 ▶] — 1인은 자기 목록, 청홍은 아래 순위표 */
+    function rankPage(dir) {
+      var run = App.run;
+      if (!run || run.mode !== 'balloon') return;
+      var S = stateOf(run);
+      if (isVs(run)) {
+        S.vsRankPage = Math.max(1, C.num(S.vsRankPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
+        renderVsRank(false);
+        return;
+      }
+      S.rankPage = Math.max(1, C.num(S.rankPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
+      renderRank(false);
     }
 
     /* 순위별 차등 연출 — 1등 팡파르 · 2등 중간 · 3등 가벼움 · 4등 이하 종료음 */
@@ -15945,9 +16135,13 @@
       tapShoot: tapShoot,
       laneAt: laneAt,
       finish: finish,
-      renderRank: function (animate) { return renderSoloSpot(App.run, animate !== false); },
-      renderSoloSpot: renderSoloSpot,
-      renderVsSpot: renderVsSpot,
+      renderRank: renderRank,
+      renderSoloSpot: renderRank,
+      renderVsSpot: renderVsRank,
+      renderVsRank: renderVsRank,
+      rankPage: rankPage,
+      vsRankPage: rankPage,
+      rankTable: rankTableOf,
       renderBoard: renderBoard,
       boardPage: boardPage,
       openBoardFromHome: openBoardFromHome,
@@ -16148,7 +16342,7 @@
         if (!G) return;
         laneOf(run, team).aimDeg = clampN(C.num(deg, 0), -G.maxDeg, G.maxDeg);
       },
-      touch: function () { renderBoard(); if (App.run && App.run.mode === 'balloon' && stateOf(App.run).over) renderSoloSpot(App.run, false); },
+      touch: function () { renderBoard(); if (App.run && App.run.mode === 'balloon' && stateOf(App.run).over) { if (isVs(App.run)) renderVsRank(false); else renderRank(false); } },
       /* 🚨 남은 시간 3초 이하 표시(빨강·흔들림) 켜졌는지 (검증용) */
       timeDanger: function () {
         var el = document.body.classList.contains('balloon-versus')
@@ -16336,67 +16530,35 @@
       scoreText: function () { var e = document.getElementById('balloonScore'); return e ? e.textContent : ''; },
       timeText: function () { var e = document.getElementById('balloonTime'); return e ? e.textContent : ''; },
       chips: function () { var e = document.getElementById('balloonChips'); return e ? e.textContent : ''; },
-      /* 🎈 v107 — 결과창에 보이는 스포트라이트 줄 (위·나·아래) */
-      rows: function () {
-        var box = document.getElementById('balloonSoloSpot');
-        if (!box) return [];
-        return Array.prototype.map.call(box.querySelectorAll('.rbd-spot'), function (el) {
-          return {
-            text: String(el.textContent || '').replace(/\s+/g, ' ').trim(),
-            rank: (el.querySelector('.sp-rank') || {}).textContent || '',
-            score: (el.querySelector('.sp-hits') || {}).textContent || '',
-            name: (el.querySelector('.sp-name') || {}).textContent || '',
-            band: (el.closest('.rbd-spotcol') || {}).getAttribute ? el.closest('.rbd-spotcol').getAttribute('data-band') : '',
-            me: el.classList.contains('me'),
-            empty: el.classList.contains('empty'),
-            settled: el.classList.contains('rbd-landing'),
-            border: el.classList.contains('me') ? getComputedStyle(el).borderTopColor + ' / ' + getComputedStyle(el).borderTopWidth : ''
-          };
-        });
-      },
-      /* 🎈 v107 — 결과창 스포트라이트 내용 (검증용) */
+      /* 🎈 v108 — 결과창의 1~10등 목록 (검증용) — rankTable(상자, 페이지표시, 머리) */
+      rows: function () { return Balloon.rankTable('balloonRankList', 'balloonRankPager', 'balloonRankDur'); },
+      rankList: function () { return Balloon.rankTable('balloonRankList', 'balloonRankPager', 'balloonRankDur'); },
+      vsRankList: function () { return Balloon.rankTable('balloonVsRankList', 'balloonVsRankPager', 'balloonVsRankDur'); },
+      /* 결과창 전체 내용 — 1인/청홍을 한 번에 */
       spot: function () {
-        var out = [];
         var vs = !!document.body.classList.contains('balloon-versus');
-        Array.prototype.forEach.call(document.querySelectorAll(vs ? '#balloonVsPlayers .rbd-player' : '#balloonSoloSpot .rbd-player'), function (card) {
-          var bands = {};
-          Array.prototype.forEach.call(card.querySelectorAll('.rbd-spotcol'), function (col) {
-            bands[col.getAttribute('data-band')] = Array.prototype.map.call(col.querySelectorAll('.rbd-spot'), function (li) {
-              return {
-                text: String(li.textContent || '').replace(/\s+/g, ' ').trim(),
-                me: li.classList.contains('me'),
-                empty: li.classList.contains('empty'),
-                medal: (String(li.className).match(/gold|silver|bronze/) || [''])[0],
-                bandTitle: String((col.querySelector('.rbd-scope') || {}).textContent || '').trim()
-              };
-            });
-          });
-          var heroVal = function (sel) {
-            var items = card.querySelectorAll(sel + ' .rbd-reel-it');
-            var e = items.length ? items[items.length - 1] : card.querySelector(sel + ' b');
-            return e ? String(e.textContent || '') : '';
-          };
-          out.push({
-            id: card.id || '',
-            team: card.classList.contains('red') ? 'red' : (card.classList.contains('blue') ? 'blue' : (card.classList.contains('solo') ? 'solo' : '')),
-            name: String((card.querySelector('.rbd-pname') || {}).textContent || ''),
-            grade: String((card.querySelector('.rbd-pgrade') || {}).textContent || ''),
-            score: String((card.querySelector('.rbd-phits') || {}).textContent || ''),
-            heroAll: heroVal('.rbd-hero.all'),
-            heroGrade: heroVal('.rbd-hero.grade'),
-            win: card.classList.contains('win'),
-            crown: String((card.querySelector('.bl-crown') || {}).textContent || ''),
-            hint: String((card.querySelector('.bl-nohint') || {}).textContent || ''),
-            hasGrade: !!card.querySelector('.rbd-hero.grade'),
-            bands: bands
-          });
-        });
-        var wrap = document.getElementById('balloonVsPlayers');
+        var txt = function (id) { var e = document.getElementById(id); return e ? String(e.textContent || '').trim() : ''; };
+        var card = function (sfx, team) {
+          var el = document.getElementById('balloonVsCard' + sfx);
+          return el ? {
+            id: el.id, team: team,
+            name: txt('balloonVsCardName' + sfx),
+            score: txt('balloonVsCardScore' + sfx),
+            grade: txt('balloonVsCardSub' + sfx),
+            win: el.classList.contains('win'),
+            crown: txt('balloonVsCrown' + sfx),
+            rank: txt('balloonVsRank' + sfx)
+          } : null;
+        };
         return {
-          versus: !!document.body.classList.contains('balloon-versus'),
+          versus: vs,
           on: !!document.body.classList.contains('balloon-over-on'),
-          cards: out,
-          overflow: wrap ? { w: wrap.scrollWidth - wrap.clientWidth, h: wrap.scrollHeight - wrap.clientHeight } : null
+          cards: vs ? [card('Red', 'red'), card('Blue', 'blue')].filter(Boolean) : [],
+          title: txt('balloonFinalSub'),
+          myRankText: txt('balloonFinalRank'),
+          score: txt('balloonFinalScore'),
+          list: vs ? Balloon.rankTable('balloonVsRankList', 'balloonVsRankPager', 'balloonVsRankDur')
+                   : Balloon.rankTable('balloonRankList', 'balloonRankPager', 'balloonRankDur')
         };
       },
       tabs: function () {
