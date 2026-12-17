@@ -748,13 +748,20 @@
      *   · 3발 화살과 같은 보너스 희귀도 · 화면에 동시에 1개 · 30초·1분 판에서만
      * ⏱️ v105 — 8초 → 5초 (3발 화살만 8초 그대로) */
     guide:    { key: 'guide',    kind: 'item',  score: 0,    weight: 2,  label: '유도 화살', color: '#f0b400', icon: '🎯', seconds: 5 },
+    /* 🔍 v107 — 대왕 풍선: 맞히면 5초 동안 '점수 풍선'만 1.5배로 커집니다 (폭탄은 그대로!)
+     *   · 노란 아이템 풍선 규칙 그대로 — 같은 골드색 + 글씨 없이 그림만 */
+    big:      { key: 'big',      kind: 'item',  score: 0,    weight: 2,  label: '대왕 풍선', color: '#f0b400', icon: '🔍', seconds: 5 },
     timebomb: { key: 'timebomb', kind: 'time',  score: 0,    weight: 2,  label: '-3초',    color: '#20243a', seconds: 3 }
   };
-  var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'movebomb', 'triple', 'guide', 'rapid', 'timebomb'];
+  var BALLOON_TYPE_ORDER = ['green', 'blue', 'red', 'bomb200', 'bomb300', 'speedup', 'movebomb', 'triple', 'guide', 'rapid', 'big', 'timebomb'];
   /* 화살이 절대 맞히지 않아야 하는 풍선 (유도 화살 모드) */
   var BALLOON_DODGE_KINDS = { bomb: 1, time: 1 };
   /* 속도업일 때 화살대가 흔들리는 배속 */
   var BALLOON_SPEEDUP_MULT = 2.0;
+  /* 🔍 v107 — 대왕 풍선: 점수 풍선 반지름 배율(1.5배) · 지속 시간(5초)
+   *   ▸ 폭탄·아이템 풍선은 절대 커지지 않습니다 (화면에 섞여 있을 때 크기로 구분되게) */
+  var BALLOON_BIG_MULT = 1.5;
+  var BALLOON_BIG_MS = 5000;
   /* -3초 폭탄은 30초·1분 판에서만 나옵니다 (10초 판에서는 3초가 너무 큽니다) */
   var BALLOON_TIME_BOMB_MIN_DUR = 30;
 
@@ -788,6 +795,14 @@
   /* 동시 개수 상한에 함께 세는 '방해 풍선' — 검은 폭탄(감점·속도업·좌우로!)과 -3초.
    *   화면에 까만 폭탄이 몇 개씩 쌓이던 문제라, 눈에 폭탄으로 보이는 것은 다 함께 셉니다. */
   function balloonBombish(t) { return !!t && (t.kind === 'bomb' || t.kind === 'time'); }
+  /* 🔍 v107 — 대왕 풍선 효과 중 풍선 반지름 배율
+   *   · kind==='score' 만 1.5배 · 폭탄·-3초·아이템 풍선은 그대로(1)
+   *   · grow 는 0~1 (켜질 때 220ms 커지고, 끝나기 300ms 전부터 줄어드는 부드러운 값) */
+  function balloonBigScale(active, kind, grow) {
+    if (!active || kind !== 'score') return 1;
+    var g = clamp(num(grow, 1), 0, 1);
+    return 1 + (BALLOON_BIG_MULT - 1) * g;
+  }
   /* 💣 v102 — 폭탄 풍선 도화선 (5초 자동 소멸)
    *   폭탄이 점수 풍선 앞길을 막고 있으면 아무도 안 맞히고 피해 다녀 그 구역이 계속 막힙니다.
    *   그래서 풍선이 자리를 잡고 5초 동안 맞지 않으면 감점·페널티 없이 스스로 사라집니다.
@@ -832,17 +847,19 @@
    * 🏹 v98 — allowTriple=false 면 3발 화살을 빼고 뽑습니다.
    *   화면에 3발 화살이 이미 떠 있을 때 부르면 한 번에 2개 이상 뜨지 않습니다.
    * 🎯 v100 — allowGuide=false 면 유도 화살도 같은 방식으로 뺍니다. */
-  function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid, allowBomb) {
+  function balloonPickType(rand, duration, allowTriple, allowGuide, allowRapid, allowBomb, allowBig) {
     var pool = balloonTypePool(duration);
     var usable = [], total = 0, i;
     var allow = allowTriple !== false;
     var allowG = allowGuide !== false;
     var allowR = allowRapid !== false;
     var allowB = allowBomb !== false;
+    var allowBg = allowBig !== false;
     for (i = 0; i < pool.length; i++) {
       if (!allow && pool[i].key === 'triple') continue;
       if (!allowG && pool[i].key === 'guide') continue;
       if (!allowR && pool[i].key === 'rapid') continue;
+      if (!allowBg && pool[i].key === 'big') continue;
       if (!allowB && balloonBombish(pool[i])) continue;
       usable.push(pool[i]);
     }
@@ -876,10 +893,11 @@
     var n = Math.max(1, Math.round(num(rank, 1)));
     return n + '등';
   }
-  /* 발사 뒤 재장전까지 기다리는 시간 — 풍선을 맞혀도 바로 연타되지 않게 */
-  var BALLOON_RELOAD_MS = 500;
-  /* ⚡ 속사 — 5초 동안(v105) 재장전이 0.08초로 줄어 연속 발사 */
-  var BALLOON_RAPID_RELOAD_MS = 80;
+  /* 발사 뒤 재장전까지 기다리는 시간 — 풍선을 맞혀도 바로 연타되지 않게
+   * v107: 0.5초 → 1.0초. 연속으로 차면 거의 연타처럼 보여 발사 타이밍을 한 박자 늦췄습니다. */
+  var BALLOON_RELOAD_MS = 1000;
+  /* ⚡ 속사 — 5초 동안(v105) 재장전이 0.22초로 줄어 연속 발사 (v107: 0.08 → 0.22초) */
+  var BALLOON_RAPID_RELOAD_MS = 220;
   /* ⚔️ 청홍 대결 — 화면을 좌(홍)/우(청) 두 코너로 나눠 서로 따로 쏩니다.
    * 모드는 'solo'(👤 1인 도전) · 'versus'(⚔️ 청홍 대결) 둘뿐입니다. */
   var BALLOON_MODES = ['solo', 'versus'];
@@ -2654,6 +2672,7 @@
     sanitizeBalloonDuration: sanitizeBalloonDuration, balloonDurationLabel: balloonDurationLabel,
     balloonType: balloonType, balloonTypePool: balloonTypePool, balloonPickType: balloonPickType,
     BALLOON_SWINGS: BALLOON_SWINGS, BALLOON_SWING_MULT: BALLOON_SWING_MULT, BALLOON_BOMB_MAX: BALLOON_BOMB_MAX,
+    BALLOON_BIG_MULT: BALLOON_BIG_MULT, BALLOON_BIG_MS: BALLOON_BIG_MS, balloonBigScale: balloonBigScale,
     sanitizeBalloonSwing: sanitizeBalloonSwing, balloonSwingMult: balloonSwingMult,
     balloonSwingLabel: balloonSwingLabel, balloonBombMax: balloonBombMax, balloonBombish: balloonBombish,
     BALLOON_BOMB_FUSE_MS: BALLOON_BOMB_FUSE_MS, BALLOON_BOMB_FUSE_WARN_MS: BALLOON_BOMB_FUSE_WARN_MS,

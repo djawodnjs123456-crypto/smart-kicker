@@ -1645,6 +1645,36 @@
     ['triple', 'guide', 'rapid'].every(function (k) { return C.balloonType(k).seconds >= 5; }), true);
   eq('v105 속도업도 5초라 폭탄 도화선과 같은 길이',
     C.balloonType('speedup').seconds, 5);
+  /* 🔍 v107 — 대왕 풍선 (맞히면 5초 동안 점수 풍선만 1.5배, 폭탄은 그대로) */
+  eq('v107 대왕 풍선은 노란 아이템 · 5초', [C.balloonType('big').kind, C.balloonType('big').seconds], ['item', 5]);
+  eq('v107 대왕 풍선 색은 노란 아이템 골드', C.balloonType('big').color, '#f0b400');
+  eq('v107 대왕 풍선 이름', C.balloonType('big').label, '대왕 풍선');
+  eq('v107 대왕 풍선 배율 1.5배', C.BALLOON_BIG_MULT, 1.5);
+  eq('v107 대왕 풍선 지속 5000ms', C.BALLOON_BIG_MS, 5000);
+  eq('v107 효과 중 점수 풍선은 1.5배', C.balloonBigScale(true, 'score', 1), 1.5);
+  eq('v107 효과 중 폭탄은 그대로', C.balloonBigScale(true, 'bomb', 1), 1);
+  eq('v107 효과 중 -3초도 그대로', C.balloonBigScale(true, 'time', 1), 1);
+  eq('v107 효과 중 아이템 풍선도 그대로', C.balloonBigScale(true, 'item', 1), 1);
+  eq('v107 효과가 없으면 1배', C.balloonBigScale(false, 'score', 1), 1);
+  near('v107 커지는 중간값은 부드럽게', C.balloonBigScale(true, 'score', 0.5), 1.25);
+  ok('v107 10·30·60초 판 모두 대왕 풍선이 나옴',
+    [10, 30, 60].every(function (d) {
+      return C.balloonTypePool(d).some(function (t) { return t.key === 'big'; });
+    }));
+  ok('v107 화면에 대왕 풍선이 이미 있으면 allowBig=false 로 빠짐',
+    (function () {
+      for (var i = 0; i < 200; i++) {
+        if (C.balloonPickType(i / 200, 60, true, true, true, true, false).key === 'big') return false;
+      }
+      return true;
+    })());
+  ok('v107 대왕 풍선을 빼지 않으면 200번 중 한 번은 나옴',
+    (function () {
+      for (var i = 0; i < 200; i++) {
+        if (C.balloonPickType(i / 200, 60).key === 'big') return true;
+      }
+      return false;
+    })());
   eq('v101 동시 폭탄 상한 1인 2개', C.balloonBombMax('solo'), 2);
   eq('v101 동시 폭탄 상한 청홍 코너 1개', C.balloonBombMax('versus'), 1);
   (function () {

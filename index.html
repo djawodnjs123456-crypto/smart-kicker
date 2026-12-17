@@ -2609,6 +2609,8 @@
   .bh-chip.guide{border-color:#22d3ee; color:#a5f3fc; box-shadow:0 0 20px rgba(6,182,212,.45)}
   .bh-chip.move{border-color:#ff9ecb; color:#ffd0e6; box-shadow:0 0 20px rgba(255,158,203,.40)}
   .bh-chip.rapid{border-color:#a3e635; color:#dcffab; box-shadow:0 0 20px rgba(163,230,53,.42)}
+  /* 🔍 v107 — 대왕 풍선: 점수 풍선이 커지는 동안 금빛 칩 */
+  .bh-chip.big{border-color:#ffb400; color:#ffe27a; box-shadow:0 0 20px rgba(240,180,0,.5); background:rgba(60,40,0,.72)}
   .bh-chip.speedup{border-color:#ff6b86; color:#ffb4c0; box-shadow:0 0 20px rgba(255,46,85,.45); animation:bhChipBlink .5s steps(2,end) infinite}
   @keyframes bhChipBlink{50%{opacity:.45}}
   .bh-chip .cd{font-variant-numeric:tabular-nums; opacity:.85}
@@ -2631,7 +2633,7 @@
   /* 시작 전 설정 · 결과 판 */
   .balloon-setup, .balloon-over{
     position:absolute; inset:0; z-index:9; display:none; flex-direction:column;
-    align-items:center; justify-content:center; gap:clamp(6px,1.4vh,16px);
+    align-items:center; justify-content:center; justify-content:safe center; gap:clamp(6px,1.4vh,16px);
     padding:clamp(10px,2.4vh,30px) clamp(10px,2.4vw,30px);
     background:rgba(4,8,18,.90); backdrop-filter:blur(8px);
     overflow-x:hidden; overflow-y:auto; scrollbar-width:none
@@ -2939,6 +2941,36 @@
   .balloon-over.compact .bl-scoreline b{font-size:clamp(28px,6.2vh,72px)}
   .balloon-over.compact .bl-sub{font-size:clamp(9.5px,1.5vh,15px)}
 
+  /* --------- 🎈 v107 — 결과창 스포트라이트 (개인전 학년 등수 | 전체 등수 와 같은 부품) --------- */
+  /* 결과창 안에서만 쓰는 크기 조절: .rbd-* 부품은 스피드 랭킹 모달에서 온 그대로 쓰고
+     상·하 폭만 이 판에 맞춥니다. */
+  .bl-spotwrap{width:min(100%,1040px); display:flex; justify-content:center; min-width:0}
+  .bl-spotwrap .rbd-player{width:100%; box-sizing:border-box}
+  .balloon-vs-over .rbd-players{
+    width:min(100%,1420px); flex:0 0 auto; min-height:0;
+    overflow:visible; padding-right:0; align-items:stretch
+  }
+  /* 이긴 코너 — 금색 테두리 + 부드러운 빛 */
+  .rbd-player.win{
+    border-color:#ffd83d !important;
+    box-shadow:0 0 34px rgba(255,216,61,.35), inset 0 0 26px rgba(255,216,61,.10)
+  }
+  .bl-crown{flex:0 0 auto; margin-left:4px; font-size:1.16em; line-height:1; text-shadow:0 0 16px rgba(255,216,61,.8)}
+  .rbd-pgrade{
+    flex:0 0 auto; padding:1px 8px; border-radius:7px; background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.26); font-size:clamp(12px,1.9vh,18px); font-weight:900;
+    color:#eef2ff; white-space:nowrap
+  }
+  .bl-nohint{
+    padding:clamp(4px,.7vh,7px) 10px; border-radius:10px; border:1px dashed rgba(255,255,255,.26);
+    color:#c3d2f0; font-size:clamp(10px,1.6vh,14px); font-weight:800; text-align:center
+  }
+  /* 폰·좁은 화면: 스포트라이트 두 칸은 이미 한 줄로 접히므로(≤959px),
+     청홍 결과창의 두 코너 카드도 위·아래로 쌓아 잘리지 않게 합니다. */
+  @media (max-width:760px){
+    .balloon-vs-over .rbd-players{grid-template-columns:minmax(0,1fr)}
+  }
+
   /* ================= ⚔️ 풍선 터트리기 · 청홍 대결 ================= */
   /* 설정 화면 맨 위 모드 탭 — 👤 1인 도전 / ⚔️ 청홍 대결 */
   .bl-mode-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
@@ -3031,7 +3063,7 @@
   /* ⚔️ 청홍 결과판 — 두 코너가 각자의 점수·전체 등수를 나란히 (랭킹전처럼) */
   .balloon-vs-over{
     position:absolute; inset:0; z-index:10; display:none; flex-direction:column;
-    align-items:center; justify-content:center; gap:clamp(6px,1.5vh,18px);
+    align-items:center; justify-content:center; justify-content:safe center; gap:clamp(6px,1.5vh,18px);
     padding:clamp(10px,2.4vh,30px) clamp(10px,2.4vw,30px);
     background:rgba(4,8,18,.90); backdrop-filter:blur(8px);
     overflow-x:hidden; overflow-y:auto; scrollbar-width:none
@@ -3108,6 +3140,47 @@
     .blc-head h2{font-size:clamp(14px,4vh,20px)}
     .blc-line{margin-top:5px}
     .blc-line input{padding:6px 8px; font-size:clamp(12px,3vh,16px)}
+  }
+  /* 📱 폰 세로(≤560px) — 결과창이 한 화면에 들어오게 스포트라이트를 한 단계 작게.
+     (스피드 랭킹 모달은 가로 화면 기준이라 vh 글씨가 폰에서 큽니다) */
+  @media (max-width:560px){
+    #balloonOver, #balloonVsOver{gap:clamp(3px,.7vh,6px); padding:5px 7px}
+    .bl-title{font-size:clamp(14px,2.4vh,20px)}
+    .bl-scoreline b{font-size:clamp(26px,6.6vh,48px)}
+    .bl-sub{font-size:clamp(9px,1.5vh,12px)}
+    .vs-head{font-size:clamp(12px,2.2vh,18px)}
+    .bl-spotscope .rbd-player, .balloon-vs-over .rbd-player{padding:4px; gap:2px; border-radius:14px; overflow:hidden}
+    .bl-spotscope .rbd-p-head{gap:5px}
+    .bl-spotscope .rbd-corner, .bl-spotscope .rbd-phits{font-size:clamp(12px,2vh,16px)}
+    .bl-spotscope .rbd-pname{font-size:clamp(15px,2.4vh,19px)}
+    .bl-spotscope .rbd-pgrade{font-size:9.5px; padding:0 5px; border-radius:5px}
+    .bl-spotscope .bl-crown{font-size:1em}
+    .bl-spotscope .rbd-heroes{gap:4px}
+    .bl-spotscope .rbd-hero{padding:2px 4px; gap:2px; border-radius:9px}
+    .bl-spotscope .rbd-hero em{font-size:9px; padding:1px 7px; letter-spacing:0}
+    .bl-spotscope .rbd-hero b{font-size:clamp(15px,2.3vh,18px); line-height:1.05; letter-spacing:-.03em}
+    .bl-spotscope .rbd-spotcols{gap:3px}
+    .bl-spotscope .rbd-spotcol{padding:2px 3px; gap:2px; border-radius:10px}
+    .bl-spotscope .rbd-bandtitle{gap:3px}
+    .bl-spotscope .rbd-bandtitle .rbd-scope{font-size:9px; padding:0 6px; line-height:1.5}
+    .bl-spotscope .rbd-bandtitle b{font-size:9px}
+    .bl-spotscope .rbd-spotlist{gap:2px}
+    .bl-spotscope .rbd-spot{padding:2px 5px; gap:3px; border-radius:8px; line-height:1.06}
+    .bl-spotscope .rbd-spot .sp-rank, .bl-spotscope .rbd-spot .sp-hits{font-size:12px}
+    .bl-spotscope .rbd-spot .sp-name{font-size:12.5px}
+    .bl-spotscope .rbd-spot .rbd-bgrade{font-size:7.5px; padding:0 3px; margin-right:2px}
+    .bl-spotscope .rbd-spot.empty{font-size:9.5px; min-height:20px; padding:2px}
+    .bl-spotscope .rbd-spot.me{padding:2px 5px; gap:1px; border-width:2px; line-height:1.1; gap:0}
+    .bl-spotscope .rbd-spot.me .sp-line{gap:4px}
+    .bl-spotscope .rbd-spot.me .sp-rank, .bl-spotscope .rbd-spot.me .sp-hits{font-size:clamp(14px,2.3vh,19px)}
+    .bl-spotscope .rbd-spot.me .sp-name{font-size:clamp(12px,2vh,15px); min-width:2em}
+    .bl-spotscope .rbd-spot.me .sp-grade{font-size:9px; padding:0 4px}
+    .bl-spotscope .rbd-spot.me .sp-me{font-size:8.5px; padding:1px 6px}
+    .bl-nohint{font-size:9px; padding:2px 6px}
+    .bl-rank-foot{gap:4px; padding-top:0}
+    .bl-rank-foot .bl-start{padding:5px 12px; font-size:clamp(10.5px,1.8vh,13px)}
+    .bl-rank-foot .bl-board-btn{font-size:9.5px; padding:5px 9px}
+    .bl-rank-foot .bl-home{font-size:9.5px; padding:5px 11px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -3435,7 +3508,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.106 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.107 🔄</span>
   </div>
 </main>
 
@@ -3835,47 +3908,26 @@
         <!-- ⏰ TIME OVER -->
         <div class="bl-timeover" id="balloonTimeOver"><b>TIME OVER</b></div>
 
-        <!-- 🏆 결과 · 전체 등수만 (학년별·시간별은 🏆 순위표 보기에서) -->
+        <!-- 🏆 결과 — 개인전(스피드 랭킹)과 똑같은 '학년 등수 | 전체 등수' 스포트라이트(위·나·아래 3줄) -->
         <div class="balloon-over" id="balloonOver">
           <div class="bl-title" style="font-size:clamp(16px,3.2vh,34px)">🎈 풍선 터트리기 결과</div>
           <div class="bl-scoreline"><b id="balloonFinalScore">0</b><em>점</em></div>
           <div class="bl-sub" id="balloonFinalSub">30초 도전 · 이름</div>
-          <div class="bl-sub" id="balloonFinalRank" style="font-size:clamp(12px,2vh,20px); color:#ffe67a; font-weight:900">전체 1등</div>
-          <div class="bl-rank">
-            <div class="bl-rank-head">
-              <h3>🏆 전체 순위<i id="balloonRankDur">10초</i></h3>
-            </div>
-            <div class="bl-rank-list" id="balloonRankList"></div>
-            <div class="bl-pager" id="balloonRankPager"></div>
-          </div>
+          <!-- 🏅 학년 등수 · 🏆 전체 등수 두 칸에 [바로 위 · 나 · 바로 아래] 3줄씩 (renderSoloSpot 이 채웁니다) -->
+          <div class="bl-spotwrap bl-spotscope" id="balloonSoloSpot"></div>
           <div class="bl-rank-foot">
+            <button type="button" class="bl-board-btn" id="balloonOverBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-start" id="balloonAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
             <button type="button" class="bl-home" id="balloonOverHome">← 메인 모드 선택</button>
           </div>
         </div>
 
-        <!-- ⚔️ 청홍 대결 결과 — 두 코너가 각자의 점수·전체 등수를 나란히 -->
+        <!-- ⚔️ 청홍 대결 결과 — 두 코너 점수·승자 + 코너마다 '학년 등수 | 전체 등수' 스포트라이트 -->
         <div class="balloon-vs-over" id="balloonVsOver">
           <div class="vs-head" id="balloonVsTitle">🎈 풍선 터트리기 <em id="balloonVsSub">30초</em></div>
-          <div class="vs-cards">
-            <div class="vs-card red" id="balloonVsCardRed">
-              <span class="vs-crown" id="balloonVsCrownRed"></span>
-              <span class="vs-corner">🔴 홍코너</span>
-              <span class="vs-nm" id="balloonVsCardNameRed">홍팀</span>
-              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreRed">0</span><span class="vs-unit">점</span></span>
-              <span class="vs-rank" id="balloonVsRankBoxRed">전체 <b id="balloonVsRankRed">-</b></span>
-              <span class="vs-sub" id="balloonVsCardSubRed">1학년</span>
-            </div>
-            <div class="vs-card blue" id="balloonVsCardBlue">
-              <span class="vs-crown" id="balloonVsCrownBlue"></span>
-              <span class="vs-corner">🔵 청코너</span>
-              <span class="vs-nm" id="balloonVsCardNameBlue">청팀</span>
-              <span class="vs-sc"><span class="vs-pt" id="balloonVsCardScoreBlue">0</span><span class="vs-unit">점</span></span>
-              <span class="vs-rank" id="balloonVsRankBoxBlue">전체 <b id="balloonVsRankBlue">-</b></span>
-              <span class="vs-sub" id="balloonVsCardSubBlue">1학년</span>
-            </div>
-          </div>
+          <div class="rbd-players bl-spotscope" id="balloonVsPlayers"></div>
           <div class="bl-rank-foot">
+            <button type="button" class="bl-board-btn" id="balloonVsBoard">🏆 순위표 보기</button>
             <button type="button" class="bl-start" id="balloonVsAgain" style="padding:clamp(8px,1.5vh,14px) clamp(20px,4vw,40px);font-size:clamp(13px,2.2vh,22px)">↻ 다시 하기</button>
             <button type="button" class="bl-home" id="balloonVsHome">← 메인 모드 선택</button>
           </div>
@@ -4292,9 +4344,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=106"></script>
-<script src="js/sfx.js?v=106"></script>
-<script src="js/owner-gate.js?v=106"></script>
+<script src="js/core.js?v=107"></script>
+<script src="js/sfx.js?v=107"></script>
+<script src="js/owner-gate.js?v=107"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -5988,8 +6040,9 @@
     }).join('');
     return '<span class="rbd-reel"><span class="rbd-reel-strip">' + html + '</span></span>';
   }
-  /* 굴러가는 중이던 릴을 바로 세우고 타이머를 정리합니다 (닫기·다시 그리기) */
-  function rbdReelStop() {
+  /* 굴러가는 중이던 릴을 바로 세우고 타이머를 정리합니다 (닫기·다시 그리기)
+     root 를 주면 그 판(풍선 결과창 등)의 릴만 정리합니다. */
+  function rbdReelStop(root) {
     var st = App.instant && App.instant.reel;
     if (App.instant) App.instant.reel = null;
     if (!st) return;
@@ -6001,16 +6054,17 @@
     (st.reels || []).forEach(function (r) {
       if (r.strip) r.strip.style.transform = 'translate3d(0,' + (-(r.target * r.h)) + 'px,0)';
     });
-    var box = $('#rbdPlayers');
+    var box = (typeof root === 'string') ? $(root) : (root || st.box || $('#rbdPlayers'));
     if (!box) return;
     Array.prototype.forEach.call(box.querySelectorAll('.rbd-player'), function (p) { p.classList.remove('rbd-rolling'); });
     Array.prototype.forEach.call(box.querySelectorAll('.rbd-reel'), function (w) { w.classList.remove('landed'); });
     Array.prototype.forEach.call(box.querySelectorAll('.rbd-landing'), function (w) { w.classList.remove('rbd-landing'); });
   }
   /* 파친코 릴 출발: 위에서 아래로 촤르륵 굴러 점점 느려지며 내 등수에 '딱' */
-  function rbdReelStart(onLand) {
-    rbdReelStop();
-    var box = $('#rbdPlayers');
+  /* root 를 주면 그 판(풍선 결과창 등)의 릴을 굴립니다. */
+  function rbdReelStart(onLand, root) {
+    rbdReelStop(root);
+    var box = (typeof root === 'string') ? $(root) : (root || $('#rbdPlayers'));
     if (!box) { if (onLand) onLand(); return; }
     var reduced = false;
     try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
@@ -6027,7 +6081,7 @@
     if (!reels.length) { if (onLand) onLand(); return; }
     var players = box.querySelectorAll('.rbd-player');
     Array.prototype.forEach.call(players, function (p) { p.classList.add('rbd-rolling'); });
-    var st = { reels: reels, anims: [], timers: [], done: false };
+    var st = { reels: reels, anims: [], timers: [], done: false, box: box };
     App.instant = App.instant || {};
     App.instant.reel = st;
 
@@ -12533,7 +12587,8 @@
    *  - ↔ 좌우로! 폭탄 (v100): 6초 동안 발사대가 바닥에서 좌우로 왕복
    *  - 🏹 3발 화살 아이템: 8초 동안 세 갈래(±9도)로 발사 (v105 도 그대로)
    *  - 🎯 유도 화살 아이템 (v100): 5초(v105) 동안 폭탄을 피해 목표 풍선으로 곡선 유도 (30초·1분 판만)
-   *  - ⚡ 속사 아이템 (v100): 5초(v105) 동안 재장전 0.08초 — 연속 발사
+   *  - ⚡ 속사 아이템 (v100): 5초(v105) 동안 재장전 0.22초(v107) — 연속 발사
+   *  - 🔍 대왕 풍선 아이템 (v107): 5초 동안 **점수 풍선만** 1.5배로 (폭탄·아이템은 그대로)
    *  - 💨 속도업 폭탄: 5초(v105) 동안 화살(조준 각도) 2배속 회전
    *  - 점수 풍선: 빨강 +300 · 파랑 +200 · 초록 +100 (풍선 안에 큼직하게)
    * 그리기는 캔버스 한 장에 runLoop 의 requestAnimationFrame 으로 60fps 로 합니다.
@@ -12945,8 +13000,8 @@
 
     /* ---------- 판 상태 ---------- */
     function durOf(run) { return C.sanitizeBalloonDuration(run && run.balloonDuration); }
-    var RELOAD_MS = C.BALLOON_RELOAD_MS || 500;   /* 발사 뒤 재장전까지 — 연타 방지 */
-    var RAPID_MS = C.BALLOON_RAPID_RELOAD_MS || 80; /* ⚡ 속사 — 거의 바로 다시 발사 */
+    var RELOAD_MS = C.BALLOON_RELOAD_MS || 1000;   /* 발사 뒤 재장전까지 1초 — 연타 방지 (v107: 0.5초 → 1초) */
+    var RAPID_MS = C.BALLOON_RAPID_RELOAD_MS || 220; /* ⚡ 속사 — 0.22초로 짧게 (v107: 0.08 → 0.22초) */
     var START_BALLOONS = 3;                       /* v98 — 시작할 때 먼저 내려오는 풍선 수 (3개) */
     var SPAWN_MS = 420;                           /* v97 — 하나씩 추가로 내려오는 간격 */
     var REFILL_MS = 300;                          /* v97 — 터진 자리를 채우는 간격 */
@@ -12957,6 +13012,8 @@
         score: 0, loaded: true, loadedAt: 0, lastShot: 0, lastHitAt: 0, reloadAt: 0,
         aimDeg: 0, swingDir: 1, arrows: [], balls: [], parts: [], pops: [],
         speedUpUntil: 0, tripleUntil: 0, guideUntil: 0, rapidUntil: 0, moveUntil: 0, moveStart: 0, bowDx: 0, built: false,
+        /* 🔍 v107 — 대왕 풍선(5초): 이 시각까지 점수 풍선만 1.5배 (bigStart 는 커지기 시작한 순간) */
+        bigUntil: 0, bigStart: 0,
         spawnAt: 0,
         /* 💣 v102 — 도화선이 다 타서 저절로 사라진 폭탄 수 (검증·기록용) */
         fizzles: 0,
@@ -12997,6 +13054,27 @@
       var S = stateOf(run);
       return S.lanes[key === 'blue' ? 'blue' : 'red'] || S.lanes.red;
     }
+    /* 🔍 v107 — 대왕 풍선: 지금 이 풍선의 반지름
+     *   · 점수 풍선만 5초 동안 1.5배 (BALLOON_BIG_MULT) — 폭탄·-3초·아이템은 늘 그대로
+     *   · 켜질 때 220ms 동안 부드럽게 커지고, 끝나기 300ms 전부터 다시 줄어듭니다
+     *   · 그리기·명중 판정·풍선끼리 밀치기가 모두 이 값을 써서 '보이는 크기 = 맞는 크기' */
+    function bigGrow(lane, t) {
+      if (!lane || !lane.bigUntil) return 0;
+      var t0 = (t === undefined) ? now() : t;
+      if (t0 >= lane.bigUntil) return 0;
+      if (t0 < C.num(lane.bigStart, 0)) return 0;
+      var up = clampN((t0 - C.num(lane.bigStart, 0)) / 220, 0, 1);
+      var down = clampN((t0 - (lane.bigUntil - 300)) / 300, 0, 1);
+      return Math.max(0, up * (1 - down));
+    }
+    function ballR(b, lane, t) {
+      if (!b) return 0;
+      var r = C.num(b.r, 0);
+      if (!lane || !lane.bigUntil) return r;
+      var t0 = (t === undefined) ? now() : t;
+      return r * C.balloonBigScale(t0 < lane.bigUntil, b.type && b.type.kind, bigGrow(lane, t0));
+    }
+
     /* 🎈 새 풍선은 제자리에 '위윅' 나타나지 않고 화면 위쪽 밖에서 바람을 타고 내려옵니다.
      *   sx·sy = 화면 위쪽 밖에서 시작한 자리 · bx·by = 내려와 떨어질 목표 자리
      *   fallDur = 내려오는 시간(ms) · sway = 떨어지며 흔들리는 폭 */
@@ -13008,12 +13086,13 @@
       var r = G.r * (0.88 + Math.random() * 0.12);
       /* 🏹 v98 · 🎯 v100 — 3발 화살·유도 화살은 화면에 하나만: 이미 떠 있으면 빼고 뽑습니다
        * 💣 v101 — 폭탄도 화면에 정해진 수까지만: 1인 2개 · 청홍 코너당 1개 */
-      var hasTriple = false, hasGuide = false, hasRapid = false, bombs = 0;
+      var hasTriple = false, hasGuide = false, hasRapid = false, hasBig = false, bombs = 0;
       for (var q = 0; q < others.length; q++) {
         if (!others[q] || !others[q].type) continue;
         if (others[q].type.key === 'triple') hasTriple = true;
         if (others[q].type.key === 'guide') hasGuide = true;
         if (others[q].type.key === 'rapid') hasRapid = true;
+        if (others[q].type.key === 'big') hasBig = true;
         if (C.balloonBombish(others[q].type)) bombs++;
       }
       var bombCap = C.balloonBombMax(isVs(run) ? 'versus' : 'solo');
@@ -13023,7 +13102,7 @@
       var sx = p.x + (Math.random() - 0.5) * Math.min(G.w * 0.55, G.r * 6);
       sx = clampN(sx, G.x0 + G.padX, Math.max(G.x0 + G.padX, G.x0 + G.w - G.padX));
       return {
-        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid, bombs < bombCap),
+        slot: i, type: C.balloonPickType(Math.random(), durOf(run), !hasTriple, !hasGuide, !hasRapid, bombs < bombCap, !hasBig),
         bx: p.x, by: p.y,
         sx: sx, sy: G.y0 - r * (1.5 + Math.random() * 2.2),
         fallDur: 780 + Math.random() * 620,
@@ -13074,7 +13153,7 @@
             var a = list[i], b = list[j];
             var dx = b.bx - a.bx, dy = b.by - a.by;
             var d = Math.sqrt(dx * dx + dy * dy) || 0.001;
-            var minD = needGap(G, a.r, b.r) * 0.94;
+            var minD = needGap(G, ballR(a, lane), ballR(b, lane)) * 0.94;
             if (d >= minD) continue;
             var push = (minD - d) * 0.5;
             var ux = dx / d, uy = dy / d;
@@ -13391,7 +13470,7 @@
       var lane = laneOf(run, k), G = geoOf(run, k);
       if (!G) return false;
       if (!lane.loaded) return false;
-      /* ⚡ 속사 — 0.08초 재장전이라 90ms 가드는 짧게 */
+      /* ⚡ 속사 — 0.22초 재장전이라 90ms 가드는 짧게 */
       var rapid = t < lane.rapidUntil;
       if (t - lane.lastShot < (rapid ? 30 : 90)) return false;
       lane.lastShot = t;
@@ -13414,7 +13493,7 @@
       }
       lane.loaded = false;
       /* 💥 맞히든 빗나가든 발사 뒤 무조건 기다립니다 — 연타·더블탭 방지
-       *   ⚡ 속사 중엔 0.5초 대신 0.08초로 줄여 연속 발사 */
+       *   v107: 1초 대기 · ⚡ 속사 중엔 0.22초로 줄여 연속 발사 */
       lane.reloadAt = t + (rapid ? RAPID_MS : RELOAD_MS);
       lane.bowKick = 1;
       Sfx.arrowShot();
@@ -13515,6 +13594,12 @@
           lane.rapidUntil = t + C.num(type.seconds, 5) * 1000;
           label = '속사!'; col = '#d4ff6a';
           Sfx.rapidGet();
+        } else if (type.key === 'big') {
+          /* 🔍 대왕 풍선 — 5초(v107) 동안 점수 풍선만 1.5배로 (폭탄은 그대로) */
+          lane.bigUntil = t + C.num(type.seconds, 5) * 1000;
+          lane.bigStart = t;
+          label = '대왕 풍선!'; col = '#ffd83d';
+          Sfx.bigGet();
         } else {
           lane.tripleUntil = t + C.num(type.seconds, 8) * 1000;
           label = '3발 화살!'; col = '#ffe27a';
@@ -13612,7 +13697,7 @@
             if (!b) continue;
             var bp = bpos(b, t);
             var dx = a.x - bp.x, dy = a.y - bp.y;
-            var rr = b.r * 0.95;
+            var rr = ballR(b, lane, t) * 0.95;   /* 🔍 대왕 풍선 중엔 점수 풍선 판정도 커집니다 */
             if (dx * dx + dy * dy > rr * rr) continue;
             /* 유도 화살은 폭탄을 절대 맞히지 않습니다 — 스쳐도 그냥 지나갑니다 */
             if (a.guided && isDodgeType(b.type)) continue;
@@ -13639,7 +13724,7 @@
         }
         alive++;
       }
-      /* 장전 — 발사 후 RELOAD_MS(0.5초)가 지나야 다시 쏩니다 */
+      /* 장전 — 발사 후 RELOAD_MS(1초, v107)가 지나야 다시 쏩니다 */
       if (!lane.loaded && t >= (lane.reloadAt || 0)) reload(lane);
       /* 💥 풍선끼리 부딪히면 옆으로 밀려나게 */
       resolveBalls(lane, G, dt);
@@ -13779,7 +13864,7 @@
         }
         /* 풍선 */
         for (var i = 0; i < lane.balls.length; i++) {
-          if (lane.balls[i]) drawBalloon(lane.balls[i], t);
+          if (lane.balls[i]) drawBalloon(lane.balls[i], t, lane);
         }
         /* 조각 */
         for (var p = 0; p < lane.parts.length; p++) {
@@ -14165,6 +14250,41 @@
           });
         }
         c.globalAlpha = 1;
+      } else if (key === 'big') {
+        /* 🔍 대왕 풍선 — 돋보기 렌즈 속의 빨간 풍선 + 바깥으로 퍼지는 화살표 (커진다!) */
+        var lx = -r * 0.10, ly = -r * 0.14, lr = r * 0.44;
+        /* 렌즈 유리 */
+        c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255,255,255,.94)'; c.fill();
+        c.lineWidth = Math.max(3, r * 0.15); c.strokeStyle = OUT; c.stroke();
+        /* 렌즈 속 빨간 풍선 — 커지는 대상이 '점수 풍선'임을 한눈에 */
+        c.beginPath(); c.ellipse(lx, ly + lr * 0.10, lr * 0.44, lr * 0.50, 0, 0, Math.PI * 2);
+        c.fillStyle = '#ff2e55'; c.fill();
+        c.lineWidth = Math.max(1.4, r * 0.05); c.strokeStyle = 'rgba(255,255,255,.92)'; c.stroke();
+        c.beginPath();
+        c.moveTo(lx - lr * 0.10, ly + lr * 0.58); c.lineTo(lx, ly + lr * 0.82); c.lineTo(lx + lr * 0.10, ly + lr * 0.58);
+        c.closePath(); c.fillStyle = '#b3122c'; c.fill();
+        /* 자루 — 오른쪽 아래로 */
+        c.beginPath();
+        c.moveTo(lx + lr * 0.70, ly + lr * 0.72); c.lineTo(lx + lr * 1.42, ly + lr * 1.44);
+        c.strokeStyle = OUT; c.lineWidth = Math.max(5, r * 0.22); c.stroke();
+        c.strokeStyle = '#ffe27a'; c.lineWidth = Math.max(2.6, r * 0.12); c.stroke();
+        /* 바깥으로 퍼지는 화살표 두 쌍 — '커진다'는 신호 */
+        c.strokeStyle = '#fff6d8'; c.lineWidth = Math.max(2, r * 0.085);
+        var tips = [[-1, -0.62, -1, -1], [0.66, -0.66, 1.02, -1.02]];
+        for (var tp = 0; tp < tips.length; tp++) {
+          var ax0 = lx + lr * tips[tp][0], ay0 = ly + lr * tips[tp][1];
+          var ax1 = lx + lr * tips[tp][2], ay1 = ly + lr * tips[tp][3];
+          c.beginPath(); c.moveTo(ax0, ay0); c.lineTo(ax1, ay1); c.stroke();
+          /* 화살촉 */
+          var sang = Math.atan2(ay1 - ay0, ax1 - ax0);
+          c.beginPath();
+          c.moveTo(ax1, ay1);
+          c.lineTo(ax1 - Math.cos(sang - 0.6) * r * 0.20, ay1 - Math.sin(sang - 0.6) * r * 0.20);
+          c.moveTo(ax1, ay1);
+          c.lineTo(ax1 - Math.cos(sang + 0.6) * r * 0.20, ay1 - Math.sin(sang + 0.6) * r * 0.20);
+          c.stroke();
+        }
       }
       c.restore();
     }
@@ -14277,11 +14397,11 @@
       }
     }
 
-    function drawBalloon(b, t) {
+    function drawBalloon(b, t, lane) {
       var p = bpos(b, t);
       var grow = clampN((t - b.born) / 160, 0, 1);
       var k = grow >= 1 ? 1 : (0.88 + 0.12 * (1 - Math.pow(1 - grow, 3)));
-      var r = b.r;
+      var r = ballR(b, lane, t);   /* 🔍 대왕 풍선 중엔 점수 풍선만 커집니다 */
       var type = b.type;
       /* 💣 v102 — 도화선이 다 타 가는 폭탄: 마지막 1.3초는 불꽃이 커지고 테두리가 은은하게 깜박입니다 */
       var fuse = (type.kind === 'bomb' || type.kind === 'time') ? C.balloonBombFuse(b, t, (App.run && App.run.startAt) || 0) : null;
@@ -14578,6 +14698,8 @@
         var rp = Math.ceil((lane.rapidUntil - t) / 1000);
         var mv = Math.ceil((lane.moveUntil - t) / 1000);
         var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
+        var bg = Math.ceil((lane.bigUntil - t) / 1000);
+        if (bg > 0) html += '<span class="bh-chip big">🔍 <span class="lbl">풍선 확대</span><span class="sht">확대</span> <i class="cd">' + bg + '초</i></span>';
         if (tr > 0) html += '<span class="bh-chip triple">🏹 <span class="lbl">3발 화살</span><span class="sht">3발</span> <i class="cd">' + tr + '초</i></span>';
         if (gd > 0) html += '<span class="bh-chip guide">🎯 <span class="lbl">유도 화살</span><span class="sht">유도</span> <i class="cd">' + gd + '초</i></span>';
         if (rp > 0) html += '<span class="bh-chip rapid">⚡ <span class="lbl">속사</span><span class="sht">속사</span> <i class="cd">' + rp + '초</i></span>';
@@ -14620,7 +14742,9 @@
           var rp = Math.ceil((lane.rapidUntil - t) / 1000);
           var mv = Math.ceil((lane.moveUntil - t) / 1000);
           var sp = Math.ceil((lane.speedUpUntil - t) / 1000);
-          var h = (tr > 0 ? '🏹' + tr + '초 ' : '') + (gd > 0 ? '🎯' + gd + '초 ' : '')
+          var bg = Math.ceil((lane.bigUntil - t) / 1000);
+          var h = (bg > 0 ? '🔍' + bg + '초 ' : '')
+            + (tr > 0 ? '🏹' + tr + '초 ' : '') + (gd > 0 ? '🎯' + gd + '초 ' : '')
             + (rp > 0 ? '⚡' + rp + '초 ' : '')
             + (mv > 0 ? '↔' + mv + '초 ' : '') + (sp > 0 ? '⚡' + sp + '초' : '');
           if (!lane.loaded && !h) h = '🏹 장전 중…';
@@ -14704,8 +14828,10 @@
         var red = laneOf(run, 'red').score, blue = laneOf(run, 'blue').score;
         S.winner = C.balloonWinner(red, blue);
         S.vsNamed = { red: !!teamNamed.red, blue: !!teamNamed.blue };
-        if (S.vsNamed.red) { try { saveEntry(teamNames.red, teamGrades.red, red, durOf(run)); } catch (e) {} }
-        if (S.vsNamed.blue) { try { saveEntry(teamNames.blue, teamGrades.blue, blue, durOf(run)); } catch (e) {} }
+        /* v107 — 저장한 기록의 id 를 코너마다 남겨 결과창 스포트라이트가 내 줄을 찾게 합니다 */
+        S.vsIds = { red: '', blue: '' };
+        if (S.vsNamed.red) { try { S.vsIds.red = saveEntry(teamNames.red, teamGrades.red, red, durOf(run)).id; } catch (e) {} }
+        if (S.vsNamed.blue) { try { S.vsIds.blue = saveEntry(teamNames.blue, teamGrades.blue, blue, durOf(run)).id; } catch (e) {} }
         /* ⏰ 호루라기 '삑-!' 뒤에 '타임오버!' 한국어 음성 (효과음 ON 일 때) */
         Sfx.speak('타임오버!', { interrupt: true, rate: 1.05, delayMs: 260 });
         fillVsResult(run);
@@ -14734,11 +14860,8 @@
         setText($b('balloonFinalScore'), C.balloonScoreText(lane.score));
         setText($b('balloonFinalSub'), C.balloonDurationLabel(durOf(run)) + ' 도전 · ' +
           (playerName || '이름없음') + (C.sanitizeGrade(App.settings.balloonGrade) ? ' · ' + C.sanitizeGrade(App.settings.balloonGrade) : ''));
-        /* 🏆 내 전체 등수 — 이름이 있는 기록만 쌓입니다 */
-        var myRows = C.balloonLeaderboard(balloonEntries(durOf(run)), {});
-        setText($b('balloonFinalRank'), '전체 ' + C.balloonRankText(C.balloonRankOf(balloonEntries(durOf(run)), lane.score)) +
-          ' / ' + myRows.total + '명 중');
-        setText($b('balloonRankDur'), C.balloonDurationLabel(durOf(run)));
+        /* 🏅 학년 등수 | 🏆 전체 등수 스포트라이트 (위·나·아래 3줄) — 아직 화면 밖에서 그려 둡니다 */
+        renderSoloSpot(run, false);
         pushState();
         try {
           App.roomRef.child('result').set({
@@ -14753,14 +14876,15 @@
         S.timeover = false;
         S.over = true;
         S.overAt = now();
-        if (isVs(run)) vsCheer(run);
-        else renderRank(true);
+        /* 결과창을 먼저 보이게 한 뒤 룰렛을 굴립니다 (숨은 채로는 높이를 잴 수 없어서) */
         syncOverlays(run);
+        rollSpot(run);
       }, 1450);
     }
 
-    /* ⚔️ 청홍 결과판 — 두 코너가 각자의 점수와 **전체 등수**를 나란히 (랭킹전 결과처럼)
-     *   이긴 코너에만 👑 + 금색 테두리, 나머지는 자기 점수·등수를 그대로 보여 줍니다. */
+    /* ⚔️ 청홍 결과판 — 두 코너가 자기 점수·승자 왕관과 함께 **학년·전체 등수 스포트라이트**를
+     *   나란히 보여 줍니다 (v107 — 스피드 랭킹 2인 결과창과 같은 모양).
+     *   이긴 코너에만 👑 + 금색 테두리, 이름을 안 적은 코너는 '이름을 넣으면 랭킹에 올라가요' 줄. */
     function fillVsResult(run) {
       var S = stateOf(run);
       var dur = durOf(run);
@@ -14776,23 +14900,10 @@
         blue: named.blue ? C.balloonRankOf(entries, blue) : 0
       };
       setText($b('balloonVsSub'), '🔴🔵 청홍 대결 · ' + C.balloonDurationLabel(dur));
-      setText($b('balloonVsCardNameRed'), teamNames.red);
-      setText($b('balloonVsCardNameBlue'), teamNames.blue);
-      setText($b('balloonVsCardScoreRed'), C.balloonScoreText(red));
-      setText($b('balloonVsCardScoreBlue'), C.balloonScoreText(blue));
-      setText($b('balloonVsCardSubRed'), teamGrades.red + (named.red ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
-      setText($b('balloonVsCardSubBlue'), teamGrades.blue + (named.blue ? '' : ' · 이름을 넣으면 랭킹에 올라가요'));
-      /* 등수 칸 — 이름을 안 적은 코너는 '—' */
-      var boxR = $b('balloonVsRankBoxRed'), boxB = $b('balloonVsRankBoxBlue');
-      setText($b('balloonVsRankRed'), named.red ? C.balloonRankText(S.vsRanks.red) : '—');
-      setText($b('balloonVsRankBlue'), named.blue ? C.balloonRankText(S.vsRanks.blue) : '—');
-      if (boxR) boxR.classList.toggle('q', !named.red);
-      if (boxB) boxB.classList.toggle('q', !named.blue);
+      renderVsSpot(run);
       var cr = $b('balloonVsCardRed'), cb = $b('balloonVsCardBlue');
       if (cr) cr.classList.toggle('win', w === 'red');
       if (cb) cb.classList.toggle('win', w === 'blue');
-      setText($b('balloonVsCrownRed'), w === 'red' ? '👑' : '');
-      setText($b('balloonVsCrownBlue'), w === 'blue' ? '👑' : '');
       document.body.classList.toggle('vs-win-red', w === 'red');
       document.body.classList.toggle('vs-win-blue', w === 'blue');
     }
@@ -14816,37 +14927,7 @@
     }
 
     /* 등수는 '1등', 점수는 '3,500점' — 숫자만 붙어 헷갈리지 않게 */
-    var PAGE_SIZE = 10;   /* 🏆 v97 — 순위는 한 화면에 10명까지만 (1~10등 · 11~20등 …) */
-    /* 순위표 아래 [◀ 이전 | 1~10등 · 1/3 | 다음 ▶] */
-    function pagerHtml(page, pages, from, to, total) {
-      if (pages <= 1) return '';
-      return '<button type="button" data-bl-page="prev"' + (page <= 1 ? ' disabled' : '') + '>◀ 이전</button>' +
-        '<span class="bl-page-info">' + from + '~' + to + '등 · ' + page + '/' + pages + '</span>' +
-        '<button type="button" data-bl-page="next"' + (page >= pages ? ' disabled' : '') + '>다음 ▶</button>';
-    }
-    /* v97 — 한 페이지에 10명이면 스크롤 없이 다 보이도록한 단계 조입니다 */
-    var PAGE_COMPACT_FROM = 8;
-    function applyListFit(box, rows) {
-      if (!box) return;
-      box.classList.toggle('fit10', rows >= PAGE_COMPACT_FROM);
-    }
-    /* 결과 화면의 순위표 — 이전/다음 페이지 */
-    function rankPage(dir) {
-      var run = App.run;
-      if (!run || run.mode !== 'balloon') return;
-      var S = stateOf(run);
-      S.rankPage = Math.max(1, C.num(S.rankPage, 1) + (C.num(dir, 0) < 0 ? -1 : 1));
-      renderRank(false);
-    }
-    function rankRowHtml(row, mine) {
-      var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
-      /* v103 — 학년·초가 붙어 헷갈리지 않게 시간 칸은 빼고(제목에 이미 표시) 학년은 이름 앞 회색 표식으로 */
-      return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
-        '<span class="bl-num">' + C.balloonRankText(row.rank) + '</span>' +
-        '<span class="bl-pt">' + C.balloonScoreText(row.score) + '점</span>' +
-        '<span class="bl-nm">' + (row.grade ? '<i>' + escHtml(row.grade) + '</i> ' : '') + escHtml(row.name) + '</span>' +
-        '</div>';
-    }
+    var PAGE_SIZE = 10;   /* 🏆 순위표는 한 화면에 10명까지만 (1~10등 · 11~20등 …) */
 
     /* 🏆 순위표 보기 탭 — ⚡ 랭킹전과 같이 시간대 탭 한 줄 · 학년 필터 한 줄 */
     function renderTabs() {
@@ -14965,77 +15046,164 @@
       boardOpen();
     }
 
-    /* 결과창의 전체 랭킹 — 내 점수가 아래에서 한 칸씩 위로 올라와 제자리에 섭니다 */
-    function renderRank(animate) {
-      var box = $b('balloonRankList');
-      var pager = $b('balloonRankPager');
-      if (!box) return;
-      var run = App.run;
-      if (!run || run.mode !== 'balloon') return;
+    /* ================= 🎈 v107 — 결과창 스포트라이트 =================
+     * "결과창이 자기 등수만 뜸 · 개인전처럼 나오게" (2026-12-17)
+     * ⚡ 스피드 랭킹(#rankBoardModal) 결과창과 **같은 부품**을 씁니다 —
+     *   rbd-player · rbd-heroes · rbd-spotcols · rbd-spot
+     *   → 🏅 학년 등수 | 🏆 전체 등수 두 칸에 [바로 위 · 나(👈) · 바로 아래] 3줄씩,
+     *     등수는 파친코 룰렛으로 굴러 멈춥니다. 세는 단위만 '개' 대신 '점'. */
+    function blSpotRow(row, me, showGrade) {
+      var medal = row.medal || '';
+      var crown = medal === 'gold' ? '👑 ' : medal === 'silver' ? '🥈 ' : medal === 'bronze' ? '🥉 ' : '';
+      var rkRaw = crown + C.rankLabel(row.rank, row.shared);
+      var gchip = (showGrade !== false && row.grade) ? '<span class="rbd-bgrade">' + escHtml(row.grade) + '</span>' : '';
+      var sc = C.balloonScoreText(row.score);
+      if (!me) {
+        return '<li class="rbd-spot">' +
+          '<span class="sp-rank">' + escHtml(rkRaw) + '</span>' +
+          '<span class="sp-name">' + gchip + escHtml(row.name) + '</span>' +
+          '<span class="sp-hits">' + sc + '<em>점</em></span>' +
+        '</li>';
+      }
+      return '<li class="rbd-spot me' + (medal ? ' ' + medal : '') + '">' +
+        '<div class="sp-line">' +
+          '<span class="sp-rank">' + rbdReelHtml(rkRaw, row.rank) + '</span>' +
+          '<span class="sp-hits">' + sc + '<em>점</em></span>' +
+        '</div>' +
+        '<div class="sp-line2">' +
+          '<span class="sp-name">' + escHtml(row.name) + '</span>' +
+          (row.grade ? '<span class="sp-grade">' + escHtml(row.grade) + '</span>' : '') +
+          '<span class="sp-me">나</span>' +
+        '</div>' +
+      '</li>';
+    }
+    /* 한 칸 — 학년 등수(시안) 또는 전체 등수(골드) · 바로 위·나·아래 3줄 */
+    function blSpotCol(rows, id, scope, key) {
+      rows = rows || [];
+      var idx = -1;
+      for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { idx = i; break; } }
+      var me = idx >= 0 ? rows[idx] : null;
+      var prev = idx > 0 ? rows[idx - 1] : null;
+      var next = (idx >= 0 && idx < rows.length - 1) ? rows[idx + 1] : null;
+      var showGrade = key === 'all';
+      var items = (prev ? blSpotRow(prev, false, showGrade) : '<li class="rbd-spot empty">바로 위 없음</li>') +
+        (me ? blSpotRow(me, true, showGrade) : '<li class="rbd-spot empty">내 기록 없음</li>') +
+        (next ? blSpotRow(next, false, showGrade) : '<li class="rbd-spot empty">바로 아래 없음</li>');
+      var icon = key === 'grade' ? '🎓 ' : '🏆 ';
+      return '<div class="rbd-spotcol ' + key + '" data-band="' + key + '">' +
+        '<div class="rbd-bandtitle"><span class="rbd-scope">' + icon + scope + '</span>' +
+          (rows.length ? '<b>총 ' + rows.length + '명</b>' : '') + '</div>' +
+        '<ol class="rbd-spotlist">' + items + '</ol>' +
+      '</div>';
+    }
+    /* 선수 한 명의 결과 카드 — 개인전 rbd-player 와 같은 모양
+     * o = { id, name, grade, score, corner, team, win, allRows, gradeRows, hint ...id들 } */
+    function blPlayerCard(o) {
+      var hasGrade = !!(o.gradeRows && o.gradeRows.length > 0);
+      var allRow = null, gradeRow = null;
+      (o.allRows || []).forEach(function (r) { if (String(r.id) === String(o.id)) allRow = r; });
+      (o.gradeRows || []).forEach(function (r) { if (String(r.id) === String(o.id)) gradeRow = r; });
+      var allLabel = allRow ? C.rankLabel(allRow.rank, allRow.shared) : '—';
+      var gradeLabel = gradeRow ? C.rankLabel(gradeRow.rank, gradeRow.shared) : '—';
+      /* 폰 세로(≤560px)에서는 두 칸이 좁아 칸 이름을 짧게 — '3학년 등수'→'🎓 학년' */
+      var narrow = (window.innerWidth || 0) <= 560;
+      var gradeTitle = narrow ? '🎓 학년' : escHtml(o.grade) + ' 등수';
+      var allTitle = narrow ? '🏆 전체' : '전체 등수';
+      var cols = (hasGrade ? blSpotCol(o.gradeRows, o.id, escHtml(o.grade) + ' 등수', 'grade') : '') +
+        blSpotCol(o.allRows, o.id, '전체 등수', 'all');
+      var id = function (key) { return o[key] ? ' id="' + o[key] + '"' : ''; };
+      return '<div class="rbd-player ' + (o.team || 'solo') + (o.win ? ' win' : '') + '"' + id('cardId') + '>' +
+        '<div class="rbd-p-head">' +
+          '<span class="rbd-corner">' + o.corner +
+            (o.crownId ? '<b class="bl-crown"' + id('crownId') + '>' + (o.win ? '👑' : '') + '</b>' : '') + '</span>' +
+          '<span class="rbd-pname"' + id('nameId') + '>' + escHtml(o.name) + '</span>' +
+          (o.grade ? '<span class="rbd-pgrade"' + id('subId') + '>' + escHtml(o.grade) + '</span>' : '') +
+          (o.headScore === false ? '' : '<span class="rbd-phits"><span' + id('scoreId') + '>' + C.balloonScoreText(o.score) + '</span><em>점</em></span>') +
+        '</div>' +
+        '<div class="rbd-heroes' + (hasGrade ? '' : ' single') + '">' +
+          (hasGrade ? rbdHero(gradeTitle, gradeLabel, !!(gradeRow && gradeRow.rank === 1), gradeRow && gradeRow.rank, 'grade') : '') +
+          rbdHero(allTitle, allLabel, !!(allRow && allRow.rank === 1), allRow && allRow.rank, 'all') +
+        '</div>' +
+        '<div class="rbd-spotcols' + (hasGrade ? '' : ' single') + '">' + cols + '</div>' +
+        (o.hint ? '<div class="bl-nohint">' + o.hint + '</div>' : '') +
+      '</div>';
+    }
+    /* 👤 1인 도전 — 내 점수 + 학년·전체 등수 스포트라이트 */
+    function renderSoloSpot(run, roll) {
+      var box = $b('balloonSoloSpot');
+      if (!box) return null;
+      run = run || App.run;
+      if (!run || run.mode !== 'balloon') return null;
       var S = stateOf(run);
-      var myId = S.entryId || '';
-      /* 🏆 결과 발표는 '전체 등수'만 — 학년별·시간별은 🏆 순위표에서 */
-      App.blDur = durOf(run);
-      var board = C.balloonLeaderboard(balloonEntries(App.blDur), {});
-      setText($b('balloonRankDur'), C.balloonDurationLabel(App.blDur));
-      var rows = board.rows;
-      var myIdx = -1;
-      for (var i = 0; i < rows.length; i++) { if (myId && rows[i].id === myId) { myIdx = i; break; } }
-      /* 10명씩 — 결과 화면은 내 기록이 있는 페이지부터 (11등이면 11~20등) */
-      var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-      if (animate && myIdx >= 0) S.rankPage = Math.floor(myIdx / PAGE_SIZE) + 1;
-      var page = clampN(C.num(S.rankPage, 1), 1, pages);
-      S.rankPage = page;
-      var from = (page - 1) * PAGE_SIZE;
-      var shown = rows.slice(from, from + PAGE_SIZE);
-      if (!shown.length) {
-        box.innerHTML = '<div class="bl-line empty">아직 기록이 없어요 — 첫 기록을 남겨 보세요!</div>';
-        if (pager) pager.innerHTML = '';
-        return;
-      }
-      var mineInShown = (myIdx >= from && myIdx < from + shown.length) ? (myIdx - from) : -1;
-      if (pager) pager.innerHTML = pagerHtml(page, pages, from + 1, from + shown.length, rows.length);
-      applyListFit(box, shown.length);
-      var overBox = $b('balloonOver');
-      if (overBox) overBox.classList.toggle('compact', shown.length >= PAGE_COMPACT_FROM);
-      /* 처음 그릴 때는 내 줄을 맨 아래에 두고 위로 올립니다 */
-      var list = shown.slice();
-      var myEl = null;
-      box.innerHTML = '';
-      var order = list;
-      if (animate && mineInShown >= 0) {
-        order = list.slice(0, mineInShown).concat(list.slice(mineInShown + 1)).concat([list[mineInShown]]);
-      }
-      order.forEach(function (row) {
-        var div = document.createElement('div');
-        div.innerHTML = rankRowHtml(row, !!(myId && row.id === myId));
-        var el = div.firstChild;
-        box.appendChild(el);
-        if (myId && row.id === myId) myEl = el;
+      var dur = durOf(run);
+      var entries = balloonEntries(dur);
+      var allBoard = C.balloonLeaderboard(entries, {});
+      var grade = C.sanitizeGrade(App.settings.balloonGrade);
+      var gradeRows = grade ? C.balloonLeaderboard(entries, { grade: grade }).rows : [];
+      var myRow = null;
+      allBoard.rows.forEach(function (r) { if (String(r.id) === String(S.entryId)) myRow = r; });
+      box.innerHTML = blPlayerCard({
+        id: S.entryId, name: playerName || '이름없음', grade: grade,
+        score: laneOf(run, 'red').score,
+        corner: '👤 도전자', team: 'solo', headScore: false,
+        allRows: allBoard.rows, gradeRows: gradeRows
       });
-      if (!animate || !myEl || mineInShown < 0) {
-        if (myEl) myEl.classList.add('settled');
-        if (!animate) cheer(run, mineInShown >= 0 ? shown[mineInShown] : null);
-        return;
+      var vsBox = $b('balloonVsPlayers');
+      if (vsBox) vsBox.innerHTML = '';
+      if (roll !== false) {
+        rbdReelStart(function () {
+          if (App.run !== run || !S.over) return;
+          cheer(run, myRow);
+        }, box);
       }
-      /* 한 칸씩 올리기 */
-      var step = 0;
-      var total = order.length - 1 - mineInShown;
-      var go = function () {
-        if (App.run !== run || !S.over) return;
-        var idx = Array.prototype.indexOf.call(box.children, myEl);
-        if (idx <= mineInShown) {
-          myEl.classList.add('settled');
-          try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-          cheer(run, shown[mineInShown]);
-          return;
-        }
-        box.insertBefore(myEl, box.children[idx - 1]);
-        Sfx.climbTick(step++);
-        try { myEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-        setTimeout(go, total > 7 ? 85 : 110);
-      };
-      setTimeout(go, 160);
+      return { allRows: allBoard.rows, gradeRows: gradeRows, myRow: myRow };
+    }
+    /* ⚔️ 청홍 대결 — 두 코너 카드(점수·승자 왕관) + 코너마다 학년·전체 등수 스포트라이트 */
+    function renderVsSpot(run) {
+      var box = $b('balloonVsPlayers');
+      if (!box) return null;
+      run = run || App.run;
+      if (!run || run.mode !== 'balloon') return null;
+      var S = stateOf(run);
+      var dur = durOf(run);
+      var entries = balloonEntries(dur);
+      var allBoard = C.balloonLeaderboard(entries, {});
+      var named = S.vsNamed || { red: false, blue: false };
+      var ids = S.vsIds || {};
+      var w = S.winner || C.balloonWinner(laneOf(run, 'red').score, laneOf(run, 'blue').score);
+      var out = '';
+      ['red', 'blue'].forEach(function (team) {
+        var sfx = team === 'red' ? 'Red' : 'Blue';
+        var grade = teamGrades[team];
+        var gradeRows = grade ? C.balloonLeaderboard(entries, { grade: grade }).rows : [];
+        var isNamed = !!named[team];
+        out += blPlayerCard({
+          id: isNamed ? ids[team] : '', name: teamNames[team], grade: grade,
+          score: laneOf(run, team).score,
+          corner: (team === 'red' ? '🔴 홍코너' : '🔵 청코너'), team: team,
+          win: w === team,
+          allRows: allBoard.rows, gradeRows: gradeRows,
+          hint: isNamed ? '' : '이름을 넣으면 랭킹에 올라가요',
+          cardId: 'balloonVsCard' + sfx,
+          nameId: 'balloonVsCardName' + sfx,
+          scoreId: 'balloonVsCardScore' + sfx,
+          crownId: 'balloonVsCrown' + sfx,
+          subId: 'balloonVsCardSub' + sfx
+        });
+      });
+      box.innerHTML = out;
+      var soloBox = $b('balloonSoloSpot');
+      if (soloBox) soloBox.innerHTML = '';
+      return { allRows: allBoard.rows };
+    }
+    /* 결과창이 화면에 보인 뒤에 룰렛을 굴립니다 (숨은 채로 재면 높이가 0이라) */
+    function rollSpot(run) {
+      var wrap = isVs(run) ? $b('balloonVsPlayers') : $b('balloonSoloSpot');
+      if (!wrap) return;
+      rbdReelStart(function () {
+        if (App.run !== run) return;
+        if (isVs(run)) vsCheer(run);
+      }, wrap);
     }
 
     /* 순위별 차등 연출 — 1등 팡파르 · 2등 중간 · 3등 가벼움 · 4등 이하 종료음 */
@@ -15077,7 +15245,7 @@
     /* ================= 🎈 v105 — 풍선 종류 안내 =================
      * 시작(입구) 화면의 [🎈 풍선 종류] 버튼으로 엽니다. 아이들에게 "이 풍선은 이렇게 되는 거야"를
      * 말로만 하지 않고 **그 자리에서 움직이는 그림**으로 보여 주는 화면입니다.
-     *  · 왼쪽 카드: 점수 풍선 3 · 노란 아이템 3 · 검은 폭탄 5 (실제 풍선 그림 그대로)
+     *  · 왼쪽 카드: 점수 풍선 3 · 노란 아이템 4 · 검은 폭탄 5 (실제 풍선 그림 그대로)
      *  · 오른쪽 무대: 카드를 누르면 그 풍선을 **맞혔을 때 벌어지는 일**을 미니 캔버스에서
      *    동영상처럼 계속 반복 재생합니다 (화살 발사 · 풍선 터짐 · 점수/시간 변화 · 빨간 점멸).
      *  ▸ 그리기는 게임과 같은 paintBalloon/iconArrow 를 써서 실제 풍선과 그림이 똑같습니다.
@@ -15085,15 +15253,16 @@
     var TypeGuide = (function () {
       var isOpen = false, raf = 0, scv = null, sctx = null, sdpr = 1, SW = 0, SH = 0;
       var cur = 'green', tStart = 0, frames = 0, pops = 0, totalPops = 0, lastPops = 0;
+      var bigInfo = null;                    /* 🔍 대왕 풍선 장면의 현재 배율 (검증용) */
       var LOOP = 4600;                       /* 한 장면이 반복되는 길이(ms) */
       var GROUPS = [
         { id: 'bltGroupScore', title: '🟢 점수 풍선', keys: ['green', 'blue', 'red'] },
-        { id: 'bltGroupItem', title: '🟡 노란 아이템 풍선 · 5초', keys: ['triple', 'guide', 'rapid'] },
+        { id: 'bltGroupItem', title: '🟡 노란 아이템 풍선 · 5초', keys: ['triple', 'guide', 'rapid', 'big'] },
         { id: 'bltGroupBomb', title: '💣 검은 폭탄 풍선', keys: ['bomb200', 'bomb300', 'timebomb', 'speedup', 'movebomb'] }
       ];
       var SUB = {
         green: '초록 풍선', blue: '파랑 풍선', red: '빨강 풍선',
-        triple: '8초 · 3발', guide: '5초 · 유도', rapid: '5초 · 연사',
+        triple: '8초 · 3발', guide: '5초 · 유도', rapid: '5초 · 연사', big: '5초 · 풍선 커짐',
         bomb200: '200점 감점', bomb300: '300점 감점', timebomb: '3초 감소',
         speedup: '5초 · 화살 2배속', movebomb: '5초 · 왕복'
       };
@@ -15104,6 +15273,7 @@
         triple: '🏹 3발 화살 — 8초 동안 화살이 세 갈래로 퍼져 나가요',
         guide: '🎯 유도 화살 — 5초 동안 폭탄을 피해 곡선으로 풍선에 꽂혀요',
         rapid: '⚡ 속사 — 5초 동안 쉬지 않고 연달아 발사!',
+        big: '🔍 대왕 풍선 — 5초 동안 점수 풍선만 1.5배로 커져요 · 💣 폭탄 크기는 그대로!',
         bomb200: '💣 -200 폭탄 — 맞히면 200점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
         bomb300: '💣 -300 폭탄 — 맞히면 300점이 깎여요 (그냥 두면 5초 뒤 사라져요)',
         timebomb: '⏰ -3초 폭탄 — 맞히면 남은 시간이 3초 줄어요',
@@ -15424,6 +15594,57 @@
           });
           pops = 0;
         },
+        /* 🔍 대왕 풍선 (v107) — 맞히면 점수 풍선만 커지고, 옆의 폭탄은 **그대로**.
+         *   5초를 그대로 보여 주면 길어서, 2.7초로 줄여 커졌다가 돌아오는 것만 보여 줍니다. */
+        big: function (c, lt) {
+          var r = BMR() * 0.58;
+          var hit = 900, HOLD_END = 3600;
+          var g1 = Math.min(1, Math.max(0, (lt - hit) / 360));
+          var g2 = Math.min(1, Math.max(0, (lt - HOLD_END) / 320));
+          var mult = 1 + (C.BALLOON_BIG_MULT - 1) * Math.max(0, g1 - g2);
+          var bx = SW * 0.5, by = SH * 0.24;            /* 대왕 풍선 아이템 */
+          var gx = SW * 0.26, gy = SH * 0.64;           /* 초록 — 커짐 */
+          var rx = SW * 0.50, ry = SH * 0.60;           /* 빨강 — 커짐 */
+          var kx = SW * 0.80, ky = SH * 0.66;           /* 폭탄 — 크기 그대로 */
+          /* 💣 폭탄은 늘 같은 크기 — 점선 테두리로 '그대로'임을 보여 줍니다 */
+          c.save();
+          c.setLineDash([4, 5]);
+          c.strokeStyle = 'rgba(255,255,255,.55)';
+          c.lineWidth = Math.max(1.2, r * 0.05);
+          c.beginPath(); c.arc(kx, ky, r * 1.02, 0, Math.PI * 2); c.stroke();
+          c.restore();
+          balloon(c, 'bomb200', kx, ky, r, lt, 0.8);
+          /* 점수 풍선 두 개 — 5초 동안 1.5배 */
+          balloon(c, 'green', gx, gy + Math.sin(lt / 520) * SH * 0.008, r * mult, lt, 1.2);
+          balloon(c, 'red', rx, ry + Math.sin(lt / 560 + 1) * SH * 0.008, r * mult, lt, 2.0);
+          /* 대왕 풍선 아이템 + 화살 → 터짐 */
+          if (lt < hit) balloon(c, 'big', bx, by, r * 0.95, lt, 0.4);
+          else burst(c, bx, by, lt - hit, '#f0b400', r * 0.95);
+          bow(c, SW * 0.5, SH * 0.97, r * 0.9, lt < 460 || lt > hit + 420);
+          if (lt > 460 && lt < hit) {
+            arrowTo(c, SW * 0.5, SH * 0.97, bx, by, (lt - 460) / (hit - 460), r * 0.85,
+              { head_color: '#e5322b', fletch_color: '#ffd93d' });
+          }
+          /* ×1.5 표시 — 커진 순간부터 */
+          c.save();
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.font = fontOf(Math.round(Math.max(11, r * 0.42)));
+          if (mult > 1.03) {
+            c.lineWidth = Math.max(2, r * 0.10); c.strokeStyle = 'rgba(10,16,32,.8)';
+            c.strokeText('×' + mult.toFixed(1), SW * 0.38, SH * 0.44);
+            c.fillStyle = '#ffe27a';
+            c.fillText('×' + mult.toFixed(1), SW * 0.38, SH * 0.44);
+          }
+          /* 폭탄 옆 '그대로' 안내 */
+          c.font = fontOf(Math.round(Math.max(10, r * 0.34)));
+          c.lineWidth = Math.max(2, r * 0.09); c.strokeStyle = 'rgba(10,16,32,.8)';
+          c.strokeText('폭탄 그대로', kx, ky + r * 1.5);
+          c.fillStyle = '#ffb4c0';
+          c.fillText('폭탄 그대로', kx, ky + r * 1.5);
+          c.restore();
+          bigInfo = { mult: Math.round(mult * 100) / 100, scoreR: Math.round(r * mult * 10) / 10, bombR: Math.round(r * 10) / 10 };
+          pops = lt >= hit ? 1 : 0;
+        },
         /* ↔️ 좌우로! — 발사대가 크게 왕복 */
         movebomb: function (c, lt) {
           var r = BMR() * 0.72;
@@ -15678,6 +15899,7 @@
           aimSpeed: SPEEDUP_AIM_SPD, aimMax: SPEEDUP_AIM_MAX,
           stage: { w: Math.round(SW), h: Math.round(SH) },
           caption: (($b('bltCaption') || {}).textContent || '').trim(),
+          bigInfo: cur === 'big' ? bigInfo : null,
           cards: Array.prototype.map.call(document.querySelectorAll('#balloonTypes [data-blt]'), function (b) { return b.getAttribute('data-blt'); }),
           selected: on ? on.getAttribute('data-blt') : ''
         };
@@ -15714,9 +15936,10 @@
       tapShoot: tapShoot,
       laneAt: laneAt,
       finish: finish,
-      renderRank: renderRank,
+      renderRank: function (animate) { return renderSoloSpot(App.run, animate !== false); },
+      renderSoloSpot: renderSoloSpot,
+      renderVsSpot: renderVsSpot,
       renderBoard: renderBoard,
-      rankPage: rankPage,
       boardPage: boardPage,
       openBoardFromHome: openBoardFromHome,
       boardOpen: boardOpen,
@@ -15758,6 +15981,9 @@
           guide: Math.max(0, Math.ceil((L.guideUntil - now()) / 1000)),
           rapid: Math.max(0, Math.ceil((L.rapidUntil - now()) / 1000)),
           move: Math.max(0, Math.ceil((L.moveUntil - now()) / 1000)),
+          /* 🔍 v107 — 대왕 풍선 남은 초 · 배율 */
+          big: Math.max(0, Math.ceil((L.bigUntil - now()) / 1000)),
+          bigMult: C.BALLOON_BIG_MULT,
           swing: C.sanitizeBalloonSwing(App.settings.balloonSwing),
           swingMult: C.balloonSwingMult(App.settings.balloonSwing),
           swingDegPerSec: g ? Math.round(g.lanes.red.swingDegPerSec * C.balloonSwingMult(App.settings.balloonSwing)) : 0,
@@ -15808,6 +16034,8 @@
           out.redRapid = Math.max(0, Math.ceil((L.rapidUntil - now()) / 1000));
           out.blueRapid = Math.max(0, Math.ceil((B.rapidUntil - now()) / 1000));
           out.redMove = Math.max(0, Math.ceil((L.moveUntil - now()) / 1000));
+          out.redBig = Math.max(0, Math.ceil((L.bigUntil - now()) / 1000));
+          out.blueBig = Math.max(0, Math.ceil((B.bigUntil - now()) / 1000));
           out.blueMove = Math.max(0, Math.ceil((B.moveUntil - now()) / 1000));
           out.redBombs = L.balls.filter(Boolean).filter(function (b) { return C.balloonBombish(b.type); }).length;
           out.blueBombs = B.balls.filter(Boolean).filter(function (b) { return C.balloonBombish(b.type); }).length;
@@ -15842,6 +16070,24 @@
             fuseWarn: !!(fuse && fuse.warning)
           };
         });
+      },
+      /* 🔍 v107 — 지금 떠 있는 풍선마다 '기본 반지름 r'과 '실제로 그려지고 맞는 반지름 eff'
+       *   대왕 풍선 효과 중에는 점수 풍선만 eff = r×1.5, 폭탄·아이템은 eff = r 그대로 */
+      radii: function (team) {
+        var run = App.run;
+        if (!run || run.mode !== 'balloon' || !g) return [];
+        var lane = laneOf(run, team);
+        var t = now();
+        return lane.balls.map(function (b) {
+          if (!b) return null;
+          return {
+            key: b.type.key, kind: b.type.kind, label: b.type.label,
+            r: Math.round(b.r * 100) / 100,
+            eff: Math.round(ballR(b, lane, t) * 100) / 100,
+            grow: Math.round(bigGrow(lane, t) * 1000) / 1000,
+            bigOn: t < (lane.bigUntil || 0)
+          };
+        }).filter(Boolean);
       },
       aimFor: function (slot, team) {
         var run = App.run;
@@ -15893,7 +16139,7 @@
         if (!G) return;
         laneOf(run, team).aimDeg = clampN(C.num(deg, 0), -G.maxDeg, G.maxDeg);
       },
-      touch: function () { renderBoard(); renderRank(false); },
+      touch: function () { renderBoard(); if (App.run && App.run.mode === 'balloon' && stateOf(App.run).over) renderSoloSpot(App.run, false); },
       /* 🚨 남은 시간 3초 이하 표시(빨강·흔들림) 켜졌는지 (검증용) */
       timeDanger: function () {
         var el = document.body.classList.contains('balloon-versus')
@@ -15925,6 +16171,8 @@
       state: Balloon.state,
       geo: Balloon.geo,
       balls: Balloon.balls,
+      /* 🔍 v107 — 풍선마다 기본/실제 반지름 (대왕 풍선 검증용) */
+      radii: Balloon.radii,
       aimFor: Balloon.aimFor,
       start: function (dur, opts) {
         if (dur) App.settings.balloonDuration = C.sanitizeBalloonDuration(dur);
@@ -15946,7 +16194,7 @@
       teamName: Balloon.teamName,
       teamGrade: Balloon.teamGrade,
       renderBoard: Balloon.renderBoard,
-      rankPage: Balloon.rankPage,
+      rank: Balloon.renderRank,
       boardPage: Balloon.boardPage,
       openBoardFromHome: Balloon.openBoardFromHome,
       boardOpen: Balloon.boardOpen,
@@ -16079,20 +16327,68 @@
       scoreText: function () { var e = document.getElementById('balloonScore'); return e ? e.textContent : ''; },
       timeText: function () { var e = document.getElementById('balloonTime'); return e ? e.textContent : ''; },
       chips: function () { var e = document.getElementById('balloonChips'); return e ? e.textContent : ''; },
+      /* 🎈 v107 — 결과창에 보이는 스포트라이트 줄 (위·나·아래) */
       rows: function () {
-        var box = document.getElementById('balloonRankList');
+        var box = document.getElementById('balloonSoloSpot');
         if (!box) return [];
-        return Array.prototype.map.call(box.children, function (el) {
+        return Array.prototype.map.call(box.querySelectorAll('.rbd-spot'), function (el) {
           return {
-            rank: (el.querySelector('.bl-num') || {}).textContent || '',
-            score: (el.querySelector('.bl-pt') || {}).textContent || '',
-            name: (el.querySelector('.bl-nm') || {}).textContent || '',
-            dur: (el.querySelector('.bl-dur') || {}).textContent || '',
+            text: String(el.textContent || '').replace(/\s+/g, ' ').trim(),
+            rank: (el.querySelector('.sp-rank') || {}).textContent || '',
+            score: (el.querySelector('.sp-hits') || {}).textContent || '',
+            name: (el.querySelector('.sp-name') || {}).textContent || '',
+            band: (el.closest('.rbd-spotcol') || {}).getAttribute ? el.closest('.rbd-spotcol').getAttribute('data-band') : '',
             me: el.classList.contains('me'),
-            settled: el.classList.contains('settled'),
+            empty: el.classList.contains('empty'),
+            settled: el.classList.contains('rbd-landing'),
             border: el.classList.contains('me') ? getComputedStyle(el).borderTopColor + ' / ' + getComputedStyle(el).borderTopWidth : ''
           };
         });
+      },
+      /* 🎈 v107 — 결과창 스포트라이트 내용 (검증용) */
+      spot: function () {
+        var out = [];
+        var vs = !!document.body.classList.contains('balloon-versus');
+        Array.prototype.forEach.call(document.querySelectorAll(vs ? '#balloonVsPlayers .rbd-player' : '#balloonSoloSpot .rbd-player'), function (card) {
+          var bands = {};
+          Array.prototype.forEach.call(card.querySelectorAll('.rbd-spotcol'), function (col) {
+            bands[col.getAttribute('data-band')] = Array.prototype.map.call(col.querySelectorAll('.rbd-spot'), function (li) {
+              return {
+                text: String(li.textContent || '').replace(/\s+/g, ' ').trim(),
+                me: li.classList.contains('me'),
+                empty: li.classList.contains('empty'),
+                medal: (String(li.className).match(/gold|silver|bronze/) || [''])[0],
+                bandTitle: String((col.querySelector('.rbd-scope') || {}).textContent || '').trim()
+              };
+            });
+          });
+          var heroVal = function (sel) {
+            var items = card.querySelectorAll(sel + ' .rbd-reel-it');
+            var e = items.length ? items[items.length - 1] : card.querySelector(sel + ' b');
+            return e ? String(e.textContent || '') : '';
+          };
+          out.push({
+            id: card.id || '',
+            team: card.classList.contains('red') ? 'red' : (card.classList.contains('blue') ? 'blue' : (card.classList.contains('solo') ? 'solo' : '')),
+            name: String((card.querySelector('.rbd-pname') || {}).textContent || ''),
+            grade: String((card.querySelector('.rbd-pgrade') || {}).textContent || ''),
+            score: String((card.querySelector('.rbd-phits') || {}).textContent || ''),
+            heroAll: heroVal('.rbd-hero.all'),
+            heroGrade: heroVal('.rbd-hero.grade'),
+            win: card.classList.contains('win'),
+            crown: String((card.querySelector('.bl-crown') || {}).textContent || ''),
+            hint: String((card.querySelector('.bl-nohint') || {}).textContent || ''),
+            hasGrade: !!card.querySelector('.rbd-hero.grade'),
+            bands: bands
+          });
+        });
+        var wrap = document.getElementById('balloonVsPlayers');
+        return {
+          versus: !!document.body.classList.contains('balloon-versus'),
+          on: !!document.body.classList.contains('balloon-over-on'),
+          cards: out,
+          overflow: wrap ? { w: wrap.scrollWidth - wrap.clientWidth, h: wrap.scrollHeight - wrap.clientHeight } : null
+        };
       },
       tabs: function () {
         var gb = document.getElementById('balloonGradeTabs'), db = document.getElementById('balloonDurTabs');

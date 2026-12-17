@@ -154,9 +154,9 @@ def implementation_check():
     # 4) ⚡ 속사
     check("4) core: rapid 타입 (kind item · 무게 2 · 7초 · '속사')",
           "rapid:    { key: 'rapid',    kind: 'item',  score: 0,    weight: 2,  label: '속사',     color: '#a3e635', seconds: 7 }" in core)
-    check("4) core: 속사 재장전 0.08초 상수",
-          "var BALLOON_RAPID_RELOAD_MS = 80;" in core and "BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS" in core)
-    check("4) 발사·명중 뒤 재장전이 속사 중엔 0.08초",
+    check("4) core: 속사 재장전 0.22초 상수 (v107: 0.08→0.22초)",
+          "var BALLOON_RAPID_RELOAD_MS = 220;" in core and "BALLOON_RAPID_RELOAD_MS: BALLOON_RAPID_RELOAD_MS" in core)
+    check("4) 발사·명중 뒤 재장전이 속사 중엔 0.22초",
           "lane.reloadAt = t + (rapid ? RAPID_MS : RELOAD_MS);" in html
           and "lane.reloadAt = t + (t < lane.rapidUntil ? RAPID_MS : RELOAD_MS);" in html)
     check("4) 속사 중 연타 가드도 짧아짐 (90ms → 30ms)",

@@ -154,7 +154,7 @@ def implementation_check():
     check("3) 랭킹 줄이 'N등' + '…점'", "C.balloonRankText(row.rank)" in html and "C.balloonScoreText(row.score) + '점</span>'" in html)
 
     # 4. 연타 방지
-    check("4) core: BALLOON_RELOAD_MS = 500", "var BALLOON_RELOAD_MS = 500" in core)
+    check("4) core: BALLOON_RELOAD_MS = 1000 (v107: 0.5→1초)", "var BALLOON_RELOAD_MS = 1000" in core)
     check("4) 발사 뒤 reloadAt 설정", "lane.reloadAt = t + RELOAD_MS" in html)
     check("4) '장전 중…' 표시", "장전 중…" in html)
 

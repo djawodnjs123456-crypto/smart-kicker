@@ -1172,6 +1172,14 @@
       }
       tone({ type: 'triangle', freq: 1760, dur: 0.18, gain: 0.1, delay: 0.19 });
     },
+    /* 🔍 대왕 풍선 아이템 (v107) — 풍선이 '부풀어 오르는' 느낌의 낮은 글라이드 상승음 */
+    bigGet: function () {
+      if (!enabled) return;
+      tone({ type: 'sine', freq: 392, to: 784, dur: 0.34, gain: 0.22, glide: 0.3 });
+      tone({ type: 'triangle', freq: 588, to: 1176, dur: 0.36, gain: 0.12, glide: 0.32, delay: 0.04 });
+      tone({ type: 'sine', freq: 1568, dur: 0.14, gain: 0.09, delay: 0.34 });
+      noise({ freq: 520, dur: 0.22, gain: 0.06, filter: 'lowpass' });
+    },
     /* ⚡ 속도업 — 빨라지는 느낌의 상승음 */
     speedUp: function () {
       if (!enabled) return;
