@@ -2886,12 +2886,13 @@
     flex:0 1 auto; font-size:clamp(18px,3.9vh,46px); letter-spacing:-.02em;
     font-variant-numeric:tabular-nums; line-height:1.05; color:#fff
   }
+  /* 🥈 v110 — 학년·이름을 한 단계 크게 (왼쪽 점수와 균형이 맞게, 학년 알약도 또렷하게) */
   .bl-line .bl-nm{
     flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:right;
-    font-size:clamp(11px,1.95vh,21px); color:#dfe8ff
+    font-size:clamp(13px,2.4vh,27px); letter-spacing:-.01em; color:#eaf1ff
   }
-  .bl-line .bl-nm i{font-style:normal; font-size:.82em; font-weight:800; color:#8fa4cc; margin-right:6px;
-    padding:1px 7px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12)}
+  .bl-line .bl-nm i{font-style:normal; font-size:.9em; font-weight:900; color:#d3e0f7; margin-right:6px;
+    padding:1px 8px; border-radius:8px; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.22)}
   .bl-line .bl-dur{
     flex:0 0 auto; padding:2px 9px; border-radius:999px; font-size:clamp(9px,1.5vh,14px);
     background:rgba(255,255,255,.09); color:#b9c9ea; border:1px solid rgba(255,255,255,.1)
@@ -2900,32 +2901,23 @@
   .bl-line.gold .bl-num,.bl-line.gold .bl-pt{color:#ffd83d}
   .bl-line.silver .bl-num,.bl-line.silver .bl-pt{color:#e8f1ff}
   .bl-line.bronze .bl-num,.bl-line.bronze .bl-pt{color:#ffb27a}
-  /* 내 점수 — 은색·흰색 테두리로 한눈에 */
+  /* 내 점수 — 🥈 v110 은색(실버) 테두리 + '나' 알약으로 한눈에
+   *   금색 1등 줄·홍/청 코너 색과 부딪히지 않도록 흰색 대신 은색(#e2e8f0)을 씁니다 */
   .bl-line.me{
-    border:2px solid #ffffff; box-shadow:0 0 0 2px rgba(190,205,230,.55), 0 12px 34px rgba(0,0,0,.5), 0 0 34px rgba(255,255,255,.22);
-    background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(150,175,215,.12));
+    border:2px solid #e2e8f0;
+    box-shadow:0 0 0 2px rgba(226,232,240,.32), 0 10px 30px rgba(0,0,0,.5), 0 0 16px rgba(226,232,240,.30);
+    background:rgba(226,232,240,.13);
     z-index:3
   }
   .bl-line.me::after{content:none}
   .bl-line.me.settled{animation:blMeSettle .5s ease-out}
   @keyframes blMeSettle{0%{transform:scale(1.05)}100%{transform:scale(1)}}
-  /* 줄 안의 이름표 — '나' · '홍' · '청' (줄 위로 뜨지 않게 이름 옆에 붙입니다) */
+  /* 줄 안의 이름표 — '나' 하나뿐 (줄 위로 뜨지 않게 이름 옆에 붙입니다) */
   .bl-line .bl-tag{
     display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:0 clamp(5px,1vw,9px);
     border-radius:999px; font-style:normal; font-size:.86em; font-weight:900; white-space:nowrap; vertical-align:middle
   }
-  .bl-line .bl-tag.me{background:#fff; color:#0a1020}
-  .bl-line .bl-tag.red{background:#ff4f6e; color:#fff}
-  .bl-line .bl-tag.blue{background:#4f8cff; color:#fff}
-  /* ⚔️ v108 — 청홍 대결 결과의 1~10등 목록: 홍코너 줄은 빨강, 청코너 줄은 파랑으로 표시 */
-  .bl-line.me.red{
-    border-color:#ff5c78; box-shadow:0 0 0 2px rgba(255,92,120,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(255,60,90,.30);
-    background:linear-gradient(90deg,rgba(255,61,92,.34),rgba(255,61,92,.06))
-  }
-  .bl-line.me.blue{
-    border-color:#5c9dff; box-shadow:0 0 0 2px rgba(92,157,255,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(60,120,255,.30);
-    background:linear-gradient(90deg,rgba(61,116,255,.34),rgba(61,116,255,.06))
-  }
+  .bl-line .bl-tag.me{background:#e2e8f0; color:#0f172a; border:1px solid #f8fafc}
   .bl-line.empty{justify-content:center; color:#8fa4cc; font-size:clamp(11px,1.8vh,17px); padding:clamp(10px,3vh,26px)}
   .bl-rank-foot{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding-top:2px}
   /* v108 — 결과창의 '내 전체 등수' 줄 · 청홍 순위표 머리의 홍·청 표시 */
@@ -2957,7 +2949,7 @@
   .bl-rank-list.fit10 .bl-line{padding:clamp(2px,.45vh,6px) clamp(9px,1.8vw,22px); border-radius:11px}
   .bl-rank-list.fit10 .bl-line .bl-num{font-size:clamp(12px,2.25vh,25px)}
   .bl-rank-list.fit10 .bl-line .bl-pt{font-size:clamp(13px,2.55vh,28px)}
-  .bl-rank-list.fit10 .bl-line .bl-nm{font-size:clamp(9.5px,1.55vh,16px)}
+  .bl-rank-list.fit10 .bl-line .bl-nm{font-size:clamp(12.5px,2.3vh,26px)}
   .bl-rank-list.fit10 .bl-line .bl-dur{font-size:clamp(8px,1.15vh,11px); padding:1px 7px}
   .balloon-over.compact{gap:clamp(4px,1vh,11px)}
   .balloon-over.compact .bl-title{font-size:clamp(17px,3.4vh,30px)}
@@ -3134,7 +3126,7 @@
   }
   .vs-card .vs-rank b{color:#ffe67a; font-size:1.16em; font-variant-numeric:tabular-nums}
   .vs-card .vs-rank.q{color:#c3d2f0; font-size:clamp(10px,1.6vh,14px); font-weight:800}
-  .vs-card .vs-sub{font-size:clamp(9px,1.4vh,13px); font-weight:800; color:#9fb2d8; white-space:nowrap}
+  .vs-card .vs-sub{font-size:clamp(11px,1.7vh,16px); font-weight:900; color:#c3d2f0; white-space:nowrap}
 
   /* 🏆 v109 — 청홍 결과창: 좌우 두 칸이 각자 [결과 카드 + 1~10등 순위표] (넘침 0) */
   .vs-split{
@@ -3145,17 +3137,10 @@
   .vs-col .vs-card{width:100%; box-sizing:border-box}
   .vs-col .bl-rank{width:100%; max-width:none; flex:0 0 auto; gap:clamp(2px,.5vh,6px)}
   .vs-col .bl-rank-list{flex:0 0 auto; max-height:none}
-  /* 내 줄 — 🔴 홍 칸은 빨강 · 🔵 청 칸은 파랑 (칸마다 자기 색) */
-  .vs-col.red .bl-line.me{
-    border-color:#ff5c78; box-shadow:0 0 0 2px rgba(255,92,120,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(255,60,90,.30);
-    background:linear-gradient(90deg,rgba(255,61,92,.34),rgba(255,61,92,.06))
-  }
-  .vs-col.blue .bl-line.me{
-    border-color:#5c9dff; box-shadow:0 0 0 2px rgba(92,157,255,.45), 0 12px 34px rgba(0,0,0,.5), 0 0 30px rgba(60,120,255,.30);
-    background:linear-gradient(90deg,rgba(61,116,255,.34),rgba(61,116,255,.06))
-  }
-  .vs-col.red .bl-line.me .bl-tag.me{background:#ff4f6e; color:#fff}
-  .vs-col.blue .bl-line.me .bl-tag.me{background:#4f8cff; color:#fff}
+  /* 🥈 v110 — 내 줄(나)은 어느 칸에서든 같은 **은색** 테두리 · '나' 알약
+   *   (예전에는 홍 칸은 빨강 · 청 칸은 파랑이었는데, 반대편 코너 색과 헷갈려서 은색으로 통일) */
+  .vs-col .bl-line.me{border-color:#e2e8f0; background:rgba(226,232,240,.13)}
+  .vs-col .bl-line.me .bl-tag.me{background:#e2e8f0; color:#0f172a}
   /* 🤝 무승부 — 제목 옆 배지 */
   .vs-draw{
     display:none; align-items:center; padding:2px clamp(8px,1.2vw,14px); border-radius:999px;
@@ -3165,12 +3150,16 @@
   .vs-draw.on{display:inline-flex}
   .vs-card .vs-rank em{font-style:normal; font-size:.86em; font-weight:900; color:#b9c9ea}
   .balloon-vs-over .bl-pager{padding:0}
-  /* 반대편 코너 줄 — '나'는 아니지만 어느 쪽인지는 알 수 있게 옅은 코너 색 */
-  .bl-line.red:not(.me){border-color:rgba(255,92,120,.45); background:rgba(255,61,92,.10)}
-  .bl-line.blue:not(.me){border-color:rgba(92,157,255,.45); background:rgba(61,116,255,.10)}
+  /* 🥈 v110 — 반대편 코너 기록은 손대지 않습니다: 코너 색도 이름표도 없는 그냥 순위 한 줄 */
+  /* 좁은 2칸(태블릿 세로 761~900px) — 칸 폭이 좁아 긴 이름이 잘리지 않게 이름만 한 단계 작게 */
+  @media (min-width:761px) and (max-width:900px){
+    .vs-col .bl-rank-list .bl-line .bl-nm{font-size:clamp(12px,1.75vh,19px)}
+    .vs-col .bl-rank-list .bl-line .bl-nm i{font-size:.88em; padding:1px 6px}
+  }
   /* 폰·좁은 화면(≤760px): 두 코너 칸은 위·아래로 쌓습니다 (넓은 화면은 나란히) */
   @media (max-width:760px){
-    .vs-split{grid-template-columns:minmax(0,1fr); max-width:100%}
+    /* 폰: 한 칸으로 쌓되, 내용이 화면보다 길어지면 칸이 서로 겹치지 않고 그대로 아래로 (넘치면 결과창이 스크롤) */
+    .vs-split{grid-template-columns:minmax(0,1fr); max-width:100%; align-content:start; flex:0 0 auto; grid-auto-rows:min-content}
   }
   .bl-rank-note{
     display:none; flex:0 0 auto; font-size:clamp(10px,1.5vh,13px); font-weight:900; color:#c3d2f0;
@@ -3180,7 +3169,8 @@
   /* 결과창의 코너 카드는 '요약 카드' — 아래 순위표 자리를 비워 주게 한 단계 작게 */
   .balloon-vs-over .vs-card{padding:clamp(5px,.9vh,11px) clamp(6px,1.1vw,14px); gap:clamp(1px,.3vh,3px); border-radius:18px; overflow:hidden}
   .balloon-vs-over .vs-card .vs-pt{font-size:clamp(20px,4.6vh,42px)}
-  .balloon-vs-over .vs-card .vs-nm{font-size:clamp(13px,2.2vh,24px)}
+  .balloon-vs-over .vs-card .vs-nm{font-size:clamp(16px,2.7vh,30px)}
+  .balloon-vs-over .vs-card .vs-sub{font-size:clamp(11px,1.8vh,17px); color:#c7d6f2}
   .balloon-vs-over .vs-card .vs-rank{font-size:clamp(11px,1.8vh,18px); padding:1px clamp(7px,1.2vw,13px)}
 
   @media (max-height:560px){
@@ -3243,13 +3233,14 @@
     .bl-spotscope .rbd-spot.me .sp-me{font-size:8.5px; padding:1px 6px}
     .bl-nohint{font-size:9px; padding:2px 6px}
     /* ⚔️ v108·v109 청홍 결과창 — 폰에서도 두 코너 카드 + 1~10등이 한 화면에 */
+    #balloonVsOver{gap:3px}
     .balloon-vs-over .bl-rank-list{max-height:none}
     .balloon-vs-over .vs-cards{gap:6px}
     .balloon-vs-over .vs-card{padding:5px 6px; border-radius:14px; gap:0}
     .balloon-vs-over .vs-card .vs-pt{font-size:clamp(17px,4.2vh,30px)}
-    .balloon-vs-over .vs-card .vs-nm{font-size:clamp(11px,1.9vh,16px)}
+    .balloon-vs-over .vs-card .vs-nm{font-size:clamp(14px,2.15vh,19px)}
     .balloon-vs-over .vs-card .vs-rank{font-size:10px; padding:0 6px}
-    .balloon-vs-over .vs-card .vs-sub{font-size:8.5px}
+    .balloon-vs-over .vs-card .vs-sub{font-size:clamp(11px,1.55vh,13px)}
     .balloon-vs-over .bl-rank-head h3{font-size:clamp(12px,1.9vh,16px)}
     .balloon-vs-over .bl-rank-head{gap:5px}
     /* v109 — 폰(≤560)은 홍 위 · 청 아래로 쌓이므로 칸마다 한 단계 더 조입니다 */
@@ -3264,12 +3255,12 @@
     .vs-col .vs-card .vs-crown{top:2px; right:6px; font-size:14px}
     .vs-col .bl-rank-head h3{font-size:12px}
     .vs-col .bl-rank-head h3 i{margin-left:4px}
-    .vs-col .bl-rank-list{gap:2px}
+    .vs-col .bl-rank-list{gap:1px}
     .vs-col .bl-rank-list .bl-line{padding:1px 7px; border-radius:9px; gap:5px}
     .vs-col .bl-rank-list .bl-line .bl-num{font-size:12px; min-width:1.9em}
     .vs-col .bl-rank-list .bl-line .bl-pt{font-size:13px}
-    .vs-col .bl-rank-list .bl-line .bl-nm{font-size:11px}
-    .vs-col .bl-rank-list .bl-line .bl-nm i{font-size:8.5px; padding:0 4px; margin-right:3px}
+    .vs-col .bl-rank-list .bl-line .bl-nm{font-size:clamp(12px,1.6vh,14.5px)}
+    .vs-col .bl-rank-list .bl-line .bl-nm i{font-size:clamp(9.5px,1.25vh,11px); padding:0 5px; margin-right:3px}
     .vs-col .bl-pager button{padding:2px 8px; font-size:9.5px}
     .vs-col .bl-pager .bl-page-info{font-size:9.5px; padding:1px 7px}
     .bl-rank-note{font-size:9.5px}
@@ -3604,7 +3595,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.109 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.110 🔄</span>
   </div>
 </main>
 
@@ -4004,7 +3995,7 @@
         <!-- ⏰ TIME OVER -->
         <div class="bl-timeover" id="balloonTimeOver"><b>TIME OVER</b></div>
 
-        <!-- 🏆 결과 — 전체 1~10등 순위표(10명씩 페이지) · 내 줄은 흰 테두리 + 아래에서 위로 올라오기 -->
+        <!-- 🏆 결과 — 전체 1~10등 순위표(10명씩 페이지) · 내 줄은 은색 테두리 + 아래에서 위로 올라오기 -->
         <div class="balloon-over" id="balloonOver">
           <div class="bl-title" style="font-size:clamp(16px,3.2vh,34px)">🎈 풍선 터트리기 결과</div>
           <div class="bl-scoreline"><b id="balloonFinalScore">0</b><em>점</em></div>
@@ -4025,6 +4016,7 @@
         </div>
 
         <!-- ⚔️ v109 청홍 대결 결과 — 좌우 두 칸이 각자 [1인 도전식 결과 카드 + 1~10등 전체 순위표]
+             · v110: 칸마다 **자기 줄만** 은색 테두리 + '나' 이름표 (반대편 코너 줄은 그냥 순위 한 줄)
              · 넓은 화면(TV·PC, ≥760px): 🔴 홍코너 | 🔵 청코너 나란히 두 칸
              · 폰(<760px): 홍코너 위 · 청코너 아래로 쌓아 넘침 없이 -->
         <div class="balloon-vs-over" id="balloonVsOver">
@@ -4489,9 +4481,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=109"></script>
-<script src="js/sfx.js?v=109"></script>
-<script src="js/owner-gate.js?v=109"></script>
+<script src="js/core.js?v=110"></script>
+<script src="js/sfx.js?v=110"></script>
+<script src="js/owner-gate.js?v=110"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -15253,13 +15245,11 @@
       if (!box) return;
       box.classList.toggle('fit10', rows >= PAGE_COMPACT_FROM);
     }
-    /* 한 줄 — 순위 | 점수 | 이름(학년) · mine/team 이면 그 줄을 강조하고 이름 옆에 이름표 */
-    function rankRowHtml(row, mine, team) {
-      var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') +
-        ((mine || team) ? ' me' : '') + (team ? ' ' + team : '');
-      var tag = mine ? '<b class="bl-tag me">나</b>'
-        : team === 'red' ? '<b class="bl-tag red">홍</b>'
-        : team === 'blue' ? '<b class="bl-tag blue">청</b>' : '';
+    /* 한 줄 — 순위 | 점수 | 이름(학년) · mine 이면 그 줄을 은색으로 강조하고 이름 옆에 '나' 이름표
+     *   ▸ v110: 반대편 코너 기록에는 이름표를 달지 않습니다(청홍 목록은 '내 줄만' 강조). */
+    function rankRowHtml(row, mine) {
+      var cls = 'bl-line' + (row.medal ? ' ' + row.medal : '') + (mine ? ' me' : '');
+      var tag = mine ? '<b class="bl-tag me">나</b>' : '';
       return '<div class="' + cls + '" data-rank-id="' + escHtml(row.id) + '">' +
         '<span class="bl-num">' + C.balloonRankText(row.rank) + '</span>' +
         '<span class="bl-pt">' + C.balloonScoreText(row.score) + '점</span>' +
@@ -15351,7 +15341,8 @@
     }
 
     /* ⚔️ v109 청홍 대결 결과 — 좌우 두 칸이 **각자** 1인 도전식 1~10등 순위표를 갖습니다.
-     *   왼쪽(🔴 홍코너)은 자기 점수를 빨강 테두리 + `나` 이름표로, 오른쪽(🔵 청코너)은 파랑으로.
+     *   왼쪽(🔴 홍코너)도 오른쪽(🔵 청코너)도 **자기 기록 한 줄만** 은색 테두리 + `나` 이름표로 강조하고,
+     *   반대편 코너 기록은 그냥 순위 한 줄(코너 색·이름표 없음)로 둡니다 (v110).
      *   두 칸은 서로 독립 — 한쪽이 11등 밖이면 그 칸만 11~20등 페이지로 넘어갑니다. */
     function renderVsSide(team, animate) {
       var mine = team === 'blue' ? 'blue' : 'red';
@@ -15395,14 +15386,12 @@
       var mineEl = null;
       shown.forEach(function (row) {
         var isMine = !!(myId && String(row.id) === String(myId));
-        var teamTag = (!isMine && otherId && String(row.id) === String(otherId)) ? other : '';
         var div = document.createElement('div');
-        div.innerHTML = rankRowHtml(row, isMine, teamTag);
+        /* 🥈 v110 — 이 칸에서는 **내 줄 하나만** 강조합니다. 반대편 코너 기록은
+         * 이름표(홍·청)도 코너 색 테두리도 없이 그냥 순위 한 줄로 둡니다. */
+        div.innerHTML = rankRowHtml(row, isMine);
         var el = div.firstChild;
-        /* 내 줄에는 칸 색(빨강·파랑)도 함께 붙입니다. 반대편 코너 줄은 '나'가 아니므로
-         * me 테두리를 빼고 옅은 코너 색만 남깁니다. */
         if (isMine) el.classList.add(mine);
-        else if (teamTag) el.classList.remove('me');
         box.appendChild(el);
         if (isMine) mineEl = el;
       });
