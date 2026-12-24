@@ -106,7 +106,7 @@ MOCK_FB = r"""
 """
 
 
-def open_page(browser, w=1280, h=720, mobile=False, fresh=False, mock_fb=True):
+def open_page(browser, w=1280, h=720, mobile=False, fresh=False, mock_fb=True, base=None):
     ctx = browser.new_context(viewport={"width": w, "height": h}, is_mobile=mobile, has_touch=mobile,
                               reduced_motion="no-preference", device_scale_factor=1)
     init = (
@@ -131,7 +131,7 @@ def open_page(browser, w=1280, h=720, mobile=False, fresh=False, mock_fb=True):
     errs = []
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    url = f"{BASE}/smart-kicker/index.html?room={ROOM}"
+    url = (base or f"{BASE}/smart-kicker/") + f"index.html?room={ROOM}"
     page.goto(url, wait_until="load")
     page.wait_for_function("() => !!window.SK && !!window.SmartKickTour", timeout=40000)
     page.wait_for_timeout(600)
@@ -747,6 +747,46 @@ def mid_screen_check(browser):
     ctx.close()
 
 
+# ── L. 라이브(GitHub Pages) 스모크 — 전용 방 · 가짜 DB ────────────────────────
+LIVE = "https://djawodnjs123456-crypto.github.io/smart-kicker/"
+
+
+def live_check(browser):
+    section("L. 라이브 GitHub Pages 스모크 (전용 방 0111 · 가짜 DB · 실제 쓰기 0)")
+    ctx, page, errs, db_reqs = open_page(browser, 1280, 720, fresh=True, mock_fb=True, base=LIVE)
+    sw = page.evaluate("async () => { try { const r = await fetch('sw.js', {cache:'no-store'}); return await r.text(); } catch(e) { return ''; } }")
+    check("L 라이브 sw.js — smartkick-v111 · tour.js", "smartkick-v111" in sw and "./tour.js?v=111" in sw, sw[:80])
+    hi = header_info(page)
+    check("L 라이브 헤더 — #tourBtn 있고 #helpBtn 없음", hi["helpBtn"] == 0 and hi["tourBtn"]["visible"], json.dumps(hi["tourBtn"])[:120])
+    page.locator("#tourBtn").click()
+    page.wait_for_function("() => window.SmartKickTour.isPickerOpen()", timeout=4000)
+    page.wait_for_timeout(200)
+    pi = picker_info(page)
+    check("L 라이브 선택 창 — 센서 연결 맨 위 · 8모드 열림>", pi["firstBtnId"] == "tpkQuick" and pi["tileCount"] == 8 and pi["lockedTiles"] == 0, json.dumps({k: pi[k] for k in ("firstBtnId", "tileCount", "lockedTiles")}))
+    tile = page.locator('.tpk-tile[data-tpk-mode="rhythm"]')
+    tile.scroll_into_view_if_needed()
+    tile.click()
+    page.wait_for_function("() => window.SmartKickTour.isActive()", timeout=5000)
+    for _ in range(2):
+        page.wait_for_timeout(350)
+        advance(page)
+    page.wait_for_timeout(600)
+    s = st(page)
+    check("L 라이브 리듬 튜토리얼 — 곡 선택 화면 안까지", "rhythm-selecting" in s["bodyClasses"] and s["cur"] and s["cur"]["id"] == "rhythm-cover", f"{s['cur']} {s['bodyClasses']}")
+    check("L 라이브 — Firebase 쓰기 0 · 조용", s["writes"] == 0 and s["quiet"] is True, f"writes={s['writes']} quiet={s['quiet']}")
+    page.screenshot(path=os.path.join(SHOTS, "smart-kicker-v111-tour-live-1280.png"))
+    print("    저장:", os.path.join(SHOTS, "smart-kicker-v111-tour-live-1280.png"))
+    page.locator("#tourSkip").click()
+    page.wait_for_timeout(400)
+    check("L 라이브 건너뛰기 안내 카드", page.evaluate("() => { const n=document.getElementById('skpTourNotice'); return !!n && (n.querySelector('.pnotice-msg')||{}).textContent === %s; }" % json.dumps(SKIP_MSG)))
+    page.locator("#skpNoticeOk").click()
+    page.wait_for_timeout(250)
+    clean_check(page, "L 라이브 건너뛰기 후")
+    check("L 라이브 JS/콘솔 오류 0", not errs, "; ".join(errs[:5]))
+    check("L 라이브 실제 Firebase 서버 요청 0", len(db_reqs) == 0, str(db_reqs[:3]))
+    ctx.close()
+
+
 def main():
     only = None
     for a in sys.argv:
@@ -772,6 +812,8 @@ def main():
             quiet_writes_check(browser)
         if want("E"):
             mid_screen_check(browser)
+        if want("L"):
+            live_check(browser)
         browser.close()
 
     print("\n" + "=" * 78)
