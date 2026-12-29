@@ -46,9 +46,11 @@
    */
   var RANKING_DURATIONS = [10, 30, 60];
   var RANKING_MAX_ENTRIES = 50;
-  /* 랭킹은 학년별로도 겨룰 수 있습니다. (전체 + 학년 필터)
-   * 6학년과 중·고등학생은 한 묶음('6·중고')으로 셉니다. */
-  var GRADES = ['유치', '1학년', '2학년', '3학년', '4학년', '5학년', '6·중고'];
+  /* 🎓 학년 14단계 — 유치부 · 1~6학년 · 중1~중3 · 고1~고3 · 성인 (v112 · 점프픽과 같은 체계)
+   * 옛 기록의 '6·중고' 묶음은 새 14단계 하나로 정확히 나눌 수 없어 그 이름 그대로 '옛 기록'으로 남겨 둡니다.
+   * (전체 순위·정렬에는 그대로 들어가고, 옛 기록이 있을 때만 학년 필터에 '6·중고' 칸이 하나 더 보입니다) */
+  var GRADES = ['유치부', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
+  var LEGACY_GRADES = ['6·중고'];
 
   var MODE_LABEL = {
     speed: '⚡ 스피드 발차기 대결',
@@ -1023,22 +1025,52 @@
     if (n === 90) return '1분30초';
     return n + '초';
   }
-  /* 학년 입력을 7개 묶음으로 바로 맞춥니다.
-   * 0·유·유치·유치부 → 유치 / 1~5·초1~초5 → N학년 / 6·초6·중·고·중고·중고등 → 6·중고
+  /* 학년 입력을 14단계 중 하나로 바로 맞춥니다. (점프픽과 같은 규칙)
+   * 0·유·유치·유치부·유치원 → 유치부 / 1~6·초1~초6·초등6 → N학년 / 6학년 → 6학년
+   * 중1~중3 → 중N (중·중등 → 중1) / 고1~고3 → 고N (고·고등 → 고1) / 성인·어른·대학생 → 성인
+   * 옛 기록의 '6·중고' 는 새 단계로 나눌 수 없어 그대로 '6·중고' 로 남깁니다(기록 보존).
    * 옛 기록처럼 학년이 없으면 ''입니다. */
   function normalizeGrade(raw) {
     var s = String(raw === undefined || raw === null ? '' : raw).trim();
     if (!s) return '';
     var c = s.replace(/\s+/g, '').replace(/학년/g, '');
-    if (/^(0|유|유치|유치부|유아|미취학)$/.test(c)) return '유치';
-    if (/^(초)?[1-5]$/.test(c)) return c.replace('초', '') + '학년';
-    if (/^(6|초6|6학년|중|중등|중학교|고|고등|고등부|중고|중고등|중고등부|중고생|6·중고|6중고|6·중고등)$/.test(c)) return '6·중고';
+    if (c === '6·중고' || c === '6중고' || c === '6·중고등' || c === '6중고등') return '6·중고';
+    c = c.replace(/^초등학교/, '초').replace(/^초등/, '초')
+         .replace(/^중학교/, '중').replace(/^고등학교/, '고').replace(/^고등/, '고');
+    if (/^(0|유|유치|유치부|유치원|유아|미취학)$/.test(c)) return '유치부';
+    if (/^초?[1-6]$/.test(c)) return c.replace(/^초/, '') + '학년';
+    if (/^중[1-3]$/.test(c)) return c;
+    if (/^(중|중등|중등부|중학교|중학생|중고|중고등|중고생)$/.test(c)) return '중1';
+    if (/^고[1-3]$/.test(c)) return c;
+    if (/^(고|고등|고등부|고등학생)$/.test(c)) return '고1';
+    if (/^(성인|성인부|어른|일반|대학생)$/.test(c)) return '성인';
     return '';
   }
   function sanitizeGrade(v) { return normalizeGrade(v); }
   function gradeLabel(v) {
     var g = sanitizeGrade(v);
     return g || '학년없음';
+  }
+  /* 새로 고르는 학년 — 14단계 안의 값일 때만 그대로 쓰고, 옛 값('6·중고' 등)은 기본값으로 되돌립니다. */
+  function activeGrade(raw, fallback) {
+    var g = normalizeGrade(raw);
+    return GRADES.indexOf(g) >= 0 ? g : (fallback || '1학년');
+  }
+  /* 학년 필터 칸 목록 — 전체 칸은 화면에서 따로 붙이고, 여기는 14단계 + (옛 '6·중고' 기록이 있을 때만) 옛 칸 하나 */
+  function gradeFilters(entries) {
+    var seen = {};
+    function mark(it) {
+      if (!it || typeof it !== 'object') return;
+      var g = sanitizeGrade(it.grade);
+      if (g) seen[g] = 1;
+    }
+    if (Object.prototype.toString.call(entries) === '[object Array]') {
+      for (var i = 0; i < entries.length; i++) mark(entries[i]);
+    } else if (entries && typeof entries === 'object') {
+      Object.keys(entries).forEach(function (k) { mark(entries[k]); });
+    }
+    var extra = LEGACY_GRADES.filter(function (g) { return seen[g]; });
+    return GRADES.concat(extra);
   }
   /* 기록 목록은 Firebase 객체(map)와 배열 둘 다 받습니다. */
   function normalizeRankEntries(entries) {
@@ -2653,7 +2685,7 @@
     RELAY_COOLDOWN_MS: RELAY_COOLDOWN_MS,
     RELAY_MAX_HITS: RELAY_MAX_HITS, RELAY_GOAL_PRESETS: RELAY_GOAL_PRESETS,
     COOP_TIME_MAX: COOP_TIME_MAX,
-    RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES,
+    RANKING_DURATIONS: RANKING_DURATIONS, RANKING_MAX_ENTRIES: RANKING_MAX_ENTRIES, GRADES: GRADES, LEGACY_GRADES: LEGACY_GRADES,
     DEFAULTS: DEFAULTS, MODE_LABEL: MODE_LABEL, TEAM_LABEL: TEAM_LABEL,
     num: num, clamp: clamp, round2: round2, fixed2: fixed2,
     normalizeRoomCode: normalizeRoomCode, roomPath: roomPath,
@@ -2705,6 +2737,7 @@
     targetRating: targetRating, signedDiff: signedDiff,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
     sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
+    activeGrade: activeGrade, gradeFilters: gradeFilters,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,
     medalForRank: medalForRank, rankLabel: rankLabel, computeLeaderboard: computeLeaderboard,
     projectRank: projectRank, rankBadge: rankBadge, rankGoal: rankGoal,

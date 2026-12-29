@@ -1676,6 +1676,38 @@
     .rk-row .rk-subrank{display:block; margin:2px 0 0 0; width:max-content; font-size:.72em}
   }
 
+  /* ================= 🎓 학년 14단계 선택 (v112 · 점프픽과 같은 체계) =================
+     · 유치부 · 1~6학년 · 중1~중3 · 고1~고3 · 성인 — 한 번에 누르는 칩 7×2
+     · 위 칸에 초6·중2·성인 처럼 직접 입력해도 같은 칩이 켜짐
+     · 이름 뒤에 학년을 붙여 적어도(김민준 5 · 박서연 중2) 이름만 남기고 학년을 자동으로 고름 */
+  .gp{display:flex; flex-direction:column; gap:5px; min-width:0; margin-top:8px}
+  .rs-row.gq, .blc-line.gq{align-items:center; gap:6px}
+  .rs-row.gq input, .blc-line.gq input{
+    flex:1 1 auto; min-width:0; text-align:left; padding:clamp(6px,1vh,9px) 10px;
+    font-size:clamp(11px,1.5vh,15px); font-weight:800
+  }
+  .rs-row.gq input::placeholder, .blc-line.gq input::placeholder{font-weight:700; color:#7f92b8}
+  .gp-sel{
+    flex:0 0 auto; padding:5px 10px; border-radius:999px; white-space:nowrap;
+    border:1px solid rgba(255,216,61,.6); background:rgba(255,216,61,.14); color:#ffe27a;
+    font-size:clamp(11px,1.5vh,14px); font-weight:900; line-height:1.1
+  }
+  .gp-chips{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:6px; min-width:0}
+  .gchip{
+    padding:5px 2px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+    color:#c3d2f0; font:inherit; font-weight:900; font-size:clamp(9.5px,1.4vh,13px); line-height:1.15;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; min-width:0;
+    -webkit-tap-highlight-color:transparent; transition:.12s
+  }
+  .gchip:hover{border-color:rgba(255,255,255,.42); color:#fff}
+  .gchip.on{background:linear-gradient(180deg,#ffe789,#ffc61a); color:#241a00; border-color:transparent; box-shadow:0 0 12px rgba(255,216,61,.34)}
+  @media (max-width:620px){
+    .gp{margin-top:5px; gap:4px}
+    .gp-chips{gap:3px; margin-top:4px}
+    .gchip{padding:4px 1px; font-size:10.5px}
+    .rn-grade-pill{font-size:9.5px}
+  }
+
   /* ---------- 🏆 랭킹전 준비 (경기 전 학년·이름) ---------- */
   .rank-setup{
     display:none; flex:1; flex-direction:column; justify-content:center; gap:clamp(10px,2vh,22px);
@@ -2068,10 +2100,11 @@
   .rn-corner.blue .rn-c-head span{color:var(--blue-2)}
   .rn-c-head b{font-size:clamp(17px,2.5vh,27px); color:#fff; font-variant-numeric:tabular-nums}
   .rn-c-rank{min-height:1.35em; min-width:0; max-width:100%; font-weight:900; font-size:clamp(10px,1.4vh,14px); color:#ffe066; margin:3px 0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .rn-grades{display:flex; gap:4px; flex-wrap:wrap; margin:0 0 8px}
+  .rn-grades{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 8px}
   .rn-grade-pill{
-    padding:4px 7px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,.05);
-    font-size:clamp(10px,1.3vh,13px); font-weight:900; color:var(--dim); white-space:nowrap; line-height:1.1;
+    padding:4px 2px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+    font-size:clamp(9.5px,1.3vh,13px); font-weight:900; color:var(--dim); white-space:nowrap; line-height:1.1;
+    min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:center;
   }
   .rn-grade-pill:hover{border-color:rgba(255,255,255,.4); color:#fff}
   .rn-grade-pill.on{background:linear-gradient(180deg,#ffe789,#ffc61a); color:#241a00; border-color:transparent; box-shadow:0 0 12px rgba(255,216,61,.3)}
@@ -2088,7 +2121,7 @@
   .rn-corner.off .rn-c-rank{color:var(--dim)}
   .rn-corner.off input{color:var(--dim)}
   .rn-quick{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 4px; justify-content:center}
-  @media (max-width:620px){ .rn-corners{grid-template-columns:1fr} }
+  @media (max-width:620px){ .rn-corners, .rs-corners{grid-template-columns:1fr} }
 
   .center{
     position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -3279,7 +3312,7 @@
   }
 
   /* ========================================================================
-     📖 게임식 스포트라이트 튜토리얼 (Patch 1.0.111 · tour.js)
+     📖 게임식 스포트라이트 튜토리얼 (Patch 1.0.112 · tour.js)
      PRO tour.js 와 같은 방식: 어두운 가림막 + 노란 발광 컷아웃 링 +
      흰 말풍선 카드(STEP X / Y · 점 진행바 · 상단 건너뛰기) · 선택 창은 보드와 같은 어두운 테마
      ======================================================================== */
@@ -3750,7 +3783,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.111 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.112 🔄</span>
   </div>
 </main>
 
@@ -4115,8 +4148,16 @@
               <div class="blc-corner pink">
                 <div class="blc-c-head"><span>👤 도전자</span><em>끝나면 이 이름으로 랭킹에 올라갑니다</em></div>
                 <div class="blc-line">
-                  <select id="balloonGrade" class="blc-grade" aria-label="학년"></select>
-                  <input id="balloonName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요" />
+                  <input id="balloonName" maxlength="16" autocomplete="off" placeholder="이름 (예: 김민준 5)" />
+                </div>
+                <!-- 🎓 v112 — 학년 14단계: 칩 7×2 + 직접 입력 + 이름 뒤 학년 자동 선택 -->
+                <div class="gp" id="balloonGradeRow">
+                  <div class="blc-line gq">
+                    <input id="balloonGradeQuick" class="gquick" maxlength="10" autocomplete="off" placeholder="학년 직접 입력 (예: 초6 · 중2 · 성인)" aria-label="학년 직접 입력" />
+                    <span class="gp-sel" id="balloonGradeSel">1학년</span>
+                    <input type="hidden" id="balloonGrade" value="1학년" />
+                  </div>
+                  <div class="gp-chips" id="balloonGradeChips" role="group" aria-label="학년 선택 (14단계)"></div>
                 </div>
               </div>
             </div>
@@ -4125,15 +4166,29 @@
               <div class="blc-corner red">
                 <div class="blc-c-head"><span>🔴 홍코너</span><em>이름을 넣으면 랭킹에 올라갑니다</em></div>
                 <div class="blc-line">
-                  <select id="balloonGradeRed" class="blc-grade" aria-label="홍코너 학년"></select>
-                  <input id="balloonTeamRed" maxlength="8" autocomplete="off" placeholder="홍코너 이름" />
+                  <input id="balloonTeamRed" maxlength="16" autocomplete="off" placeholder="홍코너 이름 (예: 서연 중2)" />
+                </div>
+                <div class="gp">
+                  <div class="blc-line gq">
+                    <input id="balloonGradeRedQuick" class="gquick" maxlength="10" autocomplete="off" placeholder="학년 직접 입력 (예: 중2)" aria-label="홍코너 학년 직접 입력" />
+                    <span class="gp-sel" id="balloonGradeRedSel">1학년</span>
+                    <input type="hidden" id="balloonGradeRed" value="1학년" />
+                  </div>
+                  <div class="gp-chips" id="balloonGradeRedChips" role="group" aria-label="홍코너 학년 선택 (14단계)"></div>
                 </div>
               </div>
               <div class="blc-corner blue">
                 <div class="blc-c-head"><span>🔵 청코너</span><em>이름을 넣으면 랭킹에 올라갑니다</em></div>
                 <div class="blc-line">
-                  <select id="balloonGradeBlue" class="blc-grade" aria-label="청코너 학년"></select>
-                  <input id="balloonTeamBlue" maxlength="8" autocomplete="off" placeholder="청코너 이름" />
+                  <input id="balloonTeamBlue" maxlength="16" autocomplete="off" placeholder="청코너 이름 (예: 지훈 고1)" />
+                </div>
+                <div class="gp">
+                  <div class="blc-line gq">
+                    <input id="balloonGradeBlueQuick" class="gquick" maxlength="10" autocomplete="off" placeholder="학년 직접 입력 (예: 고1)" aria-label="청코너 학년 직접 입력" />
+                    <span class="gp-sel" id="balloonGradeBlueSel">1학년</span>
+                    <input type="hidden" id="balloonGradeBlue" value="1학년" />
+                  </div>
+                  <div class="gp-chips" id="balloonGradeBlueChips" role="group" aria-label="청코너 학년 선택 (14단계)"></div>
                 </div>
               </div>
             </div>
@@ -4345,15 +4400,29 @@
       <div class="rs-corner red">
         <div class="rs-c-head"><span>🔴 홍코너</span><em>비워 두면 끝나고 물어봅니다</em></div>
         <div class="rs-row">
-          <select id="rsGradeRed" class="rs-grade" aria-label="홍코너 학년"></select>
-          <input id="rsNameRed" maxlength="12" autocomplete="off" placeholder="홍코너 이름" />
+          <input id="rsNameRed" maxlength="16" autocomplete="off" placeholder="홍코너 이름 (예: 김민준 5)" />
+        </div>
+        <div class="gp">
+          <div class="rs-row gq">
+            <input id="rsGradeRedQuick" class="gquick" maxlength="10" autocomplete="off" placeholder="학년 직접 입력 (예: 초6 · 중2)" aria-label="홍코너 학년 직접 입력" />
+            <span class="gp-sel" id="rsGradeRedSel">1학년</span>
+            <input type="hidden" id="rsGradeRed" value="1학년" />
+          </div>
+          <div class="gp-chips" id="rsGradeRedChips" role="group" aria-label="홍코너 학년 선택 (14단계)"></div>
         </div>
       </div>
       <div class="rs-corner blue">
         <div class="rs-c-head"><span>🔵 청코너</span><em>비워 두면 끝나고 물어봅니다</em></div>
         <div class="rs-row">
-          <select id="rsGradeBlue" class="rs-grade" aria-label="청코너 학년"></select>
-          <input id="rsNameBlue" maxlength="12" autocomplete="off" placeholder="청코너 이름" />
+          <input id="rsNameBlue" maxlength="16" autocomplete="off" placeholder="청코너 이름 (예: 박서연 중2)" />
+        </div>
+        <div class="gp">
+          <div class="rs-row gq">
+            <input id="rsGradeBlueQuick" class="gquick" maxlength="10" autocomplete="off" placeholder="학년 직접 입력 (예: 중2 · 성인)" aria-label="청코너 학년 직접 입력" />
+            <span class="gp-sel" id="rsGradeBlueSel">1학년</span>
+            <input type="hidden" id="rsGradeBlue" value="1학년" />
+          </div>
+          <div class="gp-chips" id="rsGradeBlueChips" role="group" aria-label="청코너 학년 선택 (14단계)"></div>
         </div>
       </div>
     </div>
@@ -4636,9 +4705,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=111"></script>
-<script src="js/sfx.js?v=111"></script>
-<script src="js/owner-gate.js?v=111"></script>
+<script src="js/core.js?v=112"></script>
+<script src="js/sfx.js?v=112"></script>
+<script src="js/owner-gate.js?v=112"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -4711,8 +4780,8 @@
     App.settings.balloonSwing = C.sanitizeBalloonSwing(App.settings.balloonSwing);
     App.settings.balloonTeamRed = C.sanitizeBalloonTeam(App.settings.balloonTeamRed, '홍팀');
     App.settings.balloonTeamBlue = C.sanitizeBalloonTeam(App.settings.balloonTeamBlue, '청팀');
-    App.settings.balloonGradeRed = C.sanitizeGrade(App.settings.balloonGradeRed) || '1학년';
-    App.settings.balloonGradeBlue = C.sanitizeGrade(App.settings.balloonGradeBlue) || '1학년';
+    App.settings.balloonGradeRed = C.activeGrade(App.settings.balloonGradeRed, '1학년');
+    App.settings.balloonGradeBlue = C.activeGrade(App.settings.balloonGradeBlue, '1학년');
     /* 🔊 사운드 설정 — 볼륨은 0~1, 효과음/배경음악 켜기 값은 true/false */
     var sv = Number(App.settings.soundVolume);
     App.settings.soundVolume = isFinite(sv) ? Math.min(1, Math.max(0, sv)) : 1;
@@ -5884,12 +5953,39 @@
       return '<button type="button" class="rk-tab' + (cur === d ? ' on' : '') + '" data-rkdur="' + d + '">' + C.rankDurationLabel(d) + '</button>';
     }).join('');
   }
-  /* 학년 필터: 전체 + 7개 묶음 */
+  /* 이름 칸 끝에 붙여 쓴 학년(김민준 5 · 박서연 중2)을 이름에서 떼고 학년을 돌려줍니다 (v112) */
+  function takeNameGrade(input) {
+    if (!input) return '';
+    var m = /^(.*\S)\s+(\S+)\s*$/.exec(String(input.value || ''));
+    if (!m) return '';
+    var g = C.normalizeGrade(m[2]);
+    if (C.GRADES.indexOf(g) < 0) return '';
+    input.value = m[1];
+    return g;
+  }
+  /* 랭킹전 준비 — 학년(칩·직접 입력·이름 뒤 학년)을 한 곳에서 반영합니다 */
+  function setRankSetupGrade(team, raw) {
+    var g = C.normalizeGrade(raw);
+    if (C.GRADES.indexOf(g) < 0) return '';
+    var sfx = team === 'red' ? 'Red' : 'Blue';
+    var sel = $('#rsGrade' + sfx);
+    if (sel) sel.value = g;
+    var box = $('#rsGrade' + sfx + 'Chips');
+    if (box) Array.prototype.forEach.call(box.querySelectorAll('.gchip'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-rs-grade') === g);
+    });
+    var badge = $('#rsGrade' + sfx + 'Sel');
+    if (badge) badge.textContent = g;
+    var run = App.run;
+    if (run && run.rankPlayers && run.rankPlayers[team]) run.rankPlayers[team].grade = g;
+    return g;
+  }
+  /* 학년 필터: 전체 + 14단계 (+ 옛 '6·중고' 기록이 있을 때만 그 칸) */
   function renderRankGrades() {
     var box = $('#rkGrades');
     if (!box) return;
     var cur = App.rankGrade || 'all';
-    var list = [{ v: 'all', label: '전체' }].concat(C.GRADES.map(function (g) { return { v: g, label: g }; }));
+    var list = [{ v: 'all', label: '전체' }].concat(C.gradeFilters(rankingEntries(rankingDuration())).map(function (g) { return { v: g, label: g }; }));
     box.innerHTML = list.map(function (g) {
       return '<button type="button" class="rk-grade-chip' + (cur === g.v ? ' on' : '') + '" data-rkgrade="' + escHtml(g.v) + '">' + escHtml(g.label) + '</button>';
     }).join('');
@@ -5902,7 +5998,7 @@
     var byId = {}, grades = {};
     var all = C.computeLeaderboard(entries);
     all.rows.forEach(function (r) { byId[r.id] = r; });
-    C.GRADES.forEach(function (g) {
+    C.gradeFilters(entries).forEach(function (g) {
       C.computeLeaderboard(entries, { grade: g }).rows.forEach(function (r) { grades[r.id] = r; });
     });
     return { board: all, all: byId, grades: grades };
@@ -6123,7 +6219,7 @@
     });
   }
   /* 끝난 경기의 두 코너 기록을 학년·이름과 함께 저장하는 모달 */
-  var RN_GRADE_LABELS = [['유치', '유치'], ['1학년', '1'], ['2학년', '2'], ['3학년', '3'], ['4학년', '4'], ['5학년', '5'], ['6·중고', '6·중고']];
+  var RN_GRADE_LABELS = C.GRADES.map(function (g) { return [g, g]; });
   function renderModalGradePills(team) {
     var sfx = team === 'red' ? 'Red' : 'Blue';
     var box = $('#rnGrades' + sfx);
@@ -6135,7 +6231,7 @@
   /* 학년을 정하고(버튼/입력 모두) 그 학년 안에서의 순위를 바로 다시 계산합니다. */
   function setModalGrade(team, grade, keepInput) {
     var sfx = team === 'red' ? 'Red' : 'Blue';
-    var g = C.normalizeGrade(grade) || '1학년';
+    var g = C.activeGrade(grade, '1학년');
     App._rnGrade = App._rnGrade || {};
     App._rnGrade[team] = g;
     var input = $('#rnGrade' + sfx);
@@ -6202,7 +6298,7 @@
       var gradeInput = $('#rnGrade' + sfx);
       setText($('#rnHits' + sfx), hits + '개');
       renderModalGradePills(team);
-      var def = (saved && saved.grade) || C.normalizeGrade(App.settings['lastGrade' + sfx]) || '1학년';
+      var def = C.activeGrade((saved && saved.grade) || App.settings['lastGrade' + sfx], '1학년');
       App._rnGrade = App._rnGrade || {};
       App._rnGrade[team] = def;
       var editable = hits > 0 && !saved;
@@ -6262,9 +6358,11 @@
       if (hits <= 0) return;
       var nameInput = $('#rnName' + sfx);
       var gradeInput = $('#rnGrade' + sfx);
+      var tg = takeNameGrade(nameInput);
+      if (tg) setModalGrade(team, tg);
       var name = (nameInput ? nameInput.value : '').trim();
       if (!name) return;                       /* 빈 칸은 건너뜁니다 (한 명만 저장 가능) */
-      var grade = C.normalizeGrade(gradeInput ? gradeInput.value : '') || (App._rnGrade && App._rnGrade[team]) || '1학년';
+      var grade = C.activeGrade((gradeInput ? gradeInput.value : '') || (App._rnGrade && App._rnGrade[team]), '1학년');
       var res = saveRankEntry(name, hits, d, team, grade);
       App.settings['lastName' + sfx] = res.entry.name;
       App.settings['lastGrade' + sfx] = res.entry.grade;
@@ -6762,11 +6860,15 @@
     setText($('#cornerNameRed'), red);
     setText($('#cornerNameBlue'), blue);
   }
+  /* 🎓 v112 — 랭킹전 준비 학년 14단계 칩 (홍코너·청코너) */
   function fillGradeSelects() {
-    ['#rsGradeRed', '#rsGradeBlue'].forEach(function (sel) {
-      var el = $(sel);
-      if (!el) return;
-      el.innerHTML = C.GRADES.map(function (g) { return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>'; }).join('');
+    ['rsGradeRedChips', 'rsGradeBlueChips'].forEach(function (id) {
+      var box = $('#' + id);
+      if (!box || box.dataset.built === '1') return;
+      box.dataset.built = '1';
+      box.innerHTML = C.GRADES.map(function (g) {
+        return '<button type="button" class="gchip" data-rs-grade="' + escHtml(g) + '">' + escHtml(g) + '</button>';
+      }).join('');
     });
   }
   function renderRankSetup(run) {
@@ -6777,7 +6879,14 @@
       var player = (run.rankPlayers && run.rankPlayers[team]) || { name: '', grade: '1학년' };
       var sel = $('#rsGrade' + sfx);
       var input = $('#rsName' + sfx);
-      if (sel && document.activeElement !== sel) sel.value = player.grade;
+      var g = C.activeGrade(player.grade, '1학년');
+      if (sel && document.activeElement !== sel) sel.value = g;
+      var box = $('#rsGrade' + sfx + 'Chips');
+      if (box) Array.prototype.forEach.call(box.querySelectorAll('.gchip'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-rs-grade') === g);
+      });
+      var badge = $('#rsGrade' + sfx + 'Sel');
+      if (badge) badge.textContent = g;
       if (input && document.activeElement !== input) input.value = player.name;
     });
   }
@@ -6789,8 +6898,12 @@
       if (!run.rankPlayers) return;
       var input = $('#rsName' + sfx);
       var sel = $('#rsGrade' + sfx);
-      if (input) run.rankPlayers[team].name = String(input.value || '').replace(/[<>]/g, '').trim().slice(0, 12);
-      if (sel) run.rankPlayers[team].grade = C.normalizeGrade(sel.value) || '1학년';
+      if (input) {
+        var tg = takeNameGrade(input);
+        if (tg) setRankSetupGrade(team, tg);
+        run.rankPlayers[team].name = String(input.value || '').replace(/[<>]/g, '').trim().slice(0, 12);
+      }
+      if (sel) run.rankPlayers[team].grade = C.activeGrade(run.rankPlayers[team].grade || sel.value, '1학년');
     });
     run.setup = false;
     document.body.classList.remove('rank-ready');
@@ -12297,27 +12410,32 @@
         Sfx.beep(b.dataset.blSwing === 'fast' ? 1320 : (b.dataset.blSwing === 'slow' ? 880 : 1100), 0.06, 0.2);
       });
     });
-    if ($('#balloonGradeChips')) {
-      $('#balloonGradeChips').addEventListener('click', function (ev) {
+    /* 🎓 v112 — 학년 14단계 칩 (1인 / 홍코너 / 청코너) */
+    [['balloonGradeChips', ''], ['balloonGradeRedChips', 'red'], ['balloonGradeBlueChips', 'blue']].forEach(function (p) {
+      var box = $('#' + p[0]);
+      if (!box) return;
+      box.addEventListener('click', function (ev) {
         var b = ev.target.closest && ev.target.closest('[data-bl-grade]');
         if (!b) return;
         ev.stopPropagation();
-        Balloon.setGrade(b.dataset.blGrade);
-        Sfx.beep(980, 0.06, 0.2);
+        if (p[1]) Balloon.setTeamGrade(p[1], b.dataset.blGrade); else Balloon.setGrade(b.dataset.blGrade);
+        var q = document.getElementById(box.id.replace('Chips', 'Quick'));
+        if (q) q.value = '';                 /* 직접 입력 칸에 남은 글자는 비움 */        Sfx.beep(980, 0.06, 0.2);
       });
-    }
-    if ($('#balloonName')) {
-      $('#balloonName').addEventListener('input', function () { Balloon.setName(this.value); });
-      $('#balloonName').addEventListener('change', function () { Balloon.setName(this.value); });
-    }
-    /* 학년 콤보박스 — 1인 / 홍코너 / 청코너 */
-    if ($('#balloonGrade')) {
-      $('#balloonGrade').addEventListener('change', function () { Balloon.setGrade(this.value); Sfx.beep(980, 0.05, 0.18); });
-    }
-    [['balloonGradeRed', 'red'], ['balloonGradeBlue', 'blue']].forEach(function (pair) {
-      var el = $('#' + pair[0]);
-      if (el) el.addEventListener('change', function () { Balloon.setTeamGrade(pair[1], this.value); Sfx.beep(980, 0.05, 0.18); });
     });
+    /* ⌨️ 학년 직접 입력(초6 · 중2 · 유치 · 성인) — 치는 즉시 그 칩이 켜집니다 */
+    [['balloonGradeQuick', ''], ['balloonGradeRedQuick', 'red'], ['balloonGradeBlueQuick', 'blue']].forEach(function (p) {
+      var el = $('#' + p[0]);
+      if (!el) return;
+      var onQuick = function () { var g = Balloon.quickGrade(p[1], this.value); if (g) Sfx.beep(980, 0.05, 0.18); };
+      el.addEventListener('input', onQuick);
+      el.addEventListener('change', onQuick);
+    });
+    /* 🏷 이름 칸 끝에 학년을 붙여 적으면(김민준 5) 자동으로 학년 선택 */
+    if ($('#balloonName')) {
+      $('#balloonName').addEventListener('input', function () { Balloon.nameWithGrade('', this); Balloon.setName(this.value); });
+      $('#balloonName').addEventListener('change', function () { Balloon.nameWithGrade('', this); Balloon.setName(this.value); });
+    }
     /* 🏆 순위표 보기 — 시작 화면·결과 화면 어디서든 */
     ['balloonBoardOpen'].forEach(function (id) {
       if ($('#' + id)) $('#' + id).addEventListener('click', function (ev) {
@@ -12411,12 +12529,12 @@
     });
     /* ⚔️ 청홍 대결 팀 이름 — 비우고 시작해도 홍팀·청팀으로 바로 시작 */
     if ($('#balloonTeamRed')) {
-      $('#balloonTeamRed').addEventListener('input', function () { Balloon.setTeam('red', this.value); });
-      $('#balloonTeamRed').addEventListener('change', function () { Balloon.setTeam('red', this.value); });
+      $('#balloonTeamRed').addEventListener('input', function () { Balloon.nameWithGrade('red', this); Balloon.setTeam('red', this.value); });
+      $('#balloonTeamRed').addEventListener('change', function () { Balloon.nameWithGrade('red', this); Balloon.setTeam('red', this.value); });
     }
     if ($('#balloonTeamBlue')) {
-      $('#balloonTeamBlue').addEventListener('input', function () { Balloon.setTeam('blue', this.value); });
-      $('#balloonTeamBlue').addEventListener('change', function () { Balloon.setTeam('blue', this.value); });
+      $('#balloonTeamBlue').addEventListener('input', function () { Balloon.nameWithGrade('blue', this); Balloon.setTeam('blue', this.value); });
+      $('#balloonTeamBlue').addEventListener('change', function () { Balloon.nameWithGrade('blue', this); Balloon.setTeam('blue', this.value); });
     }
     if ($('#balloonStart')) $('#balloonStart').addEventListener('click', function (ev) { ev.stopPropagation(); Balloon.begin(); });
     if ($('#balloonHome')) $('#balloonHome').addEventListener('click', function (ev) { ev.stopPropagation(); stopGame(); });
@@ -12627,21 +12745,36 @@
     $('#rkNext').addEventListener('click', function () {
       App.rankPage += 1; App.rankSig = ''; renderRankView();
     });
-    /* 경기 전 준비: 학년·이름 */
+    /* 경기 전 준비: 학년 14단계(칩·직접 입력·이름 뒤 학년) · 이름 */
     [['red', 'Red'], ['blue', 'Blue']].forEach(function (pair) {
       var team = pair[0], sfx = pair[1];
       var input = $('#rsName' + sfx);
-      var sel = $('#rsGrade' + sfx);
-      if (input) input.addEventListener('input', function () {
-        if (App.run && App.run.rankPlayers && App.run.rankPlayers[team]) {
-          App.run.rankPlayers[team].name = String(this.value || '').replace(/[<>]/g, '').trim().slice(0, 12);
-        }
+      var box = $('#rsGrade' + sfx + 'Chips');
+      var quick = $('#rsGrade' + sfx + 'Quick');
+      if (box) box.addEventListener('click', function (ev) {
+        var b = ev.target.closest && ev.target.closest('[data-rs-grade]');
+        if (!b) return;
+        ev.stopPropagation();
+        setRankSetupGrade(team, b.getAttribute('data-rs-grade'));
+        if (quick) quick.value = '';        /* 직접 입력 칸에 남은 글자는 비움 */
+        Sfx.beep(980, 0.06, 0.2);
       });
-      if (sel) sel.addEventListener('change', function () {
-        if (App.run && App.run.rankPlayers && App.run.rankPlayers[team]) {
-          App.run.rankPlayers[team].grade = C.normalizeGrade(this.value) || '1학년';
-        }
-      });
+      if (quick) {
+        var onQuick = function () { var g = setRankSetupGrade(team, this.value); if (g) Sfx.beep(980, 0.05, 0.18); };
+        quick.addEventListener('input', onQuick);
+        quick.addEventListener('change', onQuick);
+      }
+      if (input) {
+        var onName = function () {
+          var g = takeNameGrade(this);
+          if (g) setRankSetupGrade(team, g);
+          if (App.run && App.run.rankPlayers && App.run.rankPlayers[team]) {
+            App.run.rankPlayers[team].name = String(this.value || '').replace(/[<>]/g, '').trim().slice(0, 12);
+          }
+        };
+        input.addEventListener('input', onName);
+        input.addEventListener('change', onName);
+      }
     });
     $('#rsStart').addEventListener('click', beginRun);
     $('#rsHome').addEventListener('click', stopGame);
@@ -12699,7 +12832,7 @@
       if (input) {
         input.addEventListener('input', function () {
           var g = C.normalizeGrade(this.value);
-          if (g) setModalGrade(team, g, true);
+          if (C.GRADES.indexOf(g) >= 0) setModalGrade(team, g, true);
         });
         input.addEventListener('change', function () {
           var g = C.normalizeGrade(this.value);
@@ -12709,6 +12842,15 @@
           if (ev.key === 'Enter') { ev.preventDefault(); saveRankFromModal(); }
         });
       }
+    });
+    /* 🏷 저장 모달 이름 칸 끝에 학년을 붙여 적으면(김민준 6) 학년 칸·칩이 자동으로 바뀝니다 (v112) */
+    [['red', 'Red'], ['blue', 'Blue']].forEach(function (pair) {
+      var team = pair[0], sfx = pair[1];
+      var nameEl = $('#rnName' + sfx);
+      if (!nameEl) return;
+      var onNameEl = function () { var g = takeNameGrade(this); if (g) setModalGrade(team, g); };
+      nameEl.addEventListener('input', onNameEl);
+      nameEl.addEventListener('change', onNameEl);
     });
     $('#rnQuick').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-rnname]');
@@ -13120,7 +13262,7 @@
           var k = pair[0], fb = pair[1], s = savedTeams[k];
           if (s && typeof s === 'object') {
             teamNames[k] = C.sanitizeBalloonTeam(s.name, fb);
-            teamGrades[k] = C.sanitizeGrade(s.grade) || '1학년';
+            teamGrades[k] = C.activeGrade(s.grade, '1학년');
             teamNamed[k] = !!String(s.name || '').trim();
           } else if (typeof s === 'string') {
             teamNames[k] = C.sanitizeBalloonTeam(s, fb);   /* 예전(v1) 이름만 저장한 형식 */
@@ -13129,8 +13271,8 @@
       }
     } catch (e) {}
     /* 학년 기본값 — 기기에 저장된 설정이 있으면 그 값을 씁니다 */
-    teamGrades.red = C.sanitizeGrade(App.settings.balloonGradeRed) || teamGrades.red;
-    teamGrades.blue = C.sanitizeGrade(App.settings.balloonGradeBlue) || teamGrades.blue;
+    teamGrades.red = C.activeGrade(App.settings.balloonGradeRed, teamGrades.red);
+    teamGrades.blue = C.activeGrade(App.settings.balloonGradeBlue, teamGrades.blue);
 
     function $b(id) { return document.getElementById(id); }
     function clampN(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -13491,16 +13633,60 @@
     }
 
     /* ---------- 시작 전 설정 ---------- */
-    /* 학년은 칩 대신 콤보박스(1인·홍코너·청코너) — 랭킹전 준비와 같은 모양 */
+    /* 🎓 v112 — 학년 14단계 칩(7×2): 1인·홍코너·청코너 모두 같은 부품 */
+    function gradeChipHtml() {
+      return C.GRADES.map(function (gr) {
+        return '<button type="button" class="gchip" data-bl-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
+      }).join('');
+    }
     function buildGradeSelects() {
-      ['balloonGrade', 'balloonGradeRed', 'balloonGradeBlue'].forEach(function (id) {
-        var sel = $b(id);
-        if (!sel || sel.dataset.built === '1') return;
-        sel.dataset.built = '1';
-        sel.innerHTML = C.GRADES.map(function (gr) {
-          return '<option value="' + escHtml(gr) + '">' + escHtml(gr) + '</option>';
-        }).join('');
+      ['balloonGradeChips', 'balloonGradeRedChips', 'balloonGradeBlueChips'].forEach(function (id) {
+        var box = $b(id);
+        if (!box || box.dataset.built === '1') return;
+        box.dataset.built = '1';
+        box.innerHTML = gradeChipHtml();
       });
+    }
+    function paintGradePicker(boxId, selId, hiddenId, g) {
+      var box = $b(boxId);
+      if (box) Array.prototype.forEach.call(box.querySelectorAll('.gchip'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-bl-grade') === g);
+      });
+      var sel = $b(selId);
+      if (sel) sel.textContent = g || '학년 선택';
+      var hid = $b(hiddenId);
+      if (hid) hid.value = g || '';
+    }
+    function paintGradePickers() {
+      paintGradePicker('balloonGradeChips', 'balloonGradeSel', 'balloonGrade', C.activeGrade(App.settings.balloonGrade, '1학년'));
+      paintGradePicker('balloonGradeRedChips', 'balloonGradeRedSel', 'balloonGradeRed', C.activeGrade(teamGrades.red, '1학년'));
+      paintGradePicker('balloonGradeBlueChips', 'balloonGradeBlueSel', 'balloonGradeBlue', C.activeGrade(teamGrades.blue, '1학년'));
+    }
+    /* 이름 칸 끝에 붙인 학년(김민준 5 · 박서연 중2 · 이준 초6)을 이름에서 떼어 냅니다 */
+    function takeTrailingGrade(input) {
+      if (!input) return '';
+      var m = /^(.*\S)\s+(\S+)\s*$/.exec(String(input.value || ''));
+      if (!m) return '';
+      var g = C.normalizeGrade(m[2]);
+      if (C.GRADES.indexOf(g) < 0) return '';
+      input.value = m[1];
+      return g;
+    }
+    /* ⌨️ 학년 직접 입력 — 초6 · 중2 · 유치 · 성인 처럼 쳐도 바로 그 칩이 켜집니다 */
+    function quickGrade(team, raw) {
+      var g = C.normalizeGrade(raw);
+      if (C.GRADES.indexOf(g) < 0) return '';
+      if (team === 'red' || team === 'blue') setTeamGrade(team, g);
+      else setGrade(g);
+      return g;
+    }
+    /* 🏷 이름 칸 뒤에 학년을 붙여 적으면(김민준 6) 이름만 남기고 학년을 고릅니다 */
+    function nameWithGrade(team, input) {
+      var g = takeTrailingGrade(input);
+      if (!g) return '';
+      if (team === 'red' || team === 'blue') setTeamGrade(team, g);
+      else setGrade(g);
+      return g;
     }
     function syncSetup() {
       var run = App.run;
@@ -13520,12 +13706,7 @@
         b.classList.toggle('on', b.dataset.v === sw);
       });
       setText($b('balloonSetupDur'), C.balloonDurationLabel(d));
-      var grSolo = $b('balloonGrade');
-      if (grSolo) grSolo.value = C.sanitizeGrade(App.settings.balloonGrade) || '1학년';
-      var grRed = $b('balloonGradeRed');
-      if (grRed) grRed.value = teamGrades.red;
-      var grBlue = $b('balloonGradeBlue');
-      if (grBlue) grBlue.value = teamGrades.blue;
+      paintGradePickers();
       var mNow = C.sanitizeBalloonMode(run && run.mode === 'balloon' ? run.balloonMode : App.settings.balloonMode);
       $$('#balloonModeRow [data-bl-mode]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.blMode === mNow);
@@ -13555,7 +13736,7 @@
       renderQuickSet();
     }
     function setGrade(gr) {
-      App.settings.balloonGrade = C.sanitizeGrade(gr) || '1학년';
+      App.settings.balloonGrade = C.activeGrade(gr, '1학년');
       saveSettings();
       syncSetup();
     }
@@ -13569,7 +13750,7 @@
     /* ⚔️ 청홍 코너 학년 (홍/청 각자) — 끝나면 그 학년으로 랭킹에 올라갑니다 */
     function setTeamGrade(key, v) {
       var k = key === 'blue' ? 'blue' : 'red';
-      teamGrades[k] = C.sanitizeGrade(v) || '1학년';
+      teamGrades[k] = C.activeGrade(v, '1학년');
       if (k === 'red') App.settings.balloonGradeRed = teamGrades.red;
       else App.settings.balloonGradeBlue = teamGrades.blue;
       saveTeams();
@@ -13627,6 +13808,7 @@
       if (!vs) {
         var inp = $b('balloonName');
         if (inp) {
+          nameWithGrade('', inp);
           var raw = String(inp.value || '').trim();
           if (raw) setName(raw);
         }
@@ -13636,15 +13818,17 @@
           return;
         }
         var gsel = $b('balloonGrade');
-        if (gsel) App.settings.balloonGrade = C.sanitizeGrade(gsel.value) || '1학년';
+        if (gsel) App.settings.balloonGrade = C.activeGrade(gsel.value, App.settings.balloonGrade || '1학년');
       } else {
         /* 팀 이름·학년을 그대로 읽어 시작 — 비워 둔 코너는 기본 이름으로만 쓰고 랭킹에는 안 쌓습니다 */
         var rin = $b('balloonTeamRed'), bin = $b('balloonTeamBlue');
         var rgr = $b('balloonGradeRed'), bgr = $b('balloonGradeBlue');
+        if (rin) nameWithGrade('red', rin);
+        if (bin) nameWithGrade('blue', bin);
         if (rin) setTeam('red', rin.value);
         if (bin) setTeam('blue', bin.value);
-        if (rgr) teamGrades.red = C.sanitizeGrade(rgr.value) || '1학년';
-        if (bgr) teamGrades.blue = C.sanitizeGrade(bgr.value) || '1학년';
+        if (rgr) teamGrades.red = C.activeGrade(rgr.value, teamGrades.red);
+        if (bgr) teamGrades.blue = C.activeGrade(bgr.value, teamGrades.blue);
         saveTeams();
       }
       if (App.settings.balloonGrade) saveSettings();
@@ -15279,7 +15463,7 @@
       if (gb) {
         var gcur = App.blBoardGrade || 'all';
         var gh = '<button type="button" class="rk-grade-chip' + (gcur === 'all' ? ' on' : '') + '" data-bl-tab-grade="all">전체</button>';
-        C.GRADES.forEach(function (gr) {
+        C.gradeFilters(balloonEntries(C.sanitizeBalloonDuration(App.blBoardDur))).forEach(function (gr) {
           gh += '<button type="button" class="rk-grade-chip' + (gcur === gr ? ' on' : '') + '" data-bl-tab-grade="' + escHtml(gr) + '">' + escHtml(gr) + '</button>';
         });
         if (gb._sig !== gh) { gb.innerHTML = gh; gb._sig = gh; }
@@ -16361,6 +16545,8 @@
       setDur: setDur,
       setSwing: setSwing,
       setGrade: setGrade,
+      quickGrade: quickGrade,
+      nameWithGrade: nameWithGrade,
       setMode: setMode,
       mode: function () { return C.sanitizeBalloonMode(App.run && App.run.mode === 'balloon' ? App.run.balloonMode : App.settings.balloonMode); },
       setTeam: setTeam,
@@ -16751,7 +16937,7 @@
         return {
           nameRow: (function () { var e = document.getElementById('balloonNameRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
           teamRow: (function () { var e = document.getElementById('balloonTeamRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
-          gradeRow: (function () { var e = document.getElementById('balloonGrade'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
+          gradeRow: (function () { var e = document.getElementById('balloonGradeRow'); return e ? (getComputedStyle(e).display !== 'none') : null; })(),
           name: (document.getElementById('balloonName') || {}).value || '',
           teamRed: (document.getElementById('balloonTeamRed') || {}).value || '',
           teamBlue: (document.getElementById('balloonTeamBlue') || {}).value || '',
@@ -17372,6 +17558,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
-<script src="tour.js?v=111" defer></script>
+<script src="tour.js?v=112" defer></script>
 </body>
 </html>

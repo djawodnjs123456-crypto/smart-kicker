@@ -324,25 +324,38 @@
     C.RANKING_DURATIONS.map(function (d) { return C.rankDurationLabel(d); }).join(','),
     '10초,30초,1분');
 
-  /* ---------------- 학년 (7묶음) ---------------- */
-  eq('학년 묶음 7개', C.GRADES.join(','), '유치,1학년,2학년,3학년,4학년,5학년,6·중고');
-  eq('학년: 0 → 유치', C.normalizeGrade('0'), '유치');
-  eq('학년: 유 → 유치', C.normalizeGrade('유'), '유치');
-  eq('학년: 유치부 → 유치', C.normalizeGrade('유치부'), '유치');
+  /* ---------------- 🎓 학년 (14단계 · v112 점프픽 체계) ---------------- */
+  eq('학년 14단계', C.GRADES.join(','), '유치부,1학년,2학년,3학년,4학년,5학년,6학년,중1,중2,중3,고1,고2,고3,성인');
+  eq('학년: 0 → 유치부', C.normalizeGrade('0'), '유치부');
+  eq('학년: 유 → 유치부', C.normalizeGrade('유'), '유치부');
+  eq('학년: 유치 → 유치부', C.normalizeGrade('유치'), '유치부');
+  eq('학년: 유치부 → 유치부', C.normalizeGrade('유치부'), '유치부');
   eq('학년: 3 → 3학년', C.normalizeGrade('3'), '3학년');
   eq('학년: 초3 → 3학년', C.normalizeGrade('초3'), '3학년');
   eq('학년: 3학년 → 3학년', C.normalizeGrade('3학년'), '3학년');
-  eq('학년: 6 → 6·중고', C.normalizeGrade('6'), '6·중고');
-  eq('학년: 초6 → 6·중고', C.normalizeGrade('초6'), '6·중고');
-  eq('학년: 중 → 6·중고', C.normalizeGrade('중'), '6·중고');
-  eq('학년: 중고 → 6·중고', C.normalizeGrade('중고'), '6·중고');
-  eq('학년: 고 → 6·중고', C.normalizeGrade('고'), '6·중고');
-  eq('학년: 중고등 → 6·중고', C.normalizeGrade('중고등'), '6·중고');
-  eq('학년: 6·중고 그대로', C.normalizeGrade('6·중고'), '6·중고');
+  eq('학년: 6 → 6학년', C.normalizeGrade('6'), '6학년');
+  eq('학년: 초6 → 6학년', C.normalizeGrade('초6'), '6학년');
+  eq('학년: 초등6 → 6학년', C.normalizeGrade('초등6'), '6학년');
+  eq('학년: 중1 → 중1', C.normalizeGrade('중1'), '중1');
+  eq('학년: 중2 → 중2', C.normalizeGrade('중2'), '중2');
+  eq('학년: 중3 → 중3', C.normalizeGrade('중3'), '중3');
+  eq('학년: 중학교2학년 → 중2', C.normalizeGrade('중학교2학년'), '중2');
+  eq('학년: 중 → 중1', C.normalizeGrade('중'), '중1');
+  eq('학년: 중고 → 중1', C.normalizeGrade('중고'), '중1');
+  eq('학년: 고1 → 고1', C.normalizeGrade('고1'), '고1');
+  eq('학년: 고등3 → 고3', C.normalizeGrade('고등3'), '고3');
+  eq('학년: 고 → 고1', C.normalizeGrade('고'), '고1');
+  eq('학년: 성인 → 성인', C.normalizeGrade('성인'), '성인');
+  eq('학년: 대학생 → 성인', C.normalizeGrade('대학생'), '성인');
+  eq('학년: 옛 6·중고 그대로 보존', C.normalizeGrade('6·중고'), '6·중고');
   eq('학년: 빈 값 → 없음', C.normalizeGrade(''), '');
-  eq('학년: 이상한 값 → 없음', C.normalizeGrade('대학생'), '');
+  eq('학년: 이상한 값 → 없음', C.normalizeGrade('abc'), '');
+  eq('학년: 옛 값은 새 선택에서 기본값으로', C.activeGrade('6·중고'), '1학년');
+  eq('학년: 새 값은 그대로', C.activeGrade('중2'), '중2');
+  eq('학년: 학년 필터 14단계만', C.gradeFilters({}).join(','), C.GRADES.join(','));
+  eq('학년: 옛 6·중고 기록이 있으면 옛 칸 추가', C.gradeFilters({ a: { grade: '6·중고' } }).slice(-1)[0], '6·중고');
   eq('학년: 기본 학년 1학년', C.DEFAULTS.rankGrade, '1학년');
-  eq('학년 표기: 없으면 학년없음', C.gradeLabel(undefined), '학년없음');
+  eq('학년: 표기 없으면 학년없음', C.gradeLabel(undefined), '학년없음');
 
   eq('메달: 1등 금', C.medalForRank(1), 'gold');
   eq('메달: 2등 은', C.medalForRank(2), 'silver');
@@ -434,7 +447,7 @@
     e: { name: '강민준', grade: '6', hits: 20, at: 5000 }
   };
   eq('학년 저장: 초3 → 3학년', C.computeLeaderboard(gradeEntries).rows.filter(function (r) { return r.name === '최하늘'; })[0].grade, '3학년');
-  eq('학년 저장: 6 → 6·중고', C.computeLeaderboard(gradeEntries).rows.filter(function (r) { return r.name === '강민준'; })[0].grade, '6·중고');
+  eq('학년 저장: 6 → 6학년', C.computeLeaderboard(gradeEntries).rows.filter(function (r) { return r.name === '강민준'; })[0].grade, '6학년');
   eq('학년 저장: 학년 없으면 빈 값', C.computeLeaderboard(rankEntries).rows[0].grade, '');
   var b3 = C.computeLeaderboard(gradeEntries, { grade: '3학년' });
   eq('3학년 필터 인원', b3.total, 3);
@@ -442,7 +455,24 @@
   eq('3학년 안에서 2·3등', b3.rows[1].rank + ',' + b3.rows[2].rank, '2,3');
   eq('3학년 필터 밖 학생 제외', b3.rows.some(function (r) { return r.name === '이서준'; }), false);
   eq('2학년 필터 1등', C.computeLeaderboard(gradeEntries, { grade: '2학년' }).rows[0].name, '이서준');
-  eq('6·중고 필터 1등', C.computeLeaderboard(gradeEntries, { grade: '6·중고' }).rows[0].name, '강민준');
+  eq('6학년 필터 1등', C.computeLeaderboard(gradeEntries, { grade: '6학년' }).rows[0].name, '강민준');
+  /* 옛 기록 '6·중고' — 전체 순위에 그대로 남고(사라지지 않음) 그 이름으로도 걸러집니다 */
+  var legacyEntries = {
+    a: { name: '김지훈', grade: '3학년', hits: 42, at: 1000 },
+    b: { name: '옛학생', grade: '6·중고', hits: 25, at: 2000 }
+  };
+  eq('옛 6·중고 기록이 전체 순위에 남음', C.computeLeaderboard(legacyEntries).total, 2);
+  eq('옛 6·중고 기록은 학년 등수에서 빠지지 않음(순위 2등)', C.computeLeaderboard(legacyEntries).rows.filter(function (r) { return r.name === '옛학생'; })[0].rank, 2);
+  eq('옛 6·중고 필터 1등', C.computeLeaderboard(legacyEntries, { grade: '6·중고' }).rows[0].name, '옛학생');
+  eq('옛 기록이 있으면 필터에 6·중고 칸', C.gradeFilters(legacyEntries).slice(-1)[0], '6·중고');
+  /* 🎈 풍선 랭킹도 같은 14단계 · 옛 기록 보존 */
+  var blLegacy = {
+    a: { name: '옛풍선', grade: '6·중고', score: 500, duration: 30, at: 1 },
+    b: { name: '중학생', grade: '중2', score: 900, duration: 30, at: 2 }
+  };
+  eq('풍선: 옛 6·중고 기록이 전체 순위에 남음', C.balloonLeaderboard(blLegacy).total, 2);
+  eq('풍선: 중2 필터 1등', C.balloonLeaderboard(blLegacy, { grade: '중2' }).rows[0].name, '중학생');
+  eq('풍선: 옛 6·중고 필터 1등', C.balloonLeaderboard(blLegacy, { grade: '6·중고' }).rows[0].name, '옛풍선');
   eq('빈 학년 필터는 전체', C.computeLeaderboard(gradeEntries, { grade: '' }).total, 5);
   eq('3학년 예상 순위: 40개 → 2등', C.projectRank(gradeEntries, 40, { grade: '3학년' }).rank, 2);
   eq('3학년 예상 순위: 43개 → 1등', C.projectRank(gradeEntries, 43, { grade: '3학년' }).rank, 1);
