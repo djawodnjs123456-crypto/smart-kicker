@@ -3783,7 +3783,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.112 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.113 🔄</span>
   </div>
 </main>
 
@@ -4705,9 +4705,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=112"></script>
-<script src="js/sfx.js?v=112"></script>
-<script src="js/owner-gate.js?v=112"></script>
+<script src="js/core.js?v=113"></script>
+<script src="js/sfx.js?v=113"></script>
+<script src="js/owner-gate.js?v=113"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -5630,6 +5630,82 @@
     document.body.classList.add('view-arena');
     Effects.resize();
   }
+
+  /* =========================================================
+     🔙 뒤로가기 가드 (Patch 1.0.113)
+     · 뒤로가기(popstate) 한 번에: 열린 팝업/튜토리얼 → 그 창만 닫기 · 풍선 순위표/결과 → 전 화면 ·
+       아레나(모드) → 메인 모드 선택(홈) · 홈은 1번째 '한 번 더 누르면 종료돼요'(2초) · 2번째에 종료 허용
+     · 맨 앞 위에 '가드 항목' 하나만 두고, 뒤로가기를 처리할 때마다 다시 놓아 단계마다 한 번씩 되돌아감
+  ========================================================= */
+  var SK_EXIT_MS = 2000;
+  var skExitArmed = false, skExitTm = null;
+  function skIsGuard() { var s = window.history && history.state; return !!(s && s.skGuard === true); }
+  function skPushGuard() {
+    if (skIsGuard()) return;
+    try { history.pushState({ skGuard: true }, ''); } catch (e) {}
+  }
+  function skDisarmExit() { skExitArmed = false; clearTimeout(skExitTm); }
+  function skHasModal() { return !!document.querySelector('.modal.show'); }
+  function skInArena() { return document.body.classList.contains('view-arena'); }
+  function skTopLayer() {
+    try {
+      if (window.SmartKickTour) {
+        if (SmartKickTour.isActive && SmartKickTour.isActive()) return 'tour';
+        if (SmartKickTour.isPickerOpen && SmartKickTour.isPickerOpen()) return 'tourpicker';
+      }
+    } catch (e) {}
+    if (skHasModal()) return 'modal';
+    var sp = $('#sensPop');
+    if (sp && sp.classList.contains('show')) return 'senspop';
+    var cl = document.body.classList;
+    if (cl.contains('balloon-types-on')) return 'btypes';
+    if (cl.contains('balloon-board-on')) return 'bboard';
+    if (cl.contains('rhythm-selecting')) return 'rhythmselect';
+    if (cl.contains('rank-view')) return 'rankview';
+    if (cl.contains('balloon-over-on') || cl.contains('balloon-timeover-on')) return 'bover';
+    if (cl.contains('balloon-setup-on')) return 'bsetup';
+    if (skInArena()) return 'arena';
+    return 'home';
+  }
+  function skBackStep() {
+    var layer = skTopLayer();
+    if (layer === 'home') return false;
+    try {
+      if (layer === 'tour') { SmartKickTour.skip(); }
+      else if (layer === 'tourpicker') { SmartKickTour.closePicker(); }
+      else if (layer === 'modal') { closeModals(); }
+      else if (layer === 'senspop') { closeSensPop(); }
+      else if (layer === 'btypes') { try { Balloon.typesClose(); } catch (e2) { document.body.classList.remove('balloon-types-on'); } }
+      else if (layer === 'bboard') { Balloon.boardClose(); }
+      else if (layer === 'rhythmselect') { stopGame(); }
+      else if (layer === 'rankview') { stopGame(); }
+      else if (layer === 'bover') { Balloon.againToSetup(); }
+      else if (layer === 'bsetup') { stopGame(); }
+      else if (layer === 'arena') { stopGame(); }
+    } catch (e) {}
+    return true;
+  }
+  window.addEventListener('popstate', function () {
+    if (skBackStep()) {
+      /* 화면이 한 단계 닫혔거나 홈으로 왔으면 → 다음 뒤로가기를 위해 가드를 다시 놓음 */
+      skDisarmExit();
+      skPushGuard();
+      return;
+    }
+    /* 🔙 홈(맨 앞 모드 선택)까지 내려옴 */
+    if (skExitArmed) { skDisarmExit(); return; }   /* 2초 안 2번째 → 종료 허용 */
+    skExitArmed = true;
+    toast('한 번 더 누르면 종료돼요', SK_EXIT_MS);
+    clearTimeout(skExitTm);
+    skExitTm = setTimeout(function () {
+      skExitArmed = false;
+      if (skTopLayer() === 'home') skPushGuard();
+    }, SK_EXIT_MS);
+  });
+  /* 1번 뒤로가기(종료 확인 중) 상태에서 화면을 다시 만지면 → 종료 확인을 풀고 가드를 바로 다시 놓음 */
+  document.addEventListener('pointerdown', function () {
+    if (!skIsGuard()) { skDisarmExit(); skPushGuard(); }
+  }, true);
 
   function renderConn() {
     var chip = $('#connChip');
@@ -13030,6 +13106,7 @@
     Balloon.init();
     syncSettingsUI();
     showHome();
+    skPushGuard();
     renderConn();
     initFirebase();
     renderSensors();
@@ -17558,6 +17635,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
-<script src="tour.js?v=112" defer></script>
+<script src="tour.js?v=113" defer></script>
 </body>
 </html>
