@@ -324,8 +324,22 @@
     C.RANKING_DURATIONS.map(function (d) { return C.rankDurationLabel(d); }).join(','),
     '10초,30초,1분');
 
-  /* ---------------- 🎓 학년 (14단계 · v112 점프픽 체계) ---------------- */
-  eq('학년 14단계', C.GRADES.join(','), '유치부,1학년,2학년,3학년,4학년,5학년,6학년,중1,중2,중3,고1,고2,고3,성인');
+  /* ---------------- 🎓 학년/나이 (16단계 · v115 드롭다운 선택칸) ---------------- */
+  eq('학년/나이 16단계', C.GRADES.join(','), '5세,6세,7세,1학년,2학년,3학년,4학년,5학년,6학년,중1,중2,중3,고1,고2,고3,성인');
+  eq('학년: 5세 → 5세', C.normalizeGrade('5세'), '5세');
+  eq('학년: 6세 → 6세', C.normalizeGrade('6세'), '6세');
+  eq('학년: 7살 → 7세', C.normalizeGrade('7살'), '7세');
+  eq('학년: 유5 → 5세', C.normalizeGrade('유5'), '5세');
+  eq('학년: 유치부7세 → 7세', C.normalizeGrade('유치부7세'), '7세');
+  eq('학년: 초5는 5세가 아니라 5학년', C.normalizeGrade('초5'), '5학년');
+  eq('학년: 5(숫자)는 여전히 5학년', C.normalizeGrade('5'), '5학년');
+  eq('학년: 옛 유치부 그대로 보존', C.normalizeGrade('유치부'), '유치부');
+  eq('학년: 유치부는 새 선택(activeGrade)에선 기본값', C.activeGrade('유치부'), '1학년');
+  eq('학년: 선택칸(keepGrade)은 옛 유치부를 그대로 보여 줌', C.keepGrade('유치부'), '유치부');
+  eq('학년: keepGrade 5세', C.keepGrade('5세'), '5세');
+  eq('학년: keepGrade 이상한 값 → 기본 1학년', C.keepGrade('abc'), '1학년');
+  eq('학년: 옛 유치부 기록은 7세 바로 뒤 칸', C.gradeFilters({ a: { grade: '유치부' } })[3], '유치부');
+  eq('학년: 옛 기록 없으면 유치부 칸 없음', C.gradeFilters({ a: { grade: '5세' } }).indexOf('유치부'), -1);
   eq('학년: 0 → 유치부', C.normalizeGrade('0'), '유치부');
   eq('학년: 유 → 유치부', C.normalizeGrade('유'), '유치부');
   eq('학년: 유치 → 유치부', C.normalizeGrade('유치'), '유치부');
@@ -352,7 +366,7 @@
   eq('학년: 이상한 값 → 없음', C.normalizeGrade('abc'), '');
   eq('학년: 옛 값은 새 선택에서 기본값으로', C.activeGrade('6·중고'), '1학년');
   eq('학년: 새 값은 그대로', C.activeGrade('중2'), '중2');
-  eq('학년: 학년 필터 14단계만', C.gradeFilters({}).join(','), C.GRADES.join(','));
+  eq('학년: 학년 필터 16단계만', C.gradeFilters({}).join(','), C.GRADES.join(','));
   eq('학년: 옛 6·중고 기록이 있으면 옛 칸 추가', C.gradeFilters({ a: { grade: '6·중고' } }).slice(-1)[0], '6·중고');
   eq('학년: 기본 학년 1학년', C.DEFAULTS.rankGrade, '1학년');
   eq('학년: 표기 없으면 학년없음', C.gradeLabel(undefined), '학년없음');

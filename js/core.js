@@ -46,11 +46,12 @@
    */
   var RANKING_DURATIONS = [10, 30, 60];
   var RANKING_MAX_ENTRIES = 50;
-  /* 🎓 학년 14단계 — 유치부 · 1~6학년 · 중1~중3 · 고1~고3 · 성인 (v112 · 점프픽과 같은 체계)
-   * 옛 기록의 '6·중고' 묶음은 새 14단계 하나로 정확히 나눌 수 없어 그 이름 그대로 '옛 기록'으로 남겨 둡니다.
-   * (전체 순위·정렬에는 그대로 들어가고, 옛 기록이 있을 때만 학년 필터에 '6·중고' 칸이 하나 더 보입니다) */
-  var GRADES = ['유치부', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
-  var LEGACY_GRADES = ['6·중고'];
+  /* 🎓 학년/나이 16단계 — 5·6·7세 · 1~6학년 · 중1~중3 · 고1~고3 · 성인 (v115)
+   * 유치부는 5세·6세·7세로 나눠 고릅니다. 옛 기록·옛 설정의 '유치부' 와
+   * 새 단계로 나눌 수 없는 옛 '6·중고' 묶음은 그 이름 그대로 '옛 기록'으로 남겨 둡니다.
+   * (전체 순위·정렬에는 그대로 들어가고, 옛 기록이 있을 때만 학년 필터에 그 칸이 더 보입니다) */
+  var GRADES = ['5세', '6세', '7세', '1학년', '2학년', '3학년', '4학년', '5학년', '6학년', '중1', '중2', '중3', '고1', '고2', '고3', '성인'];
+  var LEGACY_GRADES = ['유치부', '6·중고'];
 
   var MODE_LABEL = {
     speed: '⚡ 스피드 발차기 대결',
@@ -1037,7 +1038,11 @@
     if (c === '6·중고' || c === '6중고' || c === '6·중고등' || c === '6중고등') return '6·중고';
     c = c.replace(/^초등학교/, '초').replace(/^초등/, '초')
          .replace(/^중학교/, '중').replace(/^고등학교/, '고').replace(/^고등/, '고');
-    if (/^(0|유|유치|유치부|유치원|유아|미취학)$/.test(c)) return '유치부';
+    /* 🎓 5세·6세·7세 — 유치부는 나이로 나눠 고릅니다 (5세 · 6살 · 유5 · 유치부7세 · 만6세 모두) */
+    if (/^(?:만|유|유치|유치부)?[5-7](?:세|살)$/.test(c) || /^(?:만|유|유치|유치부)[5-7]$/.test(c)) {
+      return c.replace(/^(?:만|유치부|유치|유)/, '').replace(/살$/, '세').charAt(0) + '세';
+    }
+    if (/^(0|유|유치|유치부|유치원|유아|미취학)$/.test(c)) return '유치부';   /* 옛 기록·옛 설정 호환 */
     if (/^초?[1-6]$/.test(c)) return c.replace(/^초/, '') + '학년';
     if (/^중[1-3]$/.test(c)) return c;
     if (/^(중|중등|중등부|중학교|중학생|중고|중고등|중고생)$/.test(c)) return '중1';
@@ -1051,12 +1056,18 @@
     var g = sanitizeGrade(v);
     return g || '학년없음';
   }
-  /* 새로 고르는 학년 — 14단계 안의 값일 때만 그대로 쓰고, 옛 값('6·중고' 등)은 기본값으로 되돌립니다. */
+  /* 새로 고르는 학년/나이 — 새 16단계 안의 값일 때만 그대로 쓰고, 옛 값('6·중고' 등)은 기본값으로 되돌립니다. */
   function activeGrade(raw, fallback) {
     var g = normalizeGrade(raw);
     return GRADES.indexOf(g) >= 0 ? g : (fallback || '1학년');
   }
-  /* 학년 필터 칸 목록 — 전체 칸은 화면에서 따로 붙이고, 여기는 14단계 + (옛 '6·중고' 기록이 있을 때만) 옛 칸 하나 */
+  /* 화면 선택칸에 남길 학년/나이 — 새 16단계 + 옛 '유치부' 설정값은 그대로 둡니다
+   * (기기에 유치부로 저장해 둔 값이 조용히 1학년으로 바뀌지 않게 — 교사가 5·6·7세 중에 고를 수 있음) */
+  function keepGrade(raw, fallback) {
+    var g = normalizeGrade(raw);
+    return (GRADES.indexOf(g) >= 0 || LEGACY_GRADES.indexOf(g) >= 0) ? g : (fallback || '1학년');
+  }
+  /* 학년 필터 칸 목록 — 전체 칸은 화면에서 따로 붙이고, 여기는 16단계 + (옛 기록이 있을 때만) 옛 '유치부'·'6·중고' 칸 */
   function gradeFilters(entries) {
     var seen = {};
     function mark(it) {
@@ -1070,7 +1081,10 @@
       Object.keys(entries).forEach(function (k) { mark(entries[k]); });
     }
     var extra = LEGACY_GRADES.filter(function (g) { return seen[g]; });
-    return GRADES.concat(extra);
+    /* 옛 '유치부' 기록이 있으면 7세 바로 뒤에, '6·중고' 는 맨 끝에 — 기록이 있을 때만 */
+    var front = extra.indexOf('유치부') >= 0 ? ['유치부'] : [];
+    var back = extra.filter(function (g) { return g !== '유치부'; });
+    return GRADES.slice(0, 3).concat(front, GRADES.slice(3), back);
   }
   /* 기록 목록은 Firebase 객체(map)와 배열 둘 다 받습니다. */
   function normalizeRankEntries(entries) {
@@ -2737,7 +2751,7 @@
     targetRating: targetRating, signedDiff: signedDiff,
     sanitizeRankingDuration: sanitizeRankingDuration, sanitizeRankingCorner: sanitizeRankingCorner,
     sanitizeRankRecord: sanitizeRankRecord, normalizeGrade: normalizeGrade, sanitizeGrade: sanitizeGrade, gradeLabel: gradeLabel,
-    activeGrade: activeGrade, gradeFilters: gradeFilters,
+    activeGrade: activeGrade, keepGrade: keepGrade, gradeFilters: gradeFilters,
     rankDurationLabel: rankDurationLabel, normalizeRankEntries: normalizeRankEntries,
     medalForRank: medalForRank, rankLabel: rankLabel, computeLeaderboard: computeLeaderboard,
     projectRank: projectRank, rankBadge: rankBadge, rankGoal: rankGoal,
