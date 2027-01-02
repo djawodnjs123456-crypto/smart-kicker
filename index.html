@@ -56,8 +56,9 @@
   /* ---------- 상단 바 ---------- */
   header.top{
     position:relative; z-index:5; flex:0 0 auto;
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    padding:10px clamp(12px,1.2vw,22px);
+    display:flex; align-items:center; gap:clamp(8px,.95vw,14px); flex-wrap:wrap;
+    /* Patch 1.0.114: 화면 폭에 따라 좌우 여백·간격을 살짝 조여 [📖 튜토리얼]까지 한 줄에 안 잘리게 (오른쪽은 좀 더 여유) */
+    padding:10px clamp(18px,2.2vw,30px) 10px clamp(12px,1.15vw,22px);
     border-bottom:1px solid var(--line);
     background:linear-gradient(180deg, rgba(8,12,24,.92), rgba(8,12,24,.55));
     backdrop-filter:blur(8px);
@@ -66,10 +67,10 @@
   .brand .mark{font-size:clamp(20px,2.1vh,30px); filter:drop-shadow(0 0 10px rgba(255,216,61,.45))}
   .brand b{display:block; font-size:clamp(13px,1.55vh,19px); letter-spacing:.14em; font-weight:900}
   .brand small{display:block; font-size:clamp(9px,1.05vh,12px); color:var(--dim); letter-spacing:.04em; margin-top:1px}
-  .top-mid{display:flex; gap:6px; flex-wrap:wrap}
+  .top-mid{display:flex; gap:clamp(4px,.45vw,6px); flex-wrap:wrap}
   .chip{
-    display:inline-flex; align-items:center; gap:6px;
-    padding:6px 11px; border-radius:999px; border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:5px;
+    padding:6px clamp(8px,.82vw,11px); border-radius:999px; border:1px solid var(--line);
     background:rgba(255,255,255,.04); font-size:clamp(10px,1.15vh,13px); font-weight:700; color:var(--dim);
     white-space:nowrap;
   }
@@ -77,13 +78,13 @@
   .chip .dot{width:8px; height:8px; border-radius:50%; background:#5a6480; box-shadow:0 0 0 3px rgba(255,255,255,.04)}
   .chip.online .dot{background:var(--ok); box-shadow:0 0 10px rgba(53,224,138,.8)}
   .chip.offline .dot{background:#ffa23d; box-shadow:0 0 10px rgba(255,162,61,.7)}
-  .top-right{margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .top-right{margin-left:auto; display:flex; align-items:center; gap:clamp(4px,.45vw,6px); flex-wrap:wrap}
   #topHome{display:none; border-color:rgba(255,216,61,.45); color:var(--gold); font-weight:900}
   body.view-arena #topHome{display:inline-flex}
   #topHome:hover{background:rgba(255,216,61,.16)}
-  .pills{display:flex; gap:6px}
+  .pills{display:flex; gap:clamp(4px,.45vw,6px)}
   .pill{
-    display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:12px;
+    display:inline-flex; align-items:center; gap:clamp(4px,.5vw,7px); padding:6px clamp(8px,.85vw,12px); border-radius:12px;
     border:1px solid var(--line); font-size:clamp(10px,1.2vh,13px); font-weight:800;
     background:rgba(255,255,255,.03); transition:.18s;
     /* 가로가 좁아도 '홍코 / 너', '대 / 기' 처럼 두 줄로 접히지 않게 */
@@ -126,7 +127,7 @@
   .sens-opt.on em{color:#8dffc6}
   .sens-note{padding:7px 9px 2px; font-size:clamp(9px,1.05vh,11px); color:var(--dim)}
   .icon-btn{
-    width:clamp(34px,3.6vh,42px); height:clamp(34px,3.6vh,42px); border-radius:12px;
+    width:clamp(32px,3.6vh,42px); height:clamp(32px,3.6vh,42px); border-radius:12px;
     border:1px solid var(--line); background:rgba(255,255,255,.04);
     display:inline-flex; align-items:center; justify-content:center;
     font-size:clamp(13px,1.7vh,17px); transition:.15s;
@@ -135,13 +136,13 @@
   .icon-btn.off{opacity:.45}
   /* 📖 튜토리얼 버튼 — 상단 바 오른쪽 (v111: 예전 📖 설명 자리) · 한 줄 고정 · 금색 포인트 */
   .icon-btn.tour-btn{
-    width:auto; min-width:clamp(34px,3.6vh,42px); padding:0 clamp(7px,.8vw,11px); gap:5px; font-weight:900; white-space:nowrap;
+    width:auto; min-width:clamp(32px,3.6vh,42px); padding:0 clamp(6px,.75vw,11px); gap:clamp(4px,.4vw,5px); font-weight:900; white-space:nowrap;
     border-color:rgba(255,216,61,.58); color:#ffe89a;
     background:linear-gradient(180deg,rgba(255,216,61,.22),rgba(255,216,61,.07));
   }
   .icon-btn.tour-btn:hover{background:rgba(255,216,61,.3); border-color:rgba(255,216,61,.9)}
   .icon-btn.tour-btn .tb-ico{line-height:1; flex:0 0 auto; filter:drop-shadow(0 0 8px rgba(255,216,61,.45))}
-  .icon-btn.tour-btn .tb-lbl{font-size:clamp(11px,1.5vh,14px); letter-spacing:-.01em; white-space:nowrap; flex:0 0 auto}
+  .icon-btn.tour-btn .tb-lbl{font-size:clamp(10.5px,1.5vh,14px); letter-spacing:-.01em; white-space:nowrap; flex:0 0 auto}
 
   /* ---------- 공통 뷰 ---------- */
   main{position:relative; z-index:2; flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
@@ -2456,6 +2457,19 @@
   @media (max-width:400px){
     .sens-dot{display:none}
   }
+  /* Patch 1.0.114: 노트북·태블릿 가로(1024~1180) — 상단 바가 두 줄로 접히거나 오른쪽 끝 [📖 튜토리얼]이 잘리지 않게 여백·간격만 살짝 조입니다 (글자·정보는 그대로) */
+  @media (min-width:961px) and (max-width:1180px){
+    header.top{gap:6px; padding:9px 15px 9px 10px}
+    .brand{gap:6px}
+    .brand b{letter-spacing:.08em}
+    .top-mid{gap:4px}
+    .chip{padding:5px 7px; gap:4px}
+    .top-right{gap:4px}
+    .pills{gap:4px}
+    .pill{padding:5px 7px; gap:4px}
+    .icon-btn{width:30px; height:30px; border-radius:10px}
+    .icon-btn.tour-btn{padding:0 6px; gap:4px}
+  }
   /* 좁거나 낮은 화면(폰·태블릿 가로): 상단 코너 알약이 두 줄로 접히지 않게 조입니다 */
   @media (max-width:960px), (max-height:600px){
     .pills{gap:4px; min-width:0}
@@ -3783,7 +3797,7 @@
   <div class="home-foot">
     <span><b>센서 폰 연결</b> &nbsp;① 미트 뒤에 폰 넣기 → ② 오른쪽 위 <b>📱</b> QR 찍기 → ③ 팀 선택</span>
     <span><b>키보드 테스트</b> <kbd>Space</kbd>/<kbd>R</kbd> 홍 · <kbd>B</kbd> 청 · <kbd>Enter</kbd> 시작 · <kbd>F</kbd> 전체화면</span>
-    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.113 🔄</span>
+    <span class="patch-tag" id="patchRefresh" style="cursor:pointer" title="누르면 최신 버전으로 새로고침"><i class="patch-dot"></i>Patch 1.0.114 🔄</span>
   </div>
 </main>
 
@@ -4705,9 +4719,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="js/core.js?v=113"></script>
-<script src="js/sfx.js?v=113"></script>
-<script src="js/owner-gate.js?v=113"></script>
+<script src="js/core.js?v=114"></script>
+<script src="js/sfx.js?v=114"></script>
+<script src="js/owner-gate.js?v=114"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script>
 (function () {
@@ -17635,6 +17649,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
-<script src="tour.js?v=113" defer></script>
+<script src="tour.js?v=114" defer></script>
 </body>
 </html>
